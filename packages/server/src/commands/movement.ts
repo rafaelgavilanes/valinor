@@ -28,13 +28,14 @@ export function move(game: Game, p: Player, dir: Direction): void {
   world.sendScene(p);
 }
 
+// Portuguese first; the English words are there for hands trained on older MUDs.
 const DIRS: Array<[Direction, string, string[]]> = [
-  ['north', 'norte', ['n']],
-  ['south', 'sul', ['s']],
-  ['east', 'leste', ['l', 'e']],
-  ['west', 'oeste', ['o', 'w']],
-  ['up', 'cima', ['c', 'subir']],
-  ['down', 'baixo', ['b', 'descer']],
+  ['north', 'norte', ['n', 'north']],
+  ['south', 'sul', ['s', 'south']],
+  ['east', 'leste', ['l', 'e', 'east']],
+  ['west', 'oeste', ['o', 'w', 'west']],
+  ['up', 'cima', ['c', 'subir', 'up']],
+  ['down', 'baixo', ['b', 'descer', 'down']],
 ];
 
 export const movementCommands: CommandDef[] = DIRS.map(([dir, name, aliases]) => ({

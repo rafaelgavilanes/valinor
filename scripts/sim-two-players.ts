@@ -98,11 +98,13 @@ class Bot {
     return this.expect(`está em ${id}`, (m) => m.t === 'room' && m.id === id);
   }
 
-  async create(race: string, cls: string): Promise<void> {
+  async create(gender: string, race: string, cls: string): Promise<void> {
     await this.menu('account');
     await this.cmd('novo');
     await this.menu('create-name');
     await this.cmd(this.name);
+    await this.menu('create-gender');
+    await this.cmd(gender);
     await this.menu('create-race');
     await this.cmd(race);
     await this.menu('create-class');
@@ -130,14 +132,14 @@ async function run(): Promise<void> {
 
     console.log('\nCriação de personagem');
     await ana.connect();
-    await ana.create('valdar', 'guerreiro');
+    await ana.create('ela', 'humana', 'guerreira');
     await beto.connect();
-    await beto.create('nevari', 'mago');
+    await beto.create('ele', 'elfo', 'mago');
     await ana.text('vê Beto chegar', 'Beto chega.');
 
     console.log('\nEscola');
-    await ana.cmd('falar zeca');
-    await ana.text('ouve o porteiro', 'Zeca diz:');
+    await ana.cmd('falar halrik');
+    await ana.text('ouve o porteiro', 'Halrik diz:');
     await ana.cmd('olhar placa');
     await ana.text('lê a placa do portão', 'Arco da Formatura fica três salas ao norte');
     await ana.cmd('norte');
@@ -151,7 +153,7 @@ async function run(): Promise<void> {
     await ana.expect('vê Beto sentar', (m) => m.t === 'entity' && m.op === 'update' && m.entity?.name === 'Beto' && m.entity.pose === 'sit');
     await beto.cmd('levantar');
     await ana.cmd('cima');
-    await ana.expect('encontra o sineiro na torre', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.name.includes('Juca')));
+    await ana.expect('encontra o sineiro na torre', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.name.includes('Orlen')));
     await ana.cmd('baixo');
     await ana.room('school:courtyard');
 

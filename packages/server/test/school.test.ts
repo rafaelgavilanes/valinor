@@ -19,10 +19,10 @@ describe('the school', () => {
   it('receives newcomers at its gate, with the gatekeeper in the scene', async () => {
     const { c } = await newcomer();
     expect(c.last('room')).toMatchObject({ id: 'school:entrance', name: 'Portão dos Aprendizes', scene: { kind: 'gate' } });
-    expect(c.text()).toContain('Zeca, o porteiro, masca um talo de capim encostado no portão.');
-    const zeca = c.last('entities')!.list.find((e) => e.kind === 'npc')!;
-    expect(zeca).toMatchObject({ name: 'Zeca', mini: { body: 'humanoid', held: 'spear' } });
-    expect(zeca.actions[0]).toEqual({ cmd: 'falar zeca', label: 'Falar' });
+    expect(c.text()).toContain('Halrik, o porteiro, masca um talo de capim encostado no portão.');
+    const halrik = c.last('entities')!.list.find((e) => e.kind === 'npc')!;
+    expect(halrik).toMatchObject({ name: 'Halrik', mini: { body: 'humanoid', held: 'spear' } });
+    expect(halrik.actions[0]).toEqual({ cmd: 'falar halrik', label: 'Falar' });
   });
 
   it('lets a veteran reach the temple in four steps', async () => {
@@ -36,14 +36,14 @@ describe('the school', () => {
   it('has every teacher say each line in turn and then start over', async () => {
     const { c } = await newcomer();
     c.clear();
-    await c.cmd('falar zeca');
-    expect(c.text()[0]).toMatch(/^Zeca diz: 'Chegou agora\?/);
-    expect(c.text()[1]).toBe('(FALAR ZECA de novo para ouvir o resto.)');
+    await c.cmd('falar halrik');
+    expect(c.text()[0]).toMatch(/^Halrik diz: 'Chegou agora\?/);
+    expect(c.text()[1]).toBe('(FALAR HALRIK de novo para ouvir o resto.)');
     await c.cmd('falar porteiro');
     await c.cmd('falar');
     c.clear();
-    await c.cmd('falar zeca');
-    expect(c.text()[0]).toMatch(/^Zeca diz: 'Chegou agora\?/);
+    await c.cmd('falar halrik');
+    expect(c.text()[0]).toMatch(/^Halrik diz: 'Chegou agora\?/);
   });
 
   it('answers when nobody like that is around', async () => {
@@ -61,13 +61,13 @@ describe('the school', () => {
   it('describes creatures and the details of a room', async () => {
     const { c } = await newcomer();
     c.clear();
-    await c.cmd('olhar zeca');
+    await c.cmd('olhar halrik');
     expect(c.text()[0]).toMatch(/^Magro, comprido/);
     c.clear();
     await c.cmd('olhar placa');
     expect(c.text()).toContain('"Bem-vindo ao Pátio dos Aprendizes."');
     c.clear();
-    await c.cmd('olhar 2.zeca');
+    await c.cmd('olhar 2.halrik');
     expect(c.text()).toEqual(['Você não vê isso aqui.']);
   });
 
@@ -105,6 +105,24 @@ describe('the minimap', () => {
 });
 
 describe('positions', () => {
+  it('agrees with the character\'s gender: sentada, Elfa Maga', async () => {
+    const { game, gateway } = makeGame({}, null);
+    const c = new TestClient(gateway, game);
+    await c.create('lia@example.com', 'Lia', 'elfa', 'maga', 'ela');
+    const beto = new TestClient(gateway, game);
+    await beto.create('beto@example.com', 'Beto');
+    await c.cmd('sentar');
+    expect(c.last('vitals')).toMatchObject({ position: 'sentada' });
+    c.clear();
+    await c.cmd('sentar');
+    expect(c.text()).toEqual(['Você já está sentada.']);
+    beto.clear();
+    await beto.cmd('olhar lia');
+    expect(beto.text()[0]).toMatch(/^Lia, Elfa Maga de nível 1/);
+    await beto.cmd('olhar');
+    expect(beto.text()).toContain('Lia está aqui, sentada.');
+  });
+
   it('keeps a seated character from walking and shows the pose to everyone', async () => {
     const { c, gateway, game } = await newcomer();
     const beto = new TestClient(gateway, game, '10.0.0.2');
@@ -138,7 +156,7 @@ describe('positions', () => {
     expect(c.text()).toEqual(['Você está dormindo. Digite ACORDAR primeiro.']);
     c.clear();
     await c.cmd('ficha');
-    expect(c.text()[0]).toMatch(/^Ana, Valdar Guerreiro/);
+    expect(c.text()[0]).toMatch(/^Ana, Humano Guerreiro/);
     beto.clear();
     await beto.cmd('olhar');
     expect(beto.text()).toContain('Ana está aqui, dormindo.');
@@ -164,14 +182,14 @@ describe('area resets', () => {
   it('brings back a creature that is gone and tells whoever is in the room', async () => {
     const { c, game } = await newcomer();
     const room = game.world.rooms.get('school:entrance')!;
-    const [zeca] = [...room.mobs];
-    room.mobs.delete(zeca!);
+    const [halrik] = [...room.mobs];
+    room.mobs.delete(halrik!);
     c.clear();
     // The school resets every 5 ticks.
     for (let i = 0; i < PULSES.tick * 5; i++) game.loop.step();
     expect(names(c.last('entities'))).toEqual([]);
-    expect(c.last('entity')).toMatchObject({ op: 'enter', entity: { name: 'Zeca', kind: 'npc' } });
-    expect(c.text()).toContain('Zeca chega.');
+    expect(c.last('entity')).toMatchObject({ op: 'enter', entity: { name: 'Halrik', kind: 'npc' } });
+    expect(c.text()).toContain('Halrik chega.');
     expect(room.mobs.size).toBe(1);
     // A second reset finds nothing missing.
     for (let i = 0; i < PULSES.tick * 5; i++) game.loop.step();

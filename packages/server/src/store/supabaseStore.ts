@@ -50,10 +50,17 @@ export class SupabaseStore implements Store {
 
   async listCharacters(accountId: string): Promise<CharSummary[]> {
     const rows = check(
-      await this.db.from('characters').select('id, name, race, class, level').eq('account_id', accountId).is('deleted_at', null).order('created_at'),
+      await this.db.from('characters').select('id, name, race, class, level, gender:data->>gender').eq('account_id', accountId).is('deleted_at', null).order('created_at'),
       'listCharacters',
     );
-    return (rows ?? []).map((r) => ({ id: r.id, name: r.name, race: r.race, cls: r.class, level: r.level }));
+    return ((rows ?? []) as unknown as Array<{ id: string; name: string; race: string; class: string; level: number; gender: string | null }>).map((r) => ({
+      id: r.id,
+      name: r.name,
+      race: r.race,
+      cls: r.class,
+      level: r.level,
+      gender: r.gender === 'f' ? 'f' : 'm',
+    }));
   }
 
   async loadCharacter(id: string): Promise<CharRecord | null> {

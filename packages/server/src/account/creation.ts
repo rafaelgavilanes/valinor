@@ -2,13 +2,14 @@ import type { MenuMsg, MenuOption } from '@aurinor/shared';
 import { ATTR_NAME } from '../commands/info';
 import { ATTRS, type Attr, type Attrs, type GameData } from '../data/schema';
 import type { CharData } from '../store/types';
-import { capitalize, normalize } from '../text/pt';
+import { capitalize, g, kindName, normalize, type Gender } from '../text/pt';
 
-export type Step = 'name' | 'race' | 'class' | 'attrs' | 'confirm';
+export type Step = 'name' | 'gender' | 'race' | 'class' | 'attrs' | 'confirm';
 
 export interface Creation {
   step: Step;
   name: string;
+  gender: Gender;
   race: string;
   cls: string;
   /** Points added to each attribute on top of the base, before the race modifiers. */
@@ -29,12 +30,12 @@ const SHORT: Record<Attr, string> = { str: 'for', int: 'int', wis: 'sab', dex: '
 
 /** Names nobody may take: the world's own characters and words that would confuse commands. */
 const RESERVED = [
-  'admin', 'administrador', 'deus', 'sistema', 'servidor', 'aurinor', 'valdoren', 'berta', 'odran', 'tobias', 'grukk',
-  'voce', 'ninguem', 'alguem', 'todos', 'tudo', 'voltar', 'cancelar', 'pronto', 'criar', 'novo', 'sim', 'nao', 'recomendado',
+  'admin', 'administrador', 'deus', 'sistema', 'servidor', 'aurinor', 'valdoren',
+  'voce', 'ninguem', 'alguem', 'todos', 'tudo', 'voltar', 'cancelar', 'pronto', 'criar', 'novo', 'sim', 'nao', 'recomendado', 'ele', 'ela',
 ];
 
 export function startCreation(): Creation {
-  return { step: 'name', name: '', race: '', cls: '', alloc: { str: 0, int: 0, wis: 0, dex: 0, con: 0 } };
+  return { step: 'name', name: '', gender: 'm', race: '', cls: '', alloc: { str: 0, int: 0, wis: 0, dex: 0, con: 0 } };
 }
 
 /** Returns the reason a name is not acceptable, or null when it is fine. */
@@ -104,9 +105,17 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         t: 'menu',
         id: 'create-name',
         title: 'Novo personagem',
-        lines: [...lines, 'Por qual nome você é conhecido, aventureiro?', 'De 3 a 12 letras, sem espaço nem número.'],
+        lines: [...lines, 'Por qual nome o mundo vai conhecer você?', 'De 3 a 12 letras, sem espaço nem número.'],
         options: [BACK],
         input: { placeholder: 'Nome do personagem', maxLength: 12 },
+      };
+    case 'gender':
+      return {
+        t: 'menu',
+        id: 'create-gender',
+        title: `Como falar de ${c.name}`,
+        lines: [...lines, 'Só muda as palavras do texto: Guerreiro ou Guerreira, cansado ou cansada. Não muda nenhuma regra.'],
+        options: [{ cmd: 'ele', label: 'Ele' }, { cmd: 'ela', label: 'Ela' }, BACK],
       };
     case 'race':
       return {
@@ -115,7 +124,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A raça de ${c.name}`,
         lines: [...lines, 'Qualquer raça pode seguir qualquer classe.'],
         options: [
-          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: r.name, hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk}` })),
+          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk}` })),
           BACK,
         ],
       };
@@ -126,7 +135,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A classe de ${c.name}`,
         lines,
         options: [
-          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: k.name, hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}.` })),
+          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}.` })),
           BACK,
         ],
       };
@@ -145,7 +154,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
           'Os valores já incluem o ajuste da raça. Cada atributo vai de 8 a 17 antes desse ajuste.',
         ],
         options: [
-          { cmd: 'recomendado', label: 'Usar o recomendado', hint: `Uma boa distribuição para ${data.classes[c.cls]!.name}.`, primary: left > 0 },
+          { cmd: 'recomendado', label: 'Usar o recomendado', hint: `Uma boa distribuição para ${g(c.gender, 'um', 'uma')} ${kindName(data.classes[c.cls], c.gender)}.`, primary: left > 0 },
           ...ATTRS.map((a) => ({ cmd: `+${SHORT[a]}`, label: `${SHORT[a].toUpperCase()} +`, disabled: left <= 0 || baseAttribute + c.alloc[a] >= maxBeforeRace })),
           ...ATTRS.map((a) => ({ cmd: `-${SHORT[a]}`, label: `${SHORT[a].toUpperCase()} −`, disabled: baseAttribute + c.alloc[a] <= minAttribute })),
           { cmd: 'pronto', label: 'Pronto', disabled: left !== 0, primary: left === 0 },
@@ -158,7 +167,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
       return {
         t: 'menu',
         id: 'create-confirm',
-        title: `${c.name}, ${data.races[c.race]!.name} ${data.classes[c.cls]!.name}`,
+        title: `${c.name}, ${kindName(data.races[c.race], c.gender)} ${kindName(data.classes[c.cls], c.gender)}`,
         lines: [...lines, ATTRS.map((a) => `${ATTR_NAME[a]} ${attrs[a]}`).join(' · '), 'O nome, a raça e a classe não mudam depois.'],
         options: [{ cmd: 'criar', label: `Criar ${c.name}`, primary: true }, BACK],
       };
@@ -166,13 +175,14 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
   }
 }
 
-function pick<T>(table: Record<string, T & { name: string }>, input: string): string | null {
+function pick<T>(table: Record<string, T & { name: string; nameF: string }>, input: string): string | null {
   const q = normalize(input);
   if (!q) return null;
-  return Object.keys(table).find((id) => id === q || normalize(table[id]!.name) === q) ?? Object.keys(table).find((id) => normalize(table[id]!.name).startsWith(q)) ?? null;
+  const names = (id: string): string[] => [normalize(table[id]!.name), normalize(table[id]!.nameF)];
+  return Object.keys(table).find((id) => id === q || names(id).includes(q)) ?? Object.keys(table).find((id) => names(id).some((n) => n.startsWith(q))) ?? null;
 }
 
-const PREVIOUS: Record<Step, Step | null> = { name: null, race: 'name', class: 'race', attrs: 'class', confirm: 'attrs' };
+const PREVIOUS: Record<Step, Step | null> = { name: null, gender: 'name', race: 'gender', class: 'race', attrs: 'class', confirm: 'attrs' };
 
 /**
  * Advances the creation by one answer. Pure apart from the name lookup, so that tests can drive it.
@@ -208,6 +218,16 @@ export async function creationInput(
         break;
       }
       c.name = name;
+      c.step = 'gender';
+      break;
+    }
+    case 'gender': {
+      if (word === 'ele' || word === 'm' || word === 'masculino') c.gender = 'm';
+      else if (word === 'ela' || word === 'f' || word === 'feminino') c.gender = 'f';
+      else {
+        c.error = 'Escolha Ele ou Ela.';
+        break;
+      }
       c.step = 'race';
       break;
     }
@@ -271,6 +291,7 @@ export async function creationInput(
           cls: c.cls,
           data: {
             schemaVersion: 1,
+            gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
             maxHp: t.startHp,

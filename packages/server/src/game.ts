@@ -7,7 +7,7 @@ import type { Config } from './config';
 import type { GameData } from './data/schema';
 import { GameLoop, PULSES } from './engine/loop';
 import type { CharRecord, Role, Store } from './store/types';
-import { cleanText } from './text/pt';
+import { cleanText, g } from './text/pt';
 import { Player, type Sink } from './world/player';
 import { World } from './world/world';
 
@@ -108,7 +108,7 @@ export class Game {
     this.world.toAll('system', `[${p.name} entrou em Aurinor.]`, [p]);
     this.world.toRoom(p.room, 'player', `${p.name} chega.`, [p]);
     this.world.announceEntity(p, 'enter');
-    p.line('good', `Bem-vindo a Aurinor, ${p.name}. Digite AJUDA para ver os comandos.`);
+    p.line('good', `${g(p.gender, 'Bem-vindo', 'Bem-vinda')} a Aurinor, ${p.name}. Digite AJUDA para ver os comandos.`);
     look(this, p);
     this.world.sendScene(p);
     p.send(this.world.vitalsView(p));

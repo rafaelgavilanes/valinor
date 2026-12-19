@@ -23,7 +23,7 @@
   title: Conversar com os moradores
   commands: [falar]
   text: |
-    FALAR <nome> puxa conversa com um morador: FALAR ZECA.
+    FALAR <nome> puxa conversa com um morador: FALAR HALRIK.
     Muitos têm mais de uma coisa a dizer. Repita o comando para ouvir o resto.
     Na cena, toque no morador para falar com ele.
     Com outros jogadores, use DIZER.

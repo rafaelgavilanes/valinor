@@ -1,5 +1,6 @@
 import { LIMITS, type ServerMsg, type TextClass, type TextLine } from '@aurinor/shared';
 import type { CharData, CharRecord, Role } from '../store/types';
+import type { Gender } from '../text/pt';
 import type { Room } from './world';
 
 /** Whatever carries messages to a client. A WebSocket connection in production, an array in tests. */
@@ -36,6 +37,10 @@ export class Player {
   }
   get name(): string {
     return this.rec.name;
+  }
+  /** Grammatical gender for the texts about this character. */
+  get gender(): Gender {
+    return this.rec.data.gender ?? 'm';
   }
   get data(): CharData {
     return this.rec.data;

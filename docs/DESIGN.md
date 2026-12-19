@@ -18,7 +18,7 @@ Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou ass
 | 2 | Supabase | Projeto novo só do jogo, em `sa-east-1`, cerca de US$ 10 por mês. Nunca dentro do projeto do Gestudo | Migração escrita. O projeto ainda não existe: a criação foi recusada na tela de confirmação de custo |
 | 3 | E-mail do login | Mesmo provedor de SMTP do Gestudo. O e-mail leva o link e um código de 6 dígitos | Depende do projeto (item 2) |
 | 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
-| 5 | Nomes | Cidade Valdoren. Raças Valdar, Kardun, Nevari, Sirel. Classes Guerreiro, Mago, Clérigo, Ladrão | Em uso |
+| 5 | Nomes | Cidade Valdoren. Raças clássicas do gênero: Humano, Anão, Elfo, Pequenino (pedido de 19/12/2026, no lugar das inventadas). Classes Guerreiro, Mago, Clérigo, Ladrão. Moradores com nomes de alta fantasia | Em uso |
 | 6 | Repositório | Privado, `aurinor`, na conta do Rafael | Ainda não criado. Os commits estão só neste ambiente, que é descartável |
 
 Custo mensal previsto: cerca de US$ 14 (servidor + projeto Supabase). Nada foi contratado até agora.
@@ -53,18 +53,20 @@ Muda:
 
 A cidade vive de cantaria e de comércio com as fazendas ao redor. De uns anos para cá o lume das minas velhas ao norte "azedou": os mortos não sossegam e os goblins, que viviam fundo na serra, subiram. Grukk se coroou rei numa cripta que não é dele. Esse é o pano de fundo da fase 1. A razão de o lume ter azedado fica para as fases seguintes.
 
-Regra de conteúdo: todos os nomes são inventados para este mundo. Procurei Aurinor, Valdoren, Kardun e Nevari e não achei jogo publicado que os use. Criaturas de folclore genérico (goblin, esqueleto, lobo) podem aparecer. Nada de nomes, lugares ou textos de Tolkien, do Valinor ou de outros jogos.
+Regra de conteúdo: o mundo, a cidade, as áreas e os moradores têm nomes inventados para este jogo. Raças, classes e criaturas usam os nomes genéricos do gênero (humano, elfo, anão, goblin, esqueleto, lobo). Nada de nomes, lugares, personagens ou textos de Tolkien nem de outros jogos. Material do MUD Valinor (regras, tabelas, ajuda, sociais) só entra se os autores autorizarem por escrito e enviarem; o que for de Tolkien fica fora mesmo assim.
 
 ### Raças
 
 Base 10 em todos os atributos. Qualquer raça pode ser de qualquer classe.
 
+Na criação, depois do nome, o jogo pergunta se deve falar do personagem como **ele** ou **ela**. Não muda nenhuma regra: só as palavras do texto (Elfo Mago ou Elfa Maga, sentado ou sentada, bem-vindo ou bem-vinda). Raças e classes têm as duas formas nos dados (`name` e `nameF`).
+
 | Raça | Quem são | Atributos | Dom |
 |---|---|---|---|
-| **Valdar** | Gente do vale, a maioria da cidade. Aprende de tudo um pouco | 2 pontos a mais para distribuir na criação | Uma prática a mais a cada 3 níveis |
-| **Kardun** | Povo baixo e largo das pedreiras, pele cor de granito | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
-| **Nevari** | Povo esguio dos brejos enevoados, olhos grandes e claros | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
-| **Sirel** | Povo miúdo e ligeiro da mata | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
+| **Humano** | Gente de toda parte, a maioria em Valdoren. Aprende de tudo um pouco | 2 pontos a mais para distribuir na criação | Uma prática a mais a cada 3 níveis |
+| **Anão** | Povo baixo e largo das pedreiras, teimoso como a rocha que escava | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
+| **Elfo** | Povo esguio das matas antigas, de olhos claros e memória comprida | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
+| **Pequenino** | Povo miúdo e ligeiro, de passo silencioso e apetite famoso | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
 
 ---
 
@@ -186,7 +188,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 - Regeneração por tick: depende de nível, CON e posição. Dormindo recupera 3 vezes mais que em pé; descansando, 2 vezes. Quarto de estalagem dobra.
 - **Fome e sede:** dois contadores que descem a cada tick. No zero aparece o aviso e a regeneração cai pela metade. Ninguém morre de fome.
-- **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de Kardun, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
+- **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de anão, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
 
 ### 5.6 Itens e economia
 

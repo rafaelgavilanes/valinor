@@ -9,6 +9,19 @@ export function normalize(s: string): string {
     .trim();
 }
 
+/** Grammatical gender of a character. */
+export type Gender = 'm' | 'f';
+
+/** Picks the masculine or the feminine form: `g(gender, 'sentado', 'sentada')`. */
+export function g(gender: Gender | undefined, masculine: string, feminine: string): string {
+  return gender === 'f' ? feminine : masculine;
+}
+
+/** Name of a race or class in the character's gender: "Elfa", "Guerreira". */
+export function kindName(def: { name: string; nameF: string } | undefined, gender: Gender | undefined, fallback = ''): string {
+  return def ? g(gender, def.name, def.nameF) : fallback;
+}
+
 export function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

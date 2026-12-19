@@ -69,7 +69,7 @@ export class FileStore implements Store {
   async listCharacters(accountId: string): Promise<CharSummary[]> {
     return Object.values(this.db.characters)
       .filter((c) => c.accountId === accountId)
-      .map(({ id, name, race, cls, level }) => ({ id, name, race, cls, level }));
+      .map(({ id, name, race, cls, level, data }) => ({ id, name, race, cls, level, gender: data.gender }));
   }
 
   async loadCharacter(id: string): Promise<CharRecord | null> {

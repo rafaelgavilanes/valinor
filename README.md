@@ -6,7 +6,7 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Em que ponto está
 
-**M1 entregue:** servidor com os laços de tempo, protocolo, login, criação de personagem (4 raças, 4 classes, 5 atributos), interpretador de comandos em português com abreviações e apelidos, conversa entre jogadores, salvamento e reconexão.
+**M1 entregue:** servidor com os laços de tempo, protocolo, login, criação de personagem (Humano, Anão, Elfo ou Pequenino; Guerreiro, Mago, Clérigo ou Ladrão; 5 atributos; texto no masculino ou no feminino), interpretador de comandos em português com abreviações e apelidos, conversa entre jogadores, salvamento e reconexão.
 
 **M2 entregue:** diorama 3D de cada sala montado a partir dos dados (14 cenários, 36 peças, miniaturas que mudam com raça e classe), toque na cena para andar, falar e olhar, minimapa das salas visitadas, e o **Pátio dos Aprendizes**: 15 salas com 13 moradores que ensinam o jogo. Novos comandos: `falar`, `sentar`, `descansar`, `dormir`, `acordar`, `levantar`.
 

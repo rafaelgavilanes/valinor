@@ -1,6 +1,6 @@
 import { ATTRS, type Attr } from '../data/schema';
 import { xpToNext } from '../engine/rules';
-import { normalize } from '../text/pt';
+import { kindName, normalize } from '../text/pt';
 import type { CommandDef } from './registry';
 
 export const ATTR_NAME: Record<Attr, string> = {
@@ -24,8 +24,8 @@ export const infoCommands: CommandDef[] = [
     aliases: ['status', 'score', 'sc'],
     run({ game, player: p }) {
       const d = p.data;
-      const race = game.data.races[p.rec.race]?.name ?? p.rec.race;
-      const cls = game.data.classes[p.rec.cls]?.name ?? p.rec.cls;
+      const race = kindName(game.data.races[p.rec.race], p.gender, p.rec.race);
+      const cls = kindName(game.data.classes[p.rec.cls], p.gender, p.rec.cls);
       p.line('title', `${p.name}, ${race} ${cls} — nível ${p.rec.level}`);
       p.line('plain', `Vida ${d.hp}/${d.maxHp}   Mana ${d.mana}/${d.maxMana}   Movimento ${d.move}/${d.maxMove}`);
       p.line('plain', ATTRS.map((a) => `${ATTR_NAME[a]} ${d.attrs[a]}`).join('   '));
@@ -43,8 +43,8 @@ export const infoCommands: CommandDef[] = [
       const players = [...game.world.players.values()].sort((a, b) => b.rec.level - a.rec.level || a.name.localeCompare(b.name, 'pt-BR'));
       p.line('title', 'Aventureiros em Aurinor');
       for (const o of players) {
-        const race = game.data.races[o.rec.race]?.name ?? o.rec.race;
-        const cls = game.data.classes[o.rec.cls]?.name ?? o.rec.cls;
+        const race = kindName(game.data.races[o.rec.race], o.gender, o.rec.race);
+        const cls = kindName(game.data.classes[o.rec.cls], o.gender, o.rec.cls);
         const tags = `${o === p ? ' (você)' : ''}${o.isAdmin ? ' [admin]' : ''}${o.linkDeadAt ? ' (sem conexão)' : ''}`;
         p.line('player', `  [${String(o.rec.level).padStart(2)} ${race} ${cls}] ${o.name}${tags}`);
       }

@@ -19,7 +19,7 @@ describe('character names', () => {
   });
 
   it('refuses digits, spaces, symbols, wrong sizes and reserved words', () => {
-    for (const bad of ['Ab', 'Nomecompridodemais', 'Jo4o', 'Ana Maria', '<b>x</b>', 'Admin', 'Grukk', 'Aaab', 'Кириллица']) {
+    for (const bad of ['Ab', 'Nomecompridodemais', 'Jo4o', 'Ana Maria', '<b>x</b>', 'Admin', 'Ela', 'Aaab', 'Кириллица']) {
       expect(nameProblem(bad, []), bad).not.toBeNull();
     }
     expect(nameProblem('Norte', ['norte'])).not.toBeNull();
@@ -29,11 +29,11 @@ describe('character names', () => {
 describe('creation flow', () => {
   it('walks from name to a finished character', async () => {
     const c = startCreation();
-    const result = await answer(c, 'thalia', 'kardun', 'guerreiro', 'recomendado', 'pronto', 'criar');
+    const result = await answer(c, 'thalia', 'ela', 'ana', 'guerreira', 'recomendado', 'pronto', 'criar');
     expect(result.kind).toBe('done');
     if (result.kind !== 'done') return;
-    expect(result.character).toMatchObject({ name: 'Thalia', race: 'kardun', cls: 'warrior' });
-    // Base 10 + suggested (str 4, con 3, dex 2, wis 1) + Kardun (str +1, con +2, dex -1, int -1).
+    expect(result.character).toMatchObject({ name: 'Thalia', race: 'dwarf', cls: 'warrior' });
+    // Base 10 + suggested (str 4, con 3, dex 2, wis 1) + dwarf (str +1, con +2, dex -1, int -1).
     expect(result.character.data.attrs).toEqual({ str: 15, int: 9, wis: 11, dex: 11, con: 15 });
     expect(result.character.data.roomId).toBe(data.tables.creation.startRoom);
   });
@@ -46,9 +46,9 @@ describe('creation flow', () => {
     expect(creationMenu(c, data).error).toContain('Ocupado');
   });
 
-  it('gives the Valdar two extra points', async () => {
+  it('gives humans two extra points', async () => {
     const c = startCreation();
-    await answer(c, 'Brena', 'valdar', 'mago', 'recomendado');
+    await answer(c, 'Brena', 'ela', 'humana', 'mago', 'recomendado');
     const attrs = finalAttrs(c, data);
     expect(Object.values(attrs).reduce((a, b) => a + b, 0)).toBe(50 + 12);
     expect(attrs.int).toBe(17);
@@ -56,7 +56,7 @@ describe('creation flow', () => {
 
   it('enforces the point budget and the attribute limits', async () => {
     const c = startCreation();
-    await answer(c, 'Brena', 'sirel', 'ladrao');
+    await answer(c, 'Brena', 'ele', 'pequenino', 'ladrao');
     expect(c.step).toBe('attrs');
     await answer(c, 'pronto');
     expect(c.step).toBe('attrs');
@@ -71,12 +71,31 @@ describe('creation flow', () => {
     expect(c.step).toBe('confirm');
   });
 
+  it('uses the feminine names for a character addressed as "ela"', async () => {
+    const c = startCreation();
+    await answer(c, 'Brena', 'ela');
+    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humana', 'Anã', 'Elfa', 'Pequenina', 'Voltar']);
+    await answer(c, 'elfa', 'maga', 'recomendado', 'pronto');
+    expect(creationMenu(c, data).title).toBe('Brena, Elfa Maga');
+    const done = await answer(c, 'criar');
+    expect(done.kind === 'done' && done.character.data.gender).toBe('f');
+  });
+
+  it('refuses an answer that is neither ele nor ela', async () => {
+    const c = startCreation();
+    await answer(c, 'Brena', 'talvez');
+    expect(c.step).toBe('gender');
+    expect(c.error).toBe('Escolha Ele ou Ela.');
+  });
+
   it('goes back one step at a time and cancels from the first', async () => {
     const c = startCreation();
-    await answer(c, 'Brena', 'nevari');
+    await answer(c, 'Brena', 'ela', 'elfo');
     expect(c.step).toBe('class');
     await answer(c, 'voltar');
     expect(c.step).toBe('race');
+    await answer(c, 'voltar');
+    expect(c.step).toBe('gender');
     await answer(c, 'voltar');
     expect((await answer(c, 'voltar')).kind).toBe('cancel');
   });

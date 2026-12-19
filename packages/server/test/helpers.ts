@@ -81,9 +81,9 @@ export class TestClient {
   }
 
   /** Logs in and creates a character with the recommended attributes. */
-  async create(email: string, name: string, race = 'valdar', cls = 'warrior'): Promise<void> {
+  async create(email: string, name: string, race = 'human', cls = 'warrior', gender = 'ele'): Promise<void> {
     await this.hello(email);
-    for (const text of ['novo', name, race, cls, 'recomendado', 'pronto', 'criar']) await this.cmd(text);
+    for (const text of ['novo', name, gender, race, cls, 'recomendado', 'pronto', 'criar']) await this.cmd(text);
   }
 
   drop(): void {

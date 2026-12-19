@@ -115,7 +115,7 @@ rooms:
         - { piece: crate, at: [3.3, -2.9] }
 
   storeroom:
-    name: Despensa do Bento
+    name: Despensa de Bramor
     desc: >
       Prateleiras até o teto, caixotes empilhados e um cheiro bom de couro e de óleo de
       lamparina. Tudo aqui tem etiqueta, até a escada. Um alçapão no chão desce para o
@@ -167,7 +167,7 @@ rooms:
       west: dormitory
     extras:
       - keywords: [caldeirao, ensopado, panela]
-        text: Abóbora, cebola e alguma coisa que a Tia Nena jura que é carne. Cheira melhor do que parece.
+        text: Abóbora, cebola e alguma coisa que Maelis jura que é carne. Cheira melhor do que parece.
     safe: true
     scene:
       kind: tavern
@@ -227,7 +227,7 @@ rooms:
         - { piece: crate, at: [3.5, 2.5] }
 
   shop:
-    name: Lojinha da Pipa
+    name: Lojinha de Vessa
     desc: >
       Um balcão, três prateleiras e uma vendedora que conhece cada moeda pelo nome. Tudo
       aqui é barato e quase tudo presta. O terreiro fica a oeste.
@@ -372,9 +372,9 @@ rooms:
 
 mobs:
   gatekeeper:
-    name: Zeca
-    keywords: [zeca, porteiro]
-    room: Zeca, o porteiro, masca um talo de capim encostado no portão.
+    name: Halrik
+    keywords: [halrik, porteiro]
+    room: Halrik, o porteiro, masca um talo de capim encostado no portão.
     desc: >
       Magro, comprido e sem pressa nenhuma. Diz que já viu entrar por este portão todo
       herói de Valdoren, e a maioria dos que não chegaram a ser.
@@ -387,9 +387,9 @@ mobs:
       - Se você já conhece esta dança, o Arco da Formatura fica três salas ao norte. Ninguém vai conferir o seu boletim.
 
   janitor:
-    name: Tonho
-    keywords: [tonho, zelador]
-    room: Tonho, o zelador, varre um chão que já está limpo.
+    name: Dovan
+    keywords: [dovan, zelador]
+    room: Dovan, o zelador, varre um chão que já está limpo.
     desc: Baixinho, de avental, com uma vassoura mais alta que ele. Fala sussurrando, por hábito.
     level: 3
     flags: [npc, sentinel]
@@ -400,10 +400,10 @@ mobs:
       - Experimente. Deite numa cama, durma, acorde. Eu arrumo depois. Eu sempre arrumo.
 
   quartermaster:
-    name: Seu Bento
-    keywords: [bento, seu, almoxarife]
-    room: Seu Bento confere uma lista comprida, lambendo a ponta do lápis.
-    desc: Um Kardun de bigode branco e óculos na ponta do nariz. Sabe de cor onde está cada prego da escola.
+    name: Bramor
+    keywords: [bramor, almoxarife]
+    room: Bramor confere uma lista comprida, lambendo a ponta do lápis.
+    desc: Um anão de bigode branco e óculos na ponta do nariz. Sabe de cor onde está cada prego da escola.
     level: 6
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#7a5a3a', accent: '#e8e0cc', skin: '#a8a29a', hat: none, held: book, scale: 0.88 }
@@ -413,9 +413,9 @@ mobs:
       - Vai descer ao porão? Está escuro lá embaixo. Sem luz você não enxerga nem a própria mão.
 
   cook:
-    name: Tia Nena
-    keywords: [nena, tia, cozinheira]
-    room: Tia Nena mexe o caldeirão com uma colher do tamanho de um remo.
+    name: Maelis
+    keywords: [maelis, cozinheira]
+    room: Maelis mexe o caldeirão com uma colher do tamanho de um remo.
     desc: Redonda, corada e armada de colher. Ninguém sai do refeitório dela com fome, queira ou não.
     level: 4
     flags: [npc, sentinel]
@@ -426,11 +426,11 @@ mobs:
       - O odre você enche em qualquer fonte. A do pátio serve, e a água de lá ainda esquenta os ossos.
 
   sergeant:
-    name: a sargento Rufa
-    label: Rufa
-    keywords: [rufa, sargento]
-    room: A sargento Rufa anda entre os alvos de braços cruzados, procurando um defeito.
-    desc: Uma Kardun de ombros largos e cabelo raspado dos lados. A voz dela atravessa o pátio, a muralha e possivelmente o bosque.
+    name: a sargento Kelda
+    label: Kelda
+    keywords: [kelda, sargento]
+    room: A sargento Kelda anda entre os alvos de braços cruzados, procurando um defeito.
+    desc: Uma anã de ombros largos e cabelo raspado dos lados. A voz dela atravessa o pátio, a muralha e possivelmente o bosque.
     level: 12
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#b23a2e', skin: '#a8a29a', hat: helm, held: sword, scale: 0.9 }
@@ -440,10 +440,10 @@ mobs:
       - Quem morre perde experiência e larga tudo no corpo. Então olhe bem o tamanho do bicho antes de puxar a espada.
 
   shopkeeper:
-    name: Pipa
-    keywords: [pipa, vendedora]
-    room: Pipa, a vendedora, empilha moedas em torrinhas iguais atrás do balcão.
-    desc: Uma Sirel miúda, de dedos rápidos e olhos mais rápidos ainda. Sorri para você e para a sua bolsa, nessa ordem.
+    name: Vessa
+    keywords: [vessa, vendedora]
+    room: Vessa, a vendedora, empilha moedas em torrinhas iguais atrás do balcão.
+    desc: Uma pequenina, de dedos rápidos e olhos mais rápidos ainda. Sorri para você e para a sua bolsa, nessa ordem.
     level: 4
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a8a6a', accent: '#e8c170', hat: hair, scale: 0.8 }
@@ -452,11 +452,11 @@ mobs:
       - Ouro demais na bolsa é ouro perdido quando você cai. Em Valdoren tem o Cofre do Vale. Deposite lá o que não for gastar.
 
   veteran:
-    name: o velho Caio
-    label: Caio
-    keywords: [caio, velho, veterano]
-    room: O velho Caio aquece as mãos na fogueira e guarda um lugar vago ao lado.
-    desc: Um Valdar de barba cinzenta, sem dois dedos da mão esquerda e com história para cada um deles.
+    name: o velho Garrem
+    label: Garrem
+    keywords: [garrem, velho, veterano]
+    room: O velho Garrem aquece as mãos na fogueira e guarda um lugar vago ao lado.
+    desc: Um homem de barba cinzenta, sem dois dedos da mão esquerda e com história para cada um deles.
     level: 14
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a4a3a', accent: '#8a8f9a', hat: hood, held: staff }
@@ -466,10 +466,10 @@ mobs:
       - Lá embaixo, nas furnas, tem coisa que nenhum de vocês derruba sozinho. Eu tentei. Olhe a minha mão.
 
   chatterbox:
-    name: Marília
-    keywords: [marilia, tagarela]
-    room: Marília fala com três aprendizes ao mesmo tempo e ainda sobra assunto.
-    desc: Uma Nevari alta, de olhos claros enormes, que gesticula como quem rege uma orquestra.
+    name: Elowen
+    keywords: [elowen, tagarela]
+    room: Elowen fala com três aprendizes ao mesmo tempo e ainda sobra assunto.
+    desc: Uma elfa alta, de olhos claros enormes, que gesticula como quem rege uma orquestra.
     level: 3
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#9a52c2', accent: '#f1ead8', skin: '#cfd8e0', hat: hair, scale: 1.08 }
@@ -479,10 +479,10 @@ mobs:
       - E QUEM mostra quem está acordado no mundo agora. Eu olho toda hora. Sou curiosa, não nego.
 
   librarian:
-    name: Fausto
-    keywords: [fausto, bibliotecario]
-    room: Fausto, o bibliotecário, lê em pé, sem tirar os olhos do livro.
-    desc: Um Nevari magro de túnica azul, com um dedo eternamente marcando a página. Responde antes de você terminar a pergunta.
+    name: Tavian
+    keywords: [tavian, bibliotecario]
+    room: Tavian, o bibliotecário, lê em pé, sem tirar os olhos do livro.
+    desc: Um elfo magro de túnica azul, com um dedo eternamente marcando a página. Responde antes de você terminar a pergunta.
     level: 8
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a5a9a', accent: '#c9a24a', skin: '#cfd8e0', hat: wizard, held: book, scale: 1.06 }
@@ -491,10 +491,10 @@ mobs:
       - Um comando comprido demais pode ganhar um apelido curto com ALIAS. Os veteranos têm dezenas. É como eles parecem tão rápidos.
 
   drillmaster:
-    name: Mestre Aldo
-    keywords: [aldo, mestre]
-    room: Mestre Aldo corrige a postura de um boneco de treino, por princípio.
-    desc: Um Valdar grisalho, reto como uma régua. Foi guerreiro, estudou com os magos e desistiu de ser ladrão por falta de paciência.
+    name: Mestre Aldric
+    keywords: [aldric, mestre]
+    room: Mestre Aldric corrige a postura de um boneco de treino, por princípio.
+    desc: Um homem grisalho, reto como uma régua. Foi guerreiro, estudou com os magos e desistiu de ser ladrão por falta de paciência.
     level: 15
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a4f6a', accent: '#c9a24a', hat: hair, held: staff }
@@ -504,9 +504,9 @@ mobs:
       - Em Valdoren, procure a guilda da sua classe. Quartel da Muralha, Torre do Lume, Claustro da Fonte ou Beco do Gato. Você vai saber qual é a sua.
 
   headmistress:
-    name: Mestra Ilda
-    keywords: [ilda, mestra]
-    room: Mestra Ilda espera ao lado do arco, com um cinzel na mão e um quase sorriso.
+    name: Mestra Ilvara
+    keywords: [ilvara, mestra]
+    room: Mestra Ilvara espera ao lado do arco, com um cinzel na mão e um quase sorriso.
     desc: >
       A diretora da escola. Cabelo branco preso num coque, manto dourado desbotado e o
       olhar de quem já entalhou muitos nomes neste arco, e riscou alguns.
@@ -519,10 +519,10 @@ mobs:
       - Vá. Comece pelo Bosque Velho, ao sul do portão, e não vá sozinho. A escola continua aqui, se quiser rever uma lição.
 
   bellringer:
-    name: Juca do Sino
-    label: Juca
-    keywords: [juca, sineiro]
-    room: Juca do Sino lustra o bronze com a manga da camisa.
+    name: Orlen
+    label: Orlen
+    keywords: [orlen, sineiro]
+    room: Orlen, o sineiro, lustra o bronze com a manga da camisa.
     desc: Um rapaz sardento, meio surdo de um ouvido e muito orgulhoso do outro.
     level: 2
     flags: [npc, sentinel]

@@ -1,9 +1,10 @@
 import { LIMITS, PROTOCOL_VERSION, type ByeReason, type MenuMsg, type ServerMsg } from '@aurinor/shared';
 import { z } from 'zod';
 import { creationInput, creationMenu, startCreation, type Creation } from '../account/creation';
+import type { GameData } from '../data/schema';
 import type { Game, PlayerSink } from '../game';
 import { NameTakenError, type Account, type CharSummary } from '../store/types';
-import { cleanText, normalize } from '../text/pt';
+import { cleanText, kindName, normalize } from '../text/pt';
 import type { Player } from '../world/player';
 import type { AuthProvider, Identity } from './auth';
 
@@ -235,7 +236,7 @@ export class Gateway {
         ...conn.chars.map((c, i) => ({
           cmd: String(i + 1),
           label: c.name,
-          hint: `${data.races[c.race]?.name ?? c.race} ${data.classes[c.cls]?.name ?? c.cls}, nível ${c.level}`,
+          hint: `${kindName(data.races[c.race], c.gender, c.race)} ${kindName(data.classes[c.cls], c.gender, c.cls)}, nível ${c.level}`,
         })),
         { cmd: 'novo', label: 'Criar personagem', primary: conn.chars.length === 0, disabled: conn.chars.length >= max, ...(conn.chars.length >= max ? { hint: `O limite é de ${max} personagens por conta.` } : {}) },
       ],
@@ -260,7 +261,7 @@ export class Gateway {
   private async creationStep(conn: Connection, text: string): Promise<void> {
     const creation = conn.creation!;
     const { store, data, commands } = this.game;
-    const result = await creationInput(creation, text, data, { isNameTaken: (n) => store.isNameTaken(n), commandWords: commands.words() });
+    const result = await creationInput(creation, text, data, { isNameTaken: (n) => store.isNameTaken(n), commandWords: [...commands.words(), ...residentWords(data)] });
     if (conn.isClosed) return;
     if (result.kind === 'cancel') return this.showAccountMenu(conn);
     if (result.kind === 'continue') return conn.send(creationMenu(creation, data));
@@ -293,4 +294,11 @@ export class Gateway {
   shutdown(text: string): void {
     for (const conn of [...this.connections]) conn.bye('shutdown', text);
   }
+}
+
+/** Words that name the world's own creatures: no player may take them as a name. */
+function residentWords(data: GameData): string[] {
+  const words = new Set<string>();
+  for (const area of data.areas) for (const mob of Object.values(area.mobs)) for (const k of mob.keywords) words.add(normalize(k));
+  return [...words];
 }

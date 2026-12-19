@@ -78,6 +78,7 @@ describe('command table', () => {
     expect(name('who')).toBe('quem');
     expect(name('say')).toBe('dizer');
     expect(name('quit')).toBe('sair');
+    expect(['north', 'south', 'east', 'west', 'up', 'down'].map((w) => name(w))).toEqual(['norte', 'sul', 'leste', 'oeste', 'cima', 'baixo']);
   });
 
   it('hides admin commands from players', () => {

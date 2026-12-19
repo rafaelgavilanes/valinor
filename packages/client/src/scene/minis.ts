@@ -4,10 +4,10 @@ import { ball, box, cone, cyl, group, hex, shade, type Parent } from './build';
 
 /** What race, class and weapon do to a player's miniature. Unknown ids fall back to a plain figure. */
 const RACE_LOOK: Record<string, { skin: number; tall: number; wide: number; ears?: boolean }> = {
-  valdar: { skin: 0xe7b98f, tall: 1, wide: 1 },
-  kardun: { skin: 0xa8a29a, tall: 0.82, wide: 1.22 },
-  nevari: { skin: 0xcfd8e0, tall: 1.13, wide: 0.9 },
-  sirel: { skin: 0xd9b88a, tall: 0.78, wide: 0.86, ears: true },
+  human: { skin: 0xe7b98f, tall: 1, wide: 1 },
+  dwarf: { skin: 0xd9a57e, tall: 0.82, wide: 1.22 },
+  elf: { skin: 0xf0d9c0, tall: 1.13, wide: 0.9, ears: true },
+  halfling: { skin: 0xe2b58c, tall: 0.76, wide: 0.9 },
 };
 
 const CLASS_LOOK: Record<string, { color: number; accent: number; hat: MiniHat; held: MiniHeld }> = {

@@ -1,26 +1,31 @@
 # Raças jogáveis. `mods` soma aos atributos de base; `extraPoints` soma aos pontos de criação.
-valdar:
-  name: Valdar
-  plural: valdares
-  desc: Gente do vale, a maioria da cidade. Aprende de tudo um pouco.
+# `nameF` é o nome no feminino, usado quando o personagem é tratado por "ela".
+human:
+  name: Humano
+  nameF: Humana
+  plural: humanos
+  desc: Gente de toda parte, a maioria em Valdoren. Aprende de tudo um pouco.
   mods: {}
   extraPoints: 2
   perk: Dois pontos de atributo a mais na criação e uma prática extra a cada 3 níveis.
-kardun:
-  name: Kardun
-  plural: karduns
-  desc: Povo baixo e largo das pedreiras, de pele cor de granito.
+dwarf:
+  name: Anão
+  nameF: Anã
+  plural: anões
+  desc: Povo baixo e largo das pedreiras, teimoso como a rocha que escava.
   mods: { str: 1, con: 2, dex: -1, int: -1 }
   perk: Enxerga no escuro e resiste a veneno.
-nevari:
-  name: Nevari
-  plural: nevaris
-  desc: Povo esguio dos brejos enevoados, de olhos grandes e claros.
+elf:
+  name: Elfo
+  nameF: Elfa
+  plural: elfos
+  desc: Povo esguio das matas antigas, de olhos claros e memória comprida.
   mods: { int: 2, wis: 1, con: -2 }
   perk: Dez por cento a mais de mana e olho bom para criaturas escondidas.
-sirel:
-  name: Sirel
-  plural: sireis
-  desc: Povo miúdo e ligeiro da mata.
+halfling:
+  name: Pequenino
+  nameF: Pequenina
+  plural: pequeninos
+  desc: Povo miúdo e ligeiro, de passo silencioso e apetite famoso.
   mods: { dex: 2, wis: 1, str: -2 }
   perk: Mais difícil de acertar e gasta menos movimento.

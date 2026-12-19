@@ -3,7 +3,7 @@ import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, RoomDef } from '../data/schema';
 import { xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
-import { normalize } from '../text/pt';
+import { g, normalize, type Gender } from '../text/pt';
 import { layoutArea, type Cell } from './layout';
 import { Mob } from './mob';
 import type { Player } from './player';
@@ -38,13 +38,23 @@ export class Room {
 
 const POSE: Record<string, Pose> = { sitting: 'sit', resting: 'rest', sleeping: 'sleep' };
 
-export const POSITION_TEXT: Record<string, string> = {
-  standing: 'em pé',
-  sitting: 'sentado',
-  resting: 'descansando',
-  sleeping: 'dormindo',
-  fighting: 'lutando',
-};
+/** How a position reads after "está": "sentado", "sentada". */
+export function positionText(position: string, gender: Gender): string {
+  switch (position) {
+    case 'standing':
+      return 'em pé';
+    case 'sitting':
+      return g(gender, 'sentado', 'sentada');
+    case 'resting':
+      return 'descansando';
+    case 'sleeping':
+      return 'dormindo';
+    case 'fighting':
+      return 'lutando';
+    default:
+      return position;
+  }
+}
 
 /** The live state of the game: rooms and who is in them. Rules live in the commands and the engine. */
 export class World {
@@ -147,7 +157,7 @@ export class World {
     return partial;
   }
 
-  /** Finds a creature in a room by keyword: "lobo", "2.lobo", "mestra ilda". */
+  /** Finds a creature in a room by keyword: "lobo", "2.lobo", "mestra ilvara". */
   findMob(room: Room, words: string[]): Mob | null {
     if (!words.length) return null;
     const target = parseTarget(words[0]!);
@@ -202,7 +212,7 @@ export class World {
       ...(subject.linkDeadAt
         ? { state: 'sem conexão' }
         : POSE[subject.data.position]
-          ? { state: POSITION_TEXT[subject.data.position] }
+          ? { state: positionText(subject.data.position, subject.gender) }
           : {}),
       actions: self ? [{ cmd: 'ficha', label: 'Ficha' }] : [{ cmd: `olhar ${subject.name}`, label: 'Olhar' }],
     };
@@ -245,7 +255,7 @@ export class World {
       xp: d.xp,
       xpNext: xpToNext(this.data.tables, p.rec.level),
       gold: d.gold,
-      position: POSITION_TEXT[d.position] ?? d.position,
+      position: positionText(d.position, p.gender),
     };
   }
 

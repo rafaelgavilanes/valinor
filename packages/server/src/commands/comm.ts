@@ -1,4 +1,5 @@
 import type { Game } from '../game';
+import { g } from '../text/pt';
 import type { Player } from '../world/player';
 import type { CommandDef } from './registry';
 
@@ -45,7 +46,7 @@ export const commCommands: CommandDef[] = [
       const target = game.world.findPlayer(rest.slice(0, space));
       const text = rest.slice(space + 1).trim();
       if (!target) return p.line('plain', 'Não há ninguém on-line com esse nome.');
-      if (target === p) return p.line('plain', 'Você resmunga sozinho.');
+      if (target === p) return p.line('plain', `Você resmunga ${g(p.gender, 'sozinho', 'sozinha')}.`);
       tell(game, p, target, text);
     },
   },

@@ -8,8 +8,8 @@ async function twoPlayers() {
   const ctx = makeGame();
   const ana = new TestClient(ctx.gateway, ctx.game);
   const beto = new TestClient(ctx.gateway, ctx.game, '10.0.0.2');
-  await ana.create('ana@example.com', 'Ana', 'valdar', 'guerreiro');
-  await beto.create('beto@example.com', 'Beto', 'kardun', 'clerigo');
+  await ana.create('ana@example.com', 'Ana', 'humana', 'guerreira', 'ela');
+  await beto.create('beto@example.com', 'Beto', 'anao', 'clerigo');
   ana.clear();
   beto.clear();
   return { ...ctx, ana, beto };
@@ -22,11 +22,11 @@ describe('login and character creation', () => {
     await c.hello('ana@example.com');
     expect(c.last('welcome')).toMatchObject({ game: 'Aurinor', role: 'player' });
     expect(c.last('menu')).toMatchObject({ id: 'account' });
-    for (const text of ['novo', 'Ana', 'valdar', 'guerreiro', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
+    for (const text of ['novo', 'Ana', 'ela', 'humana', 'guerreira', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
     expect(c.last('room')).toMatchObject({ id: 'valdoren:temple', name: 'Templo da Fonte' });
     expect(c.last('vitals')).toMatchObject({ name: 'Ana', level: 1, hp: 20 });
     expect(c.last('entities')!.list).toEqual([expect.objectContaining({ name: 'Ana', self: true })]);
-    expect(c.text().join('\n')).toContain('Bem-vindo a Aurinor, Ana');
+    expect(c.text().join('\n')).toContain('Bem-vinda a Aurinor, Ana');
   });
 
   it('refuses a bad token and an old protocol', async () => {
@@ -61,13 +61,13 @@ describe('login and character creation', () => {
     const { game, gateway } = makeGame();
     const c = new TestClient(gateway, game);
     await c.create('ana@example.com', 'Ana');
-    for (const name of ['Bia', 'Caio']) {
+    for (const name of ['Bia', 'Davi']) {
       await c.cmd('sair');
-      for (const text of ['novo', name, 'sirel', 'ladrao', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
+      for (const text of ['novo', name, 'ele', 'pequenino', 'ladrao', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
     }
     await c.cmd('sair');
     const menu = c.last('menu')!;
-    expect(menu.options.filter((o) => o.cmd !== 'novo').map((o) => o.label)).toEqual(['Ana', 'Bia', 'Caio']);
+    expect(menu.options.filter((o) => o.cmd !== 'novo').map((o) => o.label)).toEqual(['Ana', 'Bia', 'Davi']);
     expect(menu.options.find((o) => o.cmd === 'novo')!.disabled).toBe(true);
     await c.cmd('novo');
     expect(c.last('menu')!.id).toBe('account');
@@ -141,9 +141,9 @@ describe('walking and talking', () => {
   it('lists who is online and describes another player', async () => {
     const { ana, beto } = await twoPlayers();
     await ana.cmd('quem');
-    expect(ana.text().join('\n')).toMatch(/Valdar Guerreiro\] Ana \(você\)[\s\S]*Kardun Clérigo\] Beto[\s\S]*2 on-line\./);
+    expect(ana.text().join('\n')).toMatch(/Humana Guerreira\] Ana \(você\)[\s\S]*Anão Clérigo\] Beto[\s\S]*2 on-line\./);
     await ana.cmd('olhar beto');
-    expect(ana.text()).toContain('Beto, Kardun Clérigo de nível 1.');
+    expect(ana.text()).toContain('Beto, Anão Clérigo de nível 1.');
     expect(beto.text()).toContain('Ana olha para você.');
   });
 

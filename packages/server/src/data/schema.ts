@@ -70,7 +70,7 @@ export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', '
 
 const mobSchema = z
   .object({
-    /** As it reads in a sentence: "Mestra Ilda", "um lobo cinzento". */
+    /** As it reads in a sentence: "Mestra Ilvara", "um lobo cinzento". */
     name: z.string().min(1),
     /** Short label over the miniature. Defaults to the name without its article. */
     label: z.string().min(1).max(18).optional(),
@@ -119,6 +119,8 @@ export type RoomDef = z.infer<typeof roomSchema>;
 const raceSchema = z
   .object({
     name: z.string(),
+    /** Feminine form, for characters addressed as "ela". */
+    nameF: z.string(),
     plural: z.string(),
     desc: z.string(),
     mods: z.partialRecord(attr, z.number().int()).default({}),
@@ -133,6 +135,8 @@ const range = z.tuple([z.number().int(), z.number().int()]);
 const classSchema = z
   .object({
     name: z.string(),
+    /** Feminine form, for characters addressed as "ela". */
+    nameF: z.string(),
     role: z.string(),
     desc: z.string(),
     primary: attr,

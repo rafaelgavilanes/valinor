@@ -1,8 +1,8 @@
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import type { Game } from '../game';
-import { DIR_TEXT } from '../text/pt';
+import { DIR_TEXT, kindName } from '../text/pt';
 import type { Player } from '../world/player';
-import { POSITION_TEXT } from '../world/world';
+import { positionText } from '../world/world';
 import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
@@ -12,8 +12,8 @@ function exitsLine(p: Player): string {
 }
 
 export function describe(game: Game, subject: Player): string {
-  const race = game.data.races[subject.rec.race]?.name ?? subject.rec.race;
-  const cls = game.data.classes[subject.rec.cls]?.name ?? subject.rec.cls;
+  const race = kindName(game.data.races[subject.rec.race], subject.gender, subject.rec.race);
+  const cls = kindName(game.data.classes[subject.rec.cls], subject.gender, subject.rec.cls);
   return `${subject.name}, ${race} ${cls} de nível ${subject.rec.level}`;
 }
 
@@ -28,7 +28,7 @@ export function look(_game: Game, p: Player): void {
   }
   for (const other of room.players) {
     if (other === p) continue;
-    const how = other.data.position === 'standing' ? 'está aqui' : `está aqui, ${POSITION_TEXT[other.data.position]}`;
+    const how = other.data.position === 'standing' ? 'está aqui' : `está aqui, ${positionText(other.data.position, other.gender)}`;
     p.line('player', `${other.name} ${how}.${other.linkDeadAt ? ' (sem conexão)' : ''}`);
   }
 }

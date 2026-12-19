@@ -24,7 +24,7 @@ function parseProps(text: string | null): SceneProp[] {
 
 const SETS: Record<string, EntityView[]> = {
   none: [],
-  players: ['valdar', 'kardun', 'nevari', 'sirel'].flatMap((race, r) =>
+  players: ['human', 'dwarf', 'elf', 'halfling'].flatMap((race, r) =>
     ['warrior', 'mage', 'cleric', 'thief'].map((cls, c): EntityView => ({
       id: `p${r}${c}`,
       kind: 'player',
@@ -38,7 +38,7 @@ const SETS: Record<string, EntityView[]> = {
     id: `s${i}`,
     kind: 'player',
     name: pose,
-    mini: { body: 'humanoid', race: 'valdar', cls: 'warrior' },
+    mini: { body: 'humanoid', race: 'human', cls: 'warrior' },
     pose,
     actions: [],
   })),
@@ -62,6 +62,6 @@ const stage = new Stage($('stage'), $('scene') as HTMLCanvasElement, $('labels')
   entity: (e) => console.log('entity', e.name),
 });
 stage.setRoom(room);
-const self: EntityView = { id: 'self', kind: 'player', name: 'Você', self: true, mini: { body: 'humanoid', race: 'valdar', cls: 'warrior' }, actions: [] };
+const self: EntityView = { id: 'self', kind: 'player', name: 'Você', self: true, mini: { body: 'humanoid', race: 'human', cls: 'warrior' }, actions: [] };
 stage.setEntities(q.get('minis') === 'only' ? [] : [...(SETS[q.get('minis') ?? 'none'] ?? []), ...(q.get('self') === '0' ? [] : [self])]);
 document.body.dataset.ready = '1';

@@ -1,5 +1,6 @@
 import type { Game } from '../game';
 import type { Position } from '../store/types';
+import { g } from '../text/pt';
 import type { Player } from '../world/player';
 import type { CommandDef } from './registry';
 
@@ -36,7 +37,7 @@ export const positionCommands: CommandDef[] = [
     run({ game, player: p }) {
       switch (p.data.position) {
         case 'sitting':
-          return p.line('plain', 'Você já está sentado.');
+          return p.line('plain', `Você já está ${g(p.gender, 'sentado', 'sentada')}.`);
         case 'fighting':
           return p.line('plain', 'Sentar no meio da luta? Melhor não.');
         case 'resting':
@@ -80,7 +81,7 @@ export const positionCommands: CommandDef[] = [
     aliases: ['wake'],
     whileAsleep: true,
     run({ game, player: p }) {
-      if (p.data.position !== 'sleeping') return p.line('plain', 'Você já está acordado.');
+      if (p.data.position !== 'sleeping') return p.line('plain', `Você já está ${g(p.gender, 'acordado', 'acordada')}.`);
       change(game, p, 'standing', 'Você acorda e se levanta.', 'acorda e se levanta.');
     },
   },

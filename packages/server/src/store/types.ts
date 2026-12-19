@@ -13,6 +13,8 @@ export type Position = 'standing' | 'sitting' | 'resting' | 'sleeping' | 'fighti
 /** Everything about a character that lives in the `data` jsonb column. Bump `schemaVersion` when the shape changes. */
 export interface CharData {
   schemaVersion: 1;
+  /** Absent in characters created before the question existed: read as 'm'. */
+  gender?: 'm' | 'f';
   attrs: Attrs;
   hp: number;
   maxHp: number;
@@ -41,6 +43,7 @@ export interface CharSummary {
   race: string;
   cls: string;
   level: number;
+  gender?: 'm' | 'f';
 }
 
 export interface CharRecord extends CharSummary {
