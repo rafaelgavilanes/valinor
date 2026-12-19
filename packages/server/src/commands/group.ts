@@ -63,10 +63,11 @@ export const groupCommands: CommandDef[] = [
         return p.line('system', 'Para montar um: os companheiros usam SEGUIR <seu nome>, e você usa AGRUPAR TUDO.');
       }
       p.line('title', `Grupo de ${p.group.leader.name}`);
+      // Short rows: a phone shows some 45 letters across.
       for (const m of p.group.members) {
         const cls = kindName(game.data.classes[m.rec.cls], m.gender, m.rec.cls);
-        const where = m.room === p.room ? '' : `  (em ${m.room.name})`;
-        p.line('player', `  [${String(m.level).padStart(2)} ${cls}] ${m.name.padEnd(12)} vida ${m.hp}/${m.maxHp}  mana ${m.data.mana}/${m.maxMana}${m === p.group.leader ? '  líder' : ''}${where}`);
+        p.line('player', `${m === p.group.leader ? '★' : ' '} ${m.name}, ${cls} de nível ${m.level}${m.room === p.room ? '' : ` (em ${m.room.name})`}`);
+        p.line('plain', `    vida ${m.hp}/${m.maxHp}  mana ${m.data.mana}/${m.maxMana}  mov ${m.data.move}/${m.maxMove}`);
       }
       p.line('system', 'GCONVERSA <texto> (ou ; antes do texto) fala só com o grupo. A experiência e o ouro dos abates são divididos entre quem está na sala.');
     },

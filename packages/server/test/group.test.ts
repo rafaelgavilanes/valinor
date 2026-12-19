@@ -73,7 +73,8 @@ describe('groups', () => {
     davi.c.clear();
     await davi.c.cmd('grupo');
     expect(davi.c.text()[0]).toBe('Grupo de Davi');
-    expect(davi.c.text().some((l) => l.includes('Lia') && l.includes('vida 200/200'))).toBe(true);
+    expect(davi.c.text().slice(1, 5)).toEqual(['★ Davi, Guerreiro de nível 3', '    vida 200/200  mana 200/200  mov 200/200', '  Lia, Clérigo de nível 3', '    vida 200/200  mana 200/200  mov 200/200']);
+    for (const line of davi.c.text().slice(0, 5)) expect(line.length).toBeLessThanOrEqual(45);
   });
 
   it('also forms from an invitation: following is how it is accepted', async () => {
