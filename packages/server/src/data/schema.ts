@@ -187,6 +187,20 @@ const mobSchema = z
     loot: z.array(z.object({ item: z.string().min(1), chance: z.number().min(0).max(100).default(100) }).strict()).default([]),
     /** A guild master: the classes it teaches and, when set, the highest skill level it knows. */
     teaches: z.object({ classes: z.array(slug).min(1), upTo: int.positive().optional() }).strict().optional(),
+    /** Blows of its own, beyond the plain attack: a poisoned bite, a web, a curse, a healing chant. At most one a round. */
+    attacks: z.array(z.lazy(() => mobAttackSchema)).default([]),
+    /** What makes a chief more than a big creature. */
+    boss: z
+      .object({
+        /** Rounds, counted from the first blow, in which nobody runs from the fight. */
+        noFlee: int.nonnegative().default(0),
+        /** Calls help each time its health drops to one of these percentages. */
+        summon: z.object({ mob: slug, count: int.positive().max(6).default(1), at: z.array(int.min(1).max(99)).min(1), text: z.string().min(1).optional() }).strict().optional(),
+        /** Below this percentage of health, its blows are multiplied by `damage`. */
+        enrage: z.object({ below: int.min(1).max(99), damage: z.number().min(1).max(3).default(1.5), text: z.string().min(1).optional() }).strict().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type MobDef = z.infer<typeof mobSchema>;
@@ -252,6 +266,29 @@ const effectSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('unlock') }).strict(),
 ]);
 export type SkillEffect = z.infer<typeof effectSchema>;
+
+/**
+ * A creature's own blow. The effects are the ones of skills.yaml that make sense in a creature's hands:
+ * damage (dice + perLevel × its level), heal, affect and daze.
+ */
+const mobAttackSchema = z
+  .object({
+    /** "mordida venenosa", "teia". Names the effect it leaves, too. */
+    name: z.string().min(1),
+    /** Chance of using it in a round, as a percentage. */
+    chance: z.number().min(1).max(100).default(20),
+    /** enemy: whoever it is fighting. all: every character fighting in the room. self: the creature itself. */
+    target: z.enum(['enemy', 'all', 'self']).default('enemy'),
+    /** Only when its own health is below this percentage. */
+    below: int.min(1).max(100).optional(),
+    /** Rounds before it uses the same blow again. */
+    cooldown: int.min(0).default(3),
+    effects: z.array(effectSchema).min(1),
+    /** $n is the creature, $N the target. `room` is read by everybody else, `victim` by the target. */
+    msg: z.object({ room: z.string().min(1), victim: z.string().min(1).optional() }).strict(),
+  })
+  .strict();
+export type MobAttack = z.infer<typeof mobAttackSchema>;
 
 const skillSchema = z
   .object({

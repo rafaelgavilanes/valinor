@@ -154,13 +154,23 @@ export function validateData(data: GameData): Problem[] {
     });
     for (const [id, mob] of Object.entries(area.mobs)) {
       const where = `${area.id} › mobs.${id}`;
-      if (!placedMobs.has(id)) problems.push({ level: 'warning', where, message: 'nenhum reset coloca esta criatura no mundo' });
+      const called = Object.values(area.mobs).some((m) => m.boss?.summon?.mob === id);
+      if (!placedMobs.has(id) && !called) problems.push({ level: 'warning', where, message: 'nenhum reset coloca esta criatura no mundo' });
       for (const entry of mob.loot) {
         const key = objectRef(area.id, entry.item);
         used.add(key);
         if (!objects.has(key)) problems.push({ level: 'error', where, message: `o objeto "${entry.item}" do espólio não existe` });
       }
       if (mob.gold && mob.gold[0] > mob.gold[1]) problems.push({ level: 'error', where, message: 'em `gold`, o primeiro número é o menor' });
+      for (const attack of mob.attacks) {
+        for (const e of attack.effects) {
+          if (!['damage', 'heal', 'affect', 'daze'].includes(e.type)) problems.push({ level: 'error', where, message: `o golpe "${attack.name}" usa o efeito ${e.type}, que criatura não tem como usar` });
+          else if (e.type === 'damage' && (e.weapon || !e.dice)) problems.push({ level: 'error', where, message: `o golpe "${attack.name}" precisa de dano em dados (dice), sem weapon` });
+        }
+        if (attack.target === 'self' && attack.effects.some((e) => e.type === 'damage' || e.type === 'daze')) problems.push({ level: 'error', where, message: `o golpe "${attack.name}" é sobre a própria criatura e não pode ferir nem derrubar` });
+      }
+      if (mob.boss?.summon && !area.mobs[mob.boss.summon.mob]) problems.push({ level: 'error', where, message: `o chefe chama "${mob.boss.summon.mob}", que não existe nesta área` });
+      if (mob.flags.includes('npc') && (mob.attacks.length || mob.boss)) problems.push({ level: 'warning', where, message: 'tem golpes ou marca de chefe, mas é npc: ninguém luta com ele' });
     }
     area.shops.forEach((shop, i) => {
       const where = `${area.id} › shops[${i}]`;
