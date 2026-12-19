@@ -413,6 +413,14 @@ export class Stage {
   private writeLabel(label: HTMLDivElement, view: EntityView): void {
     label.textContent = view.state ? `${view.name} · ${view.state}` : view.name;
     label.classList.toggle('fighting', view.fighting === true);
+    label.classList.toggle('grouped', view.grouped === true);
+    if (view.quest) {
+      // Somebody with a quest to give wears a "!"; somebody a quest step ends with, a "?".
+      const mark = document.createElement('b');
+      mark.className = `quest ${view.quest}`;
+      mark.textContent = view.quest === 'offer' ? '!' : '?';
+      label.prepend(mark);
+    }
     if (view.hp === undefined) return;
     const bar = document.createElement('i');
     bar.className = 'hp';

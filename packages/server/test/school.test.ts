@@ -22,7 +22,9 @@ describe('the school', () => {
     expect(c.text()).toContain('Halrik, o porteiro, masca um talo de capim encostado no portão.');
     const halrik = c.last('entities')!.list.find((e) => e.kind === 'npc')!;
     expect(halrik).toMatchObject({ name: 'Halrik', mini: { body: 'humanoid', held: 'spear' } });
-    expect(halrik.actions[0]).toEqual({ cmd: 'falar halrik', label: 'Falar' });
+    // He has a quest for whoever has just arrived, and says so before anything else.
+    expect(halrik.quest).toBe('offer');
+    expect(halrik.actions[0]).toEqual({ cmd: 'falar halrik', label: 'Missão' });
   });
 
   it('lets a veteran reach the temple in four steps', async () => {
@@ -35,6 +37,9 @@ describe('the school', () => {
 
   it('has every teacher say each line in turn and then start over', async () => {
     const { c } = await newcomer();
+    // The quest he offers comes first; with that settled, he is back to his usual lines.
+    await c.cmd('falar halrik');
+    await c.cmd('aceitar');
     c.clear();
     await c.cmd('falar halrik');
     expect(c.text()[0]).toMatch(/^Halrik diz: 'Chegou agora\?/);

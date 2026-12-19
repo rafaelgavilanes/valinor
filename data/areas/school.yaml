@@ -685,6 +685,16 @@ objects:
     weight: 2
     value: 8
 
+  graduate-ring:
+    name: um anel de formando
+    keywords: [anel, formando]
+    desc: Um aro de cobre com o arco da escola gravado por dentro. Quem o usa aguenta um pouco mais de pancada, ou pelo menos acredita nisso.
+    type: armor
+    wear: finger
+    mods: { hp: 5 }
+    weight: 0.1
+    value: 25
+
   leather-cap:
     name: um gorro de couro
     keywords: [gorro, couro]
@@ -771,3 +781,31 @@ resets:
   - { mob: scarecrow, room: yard, max: 2 }
   - { mob: cellar-rat, room: cellar, max: 2 }
   - { object: bread, room: refectory, max: 2 }
+
+# Missões: o que cada passo pede (goal) é um destes: talk, kill (com count), deliver (com count e to), visit.
+quests:
+  graduation:
+    name: Formatura
+    giver: gatekeeper
+    intro: >-
+      Quer sair daqui sabendo se virar? Então faça a ronda da escola. Derrube um espantalho no terreiro, limpe o porão
+      da despensa, aprenda alguma coisa com o Mestre Aldric e apresente-se à Mestra Ilvara, no arco. Ela guarda um
+      presente para quem termina.
+    steps:
+      - text: Derrube um espantalho no Terreiro dos Espantalhos, a leste do Pátio Central. Com a arma na mão, MATAR ESPANTALHO.
+        goal: { kill: scarecrow }
+        done: A palha voa para todo lado. A sargento Kelda quase sorri.
+      - text: Mate duas ratazanas no Porão da Despensa, que fica a oeste do Pátio Central, no fim da alameda. Lá embaixo é escuro, então SEGURAR TOCHA antes de descer.
+        goal: { kill: cellar-rat, count: 2 }
+        done: O porão fica em silêncio. Bramor vai dormir melhor esta noite.
+      - text: Procure o Mestre Aldric e fale com ele. O Salão de Prática fica a leste da Roda dos Companheiros, que fica ao norte do Pátio Central.
+        goal: { talk: drillmaster }
+        done: >-
+          Espantalho e ratazana? Então já dá para aprender a fazer direito. PRATICAR mostra o que eu ensino à sua
+          classe. Gaste as suas práticas antes de ir.
+      - text: Apresente-se à Mestra Ilvara, no Arco da Formatura, ao norte da Roda dos Companheiros.
+        goal: { talk: headmistress }
+        done: >-
+          Você fez a ronda inteira. Poucos têm essa paciência. Leve este anel e leve juízo. Do outro lado do arco
+          fica Valdoren, e lá ninguém vai corrigir a sua postura.
+    reward: { xp: 200, gold: 30, items: [graduate-ring] }
