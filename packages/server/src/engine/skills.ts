@@ -3,7 +3,7 @@ import { look } from '../commands/look';
 import { argWords } from '../commands/parser';
 import type { SkillDef, SkillEffect } from '../data/schema';
 import type { Game } from '../game';
-import { DIR_TEXT, capitalize, normalize } from '../text/pt';
+import { DIR_TEXT, capitalize, joinList, normalize } from '../text/pt';
 import type { Affect } from '../world/affects';
 import { hasFlag } from '../world/affects';
 import { isPlayer, type Being } from '../world/being';
@@ -211,7 +211,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   const level = def.classes[p.rec.cls];
   if (level === undefined) {
     const who = Object.keys(def.classes).map((c) => data.classes[c]?.name ?? c);
-    return p.line('plain', `${capitalize(def.name)} é coisa de ${who.join(' ou de ')}.`);
+    return p.line('plain', `${capitalize(def.name)} é coisa de ${joinList(who)}.`);
   }
   if (level > p.level) return p.line('plain', `${capitalize(def.name)} só se aprende no nível ${level}.`);
   const known = learned(p, id);
