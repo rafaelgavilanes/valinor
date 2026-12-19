@@ -17,6 +17,7 @@ rooms:
       de marcas de garra e de desenhos feitos a carvão, todos com a mesma figura gorda de
       coroa na cabeça. Uma rampa de pedra solta desce para o sul.
     exits:
+      up: oldwood:cave-mouth
       south: drip-gallery
     dark: true
     extras:

@@ -452,6 +452,7 @@ rooms:
       que mora lá embaixo não é serviço para um viajante só, nem para dois: é para grupo
       calejado. A trilha pisada fica ao norte, o posto dos batedores a oeste.
     exits:
+      down: furnas:entrance
       north: goblin-trail
       west: watch-post
     extras:
