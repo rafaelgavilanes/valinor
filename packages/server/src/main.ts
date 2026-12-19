@@ -4,7 +4,7 @@ import { DataError } from './data/loader';
 
 async function main(): Promise<void> {
   const config = loadConfig();
-  const app = await startApp(config);
+  const app = await startApp(config, { onStopped: () => process.exit(0) });
   const rooms = app.game.world.rooms.size;
   console.log(`[aurinor] ouvindo em http://${config.host}:${config.port} — login ${config.authMode}, ${rooms} salas`);
 

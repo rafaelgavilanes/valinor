@@ -18,7 +18,7 @@ export interface App {
 }
 
 /** Builds and starts the whole server. `main.ts` calls this; so do the simulation and the tests. */
-export async function startApp(config: Config, overrides: { store?: Store } = {}): Promise<App> {
+export async function startApp(config: Config, overrides: { store?: Store; onStopped?: () => void } = {}): Promise<App> {
   const { data, warnings } = loadGameData(config.dataDir);
   for (const w of warnings) console.warn(`[data] aviso — ${w.where}: ${w.message}`);
 
@@ -38,7 +38,7 @@ export async function startApp(config: Config, overrides: { store?: Store } = {}
   const server = await startServer(config, gateway);
   game.loop.start();
 
-  return {
+  const app: App = {
     game,
     gateway,
     server,
@@ -52,4 +52,15 @@ export async function startApp(config: Config, overrides: { store?: Store } = {}
       await store.close();
     },
   };
+  // DESLIGAR, typed by an administrator inside the game.
+  game.onShutdown = (reason) => {
+    void app.stop(reason).then(
+      () => overrides.onStopped?.(),
+      (err) => {
+        console.error('[shutdown]', err);
+        overrides.onStopped?.();
+      },
+    );
+  };
+  return app;
 }
