@@ -721,7 +721,7 @@ berries:
 
 barkskin:
   name: casca de carvalho
-  aliases: [casca, barkskin]
+  aliases: [barkskin]
   kind: spell
   classes: { druid: 4 }
   cost: { mana: 15 }

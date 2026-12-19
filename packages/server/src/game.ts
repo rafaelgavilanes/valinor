@@ -107,12 +107,14 @@ export class Game {
     const expanded = expandAlias(text, p.data.aliases);
     const parsed = splitCommand(expanded);
     if (!parsed) return;
-    // A whole command word wins, then a whole skill name, then the beginning of a command, then the beginning of a skill.
+    // A whole command word wins, then a whole skill name of the character's class, then the beginning of a command,
+    // then the beginning of one of its skills. A skill of another class answers last, only to say whose it is.
     const words = [parsed.word, ...argWords(parsed.rest)];
+    const kinds: Array<'skill' | 'spell' | 'passive'> = ['skill', 'spell', 'passive'];
     let def = this.commands.whole(parsed.word, p.isAdmin);
-    let skill = def ? null : findSkill(this, p, words, ['skill', 'spell', 'passive'], true);
+    let skill = def ? null : findSkill(this, p, words, kinds, true, true);
     if (!def && !skill) def = this.commands.resolve(parsed.word, p.isAdmin);
-    if (!def && !skill) skill = findSkill(this, p, words, ['skill', 'spell', 'passive'], false, true);
+    if (!def && !skill) skill = findSkill(this, p, words, kinds, false, true) ?? findSkill(this, p, words, kinds, true);
     if (!def && !skill) {
       p.line('plain', 'Hã? Digite AJUDA para ver os comandos.');
       return;

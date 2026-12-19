@@ -278,7 +278,8 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   // The words: one line for whoever does it, one for the target, one for the room.
   const self = first === p || !first;
   const you = self ? (def.msg.self ?? def.msg.you) : def.msg.you;
-  p.line(def.target === 'enemy' || def.target === 'room' ? 'hit' : 'good', you ? fill(you, 'você', targetName) : def.kind === 'spell' ? `Você conjura ${def.name}.` : `Você usa ${def.name}.`);
+  if (you) p.line(def.target === 'enemy' || def.target === 'room' ? 'hit' : 'good', fill(you, 'você', targetName));
+  else if (def.kind === 'spell') p.line('good', `Você conjura ${def.name}.`);
   if (first && first !== p && isPlayer(first) && def.msg.victim) first.line('good', fill(def.msg.victim, p.name, 'você'));
   if (def.msg.room) world.toRoom(p.room, 'plain', fill(def.msg.room, p.name, self ? p.name : first!.name), [p, first !== p && first && isPlayer(first) && def.msg.victim ? first : null]);
   if (def.kind === 'spell') world.fx(p.room, 'cast', p);

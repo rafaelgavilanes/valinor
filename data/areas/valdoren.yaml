@@ -3,6 +3,7 @@
 id: valdoren
 name: Valdoren
 levels: [1, 50]
+reset: { everyTicks: 5 }
 
 rooms:
   temple:
