@@ -67,7 +67,7 @@ second-attack:
   name: segundo ataque
   kind: passive
   passive: second-attack
-  classes: { warrior: 7, barbarian: 8, ranger: 8, paladin: 10, thief: 12 }
+  classes: { warrior: 7, barbarian: 8, ranger: 8, paladin: 10, thief: 10 }
   desc: Com treino, sobra tempo para um segundo golpe na mesma rodada. Quanto mais praticada, mais vezes acontece.
 
 disarm:
@@ -139,7 +139,7 @@ backstab:
   needs: pierce
   desc: Abre a luta pelas costas, com arma de ponta. O primeiro golpe vale por vários. No meio da luta não dá.
   effects:
-    - { type: damage, weapon: true, times: 2, timesPerLevel: 0.15 }
+    - { type: damage, weapon: true, times: 2, timesPerLevel: 0.2 }
   msg:
     you: Você chega por trás e enterra a lâmina em $N!
     victim: Uma dor aguda nas costas. $n estava atrás de você!
@@ -172,6 +172,23 @@ hide:
   msg:
     you: Você se encolhe num canto escuro e some de vista.
     fail: Você procura uma sombra que sirva, e não acha.
+
+lunge:
+  name: estocada
+  kind: skill
+  classes: { thief: 3 }
+  cost: { move: 4 }
+  cooldown: 3
+  target: enemy
+  needs: pierce
+  desc: No meio da luta, a ponta acha a fresta que o inimigo deixou. Só com arma perfurante.
+  effects:
+    - { type: damage, weapon: true, times: 1.5, timesPerLevel: 0.05 }
+  msg:
+    you: Sua lâmina acha a fresta na guarda de $N.
+    victim: A lâmina de $n acha uma fresta na sua guarda.
+    room: $n estoca $N por uma fresta na guarda.
+    fail: Você estoca, e $N fecha a guarda a tempo.
 
 pick-lock:
   name: gazua
@@ -399,6 +416,20 @@ smite:
     you: Um clarão branco cai sobre $N.
     victim: Um clarão branco cai sobre você.
     room: $n ergue a mão, e um clarão branco cai sobre $N.
+
+wrath:
+  name: ira da fonte
+  kind: spell
+  classes: { cleric: 9 }
+  cost: { mana: 16 }
+  target: enemy
+  desc: A água da Fonte ferve em luz sobre quem ameaça os seus. Dói o dobro em morto-vivo.
+  effects:
+    - { type: damage, dice: [3, 6], perLevel: 1.6, attr: wis, undead: 2 }
+  msg:
+    you: Você chama a ira da Fonte, e uma coluna de luz desaba sobre $N.
+    victim: Uma coluna de luz desaba sobre você.
+    room: $n chama a ira da Fonte, e uma coluna de luz desaba sobre $N.
 
 plenty:
   name: fartura

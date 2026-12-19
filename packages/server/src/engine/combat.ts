@@ -29,8 +29,10 @@ export function defenseOf(game: Game, b: Being): number {
 
 export function rollDamage(game: Game, b: Being): number {
   if (!isPlayer(b)) return Math.max(1, roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]);
-  const dice = b.equipment.wield?.def.weapon?.dice ?? game.data.tables.combat.bareHands;
-  return Math.max(1, roll(game.rng, dice[0], dice[1]) + attrBonus(b.attr('str')) + b.mod('dam'));
+  const weapon = b.equipment.wield?.def.weapon;
+  const dice = weapon?.dice ?? game.data.tables.combat.bareHands;
+  // A point finds its way by skill, not by weight: piercing weapons take dexterity, like their attack does.
+  return Math.max(1, roll(game.rng, dice[0], dice[1]) + attrBonus(b.attr(weapon?.kind === 'pierce' ? 'dex' : 'str')) + b.mod('dam'));
 }
 
 // ------------------------------------------------------------ who fights whom

@@ -40,7 +40,7 @@ thief:
   primary: dex
   hp: [7, 10]
   mana: [2, 4]
-  attackFactor: 0.75
+  attackFactor: 0.85
   guild: Beco do Gato
   suggested: { dex: 5, str: 2, con: 2, int: 1 }
 paladin:
