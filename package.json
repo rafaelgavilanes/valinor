@@ -20,6 +20,7 @@
     "validate": "tsx scripts/validate-areas.ts",
     "sim": "tsx scripts/sim-two-players.ts",
     "sim:combat": "tsx scripts/sim-combat.ts",
+    "sim:areas": "tsx scripts/sim-areas.ts",
     "check": "npm run typecheck && npm run validate && npm run test"
   },
   "devDependencies": {
