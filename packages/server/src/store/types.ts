@@ -1,0 +1,73 @@
+import type { Attrs } from '../data/schema';
+
+export type Role = 'player' | 'admin';
+
+export interface Account {
+  id: string;
+  role: Role;
+  banned: boolean;
+}
+
+export type Position = 'standing' | 'sitting' | 'resting' | 'sleeping' | 'fighting';
+
+/** Everything about a character that lives in the `data` jsonb column. Bump `schemaVersion` when the shape changes. */
+export interface CharData {
+  schemaVersion: 1;
+  attrs: Attrs;
+  hp: number;
+  maxHp: number;
+  mana: number;
+  maxMana: number;
+  move: number;
+  maxMove: number;
+  xp: number;
+  gold: number;
+  bank: number;
+  align: number;
+  practices: number;
+  skills: Record<string, number>;
+  roomId: string;
+  position: Position;
+  aliases: Record<string, string>;
+  prompt: string | null;
+  visited: string[];
+  createdAt: string;
+  playedSeconds: number;
+}
+
+export interface CharSummary {
+  id: string;
+  name: string;
+  race: string;
+  cls: string;
+  level: number;
+}
+
+export interface CharRecord extends CharSummary {
+  accountId: string;
+  data: CharData;
+}
+
+export class NameTakenError extends Error {
+  constructor() {
+    super('name taken');
+  }
+}
+
+/** Persistence boundary. Production uses Supabase; development, tests and the simulation use a local file. */
+export interface Store {
+  getAccount(id: string): Promise<Account | null>;
+  createAccount(id: string, role: Role): Promise<Account>;
+  setRole(id: string, role: Role): Promise<void>;
+  touchAccount(id: string): Promise<void>;
+  isInvited(email: string): Promise<boolean>;
+  addInvite(email: string, byAccountId: string): Promise<void>;
+  listCharacters(accountId: string): Promise<CharSummary[]>;
+  loadCharacter(id: string): Promise<CharRecord | null>;
+  isNameTaken(name: string): Promise<boolean>;
+  /** Throws NameTakenError when another character already has the name. */
+  createCharacter(rec: Omit<CharRecord, 'id'>): Promise<CharRecord>;
+  saveCharacter(rec: CharRecord): Promise<void>;
+  logAdmin(accountId: string, character: string, command: string): Promise<void>;
+  close(): Promise<void>;
+}

@@ -1,0 +1,66 @@
+# Valdoren, a cidade inicial. No M1 são só as salas de teste; a cidade completa vem no M5.
+id: valdoren
+name: Valdoren
+levels: [1, 50]
+
+rooms:
+  temple:
+    name: Templo da Fonte
+    desc: >
+      Uma nave de pedra clara, fresca mesmo ao meio-dia. No centro, a água brota de um veio
+      de lume e enche uma bacia rasa, lançando reflexos dourados no teto. É aqui que os
+      viajantes acordam quando a sorte acaba. A porta ao sul dá para a praça.
+    exits:
+      south: square
+    scene: { kind: temple }
+
+  square:
+    name: Praça do Poço
+    desc: >
+      Uma praça calçada de pedra, com um velho poço no centro. O templo fica ao norte, a
+      taverna a oeste e a ferraria solta fumaça a leste. Ao sul, a rua desce até o portão
+      da cidade.
+    exits:
+      north: temple
+      west: tavern
+      east: forge
+      south: south-gate
+    scene: { kind: square }
+
+  tavern:
+    name: Taverna do Javali Dourado
+    desc: >
+      O calor da lareira abraça você. Mesas de carvalho, barris empilhados e o cheiro de
+      ensopado enchem o salão. Uma escada estreita sobe para os quartos.
+    exits:
+      east: square
+      up: tavern-rooms
+    scene: { kind: tavern }
+
+  tavern-rooms:
+    name: Quartos do Javali Dourado
+    desc: >
+      Um corredor de tábuas que rangem, com meia dúzia de portas baixas. Pelo cheiro de
+      lavanda, Dona Berta trocou os lençóis hoje.
+    exits:
+      down: tavern
+    scene: { kind: house }
+
+  forge:
+    name: Ferraria do Odran
+    desc: >
+      A forja ruge e faíscas saltam da bigorna. Espadas e cotas pendem das paredes, à
+      espera de dono.
+    exits:
+      west: square
+    scene: { kind: shop }
+
+  south-gate:
+    name: Portão Sul
+    desc: >
+      Duas torres de pedra guardam a saída da cidade. Além do portão, uma trilha de terra
+      some entre as árvores do Bosque Velho. O portão está fechado por ordem da guarda,
+      até segunda ordem.
+    exits:
+      north: square
+    scene: { kind: gate }

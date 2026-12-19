@@ -1,0 +1,12 @@
+{
+  "name": "Aurinor",
+  "short_name": "Aurinor",
+  "description": "RPG de texto on-line com uma cena ilustrada para cada sala.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141826",
+  "theme_color": "#141826",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

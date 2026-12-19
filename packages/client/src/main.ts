@@ -1,0 +1,351 @@
+import type { ByeMsg, ClientConfig, Direction, EntityView, MenuMsg, RoomMsg, ServerMsg, TextLine, VitalsMsg } from '@aurinor/shared';
+import { createAuth, type Auth } from './auth';
+import { GameSocket, type LinkStatus } from './net';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+
+const DIR_LABEL: Record<Direction, string> = { north: 'norte', south: 'sul', east: 'leste', west: 'oeste', up: 'cima', down: 'baixo' };
+const MAX_LOG_LINES = 400;
+
+type View = 'loading' | 'login' | 'menu' | 'game';
+
+function show(view: View): void {
+  const wasHidden = $(`view-${view}`).hidden;
+  for (const v of ['loading', 'login', 'menu', 'game'] as const) $(`view-${v}`).hidden = v !== view;
+  // A hidden log cannot scroll, so lines that arrived meanwhile left it at the top.
+  if (view === 'game' && wasHidden) $('log').scrollTop = $('log').scrollHeight;
+}
+
+function banner(text: string | null, action?: { label: string; run(): void }): void {
+  const box = $('banner');
+  box.hidden = !text;
+  box.replaceChildren(text ?? '');
+  if (!action) return;
+  const b = document.createElement('button');
+  b.className = 'primary';
+  b.textContent = action.label;
+  b.addEventListener('click', action.run);
+  box.appendChild(b);
+}
+
+// ---------------------------------------------------------------- log
+
+const log = $('log');
+
+function print(line: TextLine): void {
+  const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const div = document.createElement('div');
+  div.className = line.c;
+  div.textContent = line.s; // Always text, never HTML: lines carry what other players typed.
+  log.appendChild(div);
+  while (log.childElementCount > MAX_LOG_LINES) log.firstElementChild!.remove();
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+
+// ---------------------------------------------------------------- game view
+
+let socket: GameSocket;
+let room: RoomMsg | null = null;
+const entities = new Map<string, EntityView>();
+
+function command(text: string, echo = true): void {
+  const clean = text.trim();
+  if (!clean) return;
+  if (echo) print({ c: 'echo', s: `> ${clean}` });
+  if (!socket.send({ t: 'cmd', text: clean })) print({ c: 'system', s: 'Sem conexão. O comando não foi enviado.' });
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderRoom(): void {
+  if (!room) return;
+  $('room-name').textContent = room.name;
+  $('room-area').textContent = room.area;
+  const exits = $('exits');
+  exits.replaceChildren(
+    ...room.exits.map((exit) => {
+      const b = document.createElement('button');
+      b.dataset.dir = exit.dir;
+      b.textContent = DIR_LABEL[exit.dir];
+      b.addEventListener('click', () => command(DIR_LABEL[exit.dir]));
+      return b;
+    }),
+  );
+  const open = new Set(room.exits.map((e) => e.dir));
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#pad [data-dir]')) b.disabled = !open.has(b.dataset.dir as Direction);
+}
+
+function renderEntities(): void {
+  $('entities').replaceChildren(
+    ...[...entities.values()].map((e) => {
+      const b = document.createElement('button');
+      b.textContent = e.state ? `${e.name} (${e.state})` : e.name;
+      b.className = [e.self ? 'self' : '', e.state ? 'away' : ''].join(' ').trim();
+      const action = e.actions[0];
+      if (action) {
+        b.title = action.label;
+        b.addEventListener('click', () => command(action.cmd));
+      }
+      return b;
+    }),
+  );
+}
+
+function renderVitals(v: VitalsMsg): void {
+  $('hud-name').textContent = `${v.name} · Nv ${v.level}`;
+  const bar = (id: string, cur: number, max: number): void => {
+    $(`bar-${id}`).style.width = `${Math.max(0, Math.min(100, (cur / Math.max(1, max)) * 100))}%`;
+    $(`txt-${id}`).textContent = `${cur}/${max}`;
+  };
+  bar('hp', v.hp, v.maxHp);
+  bar('mana', v.mana, v.maxMana);
+  bar('move', v.move, v.maxMove);
+  $('hud-gold').textContent = `${v.gold} ouro`;
+}
+
+// ---------------------------------------------------------------- menus
+
+function renderMenu(menu: MenuMsg): void {
+  show('menu');
+  $('menu-title').textContent = menu.title;
+  const paragraph = (text: string, cls = ''): HTMLParagraphElement => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    p.className = cls;
+    return p;
+  };
+  $('menu-lines').replaceChildren(...(menu.error ? [paragraph(menu.error, 'error')] : []), ...menu.lines.map((text) => paragraph(text)));
+  const form = $<HTMLFormElement>('menu-form');
+  const input = $<HTMLInputElement>('menu-input');
+  form.hidden = !menu.input;
+  if (menu.input) {
+    input.placeholder = menu.input.placeholder;
+    input.maxLength = menu.input.maxLength;
+    input.value = '';
+    input.focus();
+  }
+  const compact = menu.id === 'create-attrs';
+  const box = $('menu-options');
+  box.className = compact ? 'compact' : '';
+  box.replaceChildren(
+    ...menu.options.map((opt) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = opt.disabled === true;
+      const label = document.createElement('b');
+      label.textContent = opt.label;
+      b.appendChild(label);
+      if (opt.hint) {
+        const hint = document.createElement('small');
+        hint.textContent = opt.hint;
+        b.appendChild(hint);
+      }
+      if (opt.hint || !compact || !/^[+-]/.test(opt.cmd)) b.classList.add('wide');
+      if (opt.primary && !opt.disabled) b.classList.add('primary');
+      b.addEventListener('click', () => socket.send({ t: 'cmd', text: opt.cmd }));
+      return b;
+    }),
+  );
+  $('logout').hidden = menu.id !== 'account';
+}
+
+// ---------------------------------------------------------------- server messages
+
+function onMessage(msg: ServerMsg): void {
+  switch (msg.t) {
+    case 'welcome':
+      banner(null);
+      break;
+    case 'menu':
+      renderMenu(msg);
+      break;
+    case 'text':
+      if (msg.replay) {
+        log.replaceChildren();
+        if (msg.lines.length) msg.lines.forEach(print);
+        print({ c: 'system', s: '— conexão retomada —' });
+      } else msg.lines.forEach(print);
+      break;
+    case 'room':
+      show('game');
+      room = msg;
+      renderRoom();
+      break;
+    case 'entities':
+      entities.clear();
+      for (const e of msg.list) entities.set(e.id, e);
+      renderEntities();
+      break;
+    case 'entity':
+      if (msg.op === 'leave') entities.delete(msg.id);
+      else if (msg.entity) entities.set(msg.id, msg.entity);
+      renderEntities();
+      break;
+    case 'vitals':
+      show('game');
+      renderVitals(msg);
+      break;
+    case 'who':
+      $('status').textContent = msg.online === 1 ? 'on-line · só você' : `${msg.online} on-line`;
+      break;
+    case 'bye':
+      print({ c: 'system', s: msg.text });
+      break;
+    case 'pong':
+      break;
+  }
+}
+
+function onStatus(status: LinkStatus): void {
+  if (status === 'online') banner(null);
+  else if (status === 'offline') banner('Sem conexão. Tentando de novo…');
+  $('status').textContent = { connecting: 'conectando…', online: 'conectado', offline: 'sem conexão' }[status];
+}
+
+// ---------------------------------------------------------------- login
+
+function setupLogin(auth: Auth, enter: () => void): void {
+  let email = '';
+  const loginForm = $<HTMLFormElement>('login-form');
+  const codeForm = $<HTMLFormElement>('code-form');
+  $('login-intro').textContent = auth.intro;
+
+  const busy = (form: HTMLFormElement, on: boolean): void => {
+    for (const el of form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')) el.disabled = on;
+  };
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    email = $<HTMLInputElement>('login-email').value.trim().toLowerCase();
+    if (!email) return;
+    $('login-error').textContent = '';
+    busy(loginForm, true);
+    try {
+      if ((await auth.begin(email)) === 'done') return enter();
+      loginForm.hidden = true;
+      codeForm.hidden = false;
+      $('code-intro').textContent = `Mandamos um e-mail para ${email}. Toque no link que está nele ou digite aqui o código.`;
+      $<HTMLInputElement>('code-input').focus();
+    } catch (err) {
+      $('login-error').textContent = (err as Error).message;
+    } finally {
+      busy(loginForm, false);
+    }
+  });
+
+  codeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const code = $<HTMLInputElement>('code-input').value.trim();
+    if (!/^\d{6}$/.test(code)) {
+      $('code-error').textContent = 'O código tem 6 dígitos.';
+      return;
+    }
+    $('code-error').textContent = '';
+    busy(codeForm, true);
+    try {
+      await auth.verify(email, code);
+      enter();
+    } catch (err) {
+      $('code-error').textContent = (err as Error).message;
+    } finally {
+      busy(codeForm, false);
+    }
+  });
+
+  $('code-back').addEventListener('click', () => {
+    codeForm.hidden = true;
+    loginForm.hidden = false;
+  });
+}
+
+function showLogin(message = ''): void {
+  $('login-form').hidden = false;
+  $('code-form').hidden = true;
+  $('login-error').textContent = message;
+  $('status').textContent = '';
+  show('login');
+}
+
+// ---------------------------------------------------------------- input
+
+function setupInput(): void {
+  const input = $<HTMLInputElement>('cmd');
+  const history: string[] = [];
+  let cursor = 0;
+
+  $('cmd-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = input.value;
+    input.value = '';
+    if (!text.trim()) return;
+    if (history[history.length - 1] !== text) history.push(text);
+    if (history.length > 50) history.shift();
+    cursor = history.length;
+    command(text);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowUp' && cursor > 0) {
+      input.value = history[--cursor] ?? '';
+      event.preventDefault();
+    } else if (event.key === 'ArrowDown' && cursor < history.length) {
+      input.value = history[++cursor] ?? '';
+    }
+  });
+  $('pad').addEventListener('click', (event) => {
+    const b = (event.target as HTMLElement).closest('button');
+    if (!b) return;
+    if (b.dataset.fill) {
+      input.value = b.dataset.fill;
+      input.focus();
+    } else if (b.dataset.cmd) command(b.dataset.cmd);
+  });
+  $('menu-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const field = $<HTMLInputElement>('menu-input');
+    if (field.value.trim()) socket.send({ t: 'cmd', text: field.value.trim() });
+  });
+}
+
+// ---------------------------------------------------------------- start
+
+async function main(): Promise<void> {
+  const config = (await (await fetch('/config.json', { cache: 'no-store' })).json()) as ClientConfig;
+  const auth = await createAuth(config);
+
+  socket = new GameSocket({
+    token: () => auth.token(),
+    message: onMessage,
+    status: onStatus,
+    ended(bye: ByeMsg) {
+      banner(null);
+      if (bye.reason === 'replaced') {
+        banner(bye.text, { label: 'Jogar neste aparelho', run: () => socket.start() });
+        return;
+      }
+      if (bye.reason === 'flood' || bye.reason === 'protocol') {
+        banner(bye.text, { label: 'Recarregar', run: () => location.reload() });
+        return;
+      }
+      void auth.logout().finally(() => showLogin(bye.text));
+    },
+  });
+
+  const enter = (): void => {
+    show('loading');
+    socket.start();
+  };
+  setupLogin(auth, enter);
+  setupInput();
+  $('logout').addEventListener('click', () => {
+    socket.stop();
+    void auth.logout().finally(() => showLogin());
+  });
+
+  if (await auth.token()) enter();
+  else showLogin();
+}
+
+main().catch((err) => {
+  console.error(err);
+  show('loading');
+  $('view-loading').textContent = 'Não consegui falar com o servidor. Recarregue a página em instantes.';
+});

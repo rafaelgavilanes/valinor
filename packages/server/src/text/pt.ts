@@ -1,0 +1,55 @@
+import type { Direction } from '@aurinor/shared';
+
+/** Lowercases and strips accents, so that "Praça" matches "praca". */
+export function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+export function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Removes control and invisible formatting characters and caps the length. Player text is always plain text. */
+export function cleanText(s: string, max: number): string {
+  return s
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+/** "a, b e c" */
+export function joinList(items: string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
+}
+
+interface DirText {
+  name: string;
+  /** "para o norte", "para cima" */
+  toward: string;
+  /** "do norte", "de cima" */
+  from: string;
+}
+
+export const DIR_TEXT: Record<Direction, DirText> = {
+  north: { name: 'norte', toward: 'para o norte', from: 'do norte' },
+  south: { name: 'sul', toward: 'para o sul', from: 'do sul' },
+  east: { name: 'leste', toward: 'para o leste', from: 'do leste' },
+  west: { name: 'oeste', toward: 'para o oeste', from: 'do oeste' },
+  up: { name: 'cima', toward: 'para cima', from: 'de cima' },
+  down: { name: 'baixo', toward: 'para baixo', from: 'de baixo' },
+};
+
+export const OPPOSITE: Record<Direction, Direction> = {
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+  up: 'down',
+  down: 'up',
+};

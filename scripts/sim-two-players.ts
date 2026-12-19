@@ -1,0 +1,225 @@
+/**
+ * End-to-end check over real WebSockets: starts a server with development login and a
+ * throwaway store, connects two players and walks them through the game.
+ * Exits with code 1 at the first thing that does not happen as expected.
+ * Usage: npm run sim
+ */
+import { mkdtempSync, rmSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import type { ClientMsg, ServerMsg } from '@aurinor/shared';
+import WebSocket from 'ws';
+import { startApp } from '../packages/server/src/app';
+import { loadConfig } from '../packages/server/src/config';
+
+const TIMEOUT_MS = 5000;
+/** The server allows 8 commands per second; the bots stay under it, as a person would. */
+const PACE_MS = 140;
+
+class Bot {
+  private ws!: WebSocket;
+  private inbox: ServerMsg[] = [];
+  private waiters: Array<() => void> = [];
+  private lastSent = 0;
+  private recent: string[] = [];
+
+  constructor(
+    readonly name: string,
+    private url: string,
+    private email: string,
+  ) {}
+
+  async connect(): Promise<void> {
+    this.inbox = [];
+    this.ws = new WebSocket(this.url);
+    this.ws.on('message', (data) => {
+      const msg = JSON.parse(data.toString()) as ServerMsg;
+      this.inbox.push(msg);
+      if (msg.t === 'text') this.recent = [...this.recent, ...msg.lines.map((l) => l.s)].slice(-4);
+      if (msg.t === 'bye') this.recent = [...this.recent, `(bye ${msg.reason}) ${msg.text}`].slice(-4);
+      for (const wake of this.waiters.splice(0)) wake();
+    });
+    await new Promise<void>((resolve, reject) => {
+      this.ws.once('open', () => resolve());
+      this.ws.once('error', reject);
+    });
+    this.send({ t: 'hello', protocol: 1, token: `dev:${this.email}` });
+  }
+
+  send(msg: ClientMsg): void {
+    this.ws.send(JSON.stringify(msg));
+  }
+
+  async cmd(text: string): Promise<void> {
+    const wait = this.lastSent + PACE_MS - Date.now();
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    this.lastSent = Date.now();
+    this.send({ t: 'cmd', text });
+  }
+
+  drop(): void {
+    this.ws.terminate();
+  }
+
+  /** Waits until a message satisfying `match` arrives and returns it, consuming everything before it. */
+  async expect<T extends ServerMsg>(what: string, match: (m: ServerMsg) => m is T): Promise<T>;
+  async expect(what: string, match: (m: ServerMsg) => boolean): Promise<ServerMsg>;
+  async expect(what: string, match: (m: ServerMsg) => boolean): Promise<ServerMsg> {
+    const deadline = Date.now() + TIMEOUT_MS;
+    for (;;) {
+      const i = this.inbox.findIndex(match);
+      if (i >= 0) {
+        const [found] = this.inbox.splice(0, i + 1).slice(-1);
+        console.log(`  ok  ${this.name}: ${what}`);
+        return found!;
+      }
+      const left = deadline - Date.now();
+      if (left <= 0) throw new Error(`${this.name}: não aconteceu — ${what}\n  últimas linhas recebidas:\n    ${this.recent.join('\n    ') || '(nenhuma)'}`);
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, left);
+        this.waiters.push(() => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    }
+  }
+
+  text(what: string, fragment: string): Promise<ServerMsg> {
+    return this.expect(what, (m) => m.t === 'text' && m.lines.some((l) => l.s.includes(fragment)));
+  }
+
+  menu(id: string): Promise<ServerMsg> {
+    return this.expect(`menu ${id}`, (m) => m.t === 'menu' && m.id === id);
+  }
+
+  room(id: string): Promise<ServerMsg> {
+    return this.expect(`está em ${id}`, (m) => m.t === 'room' && m.id === id);
+  }
+
+  async create(race: string, cls: string): Promise<void> {
+    await this.menu('account');
+    await this.cmd('novo');
+    await this.menu('create-name');
+    await this.cmd(this.name);
+    await this.menu('create-race');
+    await this.cmd(race);
+    await this.menu('create-class');
+    await this.cmd(cls);
+    await this.menu('create-attrs');
+    await this.cmd('recomendado');
+    await this.menu('create-attrs');
+    await this.cmd('pronto');
+    await this.menu('create-confirm');
+    await this.cmd('criar');
+    await this.room('valdoren:temple');
+  }
+}
+
+async function run(): Promise<void> {
+  const dir = mkdtempSync(path.join(tmpdir(), 'aurinor-sim-'));
+  const config = loadConfig({ AUTH_MODE: 'dev', PORT: '8080', HOST: '127.0.0.1', DEV_STORE_FILE: path.join(dir, 'store.json') });
+  const app = await startApp({ ...config, port: 0 });
+  const url = `ws://127.0.0.1:${(app.server.http.address() as AddressInfo).port}/ws`;
+  console.log(`Servidor de teste em ${url}`);
+
+  try {
+    const ana = new Bot('Ana', url, 'ana@example.com');
+    const beto = new Bot('Beto', url, 'beto@example.com');
+
+    console.log('\nCriação de personagem');
+    await ana.connect();
+    await ana.create('valdar', 'guerreiro');
+    await beto.connect();
+    await beto.create('nevari', 'mago');
+    await ana.text('vê Beto chegar', 'Beto chega.');
+
+    console.log('\nAndar');
+    await ana.cmd('sul');
+    await ana.room('valdoren:square');
+    await beto.text('vê Ana sair', 'Ana parte para o sul.');
+    await beto.cmd('s');
+    await beto.room('valdoren:square');
+    await ana.text('vê Beto chegar pela porta certa', 'Beto chega do norte.');
+    await ana.cmd('norte');
+    await ana.room('valdoren:temple');
+    await ana.cmd('norte');
+    await ana.text('não atravessa parede', 'Você não pode ir nessa direção.');
+    await ana.cmd('s');
+    await ana.room('valdoren:square');
+
+    console.log('\nConversar');
+    await ana.cmd("'Olá, Beto!");
+    await beto.text('ouve Ana', "Ana diz: 'Olá, Beto!'");
+    await beto.cmd('oeste');
+    await beto.room('valdoren:tavern');
+    await beto.cmd('sussurrar ana Estou na taverna');
+    await ana.text('recebe o sussurro de outra sala', "Beto sussurra para você: 'Estou na taverna'");
+    await ana.cmd('responder Já vou');
+    await beto.text('recebe a resposta', "Ana sussurra para você: 'Já vou'");
+    await ana.cmd('.alguém mais on-line?');
+    await beto.text('lê a conversa global', '[Conversa] Ana: alguém mais on-line?');
+    await beto.cmd('quem');
+    await beto.text('vê os dois em QUEM', '2 on-line.');
+
+    console.log('\nQueda e retorno');
+    ana.drop();
+    await beto.cmd('leste');
+    await beto.room('valdoren:square');
+    await beto.text('vê Ana sem conexão', 'Ana está aqui. (sem conexão)');
+    await beto.cmd('dizer Ana, cadê você?');
+    await beto.text('fala para a sala', "Você diz: 'Ana, cadê você?'");
+    await ana.connect();
+    await ana.expect('recebe o que perdeu', (m) => m.t === 'text' && m.replay === true && m.lines.some((l) => l.s.includes('Ana, cadê você?')));
+    await ana.room('valdoren:square');
+    await beto.text('vê Ana voltar', 'Ana recuperou a conexão.');
+
+    console.log('\nSair e voltar');
+    await ana.cmd('oeste');
+    await ana.room('valdoren:tavern');
+    await ana.cmd('sair');
+    await ana.menu('account');
+    await beto.text('vê Ana sair do jogo', '[Ana saiu de Aurinor.]');
+    await ana.cmd('1');
+    await ana.room('valdoren:tavern');
+
+    console.log('\nSegurança');
+    const intruder = new WebSocket(url);
+    await new Promise((resolve) => intruder.once('open', resolve));
+    intruder.send('isto não é JSON');
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('quadro inválido não derrubou a conexão')), TIMEOUT_MS);
+      intruder.once('close', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+    console.log('  ok  quadro inválido fecha a conexão');
+    const big = new WebSocket(url);
+    await new Promise((resolve) => big.once('open', resolve));
+    big.send(JSON.stringify({ t: 'cmd', text: 'x'.repeat(5000) }));
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('quadro grande demais não derrubou a conexão')), TIMEOUT_MS);
+      big.once('close', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      big.once('error', () => {});
+    });
+    console.log('  ok  quadro grande demais fecha a conexão');
+
+    console.log('\nPercurso completo: tudo certo.');
+  } finally {
+    await app.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+run().then(
+  () => process.exit(0),
+  (err) => {
+    console.error(`\nFALHOU: ${(err as Error).message}`);
+    process.exit(1);
+  },
+);

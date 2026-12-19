@@ -1,0 +1,41 @@
+# Classes de base. `hp` e `mana` são o ganho por nível, antes dos bônus de atributo.
+warrior:
+  name: Guerreiro
+  role: combatente
+  desc: Aguenta a pancada na linha de frente e devolve com juros.
+  primary: str
+  hp: [10, 14]
+  mana: [1, 2]
+  attackFactor: 1.0
+  guild: Quartel da Muralha
+  suggested: { str: 4, con: 3, dex: 2, wis: 1 }
+mage:
+  name: Mago
+  role: conjurador
+  desc: Puxa o lume da pedra e o transforma em fogo, raio e sono.
+  primary: int
+  hp: [5, 7]
+  mana: [6, 10]
+  attackFactor: 0.5
+  guild: Torre do Lume
+  suggested: { int: 5, wis: 2, con: 2, dex: 1 }
+cleric:
+  name: Clérigo
+  role: curandeiro
+  desc: Pede ao lume cura e proteção para si e para o grupo.
+  primary: wis
+  hp: [6, 9]
+  mana: [5, 8]
+  attackFactor: 0.66
+  guild: Claustro da Fonte
+  suggested: { wis: 5, con: 2, int: 2, str: 1 }
+thief:
+  name: Ladrão
+  role: furtivo
+  desc: Anda sem ser visto, abre o que está trancado e ataca pelas costas.
+  primary: dex
+  hp: [7, 10]
+  mana: [2, 4]
+  attackFactor: 0.75
+  guild: Beco do Gato
+  suggested: { dex: 5, str: 2, con: 2, int: 1 }

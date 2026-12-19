@@ -1,0 +1,65 @@
+# Textos do comando AJUDA. Todo comando precisa aparecer em exatamente um tema.
+- id: andar
+  title: Andar pelo mundo
+  commands: [norte, sul, leste, oeste, cima, baixo, saidas]
+  text: |
+    Digite a direção para andar: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO.
+    As formas curtas são N, S, L, O, C e B.
+    SAIDAS mostra para onde cada saída leva.
+    No celular, toque nos botões de direção ou nas saídas da cena.
+
+- id: olhar
+  title: Olhar
+  commands: [olhar]
+  text: |
+    OLHAR (ou OL) descreve a sala onde você está.
+    OLHAR <jogador> mostra quem é a pessoa.
+    OLHAR <direção> diz o que fica para aquele lado.
+
+- id: ficha
+  title: Sua ficha
+  commands: [ficha, quem]
+  text: |
+    FICHA mostra nível, vida, mana, movimento, atributos, experiência e ouro.
+    QUEM lista os jogadores que estão on-line.
+
+- id: falar
+  title: Conversar
+  commands: [dizer, gritar, conversa, sussurrar, responder, emote]
+  text: |
+    DIZER <texto> fala com quem está na sala. Atalho: ' no começo da linha.
+    GRITAR <texto> é ouvido em toda a área.
+    CONVERSA <texto> fala com todos os jogadores. Atalho: . no começo da linha.
+    SUSSURRAR <jogador> <texto> fala só com uma pessoa, onde ela estiver.
+    RESPONDER <texto> responde ao último sussurro que você recebeu.
+    EMOTE <ação> descreve um gesto: EMOTE coça a cabeça. Atalho: : no começo da linha.
+
+- id: alias
+  title: Apelidos de comando
+  commands: [alias]
+  text: |
+    Um apelido é uma palavra sua que vale por um comando.
+    ALIAS oi dizer Olá, pessoal!   cria o apelido "oi".
+    ALIAS oi                       apaga o apelido.
+    ALIAS                          lista os seus apelidos.
+    O que você digitar depois do apelido vai junto: com ALIAS s sussurrar,
+    "s Berta oi" vira "sussurrar Berta oi".
+
+- id: conta
+  title: Salvar e sair
+  commands: [salvar, sair, ajuda]
+  text: |
+    O jogo salva seu personagem sozinho a cada minuto. SALVAR força na hora.
+    SAIR salva e volta para a lista de personagens.
+    Se a conexão cair, o personagem fica no mundo por 3 minutos esperando você voltar.
+    AJUDA <tema> ou AJUDA <comando> explica cada coisa.
+
+- id: admin
+  title: Administração
+  admin: true
+  commands: [convidar, avisar, ir]
+  text: |
+    CONVIDAR <e-mail> libera a entrada de um novo jogador.
+    AVISAR <texto> manda um aviso a todos os jogadores.
+    IR <sala> leva você a uma sala: id (valdoren:square), parte do nome ou nome de um jogador.
+    Todo comando de administrador fica registrado.

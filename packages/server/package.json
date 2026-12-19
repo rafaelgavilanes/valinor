@@ -1,0 +1,20 @@
+{
+  "name": "@aurinor/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env packages/server/src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --sourcemap --outfile=dist/main.js --external:ws --external:yaml --external:zod --external:@supabase/supabase-js"
+  },
+  "dependencies": {
+    "@aurinor/shared": "*",
+    "@supabase/supabase-js": "^2.49.0",
+    "ws": "^8.18.0",
+    "yaml": "^2.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.13"
+  }
+}

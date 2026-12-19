@@ -1,0 +1,55 @@
+import { createClient } from '@supabase/supabase-js';
+import type { Config } from './config';
+import { loadGameData } from './data/loader';
+import { Game } from './game';
+import { DevAuth, SupabaseAuth, type AuthProvider } from './net/auth';
+import { Gateway } from './net/gateway';
+import { startServer, type RunningServer } from './net/server';
+import { FileStore } from './store/fileStore';
+import { SupabaseStore } from './store/supabaseStore';
+import type { Store } from './store/types';
+
+export interface App {
+  game: Game;
+  gateway: Gateway;
+  server: RunningServer;
+  /** Saves everyone, says goodbye and stops. */
+  stop(reason?: string): Promise<void>;
+}
+
+/** Builds and starts the whole server. `main.ts` calls this; so do the simulation and the tests. */
+export async function startApp(config: Config, overrides: { store?: Store } = {}): Promise<App> {
+  const { data, warnings } = loadGameData(config.dataDir);
+  for (const w of warnings) console.warn(`[data] aviso — ${w.where}: ${w.message}`);
+
+  let store: Store;
+  let auth: AuthProvider;
+  if (config.authMode === 'supabase') {
+    const db = createClient(config.supabase!.url, config.supabase!.secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    store = overrides.store ?? new SupabaseStore(db);
+    auth = new SupabaseAuth(db);
+  } else {
+    store = overrides.store ?? new FileStore(config.devStoreFile);
+    auth = new DevAuth();
+  }
+
+  const game = new Game(data, store, config);
+  const gateway = new Gateway(game, auth);
+  const server = await startServer(config, gateway);
+  game.loop.start();
+
+  return {
+    game,
+    gateway,
+    server,
+    async stop(reason = 'O servidor está sendo reiniciado. Volte em um minuto.') {
+      game.loop.stop();
+      game.world.toAll('title', `*** ${reason} ***`);
+      game.world.flushAll();
+      await game.saveAll();
+      gateway.shutdown(reason);
+      await server.close();
+      await store.close();
+    },
+  };
+}

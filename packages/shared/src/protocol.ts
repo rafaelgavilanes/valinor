@@ -1,0 +1,250 @@
+/**
+ * Wire protocol between client and server: JSON over WebSocket, one message per frame.
+ * All strings are plain text. Clients must render them with textContent, never as HTML.
+ */
+
+export const PROTOCOL_VERSION = 1;
+
+export const LIMITS = {
+  /** Longest command text the server accepts, in characters. */
+  commandLength: 300,
+  /** Largest frame the server accepts, in bytes. */
+  frameBytes: 2048,
+  /** Commands a client may queue before the server starts dropping them. */
+  commandQueue: 20,
+  /** Sustained commands per second per connection. */
+  commandsPerSecond: 8,
+  /** Lines the server replays after a reconnection. */
+  replayLines: 50,
+} as const;
+
+export const DIRECTIONS = ['north', 'south', 'east', 'west', 'up', 'down'] as const;
+export type Direction = (typeof DIRECTIONS)[number];
+
+// ---------------------------------------------------------------- client → server
+
+export interface HelloMsg {
+  t: 'hello';
+  protocol: number;
+  /** Supabase access token (or a dev token when the server runs in dev auth mode). */
+  token: string;
+}
+
+/** The only way to act in the game: buttons and taps send the same text a player would type. */
+export interface CmdMsg {
+  t: 'cmd';
+  text: string;
+}
+
+export interface PingMsg {
+  t: 'ping';
+  ts: number;
+}
+
+export type ClientMsg = HelloMsg | CmdMsg | PingMsg;
+
+// ---------------------------------------------------------------- server → client
+
+/** Style class of a line of text. The client maps each to a colour. */
+export type TextClass =
+  | 'plain'
+  | 'echo'
+  | 'room'
+  | 'desc'
+  | 'exits'
+  | 'player'
+  | 'npc'
+  | 'mob'
+  | 'item'
+  | 'say'
+  | 'shout'
+  | 'chat'
+  | 'tell'
+  | 'emote'
+  | 'good'
+  | 'bad'
+  | 'hit'
+  | 'damage'
+  | 'miss'
+  | 'title'
+  | 'system';
+
+export interface TextLine {
+  c: TextClass;
+  s: string;
+}
+
+export interface WelcomeMsg {
+  t: 'welcome';
+  protocol: number;
+  game: string;
+  role: 'player' | 'admin';
+}
+
+export interface MenuOption {
+  /** Text sent back as a `cmd` when the option is chosen. */
+  cmd: string;
+  label: string;
+  hint?: string;
+  disabled?: boolean;
+  /** The choice that moves the flow forward, drawn with emphasis. */
+  primary?: boolean;
+}
+
+/** A question outside the game world: character list, creation steps. */
+export interface MenuMsg {
+  t: 'menu';
+  id: string;
+  title: string;
+  lines: string[];
+  /** Why the previous answer was refused, when it was. */
+  error?: string;
+  options: MenuOption[];
+  /** Present when the answer is free text (a name). */
+  input?: { placeholder: string; maxLength: number };
+}
+
+export interface TextMsg {
+  t: 'text';
+  lines: TextLine[];
+  /** True when these lines are a replay sent after a reconnection. */
+  replay?: boolean;
+}
+
+export interface ExitView {
+  dir: Direction;
+  /** Door state, when the exit has a door. */
+  door?: 'open' | 'closed' | 'locked';
+}
+
+/** Data-driven description of the 3D diorama of a room. Interpreted only by the client. */
+export interface SceneSpec {
+  kind: string;
+  seed?: number;
+  paths?: Direction[];
+  props?: Array<{ piece: string; at: [number, number]; scale?: number; rot?: number; color?: string }>;
+}
+
+export interface RoomMsg {
+  t: 'room';
+  id: string;
+  name: string;
+  area: string;
+  exits: ExitView[];
+  scene: SceneSpec;
+  dark: boolean;
+}
+
+export type EntityKind = 'player' | 'npc' | 'mob' | 'item' | 'corpse';
+
+export interface EntityView {
+  id: string;
+  kind: EntityKind;
+  /** Short label shown over the miniature. */
+  name: string;
+  /** Miniature description: body type plus data-driven look. */
+  mini: { body: string; race?: string; cls?: string; weapon?: string; color?: string };
+  /** True for the miniature of the player receiving the message. */
+  self?: boolean;
+  /** Free-form state shown next to the name: "sem conexão", "dormindo". */
+  state?: string;
+  /** Commands offered when the entity is tapped. The first is the default. */
+  actions: Array<{ cmd: string; label: string }>;
+}
+
+export interface EntitiesMsg {
+  t: 'entities';
+  list: EntityView[];
+}
+
+export interface EntityMsg {
+  t: 'entity';
+  op: 'enter' | 'leave' | 'update';
+  id: string;
+  entity?: EntityView;
+  /** Side of the room the entity came from or left through. */
+  dir?: Direction;
+}
+
+export interface VitalsMsg {
+  t: 'vitals';
+  name: string;
+  level: number;
+  hp: number;
+  maxHp: number;
+  mana: number;
+  maxMana: number;
+  move: number;
+  maxMove: number;
+  xp: number;
+  xpNext: number;
+  gold: number;
+  position: string;
+}
+
+export interface WhoMsg {
+  t: 'who';
+  online: number;
+}
+
+export interface PongMsg {
+  t: 'pong';
+  ts: number;
+}
+
+export type ByeReason =
+  | 'protocol'
+  | 'auth'
+  | 'not-invited'
+  | 'banned'
+  | 'replaced'
+  | 'idle'
+  | 'shutdown'
+  | 'flood'
+  | 'error';
+
+export interface ByeMsg {
+  t: 'bye';
+  reason: ByeReason;
+  text: string;
+}
+
+export type ServerMsg =
+  | WelcomeMsg
+  | MenuMsg
+  | TextMsg
+  | RoomMsg
+  | EntitiesMsg
+  | EntityMsg
+  | VitalsMsg
+  | WhoMsg
+  | PongMsg
+  | ByeMsg;
+
+/** Runtime configuration the server hands to the client at `/config.json`. */
+export interface ClientConfig {
+  game: string;
+  protocol: number;
+  authMode: 'supabase' | 'dev';
+  supabaseUrl?: string;
+  supabaseKey?: string;
+}
+
+/** Base sceneries the client knows how to build. Area files must use one of these. */
+export const SCENE_KINDS = [
+  'tavern',
+  'shop',
+  'temple',
+  'guild',
+  'house',
+  'street',
+  'square',
+  'gate',
+  'forest',
+  'clearing',
+  'marsh',
+  'cave',
+  'dungeon',
+  'crypt',
+] as const;
+export type SceneKind = (typeof SCENE_KINDS)[number];

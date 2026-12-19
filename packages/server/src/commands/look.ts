@@ -1,0 +1,74 @@
+import { DIRECTIONS, type Direction } from '@aurinor/shared';
+import type { Game } from '../game';
+import { DIR_TEXT } from '../text/pt';
+import type { Player } from '../world/player';
+import type { CommandDef } from './registry';
+
+function exitsLine(p: Player): string {
+  const dirs = p.room.exitDirs().map((d) => DIR_TEXT[d].name);
+  return `[ Saídas: ${dirs.length ? dirs.join(', ') : 'nenhuma'} ]`;
+}
+
+export function describe(game: Game, subject: Player): string {
+  const race = game.data.races[subject.rec.race]?.name ?? subject.rec.race;
+  const cls = game.data.classes[subject.rec.cls]?.name ?? subject.rec.cls;
+  return `${subject.name}, ${race} ${cls} de nível ${subject.rec.level}`;
+}
+
+/** The text picture of the room the player is in. */
+export function look(_game: Game, p: Player): void {
+  const room = p.room;
+  p.line('room', room.name);
+  p.line('desc', room.def.desc.replace(/\s+/g, ' ').trim());
+  p.line('exits', exitsLine(p));
+  for (const other of room.players) {
+    if (other === p) continue;
+    p.line('player', `${other.name} está aqui.${other.linkDeadAt ? ' (sem conexão)' : ''}`);
+  }
+}
+
+const DIR_WORDS: Record<string, Direction> = Object.fromEntries(DIRECTIONS.map((d) => [DIR_TEXT[d].name, d]));
+
+export const lookCommands: CommandDef[] = [
+  {
+    name: 'olhar',
+    aliases: ['ver', 'examinar', 'look'],
+    run({ game, player: p, args }) {
+      if (!args.length) {
+        look(game, p);
+        game.world.sendScene(p);
+        return;
+      }
+      const target = game.world.findPlayer(args[0]!, p.room.players);
+      if (target === p) {
+        p.line('plain', `Você é ${describe(game, p)}.`);
+        return;
+      }
+      if (target) {
+        p.line('player', `${describe(game, target)}.`);
+        if (target.linkDeadAt) p.line('system', `${target.name} está sem conexão.`);
+        target.line('plain', `${p.name} olha para você.`);
+        return;
+      }
+      const dir = Object.entries(DIR_WORDS).find(([word]) => word.startsWith(args[0]!))?.[1];
+      if (dir) {
+        const exit = p.room.exits[dir];
+        const dest = exit ? game.world.rooms.get(exit.to) : undefined;
+        p.line('plain', dest ? `${DIR_TEXT[dir].toward.replace(/^para /, 'Para ')} fica: ${dest.name}.` : 'Não há saída nessa direção.');
+        return;
+      }
+      p.line('plain', 'Você não vê isso aqui.');
+    },
+  },
+  {
+    name: 'saidas',
+    aliases: ['exits'],
+    run({ game, player: p }) {
+      p.line('exits', exitsLine(p));
+      for (const dir of p.room.exitDirs()) {
+        const dest = game.world.rooms.get(p.room.exits[dir]!.to);
+        if (dest) p.line('plain', `  ${DIR_TEXT[dir].name}: ${dest.name}`);
+      }
+    },
+  },
+];

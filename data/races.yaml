@@ -1,0 +1,26 @@
+# Raças jogáveis. `mods` soma aos atributos de base; `extraPoints` soma aos pontos de criação.
+valdar:
+  name: Valdar
+  plural: valdares
+  desc: Gente do vale, a maioria da cidade. Aprende de tudo um pouco.
+  mods: {}
+  extraPoints: 2
+  perk: Dois pontos de atributo a mais na criação e uma prática extra a cada 3 níveis.
+kardun:
+  name: Kardun
+  plural: karduns
+  desc: Povo baixo e largo das pedreiras, de pele cor de granito.
+  mods: { str: 1, con: 2, dex: -1, int: -1 }
+  perk: Enxerga no escuro e resiste a veneno.
+nevari:
+  name: Nevari
+  plural: nevaris
+  desc: Povo esguio dos brejos enevoados, de olhos grandes e claros.
+  mods: { int: 2, wis: 1, con: -2 }
+  perk: Dez por cento a mais de mana e olho bom para criaturas escondidas.
+sirel:
+  name: Sirel
+  plural: sireis
+  desc: Povo miúdo e ligeiro da mata.
+  mods: { dex: 2, wis: 1, str: -2 }
+  perk: Mais difícil de acertar e gasta menos movimento.

@@ -1,0 +1,18 @@
+# Tabelas de equilíbrio. Mudar aqui não exige mexer no motor.
+levelCap: 15
+maxLevel: 50
+creation:
+  baseAttribute: 10
+  points: 10
+  maxBeforeRace: 17
+  minAttribute: 8
+  startHp: 20
+  startMana: 100
+  startMove: 100
+  startGold: 15
+  startRoom: valdoren:temple
+charactersPerAccount: 3
+# Experiência para passar do nível n ao n+1: cubic*n^3 + square*n^2 + linear*n
+xpToNext: { cubic: 30, square: 120, linear: 150 }
+# Experiência de uma criatura de nível L: base + linear*L + square*L^2
+mobXp: { base: 25, linear: 20, square: 5 }

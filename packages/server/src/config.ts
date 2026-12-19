@@ -1,0 +1,84 @@
+import path from 'node:path';
+import { z } from 'zod';
+
+const flag = z
+  .string()
+  .optional()
+  .transform((v) => v === '1' || v === 'true');
+
+const list = z
+  .string()
+  .optional()
+  .transform((v) =>
+    (v ?? '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+
+const envSchema = z.object({
+  NODE_ENV: z.string().default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(8080),
+  HOST: z.string().default('0.0.0.0'),
+  AUTH_MODE: z.enum(['dev', 'supabase']).default('dev'),
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  ADMIN_EMAILS: list,
+  OPEN_SIGNUP: flag,
+  ALLOWED_ORIGINS: list,
+  TRUST_PROXY: flag,
+  DATA_DIR: z.string().default('data'),
+  CLIENT_DIR: z.string().default('packages/client/dist'),
+  DEV_STORE_FILE: z.string().default('.data/dev-store.json'),
+});
+
+export interface Config {
+  production: boolean;
+  port: number;
+  host: string;
+  authMode: 'dev' | 'supabase';
+  supabase?: { url: string; publishableKey: string; secretKey: string };
+  adminEmails: string[];
+  openSignup: boolean;
+  allowedOrigins: string[];
+  trustProxy: boolean;
+  dataDir: string;
+  clientDir: string;
+  devStoreFile: string;
+  /** Seconds a character stays in the world after its connection drops. */
+  linkDeadSeconds: number;
+  maxConnectionsPerIp: number;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const e = envSchema.parse(env);
+  const production = e.NODE_ENV === 'production';
+  if (production && e.AUTH_MODE === 'dev') {
+    throw new Error('AUTH_MODE=dev is refused when NODE_ENV=production.');
+  }
+  let supabase: Config['supabase'];
+  if (e.AUTH_MODE === 'supabase') {
+    if (!e.SUPABASE_URL || !e.SUPABASE_PUBLISHABLE_KEY || !e.SUPABASE_SECRET_KEY) {
+      throw new Error('AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY.');
+    }
+    supabase = { url: e.SUPABASE_URL, publishableKey: e.SUPABASE_PUBLISHABLE_KEY, secretKey: e.SUPABASE_SECRET_KEY };
+  }
+  return {
+    production,
+    port: e.PORT,
+    host: e.HOST,
+    authMode: e.AUTH_MODE,
+    supabase,
+    adminEmails: e.ADMIN_EMAILS,
+    // Dev mode has no mailbox to protect, so anyone may enter.
+    openSignup: e.OPEN_SIGNUP || e.AUTH_MODE === 'dev',
+    allowedOrigins: e.ALLOWED_ORIGINS,
+    trustProxy: e.TRUST_PROXY,
+    dataDir: path.resolve(e.DATA_DIR),
+    clientDir: path.resolve(e.CLIENT_DIR),
+    devStoreFile: path.resolve(e.DEV_STORE_FILE),
+    linkDeadSeconds: 180,
+    maxConnectionsPerIp: 8,
+  };
+}

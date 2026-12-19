@@ -1,6 +1,6 @@
 # Aurinor — plano da fase 1
 
-Versão 0.2 · 19/12/2026 · aguardando resposta do Rafael. Nada foi programado ainda.
+Versão 0.3 · 19/12/2026 · M1 entregue. O estado de cada marco está na seção 13.
 
 Decidido em 19/12/2026: o jogo e o mundo se chamam **Aurinor** (o nome Pedravale saiu). Mundo, cidade e raças têm nome inventado; as classes usam os nomes clássicos do gênero; áreas e NPCs seguem em português.
 
@@ -8,20 +8,20 @@ Este documento diz o que vou construir na fase 1 (cerca de 30% do jogo) e como. 
 
 ---
 
-## 1. Decisões que preciso de você
+## 1. Decisões tomadas
 
-| # | Pergunta | Minha recomendação |
-|---|---|---|
-| 1 | **Onde o servidor roda?** (seção 12) | Fly.io em São Paulo, cerca de US$ 3,50 a 4 por mês |
-| 2 | **Supabase: projeto novo ou um que já existe?** Sua organização está no plano Pro, então um projeto novo soma cerca de US$ 10 por mês. A alternativa sem custo é um schema `aurinor` dentro do projeto Mada-Academy, com os logins misturados aos de lá. | Projeto novo, em `sa-east-1`. Nunca dentro do projeto do Gestudo |
-| 3 | **E-mail do login.** O envio embutido do Supabase só entrega para membros da sua organização e manda 2 e-mails por hora. Para os seus amigos receberem o link, o projeto precisa de um SMTP próprio. Você já tem um no Gestudo (Resend, Brevo, outro)? | Usar o mesmo provedor do Gestudo. O e-mail leva o link e também um código de 6 dígitos, para quem abrir o jogo como app no celular |
-| 4 | **Ritmo.** Quantas horas de jogo até o nível 15? | Cerca de 12 a 15 horas por personagem, jogando em grupo (seção 5.2) |
-| 5 | **Nomes da cidade e das raças** (seção 3). As classes já estão decididas: Guerreiro, Mago, Clérigo, Ladrão. | Cidade: Valdoren. Raças: Valdar, Kardun, Nevari, Sirel |
-| 6 | **Repositório.** Preciso de um repositório no GitHub para os commits. Este ambiente é descartável: o que não for enviado se perde. | Repositório privado `aurinor` na sua conta |
+Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou assim:
 
-Custo mensal da recomendação: cerca de US$ 14 (servidor + projeto Supabase). Com Mada-Academy no lugar do projeto novo, cerca de US$ 4. Não crio conta nem contrato nada sem o seu "pode".
+| # | Assunto | Decisão | Situação |
+|---|---|---|---|
+| 1 | Servidor | Fly.io em São Paulo, uma máquina de 256 MB | Arquivos prontos (`Dockerfile`, `fly.toml`, fluxo de publicação). Falta a conta e o token, que só o Rafael pode criar |
+| 2 | Supabase | Projeto novo só do jogo, em `sa-east-1`, cerca de US$ 10 por mês. Nunca dentro do projeto do Gestudo | Migração escrita. O projeto ainda não existe: a criação foi recusada na tela de confirmação de custo |
+| 3 | E-mail do login | Mesmo provedor de SMTP do Gestudo. O e-mail leva o link e um código de 6 dígitos | Depende do projeto (item 2) |
+| 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
+| 5 | Nomes | Cidade Valdoren. Raças Valdar, Kardun, Nevari, Sirel. Classes Guerreiro, Mago, Clérigo, Ladrão | Em uso |
+| 6 | Repositório | Privado, `aurinor`, na conta do Rafael | Ainda não criado. Os commits estão só neste ambiente, que é descartável |
 
-O teste no celular a cada marco depende da hospedagem: o servidor precisa estar num endereço público já no fim do M1. Por isso as perguntas 1, 2 e 3 vêm antes de programar.
+Custo mensal previsto: cerca de US$ 14 (servidor + projeto Supabase). Nada foi contratado até agora.
 
 ---
 
@@ -61,7 +61,7 @@ Base 10 em todos os atributos. Qualquer raça pode ser de qualquer classe.
 
 | Raça | Quem são | Atributos | Dom |
 |---|---|---|---|
-| **Valdar** | Gente do vale, a maioria da cidade. Aprende de tudo um pouco | +1 em dois atributos à escolha | Uma prática a mais a cada 3 níveis |
+| **Valdar** | Gente do vale, a maioria da cidade. Aprende de tudo um pouco | 2 pontos a mais para distribuir na criação | Uma prática a mais a cada 3 níveis |
 | **Kardun** | Povo baixo e largo das pedreiras, pele cor de granito | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
 | **Nevari** | Povo esguio dos brejos enevoados, olhos grandes e claros | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
 | **Sirel** | Povo miúdo e ligeiro da mata | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
@@ -261,7 +261,7 @@ aurinor/
     client/     Vite, three, supabase-js
   data/
     areas/      school.yaml  valdoren.yaml  old-woods.yaml  drizzle-marsh.yaml  grukk-caves.yaml
-    races.yaml  classes.yaml  skills.yaml  socials.yaml  tables.yaml  help/*.md
+    races.yaml  classes.yaml  skills.yaml  socials.yaml  tables.yaml  help.yaml
   supabase/migrations/
   scripts/      validate-areas.ts  sim-two-players.ts  sim-combat.ts
   docs/  prototipo/
@@ -345,18 +345,17 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 
 | Tipo | Campos | Uso |
 |---|---|---|
-| `hello` | `protocol`, `token`, `resume?` | Primeiro quadro. `token` é o JWT do Supabase |
+| `hello` | `protocol`, `token` | Primeiro quadro. `token` é o JWT do Supabase |
 | `cmd` | `text` (até 300 caracteres) | Um comando digitado ou tocado |
-| `choose` | `id` | Resposta a um menu (criação de personagem) |
-| `ping` | `t` | Medir latência e manter a conexão |
+| `ping` | `ts` | Medir latência e manter a conexão |
 
 **Servidor → cliente**
 
 | Tipo | Conteúdo |
 |---|---|
-| `welcome` | versão, conta, lista de personagens, token de retomada |
-| `menu` | pergunta com opções (escolha de personagem, raça, classe, atributos) |
-| `text` | linhas com classe de estilo: `{ cls: 'room' \| 'desc' \| 'exits' \| 'mob' \| 'item' \| 'say' \| 'hit' \| 'damage' \| 'system'…, text }` |
+| `welcome` | versão do protocolo, nome do jogo e papel da conta |
+| `menu` | pergunta com opções (escolha de personagem, raça, classe, atributos). Cada opção diz o comando que ela envia, e a resposta volta como `cmd` |
+| `text` | linhas com classe de estilo: `{ c: 'room' \| 'desc' \| 'exits' \| 'say' \| 'system'…, s }`. Vem marcado como `replay` quando é a repetição das últimas linhas depois de uma queda |
 | `room` | sala atual: id, nome, área, cena, saídas (com estado das portas), claridade |
 | `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado e os comandos de toque |
 | `entity` | mudança de um só: entrou, saiu (com direção), mudou de posição, de arma ou de faixa de vida |
@@ -364,25 +363,28 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 | `fx` | animação: `{ kind: 'hit' \| 'miss' \| 'damage' \| 'death' \| 'cast' \| 'heal', from, to, amount? }` |
 | `map` | salas visitadas da área e a sala atual |
 | `who` | contagem de jogadores on-line |
+| `pong` | resposta ao `ping` |
 | `bye` | motivo do desligamento (expulso, servidor reiniciando, login em outro aparelho) |
 
-O `cmd` é o único caminho de entrada do jogo. Botão e toque na cena mandam o mesmo texto que o jogador digitaria. Isso mantém o cliente simples e permite jogar por qualquer cliente de texto no futuro.
+O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção de menu mandam o mesmo texto que o jogador digitaria. Isso mantém o cliente simples e permite jogar por qualquer cliente de texto no futuro.
 
-**Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar com o token de retomada, o servidor reenvia sala, estado e as últimas 50 linhas. Login em outro aparelho assume a sessão e derruba a antiga.
+**Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
+
+No M1 existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `who`, `pong` e `bye`. `fx` e `map` entram no M2 e no M3.
 
 ---
 
 ## 10. Dados e login (Supabase)
 
-Schema `aurinor`. A chave de serviço fica só no servidor. O navegador usa o Supabase apenas para o login.
+Tabelas no schema `public` de um projeto usado só pelo jogo (`supabase/migrations/`). A chave secreta fica só no servidor. O navegador usa o Supabase apenas para o login.
 
 | Tabela | Colunas principais | Acesso pelo navegador (RLS) |
 |---|---|---|
 | `accounts` | `id` (igual a `auth.users.id`), `role` (`player`, `admin`), `created_at`, `last_seen_at`, `banned_at` | lê só a própria linha |
 | `characters` | `id`, `account_id`, `name` (único, sem diferenciar maiúsculas), `race`, `class`, `level`, `data` (jsonb), `schema_version`, `updated_at`, `deleted_at` | lê só os próprios; não escreve |
 | `invites` | `email`, `invited_by`, `created_at` | nenhum |
-| `world_state` | `key`, `data` (jsonb): corpos de jogadores, estado das missões do mundo | nenhum |
-| `admin_log` | `account_id`, `command`, `at` | nenhum |
+| `world_state` | `key`, `value` (jsonb): corpos de jogadores, estado das missões do mundo | nenhum |
+| `admin_log` | `account_id`, `character_name`, `command`, `created_at` | nenhum |
 
 - `characters.data` guarda atributos, vida, mana, sala, perícias, efeitos, inventário e equipamento (instâncias de itens), missões, apelidos, prompt, saldo no banco e salas visitadas. `schema_version` permite migrar personagem antigo quando o formato mudar.
 - Até 3 personagens por conta. Nome com 3 a 12 letras, sem número nem espaço; nomes de NPCs ficam reservados.
@@ -413,10 +415,10 @@ O jogo precisa de um processo Node ligado o tempo todo, com WebSocket e HTTPS. P
 | Onde roda | São Paulo, a mesma região do seu Supabase | Estados Unidos ou Europa. Não tem Brasil |
 | Latência | Cerca de 20 ms | Cerca de 130 a 150 ms. Num jogo com rodada de 2 segundos, não se nota |
 | Publicação | Um `Dockerfile` e um fluxo no GitHub Actions que publica a cada envio para a `main` | Liga no repositório do GitHub e publica sozinho a cada envio |
-| Trabalho para você | Criar a conta, cadastrar o cartão e gerar um token, que você mesmo guarda como segredo no GitHub | Criar a conta, cadastrar o cartão e autorizar o repositório |
+| Trabalho para você | Criar a conta, cadastrar o cartão e gerar um token, que você mesmo guarda como segredo no GitHub (`FLY_API_TOKEN`) | Criar a conta, cadastrar o cartão e autorizar o repositório |
 | Risco | Configuração um pouco mais manual | Banco e servidor em continentes diferentes: cada salvamento cruza o oceano. Funciona, mas é mais lento e mais sujeito a falha |
 
-**Recomendo a A**: mais barata, no Brasil e ao lado do banco. A B ganha se você quiser o caminho com menos passos.
+**Escolhida a A** (19/12/2026): mais barata, no Brasil e ao lado do banco. A máquina dorme quando não há ninguém conectado e acorda na primeira visita; o mundo é remontado dos arquivos e os personagens vêm do banco.
 
 Descartei: Render gratuito (dorme depois de 15 minutos parado e derruba o mundo), Oracle gratuito (custo zero, mas cadastro difícil e servidor para você manter) e VPS comum (mais barato por recurso, mas sem publicação automática).
 
@@ -430,7 +432,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 
 | Marco | Entrega | Como você confere |
 |---|---|---|
-| **M1** | Monorepo, servidor com os laços de tempo, protocolo, login por e-mail, criação de personagem, interpretador com abreviações, 5 salas de teste, `dizer`, `gritar`, `quem`, salvamento, reconexão, publicação automática | Dois celulares entram, criam personagem, andam e conversam |
+| **M1** ✔ | Monorepo, servidor com os laços de tempo, protocolo, login por e-mail, criação de personagem, interpretador com abreviações, 6 salas de teste, `dizer`, `gritar`, `quem`, salvamento, reconexão, publicação automática preparada | Dois celulares entram, criam personagem, andam e conversam |
 | **M2** | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate | Percorrer a escola vendo e tocando cada sala |
 | **M3** | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
@@ -460,7 +462,7 @@ Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo n
 
 ## 15. O que ainda não sei
 
-- Se o Gestudo já tem SMTP próprio configurado no Supabase, e de qual provedor (pergunta 3).
-- Se o projeto Mada-Academy está em uso por gente real. Se estiver, misturar os logins pesa mais contra essa alternativa.
-- O preço exato do Fly.io em São Paulo depois do reajuste de outubro. As fontes dão US$ 3,54 para 256 MB, mas não achei o número na página oficial.
+- Qual provedor de SMTP o Gestudo usa. Preciso dele para o e-mail de login chegar aos amigos.
+- O preço exato do Fly.io em São Paulo. As fontes dão cerca de US$ 3,54 por mês para 256 MB, mas não achei o número na página oficial. Confirmo antes de o cartão ser cadastrado.
+- Se o login por e-mail e a gravação no Supabase funcionam de ponta a ponta. O código está escrito, mas só foi exercitado com o login de desenvolvimento e o arquivo local, porque o projeto ainda não existe.
 - Os valores de equilíbrio. A seção 5 é ponto de partida, e só o simulador e vocês jogando dizem se o ritmo está bom.

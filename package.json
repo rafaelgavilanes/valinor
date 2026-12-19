@@ -1,0 +1,31 @@
+{
+  "name": "aurinor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev:server & npm run dev:client & wait",
+    "dev:server": "npm run dev -w @aurinor/server",
+    "dev:client": "npm run dev -w @aurinor/client",
+    "build": "npm run build -w @aurinor/client && npm run build -w @aurinor/server",
+    "start": "node packages/server/dist/main.js",
+    "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/client",
+    "test": "vitest run",
+    "validate": "tsx scripts/validate-areas.ts",
+    "sim": "tsx scripts/sim-two-players.ts",
+    "check": "npm run typecheck && npm run validate && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
+  }
+}

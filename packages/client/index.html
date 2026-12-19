@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#141826" />
+    <meta name="description" content="Aurinor: RPG de texto on-line, em português, com uma cena ilustrada para cada sala." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>Aurinor</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <b>Aurinor</b>
+      <span id="status" role="status"></span>
+    </header>
+
+    <main id="view-loading" class="center"><p>Carregando…</p></main>
+
+    <main id="view-login" class="center" hidden>
+      <form id="login-form" class="card">
+        <h1>Entrar em Aurinor</h1>
+        <p id="login-intro"></p>
+        <label for="login-email">Seu e-mail</label>
+        <input id="login-email" type="email" autocomplete="email" inputmode="email" required placeholder="voce@exemplo.com" />
+        <button class="primary">Receber o link de entrada</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+      <form id="code-form" class="card" hidden>
+        <h1>Confira seu e-mail</h1>
+        <p id="code-intro"></p>
+        <label for="code-input">Código de 6 dígitos</label>
+        <input id="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" />
+        <button class="primary">Entrar com o código</button>
+        <button type="button" id="code-back" class="link">Usar outro e-mail</button>
+        <p id="code-error" class="error" role="alert"></p>
+      </form>
+    </main>
+
+    <main id="view-menu" class="center" hidden>
+      <div class="card">
+        <h1 id="menu-title"></h1>
+        <div id="menu-lines"></div>
+        <form id="menu-form" hidden>
+          <input id="menu-input" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          <button class="primary">Continuar</button>
+        </form>
+        <div id="menu-options"></div>
+        <button type="button" id="logout" class="link">Sair desta conta</button>
+      </div>
+    </main>
+
+    <main id="view-game" hidden>
+      <section id="stage" aria-label="Cena da sala">
+        <div id="room-name"></div>
+        <div id="room-area"></div>
+        <div id="exits"></div>
+        <div id="entities"></div>
+      </section>
+      <div id="hud">
+        <span id="hud-name">—</span>
+        <div class="bars">
+          <div class="bar hp" title="Vida"><i id="bar-hp"></i><span id="txt-hp"></span></div>
+          <div class="bar mana" title="Mana"><i id="bar-mana"></i><span id="txt-mana"></span></div>
+          <div class="bar move" title="Movimento"><i id="bar-move"></i><span id="txt-move"></span></div>
+        </div>
+        <em id="hud-gold"></em>
+      </div>
+      <div id="log" aria-live="polite"></div>
+      <div id="pad">
+        <button data-cmd="norte" data-dir="north">Norte</button>
+        <button data-cmd="sul" data-dir="south">Sul</button>
+        <button data-cmd="leste" data-dir="east">Leste</button>
+        <button data-cmd="oeste" data-dir="west">Oeste</button>
+        <button data-cmd="cima" data-dir="up">Cima</button>
+        <button data-cmd="baixo" data-dir="down">Baixo</button>
+        <button data-cmd="olhar">Olhar</button>
+        <button data-fill="dizer ">Dizer</button>
+        <button data-cmd="quem">Quem</button>
+        <button data-cmd="ficha">Ficha</button>
+        <button data-cmd="saidas">Saídas</button>
+        <button data-cmd="ajuda">Ajuda</button>
+      </div>
+      <form id="cmd-form">
+        <input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="300" placeholder="Digite um comando…" aria-label="Comando" />
+        <button>OK</button>
+      </form>
+    </main>
+
+    <div id="banner" role="alert" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

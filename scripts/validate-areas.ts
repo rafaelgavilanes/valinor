@@ -1,0 +1,37 @@
+/**
+ * Validates every data file: schemas, exits, scenes, reachability, help coverage.
+ * Usage: npm run validate
+ */
+import path from 'node:path';
+import { buildCommands } from '../packages/server/src/commands';
+import { DataError, loadGameData, type Problem } from '../packages/server/src/data/loader';
+
+const dir = path.resolve(process.argv[2] ?? 'data');
+const show = (p: Problem): void => console.log(`  ${p.level === 'error' ? 'ERRO ' : 'aviso'}  ${p.where}: ${p.message}`);
+
+try {
+  const { data, warnings } = loadGameData(dir);
+  const problems: Problem[] = [...warnings];
+
+  const documented = new Set(data.help.flatMap((t) => t.commands));
+  const names = new Set<string>();
+  for (const def of buildCommands().all()) {
+    names.add(def.name);
+    if (!documented.has(def.name)) problems.push({ level: 'error', where: 'help.yaml', message: `o comando "${def.name}" não tem texto de ajuda` });
+  }
+  for (const cmd of documented) {
+    if (!names.has(cmd)) problems.push({ level: 'error', where: 'help.yaml', message: `há ajuda para "${cmd}", que não é um comando` });
+  }
+
+  const rooms = data.areas.reduce((n, a) => n + Object.keys(a.rooms).length, 0);
+  console.log(`${data.areas.length} área(s), ${rooms} sala(s), ${names.size} comando(s), ${data.help.length} tema(s) de ajuda.`);
+  problems.forEach(show);
+  const errors = problems.filter((p) => p.level === 'error').length;
+  console.log(errors ? `${errors} erro(s).` : problems.length ? `Sem erros, ${problems.length} aviso(s).` : 'Tudo certo.');
+  process.exit(errors ? 1 : 0);
+} catch (err) {
+  if (!(err instanceof DataError)) throw err;
+  err.problems.forEach(show);
+  console.log(`${err.problems.length} erro(s).`);
+  process.exit(1);
+}
