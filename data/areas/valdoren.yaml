@@ -1,8 +1,9 @@
-# Valdoren, a cidade inicial. Por enquanto são o templo, a praça, a taverna, a ferraria e o banco;
-# a cidade completa vem no M5.
+# Valdoren, a cidade inicial. Por enquanto são o templo, a praça, a taverna, a ferraria, o banco
+# e as oito guildas; a cidade completa vem no M5.
 id: valdoren
 name: Valdoren
 levels: [1, 50]
+reset: { everyTicks: 5 }
 
 rooms:
   temple:
@@ -11,10 +12,12 @@ rooms:
       Uma nave de pedra clara, fresca mesmo ao meio-dia. No centro, a água brota de um veio
       de lume e enche uma bacia rasa, lançando reflexos dourados no teto. É aqui que os
       viajantes acordam quando a sorte acaba. A porta ao sul dá para a praça; uma porta
-      lateral, a oeste, leva ao Pátio dos Aprendizes.
+      lateral, a oeste, leva ao Pátio dos Aprendizes. Ao norte, um arco baixo abre para o
+      claustro.
     exits:
       south: square
       west: school:arch
+      north: cloister
     safe: true
     water: true
     scene:
@@ -29,13 +32,13 @@ rooms:
     name: Praça do Poço
     desc: >
       Uma praça calçada de pedra, com um velho poço no centro. O templo fica ao norte, a
-      taverna a oeste e a ferraria solta fumaça a leste. Ao sul, a rua desce até o portão
-      da cidade.
+      taverna a oeste e a ferraria solta fumaça a leste. Ao sul, a Rua do Portão desce até
+      a muralha.
     exits:
       north: temple
       west: tavern
       east: forge
-      south: south-gate
+      south: gate-street
     safe: true
     water: true
     scene: { kind: square }
@@ -45,10 +48,12 @@ rooms:
     desc: >
       O calor da lareira abraça você. Mesas de carvalho, barris empilhados e o cheiro de
       ensopado enchem o salão. Uma escada estreita sobe para os quartos, que são de quem
-      pagou: ALUGAR resolve isso com a dona da casa.
+      pagou: ALUGAR resolve isso com a dona da casa. Nos fundos, ao norte, uma porta de
+      serviço dá para um beco.
     exits:
       east: square
       up: tavern-rooms
+      north: alley
     safe: true
     scene: { kind: tavern }
 
@@ -106,11 +111,221 @@ rooms:
     desc: >
       Duas torres de pedra guardam a saída da cidade. Além do portão, uma trilha de terra
       some entre as árvores do Bosque Velho. O portão está fechado por ordem da guarda,
-      até segunda ordem.
+      até segunda ordem. Encostada à muralha, a oeste, fica a casa dos batedores; a leste,
+      num terreiro de chão batido, alguém armou uma tenda de peles.
     exits:
-      north: square
+      north: gate-street
+      west: scouts-house
+      east: bear-tent
     safe: true
     scene: { kind: gate }
+
+  gate-street:
+    name: Rua do Portão
+    desc: >
+      Uma rua larga de pedra gasta, entre a praça, ao norte, e o portão, ao sul. A oeste,
+      o portão de carvalho do Quartel da Muralha, sempre aberto e sempre vigiado. A leste,
+      uma torre fina de pedra clara, com uma luz dourada na janela mais alta: a Torre do
+      Lume.
+    exits:
+      north: square
+      south: south-gate
+      west: barracks
+      east: lume-tower
+    safe: true
+    scene:
+      kind: street
+      props:
+        - { piece: lamp-post, at: [-3.4, -2.6] }
+        - { piece: lamp-post, at: [3.4, 2.4] }
+        - { piece: banner, at: [-4.6, 1.0], color: '#8a2a2a' }
+        - { piece: sign, at: [3.6, -1.6], tap: olhar placa }
+    extras:
+      - keywords: [placa, tabuleta]
+        text: |
+          QUARTEL DA MURALHA, a oeste: guerreiros.
+          TORRE DO LUME, a leste: magos.
+          Clérigos, paladinos e druidas: atrás do templo.
+          Batedores e a gente do norte: junto ao portão.
+          (Alguém riscou a faca, embaixo: "e o Gato, nos fundos do Javali".)
+
+  barracks:
+    name: Quartel da Muralha
+    desc: >
+      Um pátio de terra batida cercado de alojamentos. Bonecos de palha em fila, um cavalete
+      de armas e o cheiro de óleo de couro. É aqui que os guerreiros de Valdoren aprendem o
+      ofício: PRATICAR mostra o que a capitã ensina. A rua fica a leste.
+    exits:
+      east: gate-street
+    safe: true
+    scene:
+      kind: guild
+      props:
+        - { piece: weapon-rack, at: [-3.4, -3.2] }
+        - { piece: target, at: [3.0, -2.6] }
+        - { piece: target, at: [1.2, -3.0] }
+        - { piece: banner, at: [-1.0, -3.9], color: '#8a2a2a' }
+        - { piece: bench, at: [-3.2, 2.2] }
+
+  lume-tower:
+    name: Torre do Lume
+    desc: >
+      O térreo da torre é uma sala redonda, forrada de estantes até onde a vista alcança.
+      No centro, sobre um tripé de ferro, um cristal de lume do tamanho de um punho dá luz
+      bastante para ler em qualquer canto. É aqui que os magos aprendem: PRATICAR mostra o
+      que o mestre ensina. A rua fica a oeste.
+    exits:
+      west: gate-street
+    safe: true
+    scene:
+      kind: guild
+      props:
+        - { piece: bookshelf, at: [-3.2, -3.5] }
+        - { piece: bookshelf, at: [0.0, -3.5] }
+        - { piece: bookshelf, at: [3.2, -3.5] }
+        - { piece: table, at: [-2.4, 1.6] }
+        - { piece: rug, at: [0.4, 0.6], color: '#3a4a8a' }
+        - { piece: torch, at: [4.9, 1.6], rot: -90 }
+
+  cloister:
+    name: Claustro da Fonte
+    desc: >
+      Um pátio quadrado atrás do templo, com arcadas de pedra dos quatro lados e um canteiro
+      de ervas no meio. O silêncio aqui tem peso. É onde os clérigos aprendem: PRATICAR
+      mostra o que a irmã ensina. A leste, uma porta de bronze dá na Capela da Vigília; a
+      oeste, um portãozinho abre para o Bosque do Carvalho. O templo fica ao sul.
+    exits:
+      south: temple
+      east: chapel
+      west: grove
+    safe: true
+    water: true
+    scene:
+      kind: temple
+      props:
+        - { piece: well, at: [0.2, -1.4] }
+        - { piece: bench, at: [-3.2, -2.8] }
+        - { piece: bench, at: [3.2, 2.2] }
+        - { piece: bush, at: [-2.4, 1.8] }
+        - { piece: bush, at: [2.6, -2.6] }
+
+  chapel:
+    name: Capela da Vigília
+    desc: >
+      Uma capela estreita e alta, sem bancos: aqui se fica de pé ou de joelhos. Escudos
+      antigos cobrem as paredes, cada um com o nome de quem o carregou. Uma lamparina arde
+      diante do altar, e nunca se apaga. É onde os paladinos fazem os votos e aprendem:
+      PRATICAR mostra o que o cavaleiro ensina. O claustro fica a oeste.
+    exits:
+      west: cloister
+    safe: true
+    scene:
+      kind: temple
+      props:
+        - { piece: altar, at: [0.2, -3.0] }
+        - { piece: banner, at: [-2.6, -3.9], color: '#c9a24a' }
+        - { piece: banner, at: [3.0, -3.9], color: '#c9a24a' }
+        - { piece: weapon-rack, at: [3.6, -1.0] }
+        - { piece: torch, at: [4.9, 1.8], rot: -90 }
+
+  grove:
+    name: Bosque do Carvalho
+    desc: >
+      Dentro dos muros da cidade, um pedaço de mata que ninguém teve coragem de cortar. No
+      meio dele, um carvalho mais velho que Valdoren, com raízes da grossura de um homem. O
+      barulho da praça não chega aqui. É onde os druidas aprendem: PRATICAR mostra o que a
+      guardiã ensina. O claustro fica a leste.
+    exits:
+      east: cloister
+    safe: true
+    scene:
+      kind: clearing
+      seed: 7
+      paths: [east]
+      props:
+        - { piece: tree, at: [-0.6, -2.2], scale: 1.8 }
+        - { piece: rock, at: [-3.2, 1.6] }
+        - { piece: log, at: [2.4, 2.0] }
+        - { piece: pond, at: [-2.6, -0.6] }
+
+  alley:
+    name: Beco do Gato
+    desc: >
+      Um beco estreito atrás da taverna, entre barris vazios e roupa no varal. Sempre há
+      alguém encostado na parede sem fazer nada, e sempre é alguém diferente. É onde os
+      ladrões de Valdoren aprendem o ofício: PRATICAR mostra o que a mestra ensina. No chão,
+      um alçapão com cadeado leva ao depósito da taverna. A porta de serviço fica ao sul.
+    exits:
+      south: tavern
+      down: { to: storeroom, door: true, locked: true, key: storeroom-key }
+    safe: true
+    scene:
+      kind: street
+      paths: [south]
+      props:
+        - { piece: barrel, at: [-3.4, -2.4] }
+        - { piece: barrel, at: [-2.4, -3.0] }
+        - { piece: crate, at: [3.2, -2.6] }
+        - { piece: crate, at: [2.2, 1.9] }
+        - { piece: lamp-post, at: [-3.8, 2.2] }
+
+  storeroom:
+    name: Depósito do Javali
+    desc: >
+      Um porão baixo, de teto em arco, onde Brenna guarda o que não cabe na cozinha: barris
+      de cerveja, sacas de farinha, réstias de cebola. Cheira a malte e a poeira. A única
+      saída é o alçapão, lá em cima.
+    exits:
+      up: { to: alley, door: true, locked: true, key: storeroom-key }
+    safe: true
+    dark: true
+    scene:
+      kind: house
+      props:
+        - { piece: barrel, at: [-3.4, -2.8] }
+        - { piece: barrel, at: [-2.2, -3.0] }
+        - { piece: barrel, at: [-3.2, -1.4] }
+        - { piece: crate, at: [3.0, -2.8] }
+        - { piece: crate, at: [3.4, -1.4] }
+        - { piece: chest, at: [0.6, -3.0] }
+
+  scouts-house:
+    name: Casa dos Batedores
+    desc: >
+      Uma casa comprida de troncos, encostada à muralha. Mapas do vale cobrem uma parede
+      inteira, riscados e corrigidos a carvão; na outra, arcos sem corda, peles esticadas e
+      um par de botas enlameadas para cada gancho. É onde os patrulheiros aprendem:
+      PRATICAR mostra o que a batedora ensina. O portão fica a leste.
+    exits:
+      east: south-gate
+    safe: true
+    scene:
+      kind: guild
+      props:
+        - { piece: table, at: [-2.2, -1.4] }
+        - { piece: weapon-rack, at: [3.4, -3.2] }
+        - { piece: crate, at: [-3.6, -3.0] }
+        - { piece: bench, at: [2.6, 2.0] }
+        - { piece: rug, at: [0.2, 0.8], color: '#4a6a3a' }
+
+  bear-tent:
+    name: Tenda do Urso
+    desc: >
+      Um terreiro de chão batido junto à muralha, onde a gente do norte acampa quando desce
+      ao vale. Uma tenda de peles do tamanho de uma casa, uma fogueira que nunca apaga e um
+      crânio de urso num mastro. É onde os bárbaros aprendem o que há para aprender:
+      PRATICAR mostra o que a chefe ensina. O portão fica a oeste.
+    exits:
+      west: south-gate
+    safe: true
+    scene:
+      kind: street
+      paths: [west]
+      props:
+        - { piece: tent, at: [1.6, -2.4], scale: 1.4, color: '#6a4a2a' }
+        - { piece: campfire, at: [-1.6, -0.4] }
+        - { piece: log, at: [-3.0, 1.4] }
+        - { piece: bones, at: [3.6, 1.6] }
 
 mobs:
   smith:
@@ -149,7 +364,175 @@ mobs:
       - O Cofre do Vale guarda o que você não quer perder. DEPOSITAR <quantia> entra, SACAR <quantia> sai, SALDO confere.
       - Ouro na bolsa fica no corpo quando você cai. Ouro no cofre fica no cofre. Faça as contas.
 
+  warrior-master:
+    name: a capitã Maera
+    label: Capitã Maera
+    keywords: [maera, capita, mestra]
+    room: A capitã Maera observa os recrutas de braços cruzados, e nada lhe escapa.
+    desc: Uma mulher alta, de cabelo raspado dos lados e uma cicatriz que desce da orelha ao queixo. Trinta anos de muralha, e nunca perdeu uma noite de sono por isso.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#8a2a2a', accent: '#8a8f98', hat: helm, held: sword }
+    teaches: { classes: [warrior] }
+    talk:
+      - Guerreiro que não pratica é só alguém segurando ferro. PRATICAR mostra o que eu ensino.
+      - Aprenda a CHUTAR primeiro. Depois a RESGATAR, que um dia alguém vai precisar de você na frente.
+
+  mage-master:
+    name: Mestre Orvalen
+    keywords: [orvalen, mestre]
+    room: Mestre Orvalen lê três livros ao mesmo tempo, e reclama dos três.
+    desc: Um elfo de idade impossível de adivinhar, com os dedos manchados de tinta e de fuligem. Fala baixo. As chamas das velas se inclinam para ouvir.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#3a4a8a', accent: '#c9a24a', skin: '#e8dcc8', hat: wizard, held: staff }
+    teaches: { classes: [mage] }
+    talk:
+      - O lume está em toda pedra deste vale. Um mago só aprende a pedir com educação. PRATICAR mostra o que eu ensino.
+      - Magia se usa com CONJURAR e o nome dela. E custa mana, que só volta com descanso. Não gaste tudo no primeiro rato.
+
+  cleric-master:
+    name: a irmã Aldith
+    label: Irmã Aldith
+    keywords: [aldith, irma, mestra]
+    room: A irmã Aldith cuida do canteiro de ervas, sem pressa nenhuma.
+    desc: Uma senhora pequena, de mãos calejadas e olhos muito claros. Dizem que já fechou mais feridas do que a muralha tem pedras.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#f1ead8', accent: '#2e6a8a', hat: hood, held: mace }
+    teaches: { classes: [cleric] }
+    talk:
+      - A Fonte dá a quem pede por outro antes de pedir por si. PRATICAR mostra o que eu ensino.
+      - Comece pelo ALÍVIO. Num grupo, é você quem decide quem volta para casa.
+
+  thief-master:
+    name: Nessa Dedos-Leves
+    label: Nessa
+    keywords: [nessa, dedos, mestra]
+    room: Nessa Dedos-Leves descasca uma maçã com uma faca que, um instante atrás, não estava ali.
+    desc: Uma halfling de capuz cinzento e sorriso de quem sabe quanto há na sua bolsa. Provavelmente sabe.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#3a3a44', accent: '#6a4a2a', hat: hood, held: dagger, scale: 0.8 }
+    teaches: { classes: [thief] }
+    talk:
+      - Aqui ninguém rouba ninguém. De quem é de casa, quero dizer. PRATICAR mostra o que eu ensino.
+      - APUNHALAR abre a luta, não continua. E só com arma de ponta. Espada é coisa de quem gosta de barulho.
+      - Aquele alçapão? É da Brenna. A chave anda lá pelos quartos dela. Ou então você aprende GAZUA, que é mais elegante.
+
+  paladin-master:
+    name: Dom Averil
+    keywords: [averil, dom, mestre, cavaleiro]
+    room: Dom Averil vela diante do altar, com a espada apoiada no chão.
+    desc: Um cavaleiro grisalho de armadura gasta e polida. Fez o voto há tanto tempo que já não lembra como era a vida sem ele, e não parece sentir falta.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#c9a24a', accent: '#f1ead8', hat: helm, held: sword }
+    teaches: { classes: [paladin] }
+    talk:
+      - Um paladino é uma espada com um voto. Sem o voto, é só mais uma espada. PRATICAR mostra o que eu ensino.
+      - A IMPOSIÇÃO cura pouco, mas cura na hora em que ninguém mais pode. Use com juízo, que ela demora a voltar.
+
+  ranger-master:
+    name: a batedora Lysa
+    label: Batedora Lysa
+    keywords: [lysa, batedora, mestra]
+    room: A batedora Lysa corrige um mapa a carvão, com lama fresca nas botas.
+    desc: Uma meia-elfa magra e queimada de sol, que anda sem fazer barulho até em chão de tábua. Conhece cada trilha do vale e metade das tocas.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#4a6a3a', accent: '#6a4a2a', hat: hood, held: spear }
+    teaches: { classes: [ranger] }
+    talk:
+      - O mato não é contra você nem a favor. Ele só não perdoa distração. PRATICAR mostra o que eu ensino.
+      - Quem sabe FORRAGEAR não carrega peso à toa. E um GOLPE CERTEIRO vale por dois apressados.
+
+  druid-master:
+    name: Mãe Brionne
+    keywords: [brionne, mae, mestra, guardia]
+    room: Mãe Brionne conversa baixinho com o carvalho, e parece ouvir a resposta.
+    desc: Uma gnoma de cabelo cor de musgo, descalça, com um cajado que ainda dá folha. Ninguém sabe se ela guarda o bosque ou se é o bosque que a guarda.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#3a5a3a', accent: '#8a6a3a', hat: hair, held: staff, scale: 0.8 }
+    teaches: { classes: [druid] }
+    talk:
+      - Tudo o que cresce sabe se defender e sabe se curar. O druida só lembra a ele como. PRATICAR mostra o que eu ensino.
+      - ESPINHOS para quem ameaça, SEIVA para quem sangra. O resto vem com as estações.
+
+  barbarian-master:
+    name: Hroda, a Ursa
+    label: Hroda
+    keywords: [hroda, ursa, mestra]
+    room: Hroda, a Ursa, afia um machado junto ao fogo, e a pedra é que parece sofrer.
+    desc: Uma meia-orc de ombros largos como uma porta, coberta por uma pele de urso com a cabeça ainda no lugar. Ri alto, bate forte e não confia em quem cochicha.
+    level: 30
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#6a4a2a', accent: '#3a2a1a', skin: '#8fa56c', hat: hair, held: hammer, scale: 1.15 }
+    teaches: { classes: [barbarian] }
+    talk:
+      - No norte ninguém ensina. A gente apanha até aprender. Aqui eu facilito. PRATICAR mostra o que eu ensino.
+      - Cabeçada primeiro. Pergunta depois. Se sobrar alguém para responder.
+
 objects:
+  lume-bread:
+    name: um pão de lume
+    keywords: [pao, lume]
+    room: Um pão dourado, ainda morno, espera por alguém com fome.
+    desc: Um pão redondo e dourado, morno como se tivesse saído do forno agora. Veio de uma prece, e mata a fome do mesmo jeito.
+    type: food
+    fill: 20
+    weight: 0.3
+
+  spring-flask:
+    name: um cantil de água da fonte
+    keywords: [cantil, agua, fonte]
+    desc: Um cantil de couro claro, cheio de água fresca. Veio de uma prece, e mata a sede do mesmo jeito.
+    type: drink
+    sips: 4
+    weight: 0.5
+
+  wild-berries:
+    name: um punhado de frutos silvestres
+    keywords: [frutos, punhado, silvestres]
+    room: Um punhado de frutos silvestres ficou esquecido aqui.
+    desc: Amoras, mirtilos e umas bagas vermelhas de que só quem conhece o mato sabe o nome. Matam a fome de uma tarde.
+    type: food
+    fill: 12
+    weight: 0.2
+
+  storeroom-key:
+    name: uma chave de ferro com um javali gravado
+    keywords: [chave, ferro, javali]
+    room: Uma chave de ferro ficou esquecida debaixo de uma das camas.
+    desc: Uma chave pesada, com um javali gravado no cabo. Deve abrir alguma coisa da taverna que não é quarto.
+    type: key
+    weight: 0.2
+
+  ale-keg:
+    name: um barrilete de cerveja escura
+    keywords: [barrilete, cerveja, barril]
+    room: Um barrilete de cerveja escura está separado dos outros, com um laço de fita.
+    desc: Cerveja escura do Javali Dourado, da boa, que Brenna guarda para as festas. Mata a sede e levanta o ânimo.
+    type: drink
+    sips: 8
+    weight: 3
+    value: 20
+
+  stiletto:
+    name: um estilete de cabo de osso
+    keywords: [estilete, osso, cabo]
+    room: Um estilete de cabo de osso está fincado numa saca de farinha.
+    desc: Lâmina fina de três quinas, feita para entrar onde a adaga não passa. Alguém o esqueceu aqui, ou o escondeu.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: pierce }
+    mods: { hit: 1 }
+    held: dagger
+    weight: 1
+    value: 80
+    level: 4
+
   short-sword:
     name: uma espada curta
     keywords: [espada, curta]
@@ -257,3 +640,14 @@ resets:
   - { mob: smith, room: forge }
   - { mob: innkeeper, room: tavern }
   - { mob: banker, room: bank }
+  - { mob: warrior-master, room: barracks }
+  - { mob: mage-master, room: lume-tower }
+  - { mob: cleric-master, room: cloister }
+  - { mob: paladin-master, room: chapel }
+  - { mob: druid-master, room: grove }
+  - { mob: thief-master, room: alley }
+  - { mob: ranger-master, room: scouts-house }
+  - { mob: barbarian-master, room: bear-tent }
+  - { object: storeroom-key, room: tavern-rooms }
+  - { object: ale-keg, room: storeroom }
+  - { object: stiletto, room: storeroom }

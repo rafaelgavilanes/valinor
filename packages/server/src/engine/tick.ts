@@ -1,6 +1,8 @@
 import type { Game } from '../game';
 import { EQUIP_POSITIONS } from '../world/item';
 import type { Player } from '../world/player';
+import { hasFlag } from '../world/affects';
+import { tickAffects } from './affects';
 import { ageCorpses } from './corpses';
 import { attrBonus } from './rules';
 
@@ -14,6 +16,7 @@ function regen(game: Game, p: Player): void {
   else if (d.position === 'fighting') factor = 0.25;
   if (p.room.def.inn && d.position !== 'fighting') factor *= t.inn;
   if (d.hunger <= 0 || d.thirst <= 0) factor *= t.starving;
+  if (hasFlag(p, 'poison')) factor *= 0.5;
   const gain = (max: number, rate: number, bonus: number): number => Math.max(1, Math.ceil((max * rate + Math.max(0, bonus)) * factor));
   const before = [d.hp, d.mana, d.move];
   d.hp = Math.min(p.maxHp, d.hp + gain(p.maxHp, t.hp, attrBonus(p.attr('con'))));
@@ -66,6 +69,7 @@ function sweepFloors(game: Game): void {
 
 /** Everything the game does once a minute, apart from resets and saving. */
 export function worldTick(game: Game): void {
+  tickAffects(game);
   for (const p of game.world.players.values()) {
     p.data.playedSeconds += 60;
     regen(game, p);
@@ -75,7 +79,7 @@ export function worldTick(game: Game): void {
   }
   for (const room of game.world.rooms.values()) {
     for (const mob of room.mobs) {
-      if (mob.fighting || mob.hp >= mob.maxHp) continue;
+      if (mob.fighting || mob.hp >= mob.maxHp || hasFlag(mob, 'poison')) continue;
       mob.hp = Math.min(mob.maxHp, mob.hp + Math.ceil(mob.maxHp * 0.2));
       game.world.refreshMob(mob);
     }

@@ -1,9 +1,10 @@
-import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type RoomMsg, type TextClass, type VitalsMsg } from '@aurinor/shared';
+import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type RoomMsg, type SkillsMsg, type TapAction, type TextClass, type VitalsMsg } from '@aurinor/shared';
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
-import { g, normalize, type Gender } from '../text/pt';
+import { OPPOSITE, capitalize, g, normalize, type Gender } from '../text/pt';
+import { hasFlag } from './affects';
 import { entityId, hpPercent, type Being } from './being';
 import { CORPSE_KEY, corpseDef, Item, type SavedItem } from './item';
 import { layoutArea, type Cell } from './layout';
@@ -13,6 +14,11 @@ import type { Player } from './player';
 export interface Exit {
   to: string;
   door: boolean;
+  /** State of the door right now. Without a door, always false. */
+  closed: boolean;
+  locked: boolean;
+  /** Global key of the object that locks and unlocks it. */
+  key?: string;
 }
 
 export class Room {
@@ -111,7 +117,12 @@ export class World {
         for (const dir of DIRECTIONS) {
           const raw = def.exits[dir];
           const target = exitTarget(raw);
-          if (target) exits[dir] = { to: roomRef(area.id, target), door: typeof raw === 'object' && raw.door === true };
+          if (!target) continue;
+          const door = typeof raw === 'object' && raw.door === true;
+          const locked = door && typeof raw === 'object' && raw.locked === true;
+          const key = typeof raw === 'object' && raw.key ? roomRef(area.id, raw.key) : undefined;
+          // A door starts shut. The area's reset shuts and locks it again.
+          exits[dir] = { to: roomRef(area.id, target), door, closed: door, locked, ...(key ? { key } : {}) };
         }
         const room = new Room(id, area.id, area.name, def, exits, layout.cells.get(local)!);
         const before = old.get(id);
@@ -139,6 +150,19 @@ export class World {
     const born: Mob[] = [];
     const touched = new Set<Room>();
     if (!area) return { mobs: born, rooms: touched };
+    // Doors go back to how the file describes them, unless somebody is standing next to one.
+    for (const [local, def] of Object.entries(area.rooms)) {
+      const room = this.rooms.get(`${areaId}:${local}`);
+      if (!room || room.players.size) continue;
+      for (const dir of DIRECTIONS) {
+        const exit = room.exits[dir];
+        const raw = def.exits[dir];
+        if (!exit?.door || typeof raw !== 'object' || this.rooms.get(exit.to)?.players.size) continue;
+        const locked = raw.locked === true;
+        if (exit.closed && exit.locked === locked) continue;
+        this.setDoor(room, dir, true, locked);
+      }
+    }
     area.resets.forEach((reset, index) => {
       const room = this.rooms.get(`${areaId}:${reset.room}`);
       if (!room) return;
@@ -168,6 +192,23 @@ export class World {
       }
     });
     return { mobs: born, rooms: touched };
+  }
+
+  /** Changes a door, on both sides of the wall, and shows it to whoever is looking. */
+  setDoor(room: Room, dir: Direction, closed: boolean, locked: boolean): void {
+    const exit = room.exits[dir];
+    if (!exit?.door) return;
+    exit.closed = closed;
+    exit.locked = locked;
+    const other = this.rooms.get(exit.to);
+    const back = other?.exits[OPPOSITE[dir]];
+    if (other && back?.door && back.to === room.id) {
+      back.closed = closed;
+      back.locked = locked;
+    }
+    for (const r of other && other !== room ? [room, other] : [room]) {
+      for (const viewer of r.players) viewer.send(this.roomView(r, viewer));
+    }
   }
 
   startRoom(): Room {
@@ -232,6 +273,11 @@ export class World {
     return partial;
   }
 
+  /** The characters in a room that `viewer` can tell are there: whoever hides is left out. */
+  visiblePlayers(room: Room, viewer: Player): Player[] {
+    return [...room.players].filter((o) => o === viewer || !hasFlag(o, 'hidden'));
+  }
+
   /** Finds a creature in a room by keyword: "lobo", "2.lobo", "mestra ilvara". */
   findMob(room: Room, words: string[]): Mob | null {
     if (!words.length) return null;
@@ -290,18 +336,71 @@ export class World {
   /** Text and status bars written during the pulse go out together. */
   flushAll(): void {
     for (const p of this.players.values()) {
-      p.flush();
+      p.flush(p.data.prompt ? this.promptLine(p) : undefined);
       if (p.vitalsDirty) {
         p.vitalsDirty = false;
         p.send(this.vitalsView(p));
       }
+      if (p.skillsDirty) {
+        p.skillsDirty = false;
+        p.send(this.skillsView(p));
+      }
     }
+  }
+
+  /** The status line of whoever asked for one: %h %H life, %m %M mana, %v %V movement, %x experience to the next level, %g gold. */
+  promptLine(p: Player): string {
+    const d = p.data;
+    const values: Record<string, number> = {
+      h: d.hp,
+      H: p.maxHp,
+      m: d.mana,
+      M: p.maxMana,
+      v: d.move,
+      V: p.maxMove,
+      x: Math.max(0, xpToNext(this.data.tables, p.rec.level) - d.xp),
+      g: d.gold,
+    };
+    return (d.prompt ?? '').replace(/%([hHmMvVxg])/g, (_, k: string) => String(values[k]));
+  }
+
+  /** The skills and spells of the character's class that it has learned and uses by command. */
+  learnedSkills(p: Player): Array<{ id: string; def: GameData['skills'][string] }> {
+    return Object.entries(this.data.skills)
+      .filter(([id, def]) => def.kind !== 'passive' && def.classes[p.rec.cls] !== undefined && def.classes[p.rec.cls]! <= p.level && (p.data.skills[id] ?? 0) > 0)
+      .map(([id, def]) => ({ id, def }))
+      .sort((a, b) => a.def.classes[p.rec.cls]! - b.def.classes[p.rec.cls]!);
+  }
+
+  skillsView(p: Player): SkillsMsg {
+    return {
+      t: 'skills',
+      list: this.learnedSkills(p).map(({ id, def }) => ({
+        id,
+        name: capitalize(def.name),
+        cmd: def.kind === 'spell' ? `conjurar ${normalize(def.name)}` : normalize(def.name),
+        kind: def.kind === 'spell' ? ('spell' as const) : ('skill' as const),
+        ...(def.cost.mana ? { mana: def.cost.mana } : {}),
+        ...(def.cost.move ? { move: def.cost.move } : {}),
+        target: def.target,
+        wait: p.cooldowns.get(id) ?? 0,
+      })),
+    };
+  }
+
+  /** What a tap offers the viewer to do with its own skills: on a creature, on a companion. */
+  private skillActions(viewer: Player, target: 'enemy' | 'friend', handle: string): TapAction[] {
+    return this.learnedSkills(viewer)
+      .filter(({ def }) => def.target === target && !def.effects.some((e) => e.type === 'rescue'))
+      .slice(-3)
+      .map(({ def }) => ({ cmd: `${def.kind === 'spell' ? `conjurar ${normalize(def.name)}` : normalize(def.name)} ${handle}`, label: capitalize(def.name) }));
   }
 
   /** Something for the scene to animate, for everyone in the room who can see. */
   fx(room: Room, fx: FxMsg['fx'], subject: Being, by?: Being): void {
     const msg: FxMsg = { t: 'fx', fx, id: entityId(subject), ...(by ? { by: entityId(by) } : {}) };
-    for (const p of room.players) if (this.canSee(p)) p.send(msg);
+    const hidden = subject instanceof Mob ? false : hasFlag(subject, 'hidden');
+    for (const p of room.players) if (this.canSee(p) && (!hidden || p === subject)) p.send(msg);
   }
 
   // ------------------------------------------------------------ views sent to clients
@@ -312,7 +411,10 @@ export class World {
       id: room.id,
       name: room.name,
       area: room.areaName,
-      exits: room.exitDirs().map((dir) => ({ dir })),
+      exits: room.exitDirs().map((dir) => {
+        const exit = room.exits[dir]!;
+        return exit.door ? { dir, door: exit.locked ? ('locked' as const) : exit.closed ? ('closed' as const) : ('open' as const) } : { dir };
+      }),
       scene: room.def.scene ?? { kind: 'street' },
       dark: !this.canSee(viewer, room),
     };
@@ -339,27 +441,37 @@ export class World {
         ? { state: 'sem conexão' }
         : POSE[subject.data.position]
           ? { state: positionText(subject.data.position, subject.gender) }
-          : {}),
+          : hasFlag(subject, 'hidden')
+            ? { state: g(subject.gender, 'escondido', 'escondida') }
+            : {}),
       ...(hurt ? { hp: hpPercent(subject) } : {}),
       ...(subject.fighting ? { fighting: true } : {}),
-      actions: self ? [{ cmd: 'ficha', label: 'Ficha' }, { cmd: 'inventario', label: 'Inventário' }, { cmd: 'equipamento', label: 'Equipamento' }] : [{ cmd: `olhar ${subject.name}`, label: 'Olhar' }],
+      actions: self
+        ? [{ cmd: 'ficha', label: 'Ficha' }, { cmd: 'pericias', label: 'Perícias' }, { cmd: 'inventario', label: 'Inventário' }, { cmd: 'equipamento', label: 'Equipamento' }]
+        : [...this.skillActions(viewer, 'friend', subject.name), { cmd: `olhar ${subject.name}`, label: 'Olhar' }],
     };
   }
 
-  mobView(mob: Mob): EntityView {
+  mobView(mob: Mob, viewer?: Player): EntityView {
     const look = { cmd: `olhar ${mob.handle}`, label: 'Olhar' };
-    const actions = [];
+    const actions: TapAction[] = [];
+    if (mob.def.teaches && (!viewer || mob.def.teaches.classes.includes(viewer.rec.cls))) actions.push({ cmd: 'praticar', label: 'Praticar' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });
     if (mob.def.talk.length) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });
-    if (!mob.isNpc) actions.push({ cmd: `matar ${mob.handle}`, label: 'Atacar' }, { cmd: `considerar ${mob.handle}`, label: 'Medir forças' });
+    if (!mob.isNpc) {
+      actions.push({ cmd: `matar ${mob.handle}`, label: 'Atacar' });
+      if (viewer) actions.push(...this.skillActions(viewer, 'enemy', mob.handle));
+      actions.push({ cmd: `considerar ${mob.handle}`, label: 'Medir forças' });
+    }
     const hurt = mob.fighting !== null || mob.hp < mob.maxHp;
     return {
       id: `m:${mob.id}`,
       kind: mob.isNpc ? 'npc' : 'mob',
       name: mob.label,
       mini: mob.def.mini,
+      ...(mob.asleep ? { pose: 'sleep' as const, state: 'dormindo' } : {}),
       ...(hurt ? { hp: hpPercent(mob) } : {}),
       ...(mob.fighting ? { fighting: true } : {}),
       actions: [...actions, look],
@@ -413,6 +525,8 @@ export class World {
     if (d.hunger <= 0) notes.push('com fome');
     if (d.thirst <= 0) notes.push('com sede');
     if (!this.canSee(p)) notes.push('no escuro');
+    if (hasFlag(p, 'poison')) notes.push(g(p.gender, 'envenenado', 'envenenada'));
+    if (p.dazed > 0) notes.push('no chão');
     return {
       t: 'vitals',
       name: p.name,
@@ -429,13 +543,15 @@ export class World {
       position: positionText(d.position, p.gender),
       ...(p.fighting ? { target: { name: p.fighting.name, hp: hpPercent(p.fighting) } } : {}),
       ...(notes.length ? { notes } : {}),
+      ...(p.affects.length ? { affects: p.affects.map((a) => ({ name: a.name, ticks: a.ticks })) } : {}),
     };
   }
 
   /** Who and what the viewer can see in the room. In the dark, only themselves. */
   private entityList(room: Room, viewer: Player): EntityView[] {
     if (!this.canSee(viewer, room)) return [this.entityView(viewer, viewer)];
-    return [...[...room.mobs].map((m) => this.mobView(m)), ...this.itemViews(room), ...[...room.players].map((o) => this.entityView(o, viewer))];
+    const players = [...room.players].filter((o) => o === viewer || !hasFlag(o, 'hidden'));
+    return [...[...room.mobs].map((m) => this.mobView(m, viewer)), ...this.itemViews(room), ...players.map((o) => this.entityView(o, viewer))];
   }
 
   /** Sends the structured picture of the room: what the client draws. */
@@ -460,8 +576,9 @@ export class World {
 
   /** Redraws a player for everyone in the room, the player included: a new pose, a new weapon. */
   refreshEntity(subject: Player): void {
+    const hidden = hasFlag(subject, 'hidden');
     for (const viewer of subject.room.players) {
-      if (viewer !== subject && !this.canSee(viewer)) continue;
+      if (viewer !== subject && (hidden || !this.canSee(viewer))) continue;
       viewer.send({ t: 'entity', op: 'update', id: `p:${subject.id}`, entity: this.entityView(subject, viewer) });
     }
   }
@@ -469,7 +586,7 @@ export class World {
   /** Redraws a creature for everyone in the room: its health bar moved. */
   refreshMob(mob: Mob): void {
     for (const viewer of mob.room.players) {
-      if (this.canSee(viewer)) viewer.send({ t: 'entity', op: 'update', id: `m:${mob.id}`, entity: this.mobView(mob) });
+      if (this.canSee(viewer)) viewer.send({ t: 'entity', op: 'update', id: `m:${mob.id}`, entity: this.mobView(mob, viewer) });
     }
   }
 
@@ -482,12 +599,14 @@ export class World {
   announceMob(mob: Mob, op: 'enter' | 'leave', dir?: Direction, room: Room = mob.room): void {
     for (const viewer of room.players) {
       if (!this.canSee(viewer, room)) continue;
-      viewer.send({ t: 'entity', op, id: `m:${mob.id}`, ...(op === 'enter' ? { entity: this.mobView(mob) } : {}), ...(dir ? { dir } : {}) });
+      viewer.send({ t: 'entity', op, id: `m:${mob.id}`, ...(op === 'enter' ? { entity: this.mobView(mob, viewer) } : {}), ...(dir ? { dir } : {}) });
     }
   }
 
   /** Tells everyone else in the room that an entity appeared, left or changed. */
   announceEntity(subject: Player, op: 'enter' | 'leave' | 'update', dir?: Direction, room: Room = subject.room): void {
+    // Whoever hides is in nobody's picture. Leaving always goes out: it is how the others stop seeing the character.
+    if (op !== 'leave' && hasFlag(subject, 'hidden')) return;
     for (const viewer of room.players) {
       if (viewer === subject || !this.canSee(viewer, room)) continue;
       viewer.send({

@@ -300,5 +300,7 @@ export class Gateway {
 function residentWords(data: GameData): string[] {
   const words = new Set<string>();
   for (const area of data.areas) for (const mob of Object.values(area.mobs)) for (const k of mob.keywords) words.add(normalize(k));
+  // A skill is used by typing its name, so nobody is called by one.
+  for (const skill of Object.values(data.skills)) for (const k of [skill.name, ...skill.aliases]) words.add(normalize(k).split(/\s+/)[0]!);
   return [...words];
 }

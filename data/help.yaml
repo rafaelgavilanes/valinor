@@ -70,6 +70,37 @@
     Na cena, toque na criatura e escolha Atacar. A barra vermelha sobre ela mostra quanto falta.
     Veja também AJUDA MORTE.
 
+- id: pericias
+  title: Perícias e magias
+  commands: [pericias, praticar, conjurar, efeitos]
+  text: |
+    Cada classe tem as suas perícias e magias, e cada uma se aprende a partir de um nível.
+    PERICIAS (ou MAGIAS) mostra a lista da sua classe e quanto você sabe de cada uma.
+    Para aprender, vá ao mestre da sua guilda, em Valdoren, e use PRATICAR <nome>. Cada vez gasta uma prática.
+    PRATICAR sozinho, diante do mestre, mostra o que ele ensina. Mestre Aldric, na escola, ensina o começo de todas as classes.
+    O mestre leva você até 75%. Daí até 100% a perícia melhora com o uso.
+    Perícia se usa pelo nome: CHUTAR, APUNHALAR RATO, ESCONDER. Gasta movimento.
+    Magia se usa com CONJURAR: CONJURAR CENTELHA RATO, CONJURAR ALIVIO. Gasta mana.
+    Sem alvo, o ataque vai no seu adversário, e a cura vai em você.
+    Algumas demoram umas rodadas para ficar prontas de novo, e algumas só servem para abrir a luta.
+    Perícias passivas, como ESQUIVAR, funcionam sozinhas.
+    EFEITOS mostra o que age sobre você agora: bênçãos, proteções, venenos.
+    AJUDA <nome> explica qualquer perícia ou magia: AJUDA CENTELHA.
+    No celular, os botões acima do texto usam as perícias que você já aprendeu.
+
+- id: portas
+  title: Portas e fechaduras
+  commands: [abrir, fechar, trancar, destrancar]
+  text: |
+    Algumas saídas têm porta. Porta fechada não deixa passar, nem você nem as criaturas.
+    ABRIR <direção> e FECHAR <direção> fazem o que dizem: ABRIR NORTE.
+    Havendo uma porta só na sala, basta ABRIR.
+    Porta trancada pede a chave certa: DESTRANCAR <direção> e TRANCAR <direção>.
+    Quem carrega a chave pode usar ABRIR direto.
+    Ladrões abrem fechadura sem chave, com GAZUA <direção>.
+    Depois de um tempo sem ninguém por perto, as portas voltam a se fechar.
+    Na cena, toque na seta de uma saída com porta para abrir.
+
 - id: morte
   title: Morte
   text: |
@@ -143,6 +174,17 @@
     ALIAS                          lista os seus apelidos.
     O que você digitar depois do apelido vai junto: com ALIAS s sussurrar,
     "s Berta oi" vira "sussurrar Berta oi".
+
+- id: prompt
+  title: Linha de estado
+  commands: [prompt]
+  text: |
+    PROMPT LIGAR mostra, depois de cada bloco de texto, uma linha com a sua vida, mana e movimento.
+    PROMPT DESLIGAR tira a linha. No celular as barras já mostram isso, então ela vem desligada.
+    Você pode montar a sua: PROMPT <texto>, com estes códigos:
+    %h vida, %H vida máxima, %m mana, %M mana máxima, %v movimento, %V movimento máximo,
+    %x experiência que falta para o próximo nível, %g ouro.
+    Exemplo: PROMPT [%h/%H vida, %m mana, falta %x]
 
 - id: conta
   title: Salvar e sair

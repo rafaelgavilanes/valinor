@@ -1,4 +1,5 @@
 import type { Attrs } from '../data/schema';
+import type { Affect } from '../world/affects';
 import type { EquipPos, SavedItem } from '../world/item';
 
 export type Role = 'player' | 'admin';
@@ -23,7 +24,7 @@ export interface SavedCorpse {
 }
 
 export interface CharData {
-  schemaVersion: 2;
+  schemaVersion: 3;
   /** Absent in characters created before the question existed: read as 'm'. */
   gender?: 'm' | 'f';
   attrs: Attrs;
@@ -58,6 +59,8 @@ export interface CharData {
   corpses: SavedCorpse[];
   kills: number;
   deaths: number;
+  /** Temporary effects in force, with the ticks each has left. */
+  affects: Affect[];
 }
 
 export interface CharSummary {

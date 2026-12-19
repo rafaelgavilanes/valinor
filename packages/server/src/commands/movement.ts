@@ -1,4 +1,5 @@
 import type { Direction } from '@aurinor/shared';
+import { reveal } from '../engine/affects';
 import type { Game } from '../game';
 import { DIR_TEXT, OPPOSITE, g } from '../text/pt';
 import type { Player } from '../world/player';
@@ -21,6 +22,12 @@ export function move(game: Game, p: Player, dir: Direction): void {
     p.line('plain', 'Levante-se primeiro.');
     return;
   }
+  if (exit?.closed) {
+    p.line('plain', exit.locked ? `A porta ${DIR_TEXT[dir].from} está trancada.` : `A porta ${DIR_TEXT[dir].from} está fechada. ABRIR ${DIR_TEXT[dir].name.toUpperCase()} resolve.`, [
+      { cmd: `${exit.locked ? 'destrancar' : 'abrir'} ${DIR_TEXT[dir].name}`, label: exit.locked ? 'Destrancar' : 'Abrir' },
+    ]);
+    return;
+  }
   if (dest.def.inn && p.data.inn <= 0 && !p.isAdmin) {
     p.line('plain', 'Os quartos são de quem pagou. Para pagar o seu, ALUGAR.');
     return;
@@ -32,6 +39,8 @@ export function move(game: Game, p: Player, dir: Direction): void {
   }
   p.data.move -= cost;
   p.vitalsDirty = true;
+  // Whoever walks leaves the shadows behind.
+  reveal(game, p);
   const from = p.room;
   const light = p.hasLight;
   world.toRoom(from, 'player', `${p.name} parte ${DIR_TEXT[dir].toward}.`, [p]);

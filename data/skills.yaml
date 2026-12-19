@@ -1,0 +1,933 @@
+# Perícias e magias. Uma perícia nova que combina os tipos de efeito abaixo não exige mexer no motor.
+#
+# kind:    skill (usa pelo nome, gasta movimento) · spell (CONJURAR, gasta mana) · passive (age sozinha)
+# classes: nível em que cada classe pode aprender
+# target:  enemy (criatura; sem nome, o adversário) · self · friend (personagem na sala; sem nome, você)
+#          room (toda criatura da sala) · group (todo personagem da sala) · door (uma saída)
+# effects: damage · heal · affect · daze · create · cure · recall · rescue · taunt · steal · unlock
+# msg:     $n é quem usa, $N é o alvo. `self` vale quando o alvo é você.
+
+# ------------------------------------------------------------------ Guerreiro
+
+kick:
+  name: chutar
+  aliases: [kick]
+  kind: skill
+  classes: { warrior: 1, paladin: 2 }
+  cost: { move: 3 }
+  cooldown: 3
+  target: enemy
+  contest: true
+  desc: Um chute no meio da luta, por cima do golpe da rodada. Funciona melhor em quem é do seu tamanho ou menor.
+  effects:
+    - { type: damage, dice: [1, 4], perLevel: 0.6, attr: str }
+  msg:
+    you: Seu chute pega $N em cheio.
+    victim: $n acerta um chute em você.
+    room: $n acerta um chute em $N.
+    fail: Seu chute passa longe de $N.
+
+rescue:
+  name: resgatar
+  aliases: [rescue]
+  kind: skill
+  classes: { warrior: 3, paladin: 3 }
+  cost: { move: 5 }
+  cooldown: 2
+  target: friend
+  desc: Você se mete na frente de um companheiro, e quem batia nele passa a bater em você.
+  effects:
+    - { type: rescue }
+  msg:
+    you: Você se põe na frente de $N!
+    victim: $n se põe na sua frente!
+    room: $n se põe na frente de $N!
+    fail: Você tenta entrar na frente, mas chega tarde.
+
+bash:
+  name: derrubar
+  aliases: [bash]
+  kind: skill
+  classes: { warrior: 5, barbarian: 4 }
+  cost: { move: 8 }
+  cooldown: 6
+  target: enemy
+  contest: true
+  desc: Um encontrão de ombro que joga o inimigo no chão. Ele perde duas rodadas para se levantar.
+  effects:
+    - { type: damage, dice: [1, 4], perLevel: 0.3, attr: str }
+    - { type: daze, rounds: 2 }
+  msg:
+    you: Você joga o ombro em $N, que vai ao chão!
+    victim: $n joga o ombro em você. O chão sobe de encontro!
+    room: $n derruba $N com um encontrão.
+    fail: $N sai da frente, e você quase cai com o próprio peso.
+
+second-attack:
+  name: segundo ataque
+  kind: passive
+  passive: second-attack
+  classes: { warrior: 7, barbarian: 8, ranger: 8, paladin: 10, thief: 10 }
+  desc: Com treino, sobra tempo para um segundo golpe na mesma rodada. Quanto mais praticada, mais vezes acontece.
+
+disarm:
+  name: desarmar
+  aliases: [disarm]
+  kind: skill
+  classes: { warrior: 9 }
+  cost: { move: 8 }
+  cooldown: 8
+  target: enemy
+  contest: true
+  desc: Um golpe seco na arma, na garra ou na pata. Por um tempo o inimigo acerta menos e machuca menos.
+  effects:
+    - { type: affect, name: desarmado, ticks: 2, mods: { hit: -2 }, modsPerLevel: { dam: -0.3 } }
+  msg:
+    you: Você bate de jeito, e $N perde a firmeza do golpe.
+    victim: $n bate de jeito na sua arma. Seus dedos formigam.
+    room: $n desarma $N com um golpe seco.
+    fail: $N segura firme.
+
+parry:
+  name: aparar
+  kind: passive
+  passive: parry
+  classes: { warrior: 10 }
+  desc: Com uma arma na mão, parte dos golpes que viriam em você morre no aço.
+
+fury:
+  name: fúria
+  aliases: [berserk]
+  kind: skill
+  classes: { barbarian: 5, warrior: 12 }
+  cost: { move: 15 }
+  cooldown: 10
+  target: self
+  desc: Você para de se guardar. Bate mais forte e apanha mais fácil, até o sangue esfriar.
+  effects:
+    - { type: affect, on: self, name: fúria, ticks: 2, mods: { dam: 2, hit: 1, armor: -3 }, modsPerLevel: { dam: 0.25 }, wearOff: 'A fúria passa, e o cansaço cobra o que deve.' }
+  msg:
+    you: O sangue sobe. Você vê tudo vermelho!
+    room: Os olhos de $n se acendem de fúria.
+
+taunt:
+  name: provocar
+  aliases: [taunt]
+  kind: skill
+  classes: { warrior: 14 }
+  cost: { move: 5 }
+  cooldown: 2
+  target: enemy
+  desc: Um insulto bem escolhido. A criatura larga quem estava atacando e vem em você.
+  effects:
+    - { type: taunt }
+  msg:
+    you: Você xinga $N de tudo o que sabe.
+    room: $n provoca $N aos berros.
+    fail: $N nem olha para você.
+
+# ------------------------------------------------------------------ Ladrão
+
+backstab:
+  name: apunhalar
+  aliases: [backstab, bs]
+  kind: skill
+  classes: { thief: 1 }
+  cost: { move: 5 }
+  target: enemy
+  opener: true
+  needs: pierce
+  desc: Abre a luta pelas costas, com arma de ponta. O primeiro golpe vale por vários. No meio da luta não dá.
+  effects:
+    - { type: damage, weapon: true, times: 2, timesPerLevel: 0.2 }
+  msg:
+    you: Você chega por trás e enterra a lâmina em $N!
+    victim: Uma dor aguda nas costas. $n estava atrás de você!
+    room: $n surge atrás de $N e crava a lâmina.
+    fail: $N se vira a tempo. Lá se foi a surpresa.
+
+sneak:
+  name: esgueirar
+  aliases: [sneak]
+  kind: skill
+  classes: { thief: 2, ranger: 3 }
+  cost: { move: 5 }
+  target: self
+  desc: Você anda sem barulho. Criaturas que atacam quem passa têm muito menos chance de notar você.
+  effects:
+    - { type: affect, on: self, name: passo leve, ticks: 6, ticksPerLevel: 0.5, flags: [sneak], wearOff: Seus passos voltam a fazer barulho. }
+  msg:
+    you: Você passa a pisar onde o chão não range.
+
+hide:
+  name: esconder
+  aliases: [hide]
+  kind: skill
+  classes: { thief: 4 }
+  cost: { move: 5 }
+  target: self
+  desc: Você some nas sombras da sala. Ninguém vê você até que ande, fale alto ou ataque.
+  effects:
+    - { type: affect, on: self, name: escondido, ticks: 10, flags: [hidden], wearOff: Você sai das sombras. }
+  msg:
+    you: Você se encolhe num canto escuro e some de vista.
+    fail: Você procura uma sombra que sirva, e não acha.
+
+lunge:
+  name: estocada
+  kind: skill
+  classes: { thief: 3 }
+  cost: { move: 4 }
+  cooldown: 3
+  target: enemy
+  needs: pierce
+  desc: No meio da luta, a ponta acha a fresta que o inimigo deixou. Só com arma perfurante.
+  effects:
+    - { type: damage, weapon: true, times: 1.5, timesPerLevel: 0.05 }
+  msg:
+    you: Sua lâmina acha a fresta na guarda de $N.
+    victim: A lâmina de $n acha uma fresta na sua guarda.
+    room: $n estoca $N por uma fresta na guarda.
+    fail: Você estoca, e $N fecha a guarda a tempo.
+
+pick-lock:
+  name: gazua
+  aliases: [pick, arrombar]
+  kind: skill
+  classes: { thief: 5 }
+  cost: { move: 5 }
+  cooldown: 2
+  target: door
+  desc: Abre uma fechadura sem a chave. Use GAZUA <direção>.
+  effects:
+    - { type: unlock }
+  msg:
+    fail: A fechadura não cede. Ainda.
+
+dodge:
+  name: esquivar
+  kind: passive
+  passive: dodge
+  classes: { ranger: 6, thief: 7 }
+  desc: Parte dos golpes que viriam em você encontra só o ar.
+
+trip:
+  name: rasteira
+  aliases: [trip]
+  kind: skill
+  classes: { thief: 9 }
+  cost: { move: 6 }
+  cooldown: 5
+  target: enemy
+  contest: true
+  desc: Uma perna no lugar certo. O inimigo cai e perde a rodada.
+  effects:
+    - { type: damage, dice: [1, 6], perLevel: 0.5 }
+    - { type: daze, rounds: 1 }
+  msg:
+    you: Você passa a perna em $N, que se estatela.
+    victim: $n passa a perna em você!
+    room: $n passa uma rasteira em $N.
+    fail: $N pula a sua perna.
+
+steal:
+  name: furtar
+  aliases: [steal]
+  kind: skill
+  classes: { thief: 10 }
+  cost: { move: 5 }
+  cooldown: 3
+  target: enemy
+  contest: true
+  desc: Alivia uma criatura das moedas que ela carrega. Só de criaturas, e só uma vez de cada. Se ela notar, a luta começa.
+  effects:
+    - { type: steal }
+  msg:
+    fail: $N sente a sua mão e não gosta nada!
+
+envenom:
+  name: envenenar
+  aliases: [envenom]
+  kind: skill
+  classes: { thief: 14 }
+  cost: { move: 10 }
+  cooldown: 5
+  target: self
+  needs: weapon
+  desc: Você passa veneno na lâmina. Enquanto durar, cada golpe seu pode envenenar.
+  effects:
+    - { type: affect, on: self, name: lâmina envenenada, ticks: 5, flags: [venom], wearOff: O veneno da sua lâmina secou. }
+  msg:
+    you: Você unta a lâmina com um óleo escuro.
+    room: $n passa alguma coisa escura na lâmina.
+
+# ------------------------------------------------------------------ Mago
+
+spark:
+  name: centelha
+  aliases: [spark, missile]
+  kind: spell
+  classes: { mage: 1 }
+  cost: { mana: 5 }
+  target: enemy
+  desc: Um estalo de lume na ponta dos dedos. A primeira magia de ataque de todo mago.
+  effects:
+    - { type: damage, dice: [1, 6], perLevel: 1, attr: int }
+  msg:
+    you: Uma centelha salta da sua mão e estala em $N.
+    victim: Uma centelha salta da mão de $n e estala em você.
+    room: Uma centelha salta da mão de $n e estala em $N.
+
+glow:
+  name: lume
+  aliases: [luz, glow]
+  kind: spell
+  classes: { mage: 2 }
+  cost: { mana: 8 }
+  target: self
+  desc: Uma esfera de luz acompanha você. Vale por uma tocha, sem ocupar a mão.
+  effects:
+    - { type: affect, on: self, name: lume, ticks: 12, ticksPerLevel: 1, flags: [light], wearOff: A sua esfera de luz se apaga. }
+  msg:
+    you: Uma esfera de luz dourada se acende sobre o seu ombro.
+    room: Uma esfera de luz dourada se acende sobre o ombro de $n.
+
+stoneskin:
+  name: casca de pedra
+  aliases: [armor, stoneskin]
+  kind: spell
+  classes: { mage: 3 }
+  cost: { mana: 15 }
+  target: friend
+  desc: A pele endurece como seixo de rio. Soma defesa por um bom tempo. Serve em você ou num companheiro.
+  effects:
+    - { type: affect, name: casca de pedra, ticks: 10, mods: { armor: 3 }, modsPerLevel: { armor: 0.1 }, wearOff: Sua pele volta a ser só pele. }
+  msg:
+    you: A pele de $N ganha um tom de pedra.
+    self: Sua pele endurece como seixo de rio.
+    victim: $n toca o seu ombro, e sua pele endurece como seixo de rio.
+    room: A pele de $N ganha um tom de pedra.
+
+flame:
+  name: labareda
+  aliases: [burn, flame]
+  kind: spell
+  classes: { mage: 5 }
+  cost: { mana: 12 }
+  target: enemy
+  desc: Uma língua de fogo. Queima bem mais que a centelha, e custa mais.
+  effects:
+    - { type: damage, dice: [2, 6], perLevel: 1.5, attr: int }
+  msg:
+    you: Uma labareda envolve $N!
+    victim: $n abre a mão, e uma labareda envolve você!
+    room: $n abre a mão, e uma labareda envolve $N!
+
+slumber:
+  name: torpor
+  aliases: [sono, slumber]
+  kind: spell
+  classes: { mage: 7 }
+  cost: { mana: 20 }
+  target: enemy
+  opener: true
+  desc: A criatura dorme onde está, até alguém machucá-la. Quem dorme leva o primeiro golpe em dobro. Só funciona antes da luta.
+  effects:
+    - { type: affect, name: torpor, ticks: 2, flags: [sleep], resist: true }
+  msg:
+    you: Os olhos de $N pesam, e o corpo cede.
+    room: $n sussurra alguma coisa, e $N desaba dormindo.
+    fail: $N sacode a cabeça e espanta o sono.
+
+bolt:
+  name: corisco
+  aliases: [bolt, raio]
+  kind: spell
+  classes: { mage: 9 }
+  cost: { mana: 20 }
+  target: enemy
+  desc: Um raio curto e seco. A magia forte do mago de meio de carreira.
+  effects:
+    - { type: damage, dice: [3, 8], perLevel: 2, attr: int }
+  msg:
+    you: Um corisco rasga o ar e explode em $N!
+    victim: Um corisco rasga o ar e explode em você!
+    room: Um corisco salta do dedo de $n e explode em $N!
+
+weaken:
+  name: quebranto
+  aliases: [weaken]
+  kind: spell
+  classes: { mage: 11 }
+  cost: { mana: 18 }
+  target: enemy
+  desc: Um mau-olhado bem lançado. A criatura acerta menos, machuca menos e se defende pior.
+  effects:
+    - { type: affect, name: quebranto, ticks: 3, mods: { hit: -3, armor: -3 }, modsPerLevel: { dam: -0.3 }, resist: true }
+  msg:
+    you: $N murcha a olhos vistos.
+    room: $n aponta para $N, que murcha a olhos vistos.
+    fail: $N resiste ao seu quebranto.
+
+stone-rain:
+  name: chuva de pedras
+  aliases: [hail]
+  kind: spell
+  classes: { mage: 13 }
+  cost: { mana: 30 }
+  cooldown: 2
+  target: room
+  desc: Pedras do tamanho de um punho caem em toda criatura da sala. Cuidado com quem estava quieto.
+  effects:
+    - { type: damage, dice: [2, 8], perLevel: 1.5, attr: int }
+  msg:
+    you: Você ergue os braços, e o teto do mundo despeja pedras!
+    room: $n ergue os braços, e uma chuva de pedras desaba na sala!
+
+# ------------------------------------------------------------------ Clérigo
+
+soothe:
+  name: alívio
+  aliases: [soothe]
+  kind: spell
+  classes: { cleric: 1 }
+  cost: { mana: 8 }
+  target: friend
+  desc: Fecha arranhões e cortes pequenos. Serve em você ou num companheiro.
+  effects:
+    - { type: heal, dice: [1, 8], perLevel: 1 }
+  msg:
+    you: Você pousa a mão em $N, e os cortes se fecham.
+    self: Um calor bom corre pelo seu corpo, e os cortes se fecham.
+    victim: $n pousa a mão em você, e os cortes se fecham.
+    room: $n pousa a mão em $N, e os cortes se fecham.
+
+smite:
+  name: castigo
+  aliases: [smite]
+  kind: spell
+  classes: { cleric: 2, paladin: 5 }
+  cost: { mana: 6 }
+  target: enemy
+  desc: A luz da Fonte cai como uma palmada. Dói o dobro em morto-vivo.
+  effects:
+    - { type: damage, dice: [1, 6], perLevel: 0.9, attr: wis, undead: 2 }
+  msg:
+    you: Um clarão branco cai sobre $N.
+    victim: Um clarão branco cai sobre você.
+    room: $n ergue a mão, e um clarão branco cai sobre $N.
+
+wrath:
+  name: ira da fonte
+  kind: spell
+  classes: { cleric: 9 }
+  cost: { mana: 16 }
+  target: enemy
+  desc: A água da Fonte ferve em luz sobre quem ameaça os seus. Dói o dobro em morto-vivo.
+  effects:
+    - { type: damage, dice: [3, 6], perLevel: 1.6, attr: wis, undead: 2 }
+  msg:
+    you: Você chama a ira da Fonte, e uma coluna de luz desaba sobre $N.
+    victim: Uma coluna de luz desaba sobre você.
+    room: $n chama a ira da Fonte, e uma coluna de luz desaba sobre $N.
+
+plenty:
+  name: fartura
+  aliases: [create-food]
+  kind: spell
+  classes: { cleric: 3 }
+  cost: { mana: 12 }
+  target: self
+  desc: Um pão morno e um cantil de água fresca aparecem nas suas mãos.
+  effects:
+    - { type: create, items: ['valdoren:lume-bread', 'valdoren:spring-flask'] }
+  msg:
+    you: Você junta as mãos em concha.
+    room: $n junta as mãos em concha, e alguma coisa aparece nelas.
+
+bless:
+  name: bênção
+  aliases: [bless]
+  kind: spell
+  classes: { cleric: 4, paladin: 6 }
+  cost: { mana: 12 }
+  target: friend
+  desc: Quem recebe acerta mais e se defende um pouco melhor. Serve em você ou num companheiro.
+  effects:
+    - { type: affect, name: bênção, ticks: 8, mods: { hit: 2, armor: 1 }, wearOff: A bênção que acompanhava você se desfaz. }
+  msg:
+    you: Você abençoa $N.
+    self: Uma calma firme assenta em você.
+    victim: $n abençoa você. Uma calma firme assenta no peito.
+    room: $n abençoa $N.
+
+purify:
+  name: purificar
+  aliases: [cure-poison]
+  kind: spell
+  classes: { cleric: 5, druid: 5 }
+  cost: { mana: 10 }
+  target: friend
+  desc: Tira o veneno do sangue.
+  effects:
+    - { type: cure, flags: [poison] }
+  msg:
+    you: Você passa a mão sobre $N, e o veneno sai num suor frio.
+    self: O veneno sai de você num suor frio.
+    victim: $n passa a mão sobre você, e o veneno sai num suor frio.
+    room: $n passa a mão sobre $N.
+
+heal:
+  name: cura
+  aliases: [heal]
+  kind: spell
+  classes: { cleric: 7 }
+  cost: { mana: 20 }
+  target: friend
+  desc: Fecha ferida séria. A magia que faz do clérigo a pessoa mais querida do grupo.
+  effects:
+    - { type: heal, dice: [3, 8], perLevel: 2 }
+  msg:
+    you: Uma luz morna passa das suas mãos para $N.
+    self: Uma luz morna enche você, e as feridas se fecham.
+    victim: Uma luz morna passa das mãos de $n para você.
+    room: Uma luz morna passa das mãos de $n para $N.
+
+recall-word:
+  name: palavra de retorno
+  aliases: [recall, retorno]
+  kind: spell
+  classes: { cleric: 10 }
+  cost: { mana: 25 }
+  target: self
+  opener: true
+  desc: Leva você de volta ao Templo da Fonte. No meio da luta não funciona.
+  effects:
+    - { type: recall }
+  msg:
+    you: Você diz a palavra que a Fonte ensina a quem serve.
+
+ward:
+  name: amparo
+  aliases: [sanctuary]
+  kind: spell
+  classes: { cleric: 12, paladin: 14 }
+  cost: { mana: 30 }
+  target: friend
+  desc: Um véu de luz em volta do corpo. Cada golpe recebido machuca quase um terço menos.
+  effects:
+    - { type: affect, name: amparo, ticks: 4, absorb: 30, wearOff: O véu de luz que protegia você se apaga. }
+  msg:
+    you: Um véu de luz se fecha em volta de $N.
+    self: Um véu de luz se fecha em volta de você.
+    victim: $n ergue as mãos, e um véu de luz se fecha em volta de você.
+    room: Um véu de luz se fecha em volta de $N.
+
+healing-circle:
+  name: roda de cura
+  aliases: [group-heal]
+  kind: spell
+  classes: { cleric: 13 }
+  cost: { mana: 40 }
+  cooldown: 2
+  target: group
+  desc: Cura todos os aventureiros da sala de uma vez.
+  effects:
+    - { type: heal, dice: [2, 8], perLevel: 1.5 }
+  msg:
+    you: Você abre os braços, e a luz da Fonte passa por todos.
+    room: $n abre os braços, e uma luz morna passa por todos.
+
+# ------------------------------------------------------------------ Paladino
+# Também aprende: chutar (2), resgatar (3), castigo (5), bênção (6), segundo ataque (10), amparo (14).
+
+lay-hands:
+  name: imposição
+  aliases: [impor, lay]
+  kind: spell
+  classes: { paladin: 1 }
+  cost: { mana: 10 }
+  cooldown: 4
+  target: friend
+  desc: A mão do paladino fecha feridas, em você ou num companheiro. Cura menos que um clérigo, mas chega junto com a espada.
+  effects:
+    - { type: heal, dice: [1, 6], perLevel: 1 }
+  msg:
+    you: Você impõe a mão sobre $N, e a dor cede.
+    self: Você leva a mão ao peito, e a dor cede.
+    victim: $n impõe a mão sobre você, e a dor cede.
+    room: $n impõe a mão sobre $N.
+
+holy-blow:
+  name: golpe de fé
+  aliases: [fe, holy]
+  kind: skill
+  classes: { paladin: 8 }
+  cost: { mana: 10 }
+  cooldown: 4
+  target: enemy
+  needs: weapon
+  desc: Um golpe da sua arma com a luz da Fonte no fio. Vale por um golpe e meio, e por três em morto-vivo.
+  effects:
+    - { type: damage, weapon: true, times: 1.5, perLevel: 0.5, undead: 2 }
+  msg:
+    you: Sua arma brilha, e o golpe desce em $N como um veredito.
+    victim: A arma de $n brilha e desce sobre você.
+    room: A arma de $n brilha e desce sobre $N.
+    fail: A luz falha no fio da sua arma, e o golpe sai torto.
+
+vigil:
+  name: vigília
+  aliases: [aura]
+  kind: spell
+  classes: { paladin: 12 }
+  cost: { mana: 25 }
+  cooldown: 3
+  target: group
+  desc: Enquanto o paladino vela, todos os aventureiros da sala acertam mais e se defendem melhor.
+  effects:
+    - { type: affect, name: vigília, ticks: 6, mods: { hit: 1, armor: 2 }, wearOff: A vigília que guardava você chega ao fim. }
+  msg:
+    you: Você finca a arma no chão e começa a vigília.
+    room: $n finca a arma no chão. Uma calma firme toma a sala.
+
+# ------------------------------------------------------------------ Patrulheiro
+# Também aprende: esgueirar (3), esquivar (6), segundo ataque (8).
+
+precise-strike:
+  name: golpe certeiro
+  aliases: [certeiro, aim]
+  kind: skill
+  classes: { ranger: 1 }
+  cost: { move: 4 }
+  cooldown: 3
+  target: enemy
+  needs: weapon
+  contest: true
+  desc: Você espera a brecha e põe o golpe onde dói. Um golpe da sua arma, mais forte que o comum, por cima do golpe da rodada.
+  effects:
+    - { type: damage, weapon: true, times: 1.2, perLevel: 0.4, attr: dex }
+  msg:
+    you: Você acha a brecha na guarda de $N.
+    victim: $n acha a brecha na sua guarda.
+    room: $n acha a brecha na guarda de $N.
+    fail: $N fecha a guarda a tempo.
+
+forage:
+  name: forragear
+  aliases: [forage, catar]
+  kind: skill
+  classes: { ranger: 2 }
+  cost: { move: 12 }
+  cooldown: 10
+  target: self
+  desc: Quem conhece o mato não passa fome. Você acha um punhado de frutos silvestres, que matam a fome e um pouco da sede.
+  effects:
+    - { type: create, items: ['valdoren:wild-berries'] }
+  msg:
+    you: Você revira folhas, frestas e cantos.
+    room: $n revira os cantos à procura de alguma coisa.
+    fail: Você procura, procura, e não acha nada que se coma.
+
+poultice:
+  name: cataplasma
+  aliases: [poultice, emplastro]
+  kind: skill
+  classes: { ranger: 4 }
+  cost: { move: 10 }
+  cooldown: 6
+  target: friend
+  desc: Ervas mascadas e apertadas sobre a ferida. Fecha cortes, em você ou num companheiro, e tira o veneno do sangue.
+  effects:
+    - { type: heal, dice: [1, 8], perLevel: 1 }
+    - { type: cure, flags: [poison] }
+  msg:
+    you: Você aperta um emplastro de ervas sobre as feridas de $N.
+    self: Você aperta um emplastro de ervas sobre as próprias feridas.
+    victim: $n aperta um emplastro de ervas sobre as suas feridas. Arde, e depois alivia.
+    room: $n aperta um emplastro de ervas sobre as feridas de $N.
+    fail: As ervas esfarelam na sua mão antes de servirem para alguma coisa.
+
+snare:
+  name: laço
+  aliases: [snare]
+  kind: skill
+  classes: { ranger: 9 }
+  cost: { move: 8 }
+  cooldown: 6
+  target: enemy
+  contest: true
+  desc: Uma corda nos pés do inimigo. Ele cai e perde duas rodadas para se soltar.
+  effects:
+    - { type: damage, dice: [1, 4], perLevel: 0.3 }
+    - { type: daze, rounds: 2 }
+  msg:
+    you: Seu laço fecha nas pernas de $N, que vai ao chão!
+    victim: Um laço fecha nas suas pernas, e o chão sobe de encontro!
+    room: $n laça as pernas de $N, que vai ao chão.
+    fail: $N salta para fora do seu laço.
+
+hunters-mark:
+  name: marca do caçador
+  aliases: [marca, mark]
+  kind: skill
+  classes: { ranger: 11 }
+  cost: { move: 8 }
+  cooldown: 4
+  target: enemy
+  desc: Você estuda a presa e acha onde ela se guarda mal. Enquanto a marca durar, todos acertam a criatura com mais facilidade.
+  effects:
+    - { type: affect, name: marca do caçador, ticks: 3, mods: { armor: -4 }, modsPerLevel: { armor: -0.1 } }
+  msg:
+    you: Você estuda $N até achar o ponto fraco da guarda.
+    room: $n não tira os olhos de $N.
+    fail: $N não para quieto o bastante para ser lido.
+
+twin-strike:
+  name: golpe duplo
+  aliases: [duplo, twin]
+  kind: skill
+  classes: { ranger: 13 }
+  cost: { move: 12 }
+  cooldown: 5
+  target: enemy
+  needs: weapon
+  contest: true
+  desc: Dois golpes da sua arma num piscar de olhos, por cima do golpe da rodada.
+  effects:
+    - { type: damage, weapon: true, times: 2, perLevel: 0.6, attr: dex }
+  msg:
+    you: Sua arma vai e volta em $N num piscar de olhos.
+    victim: A arma de $n vai e volta em você num piscar de olhos.
+    room: A arma de $n vai e volta em $N.
+    fail: $N recua, e seus dois golpes cortam o ar.
+
+# ------------------------------------------------------------------ Druida
+# Também aprende: purificar (5).
+
+thorns:
+  name: espinhos
+  aliases: [thorns]
+  kind: spell
+  classes: { druid: 1 }
+  cost: { mana: 5 }
+  target: enemy
+  desc: Espinhos de roseira-brava saltam da sua mão. A primeira magia de ataque de todo druida.
+  effects:
+    - { type: damage, dice: [1, 6], perLevel: 0.9, attr: wis }
+  msg:
+    you: Um punhado de espinhos salta da sua mão e crava em $N.
+    victim: Um punhado de espinhos salta da mão de $n e crava em você.
+    room: Um punhado de espinhos salta da mão de $n e crava em $N.
+
+sap:
+  name: seiva
+  aliases: [sap]
+  kind: spell
+  classes: { druid: 2 }
+  cost: { mana: 8 }
+  target: friend
+  desc: A força que fecha a casca de uma árvore fecha também um corte. Serve em você ou num companheiro.
+  effects:
+    - { type: heal, dice: [1, 6], perLevel: 0.9 }
+  msg:
+    you: Você toca $N, e as feridas se fecham como casca nova.
+    self: Suas feridas se fecham como casca nova.
+    victim: $n toca você, e as feridas se fecham como casca nova.
+    room: $n toca $N, e as feridas se fecham como casca nova.
+
+berries:
+  name: frutos do bosque
+  aliases: [frutos, berries]
+  kind: spell
+  classes: { druid: 3 }
+  cost: { mana: 10 }
+  target: self
+  desc: Um galho seco floresce e frutifica na sua mão. Os frutos matam a fome e um pouco da sede.
+  effects:
+    - { type: create, items: ['valdoren:wild-berries', 'valdoren:wild-berries'] }
+  msg:
+    you: Um galho seco brota e frutifica entre os seus dedos.
+    room: Um galho seco brota e frutifica entre os dedos de $n.
+
+barkskin:
+  name: casca de carvalho
+  aliases: [barkskin]
+  kind: spell
+  classes: { druid: 4 }
+  cost: { mana: 15 }
+  target: friend
+  desc: A pele ganha a dureza da casca de um carvalho velho. Soma defesa por um bom tempo. Serve em você ou num companheiro.
+  effects:
+    - { type: affect, name: casca de carvalho, ticks: 10, mods: { armor: 3 }, modsPerLevel: { armor: 0.1 }, wearOff: Sua pele volta a ser só pele. }
+  msg:
+    you: A pele de $N escurece e engrossa como casca.
+    self: Sua pele escurece e engrossa como casca de carvalho.
+    victim: $n toca o seu braço, e sua pele engrossa como casca de carvalho.
+    room: A pele de $N escurece e engrossa como casca.
+
+roots:
+  name: raízes
+  aliases: [roots]
+  kind: spell
+  classes: { druid: 6 }
+  cost: { mana: 14 }
+  cooldown: 6
+  target: enemy
+  contest: true
+  desc: Raízes rompem o chão e agarram as pernas da criatura. Ela perde duas rodadas para se soltar.
+  effects:
+    - { type: damage, dice: [1, 6], perLevel: 0.5 }
+    - { type: daze, rounds: 2 }
+  msg:
+    you: Raízes rompem o chão e agarram $N!
+    victim: Raízes rompem o chão e agarram as suas pernas!
+    room: $n bate o pé no chão, e raízes agarram $N!
+    fail: As raízes brotam tarde demais, e $N passa por cima.
+
+swarm:
+  name: enxame
+  aliases: [swarm]
+  kind: spell
+  classes: { druid: 8 }
+  cost: { mana: 16 }
+  target: enemy
+  desc: Uma nuvem de marimbondos. Dói na hora, e por um tempo a criatura acerta menos, ocupada em se coçar.
+  effects:
+    - { type: damage, dice: [2, 6], perLevel: 1.3, attr: wis }
+    - { type: affect, name: enxame, ticks: 2, mods: { hit: -2 } }
+  msg:
+    you: Uma nuvem de marimbondos cobre $N.
+    victim: Uma nuvem de marimbondos cobre você!
+    room: $n sopra na palma da mão, e uma nuvem de marimbondos cobre $N.
+
+regrowth:
+  name: renovo
+  aliases: [regrowth]
+  kind: spell
+  classes: { druid: 10 }
+  cost: { mana: 20 }
+  target: friend
+  desc: Fecha ferida séria, como a mata se fecha sobre uma clareira.
+  effects:
+    - { type: heal, dice: [3, 8], perLevel: 1.8 }
+  msg:
+    you: Um verde vivo corre das suas mãos para $N, e as feridas somem.
+    self: Um verde vivo corre pelo seu corpo, e as feridas somem.
+    victim: Um verde vivo corre das mãos de $n para você, e as feridas somem.
+    room: Um verde vivo corre das mãos de $n para $N.
+
+lightning:
+  name: relâmpago
+  aliases: [lightning]
+  kind: spell
+  classes: { druid: 12 }
+  cost: { mana: 22 }
+  target: enemy
+  desc: O céu responde, mesmo debaixo de teto. A magia forte do druida.
+  effects:
+    - { type: damage, dice: [3, 8], perLevel: 1.9, attr: wis }
+  msg:
+    you: Você aponta para o alto, e um relâmpago cai em $N!
+    victim: $n aponta para o alto, e um relâmpago cai em você!
+    room: $n aponta para o alto, e um relâmpago cai em $N!
+
+tempest:
+  name: tempestade
+  aliases: [tempest, storm]
+  kind: spell
+  classes: { druid: 14 }
+  cost: { mana: 32 }
+  cooldown: 2
+  target: room
+  desc: Vento, granizo e raio em toda criatura da sala. Cuidado com quem estava quieto.
+  effects:
+    - { type: damage, dice: [2, 8], perLevel: 1.5, attr: wis }
+  msg:
+    you: Você abre os braços, e a tempestade entra na sala!
+    room: $n abre os braços, e uma tempestade desaba na sala!
+
+# ------------------------------------------------------------------ Bárbaro
+# Também aprende: derrubar (4), fúria (5), segundo ataque (8).
+
+headbutt:
+  name: cabeçada
+  aliases: [headbutt]
+  kind: skill
+  classes: { barbarian: 1 }
+  cost: { move: 4 }
+  cooldown: 3
+  target: enemy
+  contest: true
+  desc: A testa é a arma que ninguém tira de você. Um golpe por cima do golpe da rodada.
+  effects:
+    - { type: damage, dice: [1, 6], perLevel: 0.6, attr: str }
+  msg:
+    you: Sua testa encontra a cara de $N.
+    victim: A testa de $n encontra a sua cara. Estrelas!
+    room: $n acerta uma cabeçada em $N.
+    fail: $N desvia, e sua cabeçada acerta o vazio.
+
+war-cry:
+  name: brado
+  aliases: [warcry, grito]
+  kind: skill
+  classes: { barbarian: 2 }
+  cost: { move: 8 }
+  cooldown: 8
+  target: self
+  desc: Um berro que acorda o sangue. Por um tempo você acerta mais e bate mais forte.
+  effects:
+    - { type: affect, on: self, name: brado, ticks: 3, mods: { hit: 1, dam: 1 }, modsPerLevel: { dam: 0.1 }, wearOff: O eco do seu brado se apaga no peito. }
+  msg:
+    you: Você solta um brado que faz tremer o chão!
+    room: $n solta um brado que faz tremer o chão!
+
+thick-hide:
+  name: couro grosso
+  aliases: [couro, hide-thick]
+  kind: skill
+  classes: { barbarian: 9 }
+  cost: { move: 12 }
+  cooldown: 10
+  target: self
+  desc: Você trinca os dentes e decide que não vai doer. Por um tempo, cada golpe recebido machuca bem menos.
+  effects:
+    - { type: affect, on: self, name: couro grosso, ticks: 3, absorb: 20, wearOff: A dor que você vinha ignorando volta toda de uma vez. }
+  msg:
+    you: Você trinca os dentes. Não vai doer.
+    room: $n trinca os dentes e encara a dor de frente.
+
+reap:
+  name: ceifar
+  aliases: [reap, cleave]
+  kind: skill
+  classes: { barbarian: 11 }
+  cost: { move: 14 }
+  cooldown: 4
+  target: room
+  needs: weapon
+  desc: Um giro largo da arma que pega toda criatura da sala. Cuidado com quem estava quieto.
+  effects:
+    - { type: damage, weapon: true, times: 1.2, perLevel: 0.4 }
+  msg:
+    you: Você gira a arma num arco que não escolhe alvo!
+    room: $n gira a arma num arco que não escolhe alvo!
+    fail: Você gira a arma, perde o pé e não acerta ninguém.
+
+roar:
+  name: urro
+  aliases: [roar]
+  kind: skill
+  classes: { barbarian: 13 }
+  cost: { move: 10 }
+  cooldown: 6
+  target: enemy
+  desc: Um urro na cara do inimigo. Quem ouve treme, acerta menos e bate mais fraco por um tempo.
+  effects:
+    - { type: affect, name: pavor, ticks: 2, mods: { hit: -3 }, modsPerLevel: { dam: -0.3 }, resist: true }
+  msg:
+    you: Você urra na cara de $N.
+    victim: $n urra na sua cara. Suas pernas amolecem.
+    room: $n urra na cara de $N.
+    fail: $N nem pisca.

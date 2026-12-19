@@ -48,6 +48,12 @@ export class CommandRegistry {
     return [...this.exact.keys()];
   }
 
+  /** The command with exactly this word, with no guessing from its beginning. */
+  whole(word: string, isAdmin: boolean): CommandDef | null {
+    const exact = this.exact.get(word);
+    return exact && (isAdmin || !exact.admin) ? exact : null;
+  }
+
   resolve(word: string, isAdmin: boolean): CommandDef | null {
     if (!word) return null;
     const exact = this.exact.get(word);

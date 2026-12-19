@@ -1,6 +1,7 @@
 import { DIRECTIONS } from '@aurinor/shared';
 import type { Game } from '../game';
 import { DIR_TEXT, OPPOSITE } from '../text/pt';
+import { hasFlag } from '../world/affects';
 import { startFight } from './combat';
 import { between, chance } from './rules';
 
@@ -10,8 +11,9 @@ export function aggression(game: Game): void {
   for (const room of world.rooms.values()) {
     if (!room.players.size || room.def.safe) continue;
     for (const mob of [...room.mobs]) {
-      if (mob.fighting || mob.hp <= 0 || !mob.has('aggressive') || !chance(game.rng, 50)) continue;
-      const prey = [...room.players].filter((p) => p.hp > 0);
+      if (mob.fighting || mob.hp <= 0 || mob.asleep || !mob.has('aggressive') || !chance(game.rng, 50)) continue;
+      // Whoever hides is not there to be attacked; whoever treads lightly is noticed one time in four.
+      const prey = [...room.players].filter((p) => p.hp > 0 && !hasFlag(p, 'hidden') && !(hasFlag(p, 'sneak') && chance(game.rng, 75)));
       if (!prey.length) continue;
       const victim = prey[between(game.rng, 0, prey.length - 1)]!;
       victim.line('bad', `${mob.Name} avança sobre você!`);
@@ -26,9 +28,10 @@ export function wander(game: Game): void {
   const { world } = game;
   for (const from of [...world.rooms.values()]) {
     for (const mob of [...from.mobs]) {
-      if (mob.fighting || !mob.has('wander') || mob.has('sentinel') || !chance(game.rng, 20)) continue;
+      if (mob.fighting || mob.asleep || !mob.has('wander') || mob.has('sentinel') || !chance(game.rng, 20)) continue;
       const options = DIRECTIONS.filter((dir) => {
-        const dest = from.exits[dir] ? world.rooms.get(from.exits[dir]!.to) : undefined;
+        const exit = from.exits[dir];
+        const dest = exit && !exit.closed ? world.rooms.get(exit.to) : undefined;
         return dest && dest.areaId === mob.areaId && !dest.def.safe && !dest.def.inn;
       });
       if (!options.length) continue;

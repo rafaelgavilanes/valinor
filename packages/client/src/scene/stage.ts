@@ -1,4 +1,4 @@
-import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type FxMsg, type RoomMsg } from '@aurinor/shared';
+import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type RoomMsg } from '@aurinor/shared';
 import * as THREE from 'three';
 import { ball, box, cone, emptyParts, group, hashString, rng, type SceneParts } from './build';
 import { KIND_BUILDERS, type Env } from './kinds';
@@ -71,9 +71,18 @@ interface Spark {
 }
 
 interface ExitMark {
+  dir: Direction;
   obj: THREE.Object3D;
   label: HTMLDivElement;
   height: number;
+}
+
+/** What the tag of an exit reads and what a tap on it sends: a shut door asks to be opened first. */
+function exitText(exit: ExitView): { text: string; cmd: string; shut: boolean } {
+  const name = DIR_LABEL[exit.dir];
+  if (exit.door === 'locked') return { text: `${name} · trancada`, cmd: `abrir ${name}`, shut: true };
+  if (exit.door === 'closed') return { text: `${name} · fechada`, cmd: `abrir ${name}`, shut: true };
+  return { text: name, cmd: name, shut: false };
 }
 
 /**
@@ -171,8 +180,22 @@ export class Stage {
     const builder = KIND_BUILDERS[room.scene.kind] ?? KIND_BUILDERS.street;
     const env = builder(g, { parts: this.parts, spec: room.scene, exits, random, free });
     for (const prop of props) buildPiece(g, this.parts, prop);
-    for (const exit of room.exits) this.addExit(g, exit.dir, env);
+    for (const exit of room.exits) this.addExit(g, exit, env);
     this.applyLight(env, room.dark);
+  }
+
+  /** A door of the room the player is in opened or shut: only the exit tags change. */
+  setExits(room: RoomMsg): boolean {
+    if (room.id !== this.roomId || room.exits.length !== this.exits.length) return false;
+    for (const exit of room.exits) {
+      const mark = this.exits.find((e) => e.dir === exit.dir);
+      if (!mark) return false;
+      const { text, cmd, shut } = exitText(exit);
+      mark.obj.userData.cmd = cmd;
+      mark.label.textContent = text;
+      mark.label.classList.toggle('shut', shut);
+    }
+    return true;
   }
 
   private applyLight(env: Env, dark: boolean): void {
@@ -184,10 +207,12 @@ export class Stage {
       : `radial-gradient(ellipse at 50% 42%, ${env.bg[0]}, ${env.bg[1]} 78%)`;
   }
 
-  private addExit(g: THREE.Group, dir: Direction, env: Env): void {
+  private addExit(g: THREE.Group, exit: ExitView, env: Env): void {
+    const dir = exit.dir;
+    const { text, cmd, shut } = exitText(exit);
     const spot = ARROWS[dir];
     const a = group(g, spot.x, 0, spot.z);
-    a.userData.cmd = DIR_LABEL[dir];
+    a.userData.cmd = cmd;
     this.parts.taps.push(a);
     let height = 0.5;
     if (dir === 'up') {
@@ -218,8 +243,8 @@ export class Stage {
       pad.userData.pad = true;
       if (env.indoor && env.door !== 'none' && (dir === 'north' || dir === 'west')) this.addDoor(g, dir, env.door);
     }
-    const label = this.makeLabel(DIR_LABEL[dir], 'exit');
-    this.exits.push({ obj: a, label, height });
+    const label = this.makeLabel(text, shut ? 'exit shut' : 'exit');
+    this.exits.push({ dir, obj: a, label, height });
   }
 
   private addDoor(g: THREE.Group, dir: 'north' | 'west', kind: 'wood' | 'hole'): void {
@@ -329,6 +354,10 @@ export class Stage {
       case 'level':
         subject.hop = 1;
         this.burst(at.x, subject.mini.height, at.z, 0xffe9a8, 14);
+        break;
+      case 'cast':
+        subject.hop = Math.max(subject.hop, 0.4);
+        this.burst(at.x, subject.mini.height * 1.05, at.z, 0x8fb4ff, 10);
         break;
       default:
     }

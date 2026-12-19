@@ -9,6 +9,7 @@ import { combatRound, stopFighting } from './engine/combat';
 import { restoreCorpses, stowCorpses } from './engine/corpses';
 import { GameLoop, PULSES } from './engine/loop';
 import { aggression, wander } from './engine/mobs';
+import { findSkill, useSkill } from './engine/skills';
 import type { Rng } from './engine/rules';
 import { worldTick } from './engine/tick';
 import { upgradeCharData } from './store/migrate';
@@ -50,6 +51,11 @@ export class Game {
   /** One command per player per pulse, then everything said during the pulse goes out. */
   private pulse(): void {
     for (const p of [...this.world.players.values()]) {
+      // A skill or spell takes its time: what was typed meanwhile waits in line.
+      if (p.wait > 0) {
+        p.wait--;
+        continue;
+      }
       const input = p.queue.shift();
       if (input !== undefined) this.execute(p, input);
     }
@@ -57,9 +63,18 @@ export class Game {
     this.world.flushAll();
   }
 
-  private round(): void {
+  /** One round: blows are traded, creatures pick their prey, and every skill used is a round closer to ready. */
+  round(): void {
     combatRound(this);
     aggression(this);
+    for (const p of this.world.players.values()) {
+      if (!p.fighting && p.dazed > 0) p.dazed--;
+      for (const [id, left] of p.cooldowns) {
+        if (left > 1) p.cooldowns.set(id, left - 1);
+        else p.cooldowns.delete(id);
+        p.skillsDirty = true;
+      }
+    }
   }
 
   private tick(): void {
@@ -89,17 +104,35 @@ export class Game {
   /** Runs one line of player input. Never throws: a broken command must not take the pulse down. */
   execute(p: Player, input: string): void {
     const text = cleanText(input, LIMITS.commandLength);
-    const parsed = splitCommand(expandAlias(text, p.data.aliases));
+    const expanded = expandAlias(text, p.data.aliases);
+    const parsed = splitCommand(expanded);
     if (!parsed) return;
-    const def = this.commands.resolve(parsed.word, p.isAdmin);
-    if (!def) {
+    // A whole command word wins, then a whole skill name of the character's class, then the beginning of a command,
+    // then the beginning of one of its skills. A skill of another class answers last, only to say whose it is.
+    const words = [parsed.word, ...argWords(parsed.rest)];
+    const kinds: Array<'skill' | 'spell' | 'passive'> = ['skill', 'spell', 'passive'];
+    let def = this.commands.whole(parsed.word, p.isAdmin);
+    let skill = def ? null : findSkill(this, p, words, kinds, true, true);
+    if (!def && !skill) def = this.commands.resolve(parsed.word, p.isAdmin);
+    if (!def && !skill) skill = findSkill(this, p, words, kinds, false, true) ?? findSkill(this, p, words, kinds, true);
+    if (!def && !skill) {
       p.line('plain', 'Hã? Digite AJUDA para ver os comandos.');
       return;
     }
-    if (p.data.position === 'sleeping' && !def.whileAsleep) {
+    if (p.data.position === 'sleeping' && !def?.whileAsleep) {
       p.line('plain', 'Você está dormindo. Digite ACORDAR primeiro.');
       return;
     }
+    if (skill) {
+      try {
+        useSkill(this, p, skill.id, skill.def, words.slice(skill.used));
+      } catch (err) {
+        console.error(`[skill] ${skill.id} failed`, err);
+        if (!p.gone) p.line('bad', 'Algo deu errado com essa perícia. O erro foi registrado.');
+      }
+      return;
+    }
+    if (!def) return;
     const fail = (err: unknown): void => {
       console.error(`[cmd] ${def.name} failed`, err);
       if (!p.gone) p.line('bad', 'Algo deu errado com esse comando. O erro foi registrado.');
@@ -137,6 +170,7 @@ export class Game {
     look(this, p);
     this.world.sendScene(p);
     p.send(this.world.vitalsView(p));
+    p.skillsDirty = true;
     this.broadcastWho();
     return p;
   }
@@ -149,6 +183,7 @@ export class Game {
     p.send({ t: 'text', lines: p.replay(), replay: true });
     this.world.sendScene(p);
     p.send(this.world.vitalsView(p));
+    p.send(this.world.skillsView(p));
     p.send({ t: 'who', online: this.world.players.size });
     if (wasAway) {
       this.world.toRoom(p.room, 'system', `${p.name} recuperou a conexão.`, [p]);

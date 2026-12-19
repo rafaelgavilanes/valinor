@@ -293,7 +293,7 @@ export async function creationInput(
           race: c.race,
           cls: c.cls,
           data: {
-            schemaVersion: 2,
+            schemaVersion: 3,
             gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
@@ -306,7 +306,7 @@ export async function creationInput(
             gold: t.startGold,
             bank: 0,
             align: 0,
-            practices: 0,
+            practices: t.startPractices,
             skills: {},
             roomId: t.startRoom,
             position: 'standing',
@@ -324,6 +324,7 @@ export async function creationInput(
             corpses: [],
             kills: 0,
             deaths: 0,
+            affects: [],
           },
         },
       };

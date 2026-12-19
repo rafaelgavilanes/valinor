@@ -1,4 +1,4 @@
-import type { ByeMsg, ClientConfig, Direction, EntityView, MapMsg, MenuMsg, RoomMsg, ServerMsg, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
+import type { ByeMsg, ClientConfig, Direction, EntityView, MapMsg, MenuMsg, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
 import { drawMinimap } from './minimap';
 import type { Stage } from './scene/stage';
@@ -142,9 +142,10 @@ function renderRoom(): void {
   exits.replaceChildren(
     ...room.exits.map((exit) => {
       const b = document.createElement('button');
+      const shut = exit.door === 'closed' || exit.door === 'locked';
       b.dataset.dir = exit.dir;
-      b.textContent = DIR_LABEL[exit.dir];
-      b.addEventListener('click', () => command(DIR_LABEL[exit.dir]));
+      b.textContent = shut ? `${DIR_LABEL[exit.dir]} (${exit.door === 'locked' ? 'trancada' : 'fechada'})` : DIR_LABEL[exit.dir];
+      b.addEventListener('click', () => command(shut ? `abrir ${DIR_LABEL[exit.dir]}` : DIR_LABEL[exit.dir]));
       return b;
     }),
   );
@@ -184,9 +185,43 @@ function renderVitals(v: VitalsMsg): void {
     $('fight-name').textContent = v.target.name;
     $('bar-target').style.width = `${v.target.hp}%`;
   }
+  // Warnings first, then what is in force, each with the minutes it has left.
   const notes = $('hud-notes');
-  notes.hidden = !v.notes?.length;
-  notes.textContent = v.notes?.join(' · ') ?? '';
+  const warn = document.createElement('span');
+  warn.textContent = v.notes?.join(' · ') ?? '';
+  const effects = document.createElement('span');
+  effects.className = 'effects';
+  effects.textContent = (v.affects ?? []).map((a) => `${a.name} ${a.ticks}min`).join(' · ');
+  notes.replaceChildren(...(warn.textContent ? [warn] : []), ...(effects.textContent ? [effects] : []));
+  notes.hidden = !warn.textContent && !effects.textContent;
+}
+
+/** One button for each skill and spell the character knows. A tap uses it on the opponent, or on the character itself. */
+function renderSkills(list: SkillView[]): void {
+  const box = $('skills');
+  box.hidden = !list.length;
+  box.replaceChildren(
+    ...list.map((skill) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = skill.kind;
+      b.disabled = skill.wait > 0;
+      const name = document.createElement('b');
+      name.textContent = skill.name;
+      const cost = document.createElement('small');
+      cost.textContent = skill.wait > 0 ? `pronta em ${skill.wait}` : skill.mana ? `${skill.mana} mana` : skill.move ? `${skill.move} mov` : '';
+      b.append(name, cost);
+      b.title = skill.cmd;
+      b.addEventListener('click', () => {
+        // A lock needs a direction: the command waits in the box for it.
+        if (skill.target !== 'door') return command(skill.cmd);
+        const input = $<HTMLInputElement>('cmd');
+        input.value = `${skill.cmd} `;
+        input.focus();
+      });
+      return b;
+    }),
+  );
 }
 
 // ---------------------------------------------------------------- menus
@@ -252,14 +287,17 @@ function onMessage(msg: ServerMsg): void {
         print({ c: 'system', s: '— conexão retomada —' });
       } else msg.lines.forEach(print);
       break;
-    case 'room':
+    case 'room': {
       show('game');
+      // The same room again with other exits: a door opened or shut, and the scene stays as it is.
+      const doorOnly = room !== null && room.id === msg.id && room.dark === msg.dark && JSON.stringify(room.exits) !== JSON.stringify(msg.exits);
       room = msg;
       $('actions').hidden = true;
       renderRoom();
       startStage();
-      stage?.setRoom(msg);
+      if (!doorOnly || !stage?.setExits(msg)) stage?.setRoom(msg);
       break;
+    }
     case 'entities':
       entities.clear();
       for (const e of msg.list) entities.set(e.id, e);
@@ -287,6 +325,9 @@ function onMessage(msg: ServerMsg): void {
     case 'vitals':
       show('game');
       renderVitals(msg);
+      break;
+    case 'skills':
+      renderSkills(msg.list);
       break;
     case 'who':
       $('status').textContent = msg.online === 1 ? 'on-line · só você' : `${msg.online} on-line`;

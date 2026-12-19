@@ -1,6 +1,7 @@
 import { look } from './look';
 import { corpseChanged } from '../engine/corpses';
 import { carryLimit } from '../engine/rules';
+import { recall } from '../engine/skills';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
@@ -206,21 +207,7 @@ function applyUse(game: Game, p: Player, item: Item): void {
   }
   p.dirty = true;
   p.vitalsDirty = true;
-  if (use.recall) {
-    const dest = game.world.rooms.get(game.data.tables.death.room) ?? game.world.startRoom();
-    if (dest === p.room) return p.line('plain', 'Nada acontece. Você já está aqui.');
-    const from = p.room;
-    const light = p.hasLight;
-    game.world.toRoom(from, 'player', `${p.name} some num clarão dourado.`, [p]);
-    game.world.announceEntity(p, 'leave', undefined, from);
-    game.world.place(p, dest);
-    if (light && from.def.dark) game.world.relight(from);
-    game.world.toRoom(dest, 'player', `${p.name} surge num clarão dourado.`, [p]);
-    game.world.announceEntity(p, 'enter');
-    p.line('good', 'O mundo dobra, e você está no templo.');
-    look(game, p);
-    game.world.sendScene(p);
-  }
+  if (use.recall) recall(game, p);
 }
 
 function useCommand(name: string, aliases: string[], type: 'potion' | 'scroll', you: string, they: string, ask: string): CommandDef {

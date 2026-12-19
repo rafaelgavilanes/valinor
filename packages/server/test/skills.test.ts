@@ -1,0 +1,651 @@
+import type { EntitiesMsg, FxMsg, SkillsMsg, VitalsMsg } from '@aurinor/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { MobDef } from '../src/data/schema';
+import { classSkills } from '../src/engine/skills';
+import { PULSES } from '../src/engine/loop';
+import type { Game } from '../src/game';
+import { upgradeCharData } from '../src/store/migrate';
+import type { CharData } from '../src/store/types';
+import { hasFlag } from '../src/world/affects';
+import { Mob } from '../src/world/mob';
+import type { Room } from '../src/world/world';
+import { clock, makeGame, TestClient } from './helpers';
+
+beforeEach(() => clock.install());
+
+type Made = ReturnType<typeof makeGame>;
+
+/** Adds a character of a class to a game: at the given level, in full health, knowing everything its class teaches. */
+async function join(made: Made, name: string, cls: string, level = 15, ip = '10.0.0.1') {
+  const c = new TestClient(made.gateway, made.game, ip);
+  await c.create(`${name.toLowerCase()}@example.com`, name, 'human', cls);
+  const p = made.game.world.findPlayer(name)!;
+  p.rec.level = level;
+  Object.assign(p.data, { maxHp: 200, hp: 200, maxMana: 200, mana: 200, maxMove: 200, move: 200 });
+  for (const s of classSkills(made.game, cls)) p.data.skills[s.id] = 100;
+  c.clear();
+  return { c, p };
+}
+
+/** One character alone in a room, with dice that always roll the middle. */
+async function hero(cls: string, room = 'school:yard', level = 15) {
+  const made = makeGame({}, room);
+  made.game.rng = () => 0.5;
+  const { c, p } = await join(made, 'Davi', cls, level);
+  const rounds = (n: number): void => {
+    for (let i = 0; i < PULSES.round * n; i++) made.game.loop.step();
+  };
+  const ticks = (n: number): void => {
+    for (let i = 0; i < PULSES.tick * n; i++) made.game.loop.step();
+  };
+  return { ...made, c, p, rounds, ticks };
+}
+
+/** Puts a creature of a given level in a room, outside the area's resets. */
+function spawn(game: Game, room: Room, level: number, more: Partial<MobDef> = {}): Mob {
+  const base = game.data.areas.find((a) => a.id === 'school')!.mobs['cellar-rat']!;
+  const def: MobDef = { ...base, name: 'um lobo cinzento', label: undefined, keywords: ['lobo'], level, hp: undefined, gold: [5, 5], loot: [], flags: [], ...more };
+  const mob = new Mob('school:test-wolf', def, room, 999, game.data.tables);
+  room.mobs.add(mob);
+  return mob;
+}
+
+const fx = (c: TestClient): string[] => c.msgs.filter((m): m is FxMsg => m.t === 'fx').map((m) => m.fx);
+
+describe('the data', () => {
+  const { game } = makeGame();
+  const { data } = game;
+
+  it('gives every class at least eight skills, one of them at level 1', () => {
+    for (const cls of Object.keys(data.classes)) {
+      const list = classSkills(game, cls);
+      expect(list.length, cls).toBeGreaterThanOrEqual(8);
+      expect(list[0]!.level, cls).toBe(1);
+      expect(list.every((s) => s.level <= data.tables.levelCap), cls).toBe(true);
+    }
+  });
+
+  it('gives every class a master in the city and a start at the school', () => {
+    const teachers = data.areas.flatMap((a) => Object.values(a.mobs).filter((m) => m.teaches).map((m) => ({ area: a.id, ...m.teaches! })));
+    for (const cls of Object.keys(data.classes)) {
+      expect(teachers.some((t) => t.area === 'valdoren' && t.classes.includes(cls) && t.upTo === undefined), cls).toBe(true);
+      expect(teachers.some((t) => t.area === 'school' && t.classes.includes(cls)), cls).toBe(true);
+    }
+  });
+
+  it('keeps skill names apart from command words', () => {
+    const words = new Set(game.commands.words());
+    for (const skill of Object.values(data.skills)) {
+      for (const name of [skill.name, ...skill.aliases]) expect(words.has(name.split(' ')[0]!), name).toBe(false);
+    }
+  });
+
+  it('brings an older character up to date: no effects, and the practices everyone now starts with', () => {
+    const old = { schemaVersion: 2, practices: 1, skills: {} } as unknown as CharData;
+    const now = upgradeCharData(old, data.tables, 'mage');
+    expect(now).toMatchObject({ schemaVersion: 3, affects: [], practices: 1 + data.tables.creation.startPractices });
+  });
+});
+
+describe('learning', () => {
+  it('learns from a master, one practice at a time, up to what the master can teach', async () => {
+    const { c, p } = await hero('warrior', 'school:practice-hall', 1);
+    p.data.skills = {};
+    p.data.practices = 4;
+    await c.cmd('praticar');
+    expect(c.text()[0]).toBe('Mestre Aldric ensina');
+    expect(c.text().some((l) => l.includes('Chutar') && l.includes('não aprendida'))).toBe(true);
+    // The school only teaches the beginning.
+    expect(c.text().some((l) => l.includes('Resgatar'))).toBe(false);
+    c.clear();
+    await c.cmd('praticar chutar');
+    expect(c.text()).toEqual(['Mestre Aldric ensina você: chutar. (25%)', 'Para usar: CHUTAR <alvo>.']);
+    expect(p.data.practices).toBe(3);
+    expect(c.last('skills')!.list.map((s) => s.cmd)).toEqual(['chutar']);
+    await c.cmd('praticar chutar');
+    await c.cmd('praticar chutar');
+    expect(p.data.skills.kick).toBe(75);
+    c.clear();
+    await c.cmd('praticar chutar');
+    expect(c.text()[0]).toContain('você já sabe');
+    expect(p.data.practices).toBe(1);
+    await c.cmd('praticar resgatar');
+    expect(c.text().at(-1)).toContain('Isso já é coisa para a sua guilda');
+    p.data.practices = 0;
+    p.data.skills = {};
+    c.clear();
+    await c.cmd('praticar chutar');
+    expect(c.text()).toEqual(['Você não tem práticas sobrando. Cada nível novo traz mais.']);
+  });
+
+  it('needs the master of the right class, and the right level', async () => {
+    const { c, p, game } = await hero('mage', 'valdoren:barracks', 1);
+    p.data.skills = {};
+    await c.cmd('praticar centelha');
+    expect(c.text()[0]).toContain('não ensina a sua classe');
+    game.world.place(p, game.world.rooms.get('valdoren:lume-tower')!);
+    c.clear();
+    await c.cmd('praticar labareda');
+    expect(c.text()).toEqual(["Mestre Orvalen diz: 'Volte no nível 5. Cada coisa a seu tempo.'"]);
+    game.world.place(p, game.world.rooms.get('valdoren:square')!);
+    c.clear();
+    await c.cmd('praticar centelha');
+    expect(c.text()[0]).toContain('Aqui não há mestre');
+  });
+
+  it('lists what the class learns, and explains each skill from its own data', async () => {
+    const { c } = await hero('thief', 'valdoren:temple', 3);
+    await c.cmd('pericias');
+    const lines = c.text();
+    expect(lines[0]).toBe('Perícias e magias de Ladrão');
+    expect(lines.some((l) => l.includes('Apunhalar') && l.includes('100%'))).toBe(true);
+    expect(lines.some((l) => l.includes('Esconder') && l.includes('nível 4'))).toBe(true);
+    c.clear();
+    await c.cmd('ajuda apunhalar');
+    expect(c.text()[0]).toBe('Apunhalar — perícia');
+    expect(c.text().at(-1)).toBe('Como usar: APUNHALAR <alvo>. Custa 5 de movimento.');
+    c.clear();
+    await c.cmd('ajuda casca de pedra');
+    expect(c.text()[0]).toBe('Casca de pedra — magia');
+    c.clear();
+    await c.cmd('ajuda pericias');
+    expect(c.text()[0]).toBe('Perícias e magias');
+  });
+});
+
+describe('using a skill', () => {
+  it('kicks on top of the round, spends movement and waits for the cooldown', async () => {
+    const { c, p, game, rounds } = await hero('warrior');
+    const wolf = spawn(game, p.room, 15);
+    await c.cmd('chutar lobo');
+    expect(c.text()).toEqual(['Seu chute pega um lobo cinzento em cheio.']);
+    expect(wolf.hp).toBeLessThan(wolf.maxHp);
+    expect(p.data.move).toBe(197);
+    expect(p.fighting).toBe(wolf);
+    expect(wolf.fighting).toBe(p);
+    expect(c.last('skills')!.list.find((s) => s.id === 'kick')).toMatchObject({ cmd: 'chutar', move: 3, target: 'enemy', wait: 3 });
+    // The skill takes its time: the next command waits for the round to pass.
+    c.clear();
+    await c.cmd('chutar');
+    expect(c.text().join(' ')).not.toContain('Ainda não');
+    rounds(1);
+    expect(c.text().join(' ')).toContain('Ainda não: chutar fica pronta em 2 rodadas.');
+    rounds(3);
+    c.clear();
+    const before = wolf.hp;
+    await c.cmd('chutar');
+    expect(c.text()[0]).toBe('Seu chute pega um lobo cinzento em cheio.');
+    expect(wolf.hp).toBeLessThan(before);
+  });
+
+  it('tells apart what is not learned, what belongs to another class and what is still too advanced', async () => {
+    const { c, p } = await hero('warrior', 'school:yard', 2);
+    p.data.skills = {};
+    await c.cmd('chutar espantalho');
+    await c.cmd('derrubar espantalho');
+    await c.cmd('apunhalar espantalho');
+    await c.cmd('conjurar centelha espantalho');
+    await c.cmd('conjurar abracadabra');
+    await c.cmd('segundo ataque');
+    expect(c.text()).toEqual([
+      'Você ainda não aprendeu chutar. Procure um mestre da sua guilda e use PRATICAR CHUTAR.',
+      'Derrubar só se aprende no nível 5.',
+      'Apunhalar é coisa de Ladrão.',
+      'Centelha é coisa de Mago.',
+      'Você não conhece magia com esse nome. MAGIAS mostra as suas.',
+      'Segundo ataque só se aprende no nível 7.',
+    ]);
+  });
+
+  it('fails when the dice say so, and a failed attack still starts the fight', async () => {
+    const { c, p, game } = await hero('warrior');
+    const wolf = spawn(game, p.room, 15);
+    game.rng = () => 0.99;
+    await c.cmd('chutar lobo');
+    expect(c.text()).toEqual(['Seu chute passa longe de um lobo cinzento.']);
+    expect(wolf.hp).toBe(wolf.maxHp);
+    expect(p.fighting).toBe(wolf);
+    expect(p.data.move).toBe(197);
+  });
+
+  it('knocks a creature down for the rounds the skill says', async () => {
+    const { c, p, game, rounds } = await hero('warrior');
+    const wolf = spawn(game, p.room, 15, { hp: 5000 });
+    await c.cmd('derrubar lobo');
+    expect(wolf.dazed).toBe(2);
+    c.clear();
+    rounds(2);
+    expect(c.text().filter((l) => l.includes('lobo cinzento tenta se levantar') || l.includes('lobo cinzento se põe de pé'))).toHaveLength(2);
+    expect(p.data.hp).toBe(200);
+    rounds(1);
+    expect(p.data.hp).toBeLessThan(200);
+  });
+
+  it('strikes twice in a round with the second attack', async () => {
+    const { c, p, game, rounds } = await hero('warrior');
+    spawn(game, p.room, 15, { hp: 5000 });
+    await c.cmd('matar lobo');
+    c.clear();
+    rounds(1);
+    expect(c.text().filter((l) => l.startsWith('Você ') && l.includes('lobo cinzento'))).toHaveLength(2);
+    p.data.skills['second-attack'] = 0;
+    c.clear();
+    rounds(1);
+    expect(c.text().filter((l) => l.startsWith('Você ') && l.includes('lobo cinzento'))).toHaveLength(1);
+  });
+
+  it('dodges and parries some of the blows', async () => {
+    const { c, p, game, rounds } = await hero('thief');
+    spawn(game, p.room, 15, { hp: 5000 });
+    game.rng = () => 0.1;
+    await c.cmd('matar lobo');
+    rounds(1);
+    expect(c.text()).toContain('Você se esquiva do golpe de um lobo cinzento.');
+    expect(p.data.hp).toBe(200);
+  });
+
+  it('opens a fight from behind with a pointed weapon, and only then', async () => {
+    const { c, p, game } = await hero('thief');
+    const wolf = spawn(game, p.room, 15, { hp: 5000 });
+    await c.cmd('apunhalar lobo');
+    expect(c.text()).toEqual(['Para apunhalar você precisa de uma arma na mão.']);
+    await c.cmd('empunhar adaga');
+    c.clear();
+    await c.cmd('apunhalar lobo');
+    expect(c.text()[0]).toBe('Você chega por trás e enterra a lâmina em um lobo cinzento!');
+    // Level 15: the blow of the dagger, 2 + 0.15 × 15 times over.
+    const blow = 5000 - wolf.hp;
+    expect(blow).toBeGreaterThan(12);
+    c.clear();
+    await c.cmd('apunhalar lobo');
+    expect(c.text()).toEqual([]);
+    for (let i = 0; i < PULSES.round; i++) game.loop.step();
+    expect(c.text()).toContain('No meio da luta não dá para usar apunhalar.');
+  });
+
+  it('lifts the gold of a creature, once', async () => {
+    const { c, p, game } = await hero('thief');
+    const wolf = spawn(game, p.room, 5);
+    const gold = p.data.gold;
+    await c.cmd('furtar lobo');
+    expect(p.data.gold).toBeGreaterThan(gold);
+    expect(wolf.fighting).toBeNull();
+    for (let i = 0; i < PULSES.round * 4; i++) game.loop.step();
+    c.clear();
+    await c.cmd('furtar lobo');
+    expect(c.text().at(-1)).toBe('Você apalpa os bolsos de um lobo cinzento e não acha nada.');
+  });
+});
+
+describe('spells', () => {
+  it('casts on the creature named, on the opponent when none is named, and burns half the mana on a failure', async () => {
+    const { c, p, game, rounds } = await hero('mage');
+    const wolf = spawn(game, p.room, 15, { hp: 5000 });
+    await c.cmd('conjurar centelha lobo');
+    expect(c.text()).toEqual(['Uma centelha salta da sua mão e estala em um lobo cinzento.']);
+    expect(fx(c)).toContain('cast');
+    expect(p.data.mana).toBe(195);
+    // 1d6 at the middle is 4, plus the level, plus the bonus of intelligence.
+    expect(5000 - wolf.hp).toBeGreaterThanOrEqual(19);
+    rounds(1);
+    c.clear();
+    await c.cmd('cj corisco');
+    expect(c.text()[0]).toBe('Um corisco rasga o ar e explode em um lobo cinzento!');
+    rounds(1);
+    // A spell known by heart never fails; one half learned does.
+    p.data.skills.flame = 50;
+    game.rng = () => 0.99;
+    const mana = p.data.mana;
+    c.clear();
+    await c.cmd('conjurar labareda');
+    expect(c.text()).toContain('Você perde a concentração, e labareda se desfaz.');
+    expect(p.data.mana).toBe(mana - 6);
+  });
+
+  it('refuses a spell without the mana for it', async () => {
+    const { c, p, game } = await hero('mage');
+    spawn(game, p.room, 15);
+    p.data.mana = 3;
+    await c.cmd('conjurar centelha lobo');
+    expect(c.text()).toEqual(['Você não tem mana para centelha. (precisa de 5, tem 3)']);
+  });
+
+  it('answers to the name of the spell alone, and to a name of more than one word with a target', async () => {
+    const made = makeGame({}, 'valdoren:temple');
+    made.game.rng = () => 0.5;
+    const { c, p } = await join(made, 'Davi', 'mage');
+    const { c: friend, p: lia } = await join(made, 'Lia', 'warrior', 15, '10.0.0.2');
+    c.clear();
+    await c.cmd('conjurar casca de pedra lia');
+    expect(c.text()).toEqual(['A pele de Lia ganha um tom de pedra.']);
+    expect(friend.text()).toContain('Davi toca o seu ombro, e sua pele endurece como seixo de rio.');
+    expect(lia.affects.map((a) => a.name)).toEqual(['casca de pedra']);
+    for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
+    c.clear();
+    await c.cmd('casca');
+    expect(c.text()).toEqual(['Sua pele endurece como seixo de rio.']);
+    expect(p.affects).toHaveLength(1);
+  });
+
+  it('heals the caster or a companion', async () => {
+    const made = makeGame({}, 'valdoren:temple');
+    made.game.rng = () => 0.5;
+    const { c, p } = await join(made, 'Davi', 'cleric');
+    const { p: lia } = await join(made, 'Lia', 'warrior', 15, '10.0.0.2');
+    p.data.hp = 100;
+    lia.data.hp = 100;
+    c.clear();
+    await c.cmd('conjurar alivio');
+    expect(c.text()).toEqual(['Um calor bom corre pelo seu corpo, e os cortes se fecham.']);
+    // 1d8 at the middle is 5, plus one per level.
+    expect(p.data.hp).toBe(120);
+    expect(fx(c)).toContain('heal');
+    for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
+    await c.cmd('conjurar cura lia');
+    expect(lia.data.hp).toBe(100 + 15 + 30);
+    for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
+    p.data.hp = 100;
+    lia.data.hp = 100;
+    await c.cmd('conjurar roda de cura');
+    expect(p.data.hp).toBeGreaterThan(100);
+    expect(lia.data.hp).toBeGreaterThan(100);
+  });
+
+  it('blesses for a while, shows it in EFEITOS and on the status bar, and lets it wear off', async () => {
+    const { c, p, ticks, rounds } = await hero('cleric', 'valdoren:temple');
+    const before = p.mod('hit');
+    await c.cmd('conjurar bencao');
+    expect(p.mod('hit')).toBe(before + 2);
+    expect((c.last('vitals') as VitalsMsg).affects).toEqual([{ name: 'bênção', ticks: 8 }]);
+    rounds(1);
+    c.clear();
+    await c.cmd('efeitos');
+    expect(c.text()).toEqual(['Efeitos sobre você', '  Bênção                 cerca de 8 minutos']);
+    c.clear();
+    ticks(8);
+    expect(c.text()).toContain('A bênção que acompanhava você se desfaz.');
+    expect(p.mod('hit')).toBe(before);
+    expect(p.affects).toEqual([]);
+  });
+
+  it('takes its share off every blow with a protection', async () => {
+    const { c, p, game, rounds } = await hero('cleric');
+    spawn(game, p.room, 15, { hp: 5000, damage: [1, 1, 19] });
+    await c.cmd('matar lobo');
+    rounds(1);
+    expect(p.data.hp).toBe(180);
+    await c.cmd('conjurar amparo');
+    rounds(1);
+    p.data.hp = 200;
+    rounds(1);
+    // Thirty percent off twenty.
+    expect(p.data.hp).toBe(186);
+  });
+
+  it('puts a creature to sleep, and the first blow on it counts double', async () => {
+    const { c, p, game, rounds } = await hero('mage');
+    const wolf = spawn(game, p.room, 10, { hp: 5000, flags: ['aggressive'] });
+    await c.cmd('conjurar torpor lobo');
+    expect(c.text()).toEqual(['Os olhos de um lobo cinzento pesam, e o corpo cede.']);
+    expect(wolf.asleep).toBe(true);
+    expect(p.fighting).toBeNull();
+    expect((c.last('entity')!.entity!)).toMatchObject({ pose: 'sleep', state: 'dormindo' });
+    rounds(3);
+    // Asleep, it does not attack whoever stands next to it.
+    expect(wolf.fighting).toBeNull();
+    c.clear();
+    await c.cmd('conjurar torpor lobo');
+    expect(c.text()).toEqual(['Um lobo cinzento já está dormindo.']);
+    await c.cmd('matar lobo');
+    expect(c.text()).toContain('Um lobo cinzento acorda!');
+    expect(wolf.asleep).toBe(false);
+    expect(wolf.fighting).toBe(p);
+    // Bare hands: 1d3 at the middle is 2, twice.
+    expect(5000 - wolf.hp).toBeGreaterThanOrEqual(4);
+  });
+
+  it('rains on every creature of the room', async () => {
+    const { c, p, game } = await hero('mage');
+    const a = spawn(game, p.room, 15, { hp: 5000 });
+    const b = spawn(game, p.room, 15, { hp: 5000 });
+    await c.cmd('conjurar chuva de pedras');
+    expect(a.hp).toBeLessThan(5000);
+    expect(b.hp).toBeLessThan(5000);
+    expect(a.fighting).toBe(p);
+    expect(b.fighting).toBe(p);
+    // The scarecrows were standing there too.
+    expect([...p.room.mobs].filter((m) => m.key === 'school:scarecrow').every((m) => m.hp < m.maxHp || m.hp <= 0)).toBe(true);
+  });
+
+  it('makes bread and water out of a prayer, and takes the cleric home with a word', async () => {
+    const { c, p, rounds } = await hero('cleric', 'school:yard');
+    await c.cmd('conjurar fartura');
+    expect(p.inventory.map((i) => i.key)).toEqual(expect.arrayContaining(['valdoren:lume-bread', 'valdoren:spring-flask']));
+    rounds(1);
+    await c.cmd('conjurar palavra de retorno');
+    expect(p.room.id).toBe('valdoren:temple');
+  });
+
+  it('lights a dark room with a spell of light', async () => {
+    const { c, p } = await hero('mage', 'school:cellar');
+    expect(c.last('room')).toBeUndefined();
+    await c.cmd('olhar');
+    expect(c.text()).toContain('Escuridão');
+    c.clear();
+    await c.cmd('conjurar lume');
+    expect(hasFlag(p, 'light')).toBe(true);
+    expect(c.last('room')).toMatchObject({ dark: false });
+  });
+});
+
+describe('hiding and sneaking', () => {
+  it('takes a hidden character out of the picture of the others until it moves or speaks', async () => {
+    const made = makeGame({}, 'valdoren:temple');
+    made.game.rng = () => 0.5;
+    const { c, p } = await join(made, 'Davi', 'thief');
+    const { c: other } = await join(made, 'Lia', 'warrior', 15, '10.0.0.2');
+    other.clear();
+    c.clear();
+    await c.cmd('esconder');
+    expect(c.text()).toEqual(['Você se encolhe num canto escuro e some de vista.']);
+    expect(hasFlag(p, 'hidden')).toBe(true);
+    expect(other.msgs).toContainEqual(expect.objectContaining({ t: 'entity', op: 'leave', id: `p:${p.id}` }));
+    other.clear();
+    await other.cmd('olhar');
+    expect(other.text().join(' ')).not.toContain('Davi');
+    expect((other.last('entities') as EntitiesMsg).list.map((e) => e.name)).not.toContain('Davi');
+    await other.cmd('olhar davi');
+    expect(other.text().at(-1)).toBe('Você não vê isso aqui.');
+    // The one who hides still sees itself.
+    for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
+    await c.cmd('olhar');
+    expect((c.last('entities') as EntitiesMsg).list.find((e) => e.self)).toMatchObject({ state: 'escondido' });
+    other.clear();
+    c.clear();
+    await c.cmd('dizer buu');
+    expect(c.text()).toContain('Você sai das sombras.');
+    expect(hasFlag(p, 'hidden')).toBe(false);
+    expect(other.msgs).toContainEqual(expect.objectContaining({ t: 'entity', op: 'enter', id: `p:${p.id}` }));
+  });
+
+  it('keeps creatures that attack on sight off a hidden character, and mostly off a sneaking one', async () => {
+    const { c, p, game, rounds } = await hero('thief');
+    const wolf = spawn(game, p.room, 5, { flags: ['aggressive'], hp: 5000 });
+    game.rng = () => 0.4;
+    await c.cmd('esgueirar');
+    rounds(5);
+    expect(wolf.fighting).toBeNull();
+    await c.cmd('esconder');
+    p.data.affects = p.data.affects.filter((a) => !a.flags?.includes('sneak'));
+    rounds(5);
+    expect(wolf.fighting).toBeNull();
+    await c.cmd('dizer ei');
+    rounds(1);
+    expect(wolf.fighting).toBe(p);
+  });
+});
+
+describe('poison', () => {
+  it('poisons with a coated blade: the creature weakens, and the poison bites every tick', async () => {
+    const { c, p, game, rounds } = await hero('thief');
+    const wolf = spawn(game, p.room, 15, { hp: 5000 });
+    await c.cmd('empunhar adaga');
+    await c.cmd('envenenar');
+    expect(hasFlag(p, 'venom')).toBe(true);
+    rounds(1);
+    game.rng = () => 0.2;
+    c.clear();
+    await c.cmd('matar lobo');
+    expect(c.text()).toContain('O veneno da sua lâmina entra no sangue de um lobo cinzento.');
+    expect(hasFlag(wolf, 'poison')).toBe(true);
+    expect(wolf.attack).toBe(16 - 2);
+    // Out of the fight, the poison goes on working, and the kill still counts.
+    p.fighting = null;
+    wolf.fighting = null;
+    p.data.position = 'standing';
+    wolf.hp = 10;
+    game.world.place(p, game.world.rooms.get('school:courtyard')!);
+    const kills = p.data.kills;
+    for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    expect(wolf.room.mobs.has(wolf)).toBe(false);
+    expect(p.data.kills).toBe(kills + 1);
+  });
+
+  it('cures poison with the right spell', async () => {
+    const { c, p } = await hero('cleric', 'valdoren:temple');
+    p.data.affects.push({ id: 'venom', name: 'veneno', ticks: 5, flags: ['poison'], dot: 3 });
+    await c.cmd('conjurar purificar');
+    expect(c.text()).toEqual(['O veneno sai de você num suor frio.']);
+    expect(p.affects).toEqual([]);
+  });
+
+  it('bites a poisoned character every tick, without ever killing it', async () => {
+    const { c, p, ticks } = await hero('warrior', 'valdoren:temple');
+    p.data.affects.push({ id: 'venom', name: 'veneno', ticks: 2, flags: ['poison'], dot: 500 });
+    ticks(1);
+    expect(c.text()).toContain('O veneno queima por dentro.');
+    expect(p.data.hp).toBeGreaterThanOrEqual(1);
+    expect(p.data.hp).toBeLessThan(60);
+    expect((c.last('vitals') as VitalsMsg).notes).toContain('envenenado');
+  });
+});
+
+describe('in a group', () => {
+  async function party() {
+    const made = makeGame({}, 'school:yard');
+    made.game.rng = () => 0.5;
+    const tank = await join(made, 'Davi', 'warrior');
+    const mage = await join(made, 'Lia', 'mage', 15, '10.0.0.2');
+    const wolf = spawn(made.game, tank.p.room, 15, { hp: 5000 });
+    const rounds = (n: number): void => {
+      for (let i = 0; i < PULSES.round * n; i++) made.game.loop.step();
+    };
+    return { ...made, tank, mage, wolf, rounds };
+  }
+
+  it('rescues a companion: the creature turns to the rescuer', async () => {
+    const { tank, mage, wolf, rounds } = await party();
+    await mage.c.cmd('conjurar centelha lobo');
+    expect(wolf.fighting).toBe(mage.p);
+    await tank.c.cmd('resgatar lia');
+    expect(tank.c.text()).toContain('Você se põe na frente de Lia!');
+    expect(mage.c.text()).toContain('Davi se põe na sua frente!');
+    expect(wolf.fighting).toBe(tank.p);
+    expect(tank.p.fighting).toBe(wolf);
+    rounds(3);
+    tank.c.clear();
+    await tank.c.cmd('resgatar lia');
+    expect(tank.c.text().at(-1)).toBe('Ninguém está atacando Lia.');
+  });
+
+  it('provokes a creature away from whoever it was attacking', async () => {
+    const { tank, mage, wolf } = await party();
+    await mage.c.cmd('conjurar centelha lobo');
+    await tank.c.cmd('provocar lobo');
+    expect(wolf.fighting).toBe(tank.p);
+  });
+
+  it('offers the skills a character knows when a creature or a companion is tapped', async () => {
+    const { tank, mage, game } = await party();
+    await mage.c.cmd('olhar');
+    const list = (mage.c.last('entities') as EntitiesMsg).list;
+    const wolfView = list.find((e) => e.name === 'Lobo cinzento')!;
+    expect(wolfView.actions.map((a) => a.label)).toEqual(['Atacar', 'Torpor', 'Corisco', 'Quebranto', 'Medir forças', 'Olhar']);
+    expect(wolfView.actions.some((a) => a.cmd === 'conjurar corisco lobo')).toBe(true);
+    expect(list.find((e) => e.name === 'Davi')!.actions.map((a) => a.cmd)).toContain('conjurar casca de pedra Davi');
+    void tank;
+    void game;
+  });
+});
+
+describe('doors', () => {
+  it('stops whoever walks into a closed door, opens with the key and shuts again with the area', async () => {
+    const { c, p, game, ticks } = await hero('warrior', 'valdoren:alley', 1);
+    await c.cmd('olhar');
+    expect(c.text()).toContain('[ Saídas: sul, baixo (porta trancada) ]');
+    expect(c.last('room')!.exits).toContainEqual({ dir: 'down', door: 'locked' });
+    c.clear();
+    await c.cmd('baixo');
+    await c.cmd('abrir baixo');
+    await c.cmd('destrancar');
+    expect(c.text()).toEqual(['A porta de baixo está trancada.', 'Está trancada, e você não tem a chave.', 'Você não tem a chave dessa porta.']);
+    p.inventory.push(game.world.makeItem('valdoren:storeroom-key')!);
+    c.clear();
+    await c.cmd('destrancar baixo');
+    await c.cmd('abrir');
+    expect(c.text()).toEqual(['Você destranca a porta de baixo.', 'Você abre a porta de baixo.']);
+    expect(c.last('room')!.exits).toContainEqual({ dir: 'down', door: 'open' });
+    await c.cmd('baixo');
+    expect(p.room.id).toBe('valdoren:storeroom');
+    // The other side of the wall changed with it.
+    expect(p.room.exits.up).toMatchObject({ closed: false, locked: false });
+    await c.cmd('fechar cima');
+    await c.cmd('trancar cima');
+    expect(game.world.rooms.get('valdoren:alley')!.exits.down).toMatchObject({ closed: true, locked: true });
+    await c.cmd('abrir cima');
+    await c.cmd('cima');
+    expect(p.room.id).toBe('valdoren:alley');
+    // Nobody around: the next reset of the area shuts and locks it again.
+    game.world.place(p, game.world.rooms.get('valdoren:square')!);
+    ticks(game.data.areas.find((a) => a.id === 'valdoren')!.reset?.everyTicks ?? 5);
+    expect(game.world.rooms.get('valdoren:alley')!.exits.down).toMatchObject({ closed: true, locked: true });
+  });
+
+  it('lets a thief through a lock without the key', async () => {
+    const { c, p } = await hero('thief', 'valdoren:alley');
+    await c.cmd('gazua');
+    await c.cmd('gazua sul');
+    expect(c.text()).toEqual(['Em que direção? Exemplo: GAZUA NORTE.', 'Não há porta nessa direção.']);
+    c.clear();
+    await c.cmd('gazua baixo');
+    expect(c.text()).toEqual(['Um estalo seco: a fechadura da porta de baixo cede. Agora é só ABRIR.']);
+    expect(p.room.exits.down).toMatchObject({ closed: true, locked: false });
+  });
+});
+
+describe('the prompt', () => {
+  it('closes every block of text with the line the player asked for', async () => {
+    const { c, p, game } = await hero('warrior', 'valdoren:temple');
+    await c.cmd('prompt ligar');
+    expect(c.text()).toEqual(['Pronto. Sua linha de estado fica assim: <200/200pv 200/200mn 200/200mv>', '<200/200pv 200/200mn 200/200mv>']);
+    c.clear();
+    await c.cmd('prompt %h de %H, falta %x');
+    await c.cmd('olhar');
+    const text = c.msgs.filter((m) => m.t === 'text').at(-1)!;
+    expect(text.t === 'text' && text.lines.at(-1)).toMatchObject({ c: 'prompt', s: `200 de 200, falta ${game.world.vitalsView(p).xpNext - p.data.xp}` });
+    c.clear();
+    await c.cmd('prompt desligar');
+    expect(c.text()).toEqual(['Linha de estado desligada.']);
+  });
+});
+
+describe('what goes to the client', () => {
+  it('sends the list of skills on entering, and again when one is learned', async () => {
+    const made = makeGame({}, 'school:practice-hall');
+    const c = new TestClient(made.gateway, made.game);
+    await c.create('davi@example.com', 'Davi', 'human', 'mage');
+    expect((c.last('skills') as SkillsMsg).list).toEqual([]);
+    await c.cmd('praticar centelha');
+    expect((c.last('skills') as SkillsMsg).list).toEqual([{ id: 'spark', name: 'Centelha', cmd: 'conjurar centelha', kind: 'spell', mana: 5, target: 'enemy', wait: 0 }]);
+  });
+});
