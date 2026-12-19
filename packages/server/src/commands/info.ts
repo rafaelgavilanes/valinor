@@ -1,7 +1,9 @@
 import { ATTRS, type Attr } from '../data/schema';
 import { attackOf, defenseOf } from '../engine/combat';
 import { carryLimit, xpToNext } from '../engine/rules';
-import { kindName, normalize } from '../text/pt';
+import { findSkill } from '../engine/skills';
+import { usage } from './skills';
+import { capitalize, kindName, normalize } from '../text/pt';
 import type { CommandDef } from './registry';
 
 export const ATTR_NAME: Record<Attr, string> = {
@@ -68,11 +70,25 @@ export const infoCommands: CommandDef[] = [
         return;
       }
       const q = args.join(' ');
-      const def = game.commands.resolve(args[0]!, p.isAdmin);
-      const topic =
-        topics.find((t) => t.id === q || normalize(t.title) === q) ??
-        (def ? topics.find((t) => t.commands.includes(def.name)) : undefined) ??
-        topics.find((t) => t.id.startsWith(q) || normalize(t.title).startsWith(q));
+      const kinds = ['skill', 'spell', 'passive'] as const;
+      const topicOf = (name: string | undefined) => (name ? topics.find((t) => t.commands.includes(name)) : undefined);
+      // A whole name wins over a beginning, and a theme or command over a skill. Every skill explains itself from its own data.
+      let topic = topics.find((t) => t.id === q || normalize(t.title) === q) ?? topicOf(game.commands.whole(args[0]!, p.isAdmin)?.name);
+      let skill = topic ? null : findSkill(game, p, args, [...kinds], true);
+      if (!topic && !skill) topic = topicOf(game.commands.resolve(args[0]!, p.isAdmin)?.name) ?? topics.find((t) => t.id.startsWith(q) || normalize(t.title).startsWith(q));
+      if (!topic && !skill) skill = findSkill(game, p, args, [...kinds]);
+      if (!topic && skill) {
+        const s = skill.def;
+        const kind = s.kind === 'spell' ? 'magia' : s.kind === 'passive' ? 'perícia passiva' : 'perícia';
+        const who = Object.entries(s.classes).map(([cls, level]) => `${game.data.classes[cls]?.name ?? cls} (nível ${level})`);
+        const cost = [s.cost.mana ? `${s.cost.mana} de mana` : '', s.cost.move ? `${s.cost.move} de movimento` : ''].filter(Boolean);
+        p.line('title', `${capitalize(s.name)} — ${kind}`);
+        p.line('plain', s.desc);
+        p.line('plain', `Quem aprende: ${who.join(', ')}.`);
+        if (s.kind !== 'passive') p.line('plain', `Como usar: ${usage(s)}.${cost.length ? ` Custa ${cost.join(' e ')}.` : ''}${s.cooldown ? ` Fica pronta de novo em ${s.cooldown} rodadas.` : ''}`);
+        else p.line('plain', 'Funciona por conta própria, sem comando. Quanto mais praticada, mais vezes acontece.');
+        return;
+      }
       if (!topic) return p.line('plain', 'Não há ajuda sobre isso. Digite AJUDA para ver os temas.');
       p.line('title', topic.title);
       for (const line of topic.text.trim().split('\n')) p.line('plain', line);

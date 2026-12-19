@@ -154,7 +154,7 @@ describe('what a character carries', () => {
     const { game } = makeGame();
     const old = { schemaVersion: 1, gold: 15 } as unknown as CharData;
     const data = upgradeCharData(old, game.data.tables, 'thief');
-    expect(data.schemaVersion).toBe(2);
+    expect(data.schemaVersion).toBe(3);
     expect(data.inventory.map((i) => i.key)).toContain('school:training-dagger');
     expect(data).toMatchObject({ equipment: {}, hunger: 40, thirst: 40, wimpy: 0, corpses: [], kills: 0, deaths: 0 });
   });

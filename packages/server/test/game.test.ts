@@ -103,7 +103,7 @@ describe('walking and talking', () => {
 
   it('refuses a direction without an exit', async () => {
     const { ana } = await twoPlayers();
-    await ana.cmd('norte');
+    await ana.cmd('leste');
     expect(ana.text()).toContain('Você não pode ir nessa direção.');
     expect(ana.last('room')).toBeUndefined();
   });

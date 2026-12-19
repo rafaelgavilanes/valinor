@@ -6,8 +6,11 @@ import { isPlayer, type Being } from '../world/being';
 import { EQUIP_POSITIONS, type Item } from '../world/item';
 import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
+import { absorbOf, hasFlag } from '../world/affects';
 import type { Room } from '../world/world';
 import { gainXp } from './advance';
+import { addAffect, reveal, wake } from './affects';
+import { passive } from './skills';
 import { attrBonus, between, blowTier, chance, hitChance, killXp, mobXp, playerAttack, roll, xpToNext } from './rules';
 
 // ------------------------------------------------------------ numbers
@@ -83,6 +86,7 @@ export function whyNotAttack(game: Game, p: Player, target: Being): string | nul
 
 /** `a` goes for `v`: the first blow lands now, the rest come with the rounds. */
 export function startFight(game: Game, a: Being, v: Being): void {
+  if (isPlayer(a)) reveal(game, a, false);
   setFighting(game, a, v);
   oneAttack(game, a, v);
 }
@@ -95,7 +99,8 @@ const BLOW_TAIL = ['.', '.', ' com força.', '!'] as const;
 function oneAttack(game: Game, a: Being, v: Being): void {
   const { world } = game;
   const room = a.room;
-  const asleep = isPlayer(v) && v.data.position === 'sleeping';
+  if (isPlayer(a)) reveal(game, a, false);
+  const asleep = isPlayer(v) ? v.data.position === 'sleeping' : v.asleep;
   const percent = asleep ? 100 : hitChance(game.data.tables, attackOf(game, a), defenseOf(game, v));
   if (!chance(game.rng, percent)) {
     if (isPlayer(a)) a.line('miss', `Você erra ${v.name}.`);
@@ -106,28 +111,58 @@ function oneAttack(game: Game, a: Being, v: Being): void {
     retaliate(game, v, a);
     return;
   }
+  // A trained body gets out of the way, a trained hand turns the blade aside.
+  if (isPlayer(v) && !asleep && v.dazed <= 0) {
+    const how = passive(game, v, 'dodge') ? 'dodge' : v.equipment.wield && passive(game, v, 'parry') ? 'parry' : null;
+    if (how) {
+      v.line('miss', how === 'dodge' ? `Você se esquiva do golpe de ${a.name}.` : `Você apara o golpe de ${a.name}.`);
+      if (isPlayer(a)) a.line('miss', how === 'dodge' ? `${v.name} se esquiva do seu golpe.` : `${v.name} apara o seu golpe.`);
+      world.toRoom(room, 'miss', how === 'dodge' ? `${v.name} se esquiva do golpe de ${a.name}.` : `${v.name} apara o golpe de ${a.name}.`, [a, v]);
+      world.fx(room, 'miss', v, a);
+      retaliate(game, v, a);
+      return;
+    }
+  }
   const amount = rollDamage(game, a) * (asleep ? 2 : 1);
   const tier = blowTier(amount, v.maxHp);
   if (isPlayer(a)) a.line('hit', `Você ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}`);
   if (isPlayer(v)) v.line('damage', `${a.Name} ${BLOW[tier]} você${BLOW_TAIL[tier]}`);
   world.toRoom(room, 'plain', `${a.Name} ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}`, [a, v]);
   hurt(game, v, amount, a);
+  if (isPlayer(a) && v instanceof Mob && v.hp > 0 && v.room.mobs.has(v)) envenom(game, a, v);
+}
+
+/** A poisoned blade may leave its poison in the wound. The dead and the bloodless do not mind. */
+function envenom(game: Game, p: Player, mob: Mob): void {
+  if (!hasFlag(p, 'venom') || hasFlag(mob, 'poison') || mob.has('undead')) return;
+  if (!chance(game.rng, game.data.tables.venomChance)) return;
+  p.line('good', `O veneno da sua lâmina entra no sangue de ${mob.name}.`);
+  game.world.toRoom(p.room, 'plain', `${mob.Name} cambaleia, ${mob.def.mini.body === 'humanoid' ? 'de rosto' : 'de focinho'} esverdeado.`, [p]);
+  addAffect(game, mob, { id: 'venom', name: 'veneno', ticks: 3, mods: { hit: -2, dam: -Math.max(1, Math.round(p.level * 0.25)) }, flags: ['poison'], dot: Math.max(2, p.level), by: p.id });
+  hurt(game, mob, Math.max(1, Math.round(p.level / 2)), p);
 }
 
 function retaliate(game: Game, v: Being, by: Being): void {
-  if (v.fighting || v.hp <= 0) return;
-  if (v instanceof Mob && v.has('passive')) return;
+  if (v.fighting || v.hp <= 0 || by.hp <= 0 || by.room !== v.room || !inRoom(by)) return;
+  if (v instanceof Mob && (v.has('passive') || v.asleep)) return;
   setFighting(game, v, by);
 }
 
-/** Takes health from somebody, whoever or whatever the cause. Kills when it reaches zero. */
-export function hurt(game: Game, v: Being, amount: number, by: Being | null): void {
+/**
+ * Takes health from somebody, whoever or whatever the cause. Kills when it reaches zero.
+ * A protection in force takes its share off first, and pain wakes whoever slept under a spell.
+ * `slow` is for what works from inside, like poison: nothing absorbs it and it starts no fight.
+ */
+export function hurt(game: Game, v: Being, amount: number, by: Being | null, slow = false): void {
   const room = v.room;
-  v.hp = Math.max(0, v.hp - Math.max(0, Math.round(amount)));
+  let taken = Math.max(0, Math.round(amount));
+  if (!slow && taken > 0) taken = Math.max(1, Math.round(taken * (1 - absorbOf(v) / 100)));
+  v.hp = Math.max(0, v.hp - taken);
   game.world.fx(room, 'hit', v, by ?? undefined);
   for (const p of room.players) if (p.fighting === v) p.vitalsDirty = true;
   if (v.hp <= 0) return die(game, v, by);
-  if (by) retaliate(game, v, by);
+  if (v instanceof Mob) wake(game, v);
+  if (by && !slow) retaliate(game, v, by);
   game.world.refreshBeing(v);
 }
 
@@ -215,6 +250,9 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
     p.data.xp -= lost;
   }
   p.data.deaths++;
+  // Death washes everything off: blessings and poisons alike.
+  p.data.affects = [];
+  p.dazed = 0;
   p.data.hp = 1;
   p.data.position = 'standing';
   p.dirty = true;
@@ -241,7 +279,7 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
 function wayOut(game: Game, b: Being): Direction | null {
   const options = DIRECTIONS.filter((dir) => {
     const exit = b.room.exits[dir];
-    const dest = exit ? game.world.rooms.get(exit.to) : undefined;
+    const dest = exit && !exit.closed ? game.world.rooms.get(exit.to) : undefined;
     if (!dest || dest.def.inn) return false;
     // Creatures keep to their area and out of the places where nobody fights.
     return isPlayer(b) || (dest.areaId === b.areaId && !dest.def.safe);
@@ -254,6 +292,10 @@ export function flee(game: Game, p: Player, auto = false): boolean {
   const { world, data } = game;
   if (!p.fighting) {
     if (!auto) p.line('plain', 'Você não está lutando.');
+    return false;
+  }
+  if (p.dazed > 0) {
+    p.line('bad', 'Você está no chão: primeiro levantar, depois correr!');
     return false;
   }
   const dir = wayOut(game, p);
@@ -323,7 +365,16 @@ export function combatRound(game: Game): void {
       stopFighting(game, a);
       continue;
     }
+    // Knocked down: the round goes into getting up.
+    if (a.dazed > 0) {
+      a.dazed--;
+      if (isPlayer(a)) a.line('bad', a.dazed > 0 ? 'Você ainda está no chão!' : 'Você se levanta, ainda zonzo.');
+      else world.toRoom(a.room, 'plain', a.dazed > 0 ? `${a.Name} tenta se levantar.` : `${a.Name} se põe de pé.`);
+      continue;
+    }
+    if (a instanceof Mob && a.asleep) continue;
     oneAttack(game, a, v);
+    if (isPlayer(a) && a.fighting === v && v.hp > 0 && inRoom(v) && a.hp > 0 && passive(game, a, 'second-attack')) oneAttack(game, a, v);
   }
 
   for (const b of fighters) {
@@ -333,14 +384,14 @@ export function combatRound(game: Game): void {
         b.line('bad', 'A covardia fala mais alto!');
         flee(game, b, true);
       }
-    } else if (b.has('wimpy') && b.hp < b.maxHp * 0.25) mobFlees(game, b);
+    } else if (b.has('wimpy') && b.hp < b.maxHp * 0.25 && b.dazed <= 0) mobFlees(game, b);
   }
 
   // Creatures that stand by their own kind.
   for (const room of world.rooms.values()) {
     if (!room.players.size) continue;
     for (const mob of room.mobs) {
-      if (mob.fighting || !mob.has('assist')) continue;
+      if (mob.fighting || !mob.has('assist') || mob.asleep) continue;
       const friend = [...room.mobs].find((m) => m !== mob && m.key === mob.key && m.fighting && isPlayer(m.fighting));
       if (!friend?.fighting) continue;
       world.toRoom(room, 'mob', `${mob.Name} vem em socorro!`);

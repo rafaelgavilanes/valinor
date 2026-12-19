@@ -1,3 +1,4 @@
+import { reveal } from '../engine/affects';
 import type { Game } from '../game';
 import { g } from '../text/pt';
 import type { Player } from '../world/player';
@@ -16,6 +17,7 @@ export const commCommands: CommandDef[] = [
     aliases: ['d', 'diz', 'say'],
     run({ game, player: p, rest }) {
       if (!rest) return p.line('plain', 'Dizer o quê?');
+      reveal(game, p);
       p.line('say', `Você diz: '${rest}'`);
       game.world.toRoom(p.room, 'say', `${p.name} diz: '${rest}'`, [p]);
     },
@@ -25,6 +27,7 @@ export const commCommands: CommandDef[] = [
     aliases: ['grita', 'shout', 'yell'],
     run({ game, player: p, rest }) {
       if (!rest) return p.line('plain', 'Gritar o quê?');
+      reveal(game, p);
       p.line('shout', `Você grita: '${rest}'`);
       game.world.toArea(p.room.areaId, 'shout', `${p.name} grita: '${rest}'`, [p]);
     },
@@ -66,6 +69,7 @@ export const commCommands: CommandDef[] = [
     aliases: ['eu', 'me'],
     run({ game, player: p, rest }) {
       if (!rest) return p.line('plain', 'Fazer o quê? Exemplo: EMOTE coça a cabeça.');
+      reveal(game, p);
       game.world.toRoom(p.room, 'emote', `${p.name} ${rest}`);
     },
   },

@@ -9,7 +9,10 @@ import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
 function exitsLine(p: Player): string {
-  const dirs = p.room.exitDirs().map((d) => DIR_TEXT[d].name);
+  const dirs = p.room.exitDirs().map((d) => {
+    const exit = p.room.exits[d]!;
+    return exit.closed ? `${DIR_TEXT[d].name} (porta ${exit.locked ? 'trancada' : 'fechada'})` : DIR_TEXT[d].name;
+  });
   return `[ Saídas: ${dirs.length ? dirs.join(', ') : 'nenhuma'} ]`;
 }
 
@@ -38,10 +41,14 @@ export function look(game: Game, p: Player): void {
     p.line('item', count > 1 ? `(${count}) ${text}` : text);
   }
   for (const mob of room.mobs) {
-    const text = mob.fighting ? `${mob.Name} está aqui, lutando com ${mob.fighting === p ? 'você' : mob.fighting.name}.` : squash(mob.def.room ?? `${mob.Name} está aqui.`);
+    const text = mob.fighting
+      ? `${mob.Name} está aqui, lutando com ${mob.fighting === p ? 'você' : mob.fighting.name}.`
+      : mob.asleep
+        ? `${mob.Name} está aqui, dormindo um sono pesado.`
+        : squash(mob.def.room ?? `${mob.Name} está aqui.`);
     p.line(mob.isNpc ? 'npc' : 'mob', text);
   }
-  for (const other of room.players) {
+  for (const other of game.world.visiblePlayers(room, p)) {
     if (other === p) continue;
     const how = other.fighting
       ? `está aqui, lutando com ${other.fighting.name}`
@@ -65,7 +72,7 @@ export const lookCommands: CommandDef[] = [
         return;
       }
       const sees = game.world.canSee(p);
-      const target = sees ? game.world.findPlayer(args[0]!, p.room.players) : null;
+      const target = sees ? game.world.findPlayer(args[0]!, game.world.visiblePlayers(p.room, p)) : null;
       if (target === p || args[0] === 'mim' || args[0] === 'eu') {
         p.line('plain', `Você é ${describe(game, p)}.`);
         if (!showEquipment(p, p, true)) p.line('plain', 'Você não veste nada de especial.');
@@ -104,6 +111,7 @@ export const lookCommands: CommandDef[] = [
       if (dir) {
         const exit = p.room.exits[dir];
         const dest = exit ? game.world.rooms.get(exit.to) : undefined;
+        if (exit?.closed) return p.line('plain', `Uma porta ${exit.locked ? 'trancada' : 'fechada'} tapa a vista.`);
         p.line('plain', dest ? `${DIR_TEXT[dir].toward.replace(/^para /, 'Para ')} fica: ${dest.name}.` : 'Não há saída nessa direção.');
         return;
       }
@@ -117,7 +125,9 @@ export const lookCommands: CommandDef[] = [
       p.line('exits', exitsLine(p));
       for (const dir of p.room.exitDirs()) {
         const dest = game.world.rooms.get(p.room.exits[dir]!.to);
-        if (dest) p.line('plain', `  ${DIR_TEXT[dir].name}: ${dest.name}`);
+        const exit = p.room.exits[dir]!;
+        if (exit.closed) p.line('plain', `  ${DIR_TEXT[dir].name}: uma porta ${exit.locked ? 'trancada' : 'fechada'}`);
+        else if (dest) p.line('plain', `  ${DIR_TEXT[dir].name}: ${dest.name}${exit.door ? ' (porta aberta)' : ''}`);
       }
     },
   },

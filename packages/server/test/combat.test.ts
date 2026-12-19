@@ -254,7 +254,7 @@ describe('levels', () => {
     expect(p.data.maxMana).toBeGreaterThan(before.mana);
     expect(p.data.maxMove).toBeGreaterThan(before.move);
     expect(p.data.hp).toBe(p.data.maxHp);
-    expect(p.data.practices).toBe(2);
+    expect(p.data.practices).toBe(3 + 2);
     expect(fx(c)).toContain('level');
     expect(c.last('vitals')).toMatchObject({ level: 2, xp: 50, xpNext: 1020 });
   });

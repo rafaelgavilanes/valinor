@@ -5,6 +5,7 @@
 import path from 'node:path';
 import { buildCommands } from '../packages/server/src/commands';
 import { DataError, loadGameData, type Problem } from '../packages/server/src/data/loader';
+import { normalize } from '../packages/server/src/text/pt';
 
 const dir = path.resolve(process.argv[2] ?? 'data');
 const show = (p: Problem): void => console.log(`  ${p.level === 'error' ? 'ERRO ' : 'aviso'}  ${p.where}: ${p.message}`);
@@ -23,8 +24,17 @@ try {
     if (!names.has(cmd)) problems.push({ level: 'error', where: 'help.yaml', message: `há ajuda para "${cmd}", que não é um comando` });
   }
 
+  // A skill is used by its own name, so that name cannot also be a command.
+  const commandWords = new Set(buildCommands().words());
+  for (const [id, skill] of Object.entries(data.skills)) {
+    for (const word of [skill.name, ...skill.aliases]) {
+      const first = normalize(word).split(/\s+/)[0]!;
+      if (commandWords.has(first)) problems.push({ level: 'error', where: `skills.yaml › ${id}`, message: `"${word}" começa com "${first}", que já é um comando` });
+    }
+  }
+
   const rooms = data.areas.reduce((n, a) => n + Object.keys(a.rooms).length, 0);
-  console.log(`${data.areas.length} área(s), ${rooms} sala(s), ${names.size} comando(s), ${data.help.length} tema(s) de ajuda.`);
+  console.log(`${data.areas.length} área(s), ${rooms} sala(s), ${names.size} comando(s), ${Object.keys(data.skills).length} perícia(s) e magia(s), ${data.help.length} tema(s) de ajuda.`);
   problems.forEach(show);
   const errors = problems.filter((p) => p.level === 'error').length;
   console.log(errors ? `${errors} erro(s).` : problems.length ? `Sem erros, ${problems.length} aviso(s).` : 'Tudo certo.');

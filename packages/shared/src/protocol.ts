@@ -3,7 +3,7 @@
  * All strings are plain text. Clients must render them with textContent, never as HTML.
  */
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 export const LIMITS = {
   /** Longest command text the server accepts, in characters. */
@@ -67,7 +67,9 @@ export type TextClass =
   | 'damage'
   | 'miss'
   | 'title'
-  | 'system';
+  | 'system'
+  /** The status line a player asked for with PROMPT. */
+  | 'prompt';
 
 /** A command offered by a tap: on a miniature, or on a line of text such as an inventory entry. */
 export interface TapAction {
@@ -233,12 +235,35 @@ export interface VitalsMsg {
   target?: { name: string; hp: number };
   /** Short warnings for the status bar: "com fome", "no escuro". */
   notes?: string[];
+  /** Temporary effects in force, with the minutes each has left. */
+  affects?: Array<{ name: string; ticks: number }>;
+}
+
+/** A skill or spell the character has learned and can use by command. */
+export interface SkillView {
+  id: string;
+  /** As the player reads it: "Chutar", "Casca de pedra". */
+  name: string;
+  /** The command that uses it, without a target: "chutar", "conjurar centelha". */
+  cmd: string;
+  kind: 'skill' | 'spell';
+  mana?: number;
+  move?: number;
+  target: 'enemy' | 'self' | 'friend' | 'room' | 'group' | 'door';
+  /** Rounds before it can be used again. Zero when it is ready. */
+  wait: number;
+}
+
+/** Everything the character can use right now. Sent on entering and whenever the list or a cooldown changes. */
+export interface SkillsMsg {
+  t: 'skills';
+  list: SkillView[];
 }
 
 /** Something that happened to an entity, for the scene to animate. Text lines tell the same story in words. */
 export interface FxMsg {
   t: 'fx';
-  fx: 'hit' | 'miss' | 'die' | 'heal' | 'level';
+  fx: 'hit' | 'miss' | 'die' | 'heal' | 'level' | 'cast';
   /** Entity it happened to. */
   id: string;
   /** Entity that caused it, when there is one. */
@@ -296,6 +321,7 @@ export type ServerMsg =
   | EntitiesMsg
   | EntityMsg
   | VitalsMsg
+  | SkillsMsg
   | FxMsg
   | MapMsg
   | WhoMsg

@@ -36,12 +36,14 @@ export function learned(p: Player, id: string): number {
  * Finds a skill by the words typed, which may also carry the target: "casca lobo" is `casca de pedra` on the wolf.
  * Returns how many words the name took. The character's own class comes first; an exact name beats a beginning.
  */
-export function findSkill(game: Game, p: Player, words: string[], kinds: Array<SkillDef['kind']>, exactOnly = false): (SkillRef & { used: number }) | null {
+export function findSkill(game: Game, p: Player, words: string[], kinds: Array<SkillDef['kind']>, exactOnly = false, ownOnly = false): (SkillRef & { used: number }) | null {
   if (!words.length) return null;
   const own = classSkills(game, p.rec.cls);
-  const others = Object.entries(game.data.skills)
-    .filter(([, def]) => def.classes[p.rec.cls] === undefined)
-    .map(([id, def]) => ({ id, def }));
+  const others = ownOnly
+    ? []
+    : Object.entries(game.data.skills)
+        .filter(([, def]) => def.classes[p.rec.cls] === undefined)
+        .map(([id, def]) => ({ id, def }));
   let best: (SkillRef & { used: number; exact: boolean }) | null = null;
   for (const { id, def } of [...own, ...others]) {
     if (!kinds.includes(def.kind)) continue;
@@ -160,7 +162,7 @@ function aim(game: Game, p: Player, def: SkillDef, args: string[]): Resolved | n
       return { targets: [...p.room.players].filter((o) => o.hp > 0) };
     case 'friend': {
       if (!args.length || ['eu', 'mim', 'me', 'comigo'].includes(args[0]!)) return { targets: [p] };
-      const who = world.findPlayer(args[0]!, [...p.room.players].filter((o) => o === p || !hasFlag(o, 'hidden')));
+      const who = world.findPlayer(args[0]!, world.visiblePlayers(p.room, p));
       if (!who) return void p.line('plain', 'Não há ninguém com esse nome aqui.'), null;
       return { targets: [who] };
     }
@@ -180,7 +182,7 @@ function aim(game: Game, p: Player, def: SkillDef, args: string[]): Resolved | n
       if (!world.canSee(p)) return void p.line('plain', 'Está escuro demais para achar um alvo.'), null;
       let target: Being | null = null;
       if (args.length) {
-        target = world.findMob(p.room, args) ?? world.findPlayer(args[0]!, p.room.players);
+        target = world.findMob(p.room, args) ?? world.findPlayer(args[0]!, world.visiblePlayers(p.room, p));
         if (!target) return void p.line('plain', 'Não há ninguém assim aqui.'), null;
       } else if (p.fighting) {
         target = p.fighting;
@@ -284,15 +286,15 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   for (const target of def.target === 'door' ? [p as Being] : aimed.targets) {
     for (const e of def.effects) {
       if (target !== p && (target.hp <= 0 || target.room !== p.room)) break;
-      applyEffect(game, p, id, def, e, target, aimed.dir);
+      applyEffect(game, p, id, e, target, aimed.dir);
     }
     if (target instanceof Mob && def.effects.some((e) => hostile(def, e))) startFight(target);
   }
   improve(game, p, id, def);
 }
 
-function applyEffect(game: Game, p: Player, id: string, def: SkillDef, e: SkillEffect, target: Being, dir?: Direction): void {
-  const { world, data } = game;
+function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: Being, dir?: Direction): void {
+  const { world } = game;
   switch (e.type) {
     case 'damage': {
       let amount = e.weapon ? rollDamage(game, p) : roll(game.rng, e.dice![0], e.dice![1]);
@@ -379,10 +381,8 @@ function applyEffect(game: Game, p: Player, id: string, def: SkillDef, e: SkillE
     case 'unlock': {
       if (!dir) return;
       world.setDoor(p.room, dir, true, false);
-      p.line('good', `Um estalo seco: a fechadura da porta ${DIR_TEXT[dir].toward.replace('para ', 'd').replace('do o', 'do')} cede.`);
+      p.line('good', `Um estalo seco: a fechadura da porta ${DIR_TEXT[dir].from} cede. Agora é só ABRIR.`);
       world.toRoom(p.room, 'plain', `${p.name} mexe na fechadura, e ela cede com um estalo.`, [p]);
-      void data;
-      void def;
       return;
     }
   }

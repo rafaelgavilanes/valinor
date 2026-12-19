@@ -1,5 +1,6 @@
 import { adminCommands } from './admin';
 import { commCommands } from './comm';
+import { doorCommands } from './doors';
 import { fightCommands } from './fight';
 import { infoCommands } from './info';
 import { itemCommands } from './items';
@@ -7,6 +8,7 @@ import { lookCommands } from './look';
 import { movementCommands } from './movement';
 import { npcCommands } from './npc';
 import { positionCommands } from './position';
+import { skillCommands } from './skills';
 import { CommandRegistry } from './registry';
 import { systemCommands } from './system';
 import { tradeCommands } from './trade';
@@ -19,7 +21,9 @@ export function buildCommands(): CommandRegistry {
     ...lookCommands,
     ...infoCommands,
     ...fightCommands,
+    ...skillCommands,
     ...itemCommands,
+    ...doorCommands,
     ...tradeCommands,
     ...npcCommands,
     ...commCommands,

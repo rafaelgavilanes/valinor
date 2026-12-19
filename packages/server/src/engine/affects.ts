@@ -17,12 +17,12 @@ function change(game: Game, b: Being, apply: () => void): void {
   const wasLit = world.isLit(room);
   const wasHidden = hasFlag(b, 'hidden');
   const wasAsleep = hasFlag(b, 'sleep');
-  // Whoever is about to vanish leaves the picture while the others can still be told.
-  if (isPlayer(b) && !wasHidden) world.announceEntity(b, 'leave');
   apply();
   const hidden = hasFlag(b, 'hidden');
   if (isPlayer(b)) {
-    if (!hidden) world.announceEntity(b, 'enter');
+    // Whoever vanishes leaves the picture of the others; whoever steps out of the shadows comes back into it.
+    if (!wasHidden && hidden) world.announceEntity(b, 'leave');
+    if (wasHidden && !hidden) world.announceEntity(b, 'enter');
     b.data.hp = Math.min(b.data.hp, b.maxHp);
     b.data.mana = Math.min(b.data.mana, b.maxMana);
     b.data.move = Math.min(b.data.move, b.maxMove);
@@ -77,7 +77,6 @@ export function tickAffects(game: Game): void {
         if (amount <= 0) continue;
         b.line('damage', `O ${a.name} queima por dentro.`);
         b.hp -= amount;
-        world.refreshEntity(b);
       } else {
         world.toRoom(b.room, 'plain', `${b.Name} se contorce: o ${a.name} faz efeito.`);
         hurt(game, b, a.dot, a.by ? (world.players.get(a.by) ?? null) : null, true);

@@ -18,12 +18,13 @@ export const fightCommands: CommandDef[] = [
     run({ game, player: p, args }) {
       if (!args.length) return p.line('plain', 'Atacar quem?');
       if (!game.world.canSee(p)) return p.line('plain', 'Está escuro demais para achar um alvo.');
-      const target = game.world.findMob(p.room, args) ?? game.world.findPlayer(args[0]!, p.room.players);
+      const target = game.world.findMob(p.room, args) ?? game.world.findPlayer(args[0]!, game.world.visiblePlayers(p.room, p));
       if (!target) return p.line('plain', 'Não há ninguém assim aqui.');
       const why = whyNotAttack(game, p, target);
       if (why) return p.line('plain', why);
       if (p.fighting === target) return p.line('plain', 'Você já está fazendo o melhor que pode!');
       if (p.fighting) return p.line('plain', 'Uma luta de cada vez.');
+      if (p.dazed > 0) return p.line('plain', 'Você ainda está no chão.');
       p.line('hit', `Você parte para cima de ${target.name}!`);
       game.world.toRoom(p.room, 'plain', `${p.name} parte para cima de ${target.name}!`, [p]);
       startFight(game, p, target);
@@ -65,7 +66,7 @@ export const fightCommands: CommandDef[] = [
       // Level tells most of it; gear tips the scale a little.
       const edge = Math.round((mob.attack - defenseOf(game, p) - (attackOf(game, p) - mob.defense)) / 3);
       p.line('plain', `${mob.Name}: ${measure(mob.level - p.level + Math.max(-1, Math.min(1, edge)))}`);
-      p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}.`);
+      p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}${mob.asleep ? ', e dorme' : ''}.`);
     },
   },
 ];

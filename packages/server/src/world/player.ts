@@ -37,6 +37,8 @@ export class Player {
   wait = 0;
   /** Rounds before each skill can be used again, by skill id. */
   readonly cooldowns = new Map<string, number>();
+  /** Set when what the character can use changed: a skill learned, a cooldown started or ended. */
+  skillsDirty = true;
   /** Set once the character has left the world, so that late async work can tell. */
   gone = false;
   readonly enteredAt = Date.now();
@@ -146,13 +148,15 @@ export class Player {
     this.conn?.send(msg);
   }
 
-  flush(): void {
+  /** Sends what was written during the pulse. `prompt` is the status line that closes it, for whoever asked for one. */
+  flush(prompt?: string): void {
     if (!this.out.length) return;
     const lines = this.out;
     this.out = [];
+    if (prompt) this.send({ t: 'text', lines: [...lines, { c: 'prompt', s: prompt }] });
+    else this.send({ t: 'text', lines });
     this.history.push(...lines);
     if (this.history.length > LIMITS.replayLines) this.history.splice(0, this.history.length - LIMITS.replayLines);
-    this.send({ t: 'text', lines });
   }
 
   /** Lines to show again after a reconnection, including what happened while away. */
