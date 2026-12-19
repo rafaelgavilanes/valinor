@@ -10,6 +10,7 @@ creation:
   startMana: 100
   startMove: 100
   startGold: 15
+  startPractices: 3
   startRoom: school:entrance
   # O que todo personagem novo carrega, e o que cada classe acrescenta.
   kit:
@@ -56,3 +57,11 @@ inn: { costPerLevel: 2, minCost: 5, ticks: 30 }
 litterTicks: 30
 # Pontos de movimento que um passo custa, pelo cenário da sala de destino. O que não está aqui custa 1.
 moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2 }
+
+# Aprender: cada prática soma `gain` + `perInt` por ponto de bônus de INT, até `masterCap`.
+# Daí até 100 a perícia sobe com o uso: `improveChance` % a cada uso que dá certo.
+practice: { gain: 25, perInt: 3, masterCap: 75, improveChance: 12 }
+# Perícias passivas: chance em % com a perícia em 100%.
+passives: { secondAttack: 60, dodge: 20, parry: 20 }
+# Chance em % de a lâmina envenenada envenenar a cada golpe.
+venomChance: 30

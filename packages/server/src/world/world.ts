@@ -3,7 +3,7 @@ import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
-import { g, normalize, type Gender } from '../text/pt';
+import { OPPOSITE, g, normalize, type Gender } from '../text/pt';
 import { entityId, hpPercent, type Being } from './being';
 import { CORPSE_KEY, corpseDef, Item, type SavedItem } from './item';
 import { layoutArea, type Cell } from './layout';
@@ -13,6 +13,11 @@ import type { Player } from './player';
 export interface Exit {
   to: string;
   door: boolean;
+  /** State of the door right now. Without a door, always false. */
+  closed: boolean;
+  locked: boolean;
+  /** Global key of the object that locks and unlocks it. */
+  key?: string;
 }
 
 export class Room {
@@ -111,7 +116,12 @@ export class World {
         for (const dir of DIRECTIONS) {
           const raw = def.exits[dir];
           const target = exitTarget(raw);
-          if (target) exits[dir] = { to: roomRef(area.id, target), door: typeof raw === 'object' && raw.door === true };
+          if (!target) continue;
+          const door = typeof raw === 'object' && raw.door === true;
+          const locked = door && typeof raw === 'object' && raw.locked === true;
+          const key = typeof raw === 'object' && raw.key ? roomRef(area.id, raw.key) : undefined;
+          // A door starts shut. The area's reset shuts and locks it again.
+          exits[dir] = { to: roomRef(area.id, target), door, closed: door, locked, ...(key ? { key } : {}) };
         }
         const room = new Room(id, area.id, area.name, def, exits, layout.cells.get(local)!);
         const before = old.get(id);
@@ -139,6 +149,19 @@ export class World {
     const born: Mob[] = [];
     const touched = new Set<Room>();
     if (!area) return { mobs: born, rooms: touched };
+    // Doors go back to how the file describes them, unless somebody is standing next to one.
+    for (const [local, def] of Object.entries(area.rooms)) {
+      const room = this.rooms.get(`${areaId}:${local}`);
+      if (!room || room.players.size) continue;
+      for (const dir of DIRECTIONS) {
+        const exit = room.exits[dir];
+        const raw = def.exits[dir];
+        if (!exit?.door || typeof raw !== 'object' || this.rooms.get(exit.to)?.players.size) continue;
+        const locked = raw.locked === true;
+        if (exit.closed && exit.locked === locked) continue;
+        this.setDoor(room, dir, true, locked);
+      }
+    }
     area.resets.forEach((reset, index) => {
       const room = this.rooms.get(`${areaId}:${reset.room}`);
       if (!room) return;
@@ -168,6 +191,23 @@ export class World {
       }
     });
     return { mobs: born, rooms: touched };
+  }
+
+  /** Changes a door, on both sides of the wall, and shows it to whoever is looking. */
+  setDoor(room: Room, dir: Direction, closed: boolean, locked: boolean): void {
+    const exit = room.exits[dir];
+    if (!exit?.door) return;
+    exit.closed = closed;
+    exit.locked = locked;
+    const other = this.rooms.get(exit.to);
+    const back = other?.exits[OPPOSITE[dir]];
+    if (other && back?.door && back.to === room.id) {
+      back.closed = closed;
+      back.locked = locked;
+    }
+    for (const r of other && other !== room ? [room, other] : [room]) {
+      for (const viewer of r.players) viewer.send(this.roomView(r, viewer));
+    }
   }
 
   startRoom(): Room {
@@ -312,7 +352,10 @@ export class World {
       id: room.id,
       name: room.name,
       area: room.areaName,
-      exits: room.exitDirs().map((dir) => ({ dir })),
+      exits: room.exitDirs().map((dir) => {
+        const exit = room.exits[dir]!;
+        return exit.door ? { dir, door: exit.locked ? ('locked' as const) : exit.closed ? ('closed' as const) : ('open' as const) } : { dir };
+      }),
       scene: room.def.scene ?? { kind: 'street' },
       dark: !this.canSee(viewer, room),
     };

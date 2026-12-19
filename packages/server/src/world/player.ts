@@ -2,6 +2,7 @@ import { LIMITS, type ServerMsg, type TapAction, type TextClass, type TextLine }
 import type { Attr, ItemMod } from '../data/schema';
 import type { CharData, CharRecord, Role } from '../store/types';
 import type { Gender } from '../text/pt';
+import { affectMod, hasFlag, type Affect } from './affects';
 import type { Being } from './being';
 import { EQUIP_POSITIONS, type EquipPos, type Item } from './item';
 import type { Room } from './world';
@@ -30,6 +31,12 @@ export class Player {
   dirty = false;
   /** Set when hp, mana, movement, gold or the opponent changed: the status bar goes out when the pulse ends. */
   vitalsDirty = false;
+  /** Rounds this character loses, knocked down. */
+  dazed = 0;
+  /** Pulses before the next command runs: the time a skill or spell takes. */
+  wait = 0;
+  /** Rounds before each skill can be used again, by skill id. */
+  readonly cooldowns = new Map<string, number>();
   /** Set once the character has left the world, so that late async work can tell. */
   gone = false;
   readonly enteredAt = Date.now();
@@ -67,9 +74,13 @@ export class Player {
 
   // ------------------------------------------------------------ numbers, with what is worn
 
-  /** Sum of a bonus over everything worn. `armor` also counts the defense of each piece. */
+  get affects(): Affect[] {
+    return this.data.affects;
+  }
+
+  /** Sum of a bonus over everything worn and every effect in force. `armor` also counts the defense of each piece. */
   mod(name: ItemMod): number {
-    let total = 0;
+    let total = affectMod(this, name);
     for (const pos of EQUIP_POSITIONS) {
       const item = this.equipment[pos];
       if (!item) continue;
@@ -111,7 +122,7 @@ export class Player {
 
   /** True when the character holds a light that still burns. */
   get hasLight(): boolean {
-    return EQUIP_POSITIONS.some((pos) => this.equipment[pos]?.shines);
+    return hasFlag(this, 'light') || EQUIP_POSITIONS.some((pos) => this.equipment[pos]?.shines);
   }
 
   /** Writes what is carried and worn into the save data. */

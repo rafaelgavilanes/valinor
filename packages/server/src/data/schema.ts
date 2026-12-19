@@ -79,6 +79,15 @@ const miniSchema = z
  */
 export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper'] as const;
 
+/**
+ * What a temporary effect does besides its numbers.
+ * sleep: the creature neither acts nor defends until it is hurt. poison: recovery drops by half.
+ * light: the character shines as a torch does. sneak: aggressive creatures may not notice the character.
+ * hidden: nobody sees the character until it moves or acts. venom: its blows may poison.
+ */
+export const AFFECT_FLAGS = ['sleep', 'poison', 'light', 'sneak', 'hidden', 'venom'] as const;
+export type AffectFlag = (typeof AFFECT_FLAGS)[number];
+
 const int = z.number().int();
 /** Dice as [how many, sides]: [2, 4] is 2d4. */
 const dice = z.tuple([int.min(1).max(20), int.min(1).max(100)]);
@@ -176,9 +185,112 @@ const mobSchema = z
     gold: z.tuple([int.min(0), int.min(0)]).optional(),
     /** What it may leave in its corpse. `chance` is a percentage. */
     loot: z.array(z.object({ item: z.string().min(1), chance: z.number().min(0).max(100).default(100) }).strict()).default([]),
+    /** A guild master: the classes it teaches and, when set, the highest skill level it knows. */
+    teaches: z.object({ classes: z.array(slug).min(1), upTo: int.positive().optional() }).strict().optional(),
   })
   .strict();
 export type MobDef = z.infer<typeof mobSchema>;
+
+const mods = z.partialRecord(z.enum(ITEM_MODS), z.number());
+
+/** What a skill or spell does. A new skill that combines these needs no code. */
+const effectSchema = z.discriminatedUnion('type', [
+  /** Takes health: dice + perLevel × level + the bonus of `attr`. With `weapon`, the blow of the wielded weapon, `times` over. */
+  z
+    .object({
+      type: z.literal('damage'),
+      dice: dice.optional(),
+      perLevel: z.number().default(0),
+      attr: attr.optional(),
+      weapon: z.boolean().default(false),
+      times: z.number().positive().default(1),
+      timesPerLevel: z.number().default(0),
+      /** Multiplier against the undead. */
+      undead: z.number().positive().default(1),
+    })
+    .strict(),
+  z.object({ type: z.literal('heal'), dice, perLevel: z.number().default(0) }).strict(),
+  /** A temporary effect, on the target or on whoever uses the skill. */
+  z
+    .object({
+      type: z.literal('affect'),
+      on: z.enum(['target', 'self']).default('target'),
+      /** As EFEITOS shows it: "bênção", "casca de pedra". */
+      name: z.string().min(1),
+      ticks: z.number().positive(),
+      ticksPerLevel: z.number().default(0),
+      mods: mods.optional(),
+      /** Added to `mods`, times the level of whoever uses the skill. */
+      modsPerLevel: mods.optional(),
+      flags: z.array(z.enum(AFFECT_FLAGS)).default([]),
+      /** Percentage taken off every blow received. */
+      absorb: z.number().min(1).max(90).optional(),
+      /** Health lost each tick, and what each level adds. */
+      dot: z.number().optional(),
+      dotPerLevel: z.number().default(0),
+      /** A creature of higher level may shake it off. */
+      resist: z.boolean().default(false),
+      /** What the affected character reads when it ends. */
+      wearOff: z.string().optional(),
+    })
+    .strict(),
+  /** The target loses this many rounds. */
+  z.object({ type: z.literal('daze'), rounds: int.min(1).max(5) }).strict(),
+  /** Puts objects in the hands of whoever uses the skill. */
+  z.object({ type: z.literal('create'), items: z.array(z.string().min(1)).min(1) }).strict(),
+  /** Ends every effect that carries one of these marks. */
+  z.object({ type: z.literal('cure'), flags: z.array(z.enum(AFFECT_FLAGS)).min(1) }).strict(),
+  /** Back to the temple. */
+  z.object({ type: z.literal('recall') }).strict(),
+  /** Whoever was hitting the target turns to the one who uses the skill. */
+  z.object({ type: z.literal('rescue') }).strict(),
+  /** The creature turns to the one who uses the skill. */
+  z.object({ type: z.literal('taunt') }).strict(),
+  /** Lifts gold from a creature. */
+  z.object({ type: z.literal('steal') }).strict(),
+  /** Opens the lock of a door without the key. */
+  z.object({ type: z.literal('unlock') }).strict(),
+]);
+export type SkillEffect = z.infer<typeof effectSchema>;
+
+const skillSchema = z
+  .object({
+    /** As the player types it: "chutar", "casca de pedra". */
+    name: z.string().min(1),
+    /** Other words for it, including the Diku family's English ones. */
+    aliases: z.array(z.string().min(1)).default([]),
+    /** skill: used by its own name, costs movement. spell: goes through CONJURAR, costs mana. passive: works by itself. */
+    kind: z.enum(['skill', 'spell', 'passive']),
+    /** Level at which each class can learn it. */
+    classes: z.record(slug, int.min(1).max(60)),
+    cost: z.object({ mana: int.positive().optional(), move: int.positive().optional() }).strict().default({}),
+    /** Rounds before the same skill can be used again. */
+    cooldown: int.min(0).default(0),
+    /**
+     * enemy: a creature (the opponent, when none is named). self: whoever uses it. friend: a character in the room (oneself, when none is named).
+     * room: every creature in the room. group: every character in the room. door: an exit.
+     */
+    target: z.enum(['enemy', 'self', 'friend', 'room', 'group', 'door']).default('self'),
+    /** Only works to open a fight, never in the middle of one. */
+    opener: z.boolean().default(false),
+    /** What has to be in the hand. */
+    needs: z.enum(['weapon', 'pierce']).optional(),
+    /** Levels above the user's make it harder, levels below make it easier. */
+    contest: z.boolean().default(false),
+    /** Which of the engine's passive checks this skill feeds. */
+    passive: z.enum(['second-attack', 'dodge', 'parry']).optional(),
+    /** One or two lines for AJUDA and for the guild master's list. */
+    desc: z.string().min(1),
+    effects: z.array(effectSchema).default([]),
+    /** $n is whoever uses it, $N is the target. `self` is read when the target is oneself. */
+    msg: z
+      .object({ you: z.string().optional(), self: z.string().optional(), victim: z.string().optional(), room: z.string().optional(), fail: z.string().optional() })
+      .strict()
+      .default({}),
+  })
+  .strict();
+export type SkillDef = z.infer<typeof skillSchema>;
+export const skillsSchema = z.record(slug, skillSchema);
 
 const max = z.number().int().positive().max(20).default(1);
 const resetSchema = z.union([
@@ -286,6 +398,7 @@ export const tablesSchema = z
         startMana: z.number().int(),
         startMove: z.number().int(),
         startGold: z.number().int(),
+        startPractices: z.number().int().min(0),
         startRoom: z.string(),
         /** Objects every new character carries, and the ones each class adds. */
         kit: z.object({ all: z.array(z.string()).default([]), byClass: z.record(slug, z.array(z.string())).default({}) }).strict(),
@@ -330,6 +443,12 @@ export const tablesSchema = z
     needs: z.object({ max: z.number().int().positive() }).strict(),
     carry: z.object({ base: z.number(), perStr: z.number() }).strict(),
     levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]) }).strict(),
+    /** Learning: what a practice adds (plus perInt for each point of INT bonus), how far a master takes a skill, and how use takes it the rest of the way. */
+    practice: z.object({ gain: z.number(), perInt: z.number(), masterCap: z.number(), improveChance: z.number() }).strict(),
+    /** Passive skills: chance in percent when the skill is at 100%. */
+    passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),
+    /** Chance in percent that a poisoned blade poisons with a blow. */
+    venomChance: z.number(),
     shop: z.object({ buyRate: z.number() }).strict(),
     inn: z.object({ costPerLevel: z.number(), minCost: z.number().int(), ticks: z.number().int().positive() }).strict(),
     /** Ticks an object dropped on the floor lasts. */
@@ -356,6 +475,7 @@ export const helpSchema = z.array(helpTopicSchema);
 export interface GameData {
   races: Record<string, RaceDef>;
   classes: Record<string, ClassDef>;
+  skills: Record<string, SkillDef>;
   tables: Tables;
   help: HelpTopic[];
   areas: AreaDef[];

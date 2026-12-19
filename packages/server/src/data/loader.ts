@@ -3,10 +3,10 @@ import path from 'node:path';
 import { DIRECTIONS, EXIT_SPOTS, PASSABLE_PIECES, PLAYER_SPOT } from '@aurinor/shared';
 import { parse } from 'yaml';
 import type { ZodType } from 'zod';
-import { DIR_TEXT, OPPOSITE } from '../text/pt';
+import { DIR_TEXT, OPPOSITE, normalize } from '../text/pt';
 import { layoutArea } from '../world/layout';
 import { exitTarget, roomRef } from './refs';
-import { areaSchema, classesSchema, helpSchema, racesSchema, tablesSchema, type AreaDef, type GameData, type ObjectDef } from './schema';
+import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, tablesSchema, type AreaDef, type GameData, type ObjectDef } from './schema';
 
 export interface Problem {
   level: 'error' | 'warning';
@@ -53,6 +53,7 @@ export function validateData(data: GameData): Problem[] {
     }
   }
 
+  const doorKeys: Array<{ where: string; key: string }> = [];
   for (const [id, room] of rooms) {
     for (const dir of DIRECTIONS) {
       const ref = exitTarget(room.exits[dir]);
@@ -66,6 +67,14 @@ export function validateData(data: GameData): Problem[] {
       const back = exitTarget(dest.exits[OPPOSITE[dir]]);
       if (!back || roomRef(dest.area.id, back) !== id) {
         problems.push({ level: 'warning', where: id, message: `a saída ${dir} leva a "${target}", mas de lá não há volta por ${OPPOSITE[dir]}` });
+      }
+      const exit = room.exits[dir];
+      if (typeof exit !== 'object') continue;
+      if ((exit.locked || exit.key) && !exit.door) problems.push({ level: 'error', where: id, message: `a saída ${dir} tem fechadura ou chave, mas não tem porta (door: true)` });
+      if (exit.key) doorKeys.push({ where: id, key: roomRef(room.area.id, exit.key) });
+      const other = dest.exits[OPPOSITE[dir]];
+      if (exit.door && back && roomRef(dest.area.id, back) === id && !(typeof other === 'object' && other.door)) {
+        problems.push({ level: 'warning', where: id, message: `a saída ${dir} tem porta, mas o outro lado ("${target}") não tem: a porta só fecha de um lado` });
       }
     }
   }
@@ -168,6 +177,56 @@ export function validateData(data: GameData): Problem[] {
     }
   }
 
+  for (const { where, key } of doorKeys) {
+    const def = objects.get(key);
+    if (!def) problems.push({ level: 'error', where, message: `a chave "${key}" da porta não existe` });
+    else if (def.type !== 'key') problems.push({ level: 'error', where, message: `"${key}" abre uma porta, mas não é do tipo key` });
+  }
+
+  for (const area of data.areas) {
+    for (const [id, mob] of Object.entries(area.mobs)) {
+      for (const cls of mob.teaches?.classes ?? []) {
+        if (!data.classes[cls]) problems.push({ level: 'error', where: `${area.id} › mobs.${id}`, message: `ensina a classe "${cls}", que não existe` });
+      }
+      if (mob.teaches && !mob.flags.includes('npc')) problems.push({ level: 'warning', where: `${area.id} › mobs.${id}`, message: 'é mestre de guilda, mas não tem a marca npc: alguém pode matá-lo' });
+    }
+  }
+
+  // Skills: every class a skill names exists, every object a spell creates exists, and no two skills answer to the same word.
+  const skillWords = new Map<string, string>();
+  const perClass = new Map<string, number>();
+  for (const [id, skill] of Object.entries(data.skills)) {
+    const where = `skills.yaml › ${id}`;
+    for (const cls of Object.keys(skill.classes)) {
+      if (!data.classes[cls]) problems.push({ level: 'error', where, message: `a classe "${cls}" não existe` });
+      perClass.set(cls, (perClass.get(cls) ?? 0) + 1);
+    }
+    if (!Object.keys(skill.classes).length) problems.push({ level: 'error', where, message: 'nenhuma classe aprende esta perícia' });
+    for (const word of [skill.name, ...skill.aliases].map(normalize)) {
+      const other = skillWords.get(word);
+      if (other) problems.push({ level: 'error', where, message: `o nome "${word}" já é da perícia "${other}"` });
+      skillWords.set(word, id);
+    }
+    if (skill.kind === 'passive' && !skill.passive) problems.push({ level: 'error', where, message: 'perícia passiva sem o campo `passive`' });
+    if (skill.kind !== 'passive' && !skill.effects.length) problems.push({ level: 'error', where, message: 'perícia sem efeito nenhum' });
+    if (skill.kind === 'spell' && skill.cost.move) problems.push({ level: 'warning', where, message: 'magia que gasta movimento em vez de mana' });
+    for (const effect of skill.effects) {
+      if (effect.type === 'damage' && !effect.dice && !effect.weapon) problems.push({ level: 'error', where, message: 'efeito de dano sem `dice` e sem `weapon`' });
+      if (effect.type === 'unlock' && skill.target !== 'door') problems.push({ level: 'error', where, message: 'o efeito unlock pede target: door' });
+      if ((effect.type === 'steal' || effect.type === 'taunt' || effect.type === 'daze') && skill.target !== 'enemy') {
+        problems.push({ level: 'error', where, message: `o efeito ${effect.type} pede target: enemy` });
+      }
+      if (effect.type === 'rescue' && skill.target !== 'friend') problems.push({ level: 'error', where, message: 'o efeito rescue pede target: friend' });
+      if (effect.type !== 'create') continue;
+      for (const key of effect.items) {
+        if (!objects.has(key)) problems.push({ level: 'error', where, message: `o objeto "${key}" não existe (escreva "área:objeto")` });
+      }
+    }
+  }
+  for (const cls of Object.keys(data.classes)) {
+    if (!perClass.get(cls)) problems.push({ level: 'warning', where: 'skills.yaml', message: `a classe "${cls}" não tem perícia nenhuma` });
+  }
+
   const kit = data.tables.creation.kit;
   for (const key of [...kit.all, ...Object.values(kit.byClass).flat()]) {
     if (!objects.has(key)) problems.push({ level: 'error', where: 'tables.yaml › creation.kit', message: `o objeto "${key}" não existe (escreva "área:objeto")` });
@@ -220,6 +279,7 @@ export function loadGameData(dataDir: string): { data: GameData; warnings: Probl
   const classes = readYaml(path.join(dataDir, 'classes.yaml'), classesSchema, problems);
   const tables = readYaml(path.join(dataDir, 'tables.yaml'), tablesSchema, problems);
   const help = readYaml(path.join(dataDir, 'help.yaml'), helpSchema, problems);
+  const skills = readYaml(path.join(dataDir, 'skills.yaml'), skillsSchema, problems);
 
   const areas: AreaDef[] = [];
   const areasDir = path.join(dataDir, 'areas');
@@ -232,8 +292,8 @@ export function loadGameData(dataDir: string): { data: GameData; warnings: Probl
     areas.push(area);
   }
 
-  if (!races || !classes || !tables || !help) throw new DataError(problems.filter((p) => p.level === 'error'));
-  const data: GameData = { races, classes, tables, help, areas };
+  if (!races || !classes || !tables || !help || !skills) throw new DataError(problems.filter((p) => p.level === 'error'));
+  const data: GameData = { races, classes, skills, tables, help, areas };
   problems.push(...validateData(data));
   const errors = problems.filter((p) => p.level === 'error');
   if (errors.length) throw new DataError(errors);
