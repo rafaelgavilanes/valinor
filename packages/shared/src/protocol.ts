@@ -3,7 +3,7 @@
  * All strings are plain text. Clients must render them with textContent, never as HTML.
  */
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 export const LIMITS = {
   /** Longest command text the server accepts, in characters. */
@@ -60,7 +60,11 @@ export type TextClass =
   | 'shout'
   | 'chat'
   | 'tell'
+  /** What the group says among itself. */
+  | 'gchat'
   | 'emote'
+  /** News of a quest: offered, a step done, finished. */
+  | 'quest'
   | 'good'
   | 'bad'
   | 'hit'
@@ -199,6 +203,10 @@ export interface EntityView {
   fighting?: boolean;
   /** What an object on the floor looks like. Only for `item` and `corpse`. */
   icon?: ItemIcon;
+  /** The creature has something for the viewer: a quest to offer, or the viewer's current quest step ends with it. */
+  quest?: 'offer' | 'step';
+  /** True for a companion of the viewer's group. */
+  grouped?: boolean;
   /** Commands offered when the entity is tapped. The first is the default. */
   actions: TapAction[];
 }
@@ -258,6 +266,39 @@ export interface SkillView {
 export interface SkillsMsg {
   t: 'skills';
   list: SkillView[];
+}
+
+export interface GroupMember {
+  name: string;
+  level: number;
+  /** Health and mana from 0 to 100. */
+  hp: number;
+  mana: number;
+  leader?: boolean;
+  self?: boolean;
+  /** True when the companion is in the same room as the viewer. */
+  here: boolean;
+}
+
+/** The viewer's group. An empty list means no group. Sent whenever the group or the health of somebody in it changes. */
+export interface GroupMsg {
+  t: 'group';
+  members: GroupMember[];
+}
+
+export interface QuestView {
+  id: string;
+  name: string;
+  /** What to do now, as the diary says it. */
+  step: string;
+  /** How far along a counted step is: "2/5". */
+  progress?: string;
+}
+
+/** The quests the character is on, newest first. Sent on entering and whenever one changes. */
+export interface QuestsMsg {
+  t: 'quests';
+  list: QuestView[];
 }
 
 /** Something that happened to an entity, for the scene to animate. Text lines tell the same story in words. */
@@ -322,6 +363,8 @@ export type ServerMsg =
   | EntityMsg
   | VitalsMsg
   | SkillsMsg
+  | GroupMsg
+  | QuestsMsg
   | FxMsg
   | MapMsg
   | WhoMsg

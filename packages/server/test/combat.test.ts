@@ -159,7 +159,7 @@ describe('a fight', () => {
     expect(c.text()).toEqual(expect.arrayContaining(['Com ele:', '  1 de ouro', '  um rabo de ratazana']));
     c.clear();
     await c.cmd('pegar tudo corpo');
-    expect(c.text()).toEqual(['Você pega 1 de ouro de o corpo de uma ratazana.', 'Você pega um rabo de ratazana de o corpo de uma ratazana.']);
+    expect(c.text()).toEqual(['Você pega 1 de ouro do corpo de uma ratazana.', 'Você pega um rabo de ratazana do corpo de uma ratazana.']);
     expect(p.data.gold).toBe(16);
     void game;
   });
@@ -311,7 +311,7 @@ describe('death', () => {
     other.clear();
     await other.cmd('pegar tudo corpo');
     await other.cmd('pegar corpo');
-    expect(other.text()).toEqual(['Esse corpo não é seu. Só quem o deixou pode mexer nele.', 'Um corpo não se leva embora. Para pegar o que está nele: PEGAR TUDO CORPO.']);
+    expect(other.text()).toEqual(['Esse corpo não é seu. Só quem o deixou, ou alguém do grupo dele, pode mexer nele.', 'Um corpo não se leva embora. Para pegar o que está nele: PEGAR TUDO CORPO.']);
     void c;
   });
 

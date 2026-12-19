@@ -31,5 +31,10 @@ export function upgradeCharData(data: CharData, tables: Tables, cls: string): Ch
     old.practices = (old.practices ?? 0) + tables.creation.startPractices;
     old.schemaVersion = 3;
   }
+  if (old.schemaVersion < 4) {
+    // Version 3 (M4) had no quests.
+    old.quests = {};
+    old.schemaVersion = 4;
+  }
   return data;
 }

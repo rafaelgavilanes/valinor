@@ -1,5 +1,5 @@
-# Valdoren, a cidade inicial. Por enquanto são o templo, a praça, a taverna, a ferraria, o banco
-# e as oito guildas; a cidade completa vem no M5.
+# Valdoren, a cidade inicial: 34 salas dentro dos muros e as 6 das Galerias do Poço, debaixo dela.
+# Os três portões estão fechados; as áreas de caça ligam-se a eles quando existirem.
 id: valdoren
 name: Valdoren
 levels: [1, 50]
@@ -33,27 +33,50 @@ rooms:
     desc: >
       Uma praça calçada de pedra, com um velho poço no centro. O templo fica ao norte, a
       taverna a oeste e a ferraria solta fumaça a leste. Ao sul, a Rua do Portão desce até
-      a muralha.
+      a muralha. Ao lado do poço, um MURAL de avisos coberto de papéis diz onde fica cada
+      coisa e quem anda precisando de ajuda.
     exits:
       north: temple
       west: tavern
       east: forge
       south: gate-street
+    extras:
+      - keywords: [mural, avisos, aviso, quadro, papeis]
+        text: |
+          VALDOREN, PARA QUEM CHEGOU AGORA
+          Pela taverna, a oeste: Rua do Mercado, armazém, padaria.
+          Pela ferraria, a leste: Rua dos Ofícios, botica, pergaminhos, Casa do Conselho.
+          Ao sul: guildas dos guerreiros e dos magos, e o portão.
+          Atrás do templo: clérigos, paladinos e druidas.
+          POR ORDEM DO CONSELHO: os portões Sul, Leste e Norte ficam fechados até segunda ordem.
+          PROCURA-SE gente de coragem e de tocha na mão. Há ratos demais nas galerias debaixo
+          da cidade, e eles andam se organizando. Tratar com Jorren, na Travessa da Grade.
+          (Num canto, a carvão: "não desça sozinho".)
+      - keywords: [poco, balde, corda]
+        text: Pedra gasta, uma roldana que range e um balde amarrado numa corda comprida. A água é boa. Lá do fundo sobe um eco, e às vezes um guincho.
     safe: true
     water: true
-    scene: { kind: square }
+    scene:
+      kind: square
+      props:
+        - { piece: well, at: [-2.0, -1.0] }
+        - { piece: sign, at: [2.2, -2.0], rot: -10, tap: olhar mural }
+        - { piece: lamp-post, at: [3.6, 2.6] }
+        - { piece: bench, at: [-3.2, 2.4] }
 
   tavern:
     name: Taverna do Javali Dourado
     desc: >
       O calor da lareira abraça você. Mesas de carvalho, barris empilhados e o cheiro de
       ensopado enchem o salão. Uma escada estreita sobe para os quartos, que são de quem
-      pagou: ALUGAR resolve isso com a dona da casa. Nos fundos, ao norte, uma porta de
-      serviço dá para um beco.
+      pagou: ALUGAR resolve isso com a dona da casa. LISTA mostra o que sai da cozinha. Nos
+      fundos, ao norte, uma porta de serviço dá para um beco. A porta lateral, a oeste, abre
+      para a Rua do Mercado.
     exits:
       east: square
       up: tavern-rooms
       north: alley
+      west: market-street
     safe: true
     scene: { kind: tavern }
 
@@ -77,10 +100,12 @@ rooms:
     name: Ferraria do Odran
     desc: >
       A forja ruge e faíscas saltam da bigorna. Espadas e cotas pendem das paredes, à
-      espera de dono. Uma porta de ferro, ao norte, dá no Cofre do Vale.
+      espera de dono. Uma porta de ferro, ao norte, dá no Cofre do Vale. O galpão é aberto
+      dos dois lados: a praça fica a oeste, e a Rua dos Ofícios, a leste.
     exits:
       west: square
       north: bank
+      east: crafts-street
     safe: true
     scene:
       kind: shop
@@ -273,10 +298,12 @@ rooms:
     name: Depósito do Javali
     desc: >
       Um porão baixo, de teto em arco, onde Brenna guarda o que não cabe na cozinha: barris
-      de cerveja, sacas de farinha, réstias de cebola. Cheira a malte e a poeira. A única
-      saída é o alçapão, lá em cima.
+      de cerveja, sacas de farinha, réstias de cebola. Cheira a malte e a poeira. O alçapão
+      fica lá em cima. Atrás dos barris, ao sul, uma portinhola de ferro com a mesma
+      fechadura dá para algum lugar mais fundo e mais frio.
     exits:
       up: { to: alley, door: true, locked: true, key: storeroom-key }
+      south: { to: cask-gallery, door: true, locked: true, key: storeroom-key }
     safe: true
     dark: true
     scene:
@@ -326,6 +353,491 @@ rooms:
         - { piece: campfire, at: [-1.6, -0.4] }
         - { piece: log, at: [-3.0, 1.4] }
         - { piece: bones, at: [3.6, 1.6] }
+
+  # ---------------------------------------------------------------- lado oeste: mercado
+
+  market-street:
+    name: Rua do Mercado
+    desc: >
+      Uma rua estreita para o tanto de gente que passa. Toldos listrados, cestos de nabo e
+      um afiador de facas que canta desafinado. A porta lateral da taverna fica a leste e,
+      a oeste, a fachada larga do armazém. Ao sul, o cheiro de pão quente denuncia a
+      padaria. Ao norte a rua aperta e vira uma travessa onde o sol não entra.
+    exits:
+      east: tavern
+      west: general-store
+      south: bakery
+      north: grate-lane
+    safe: true
+    scene:
+      kind: street
+      props:
+        - { piece: stall, at: [-2.6, -1.9], color: '#b23a2e' }
+        - { piece: stall, at: [2.8, -2.0], color: '#2e6a8a' }
+        - { piece: barrel, at: [3.6, 2.6] }
+        - { piece: lamp-post, at: [-3.6, 2.6] }
+
+  general-store:
+    name: Armazém do Torben
+    desc: >
+      Um galpão de teto alto, entulhado com método. Sacas, rolos de corda, lamparinas
+      penduradas em fieira, botas de três tamanhos. Se serve para a estrada e não corta
+      nem fura, está aqui; o que corta e fura é com o Odran. Uma PLACA de giz dá os
+      recados do dia. A rua fica a leste.
+    exits:
+      east: market-street
+    extras:
+      - keywords: [placa, giz, recados]
+        text: |
+          "Mochila cheia pesa menos que barriga vazia."
+          "Vai descer a algum buraco? Leve luz. Tocha acaba. Lamparina, não."
+          "Compro o que a caçada render. LISTA, COMPRAR, VENDER, AVALIAR."
+    safe: true
+    scene:
+      kind: shop
+      props:
+        - { piece: counter, at: [0.6, -1.9] }
+        - { piece: crate, at: [-3.6, -2.8] }
+        - { piece: crate, at: [-3.4, -1.5], scale: 0.8 }
+        - { piece: barrel, at: [-3.8, 2.4] }
+        - { piece: barrel, at: [3.4, -2.9] }
+        - { piece: sign, at: [2.6, 2.0], rot: -15, tap: olhar placa }
+
+  bakery:
+    name: Padaria da Fenna
+    desc: >
+      O forno ocupa meia parede e não esfria desde antes de você nascer. Pães em pilhas,
+      tortas esfriando na janela e farinha em tudo, inclusive em você daqui a pouco. Quem
+      vai passar o dia longe de casa costuma começar por aqui. A rua fica ao norte.
+    exits:
+      north: market-street
+    safe: true
+    scene:
+      kind: shop
+      props:
+        - { piece: fireplace, at: [-3.2, -3.5] }
+        - { piece: counter, at: [2.6, -1.2], rot: 90 }
+        - { piece: table, at: [-2.8, 1.6] }
+        - { piece: barrel, at: [3.8, 2.6] }
+
+  grate-lane:
+    name: Travessa da Grade
+    desc: >
+      Uma travessa úmida entre fundos de casas, onde a água da chuva escorre para uma
+      GRADE de ferro no chão. A grade tem dobradiça e não tem cadeado: quem quiser descer,
+      desce. De lá de baixo sobe um ar frio e, de vez em quando, um guincho. A Rua do
+      Mercado fica ao sul. Ao norte, um portão baixo de ferro dá para o campo das lápides.
+    exits:
+      south: market-street
+      north: graveyard
+      down: { to: gallery-mouth, door: true }
+    extras:
+      - keywords: [grade, ferro, bueiro]
+        text: Ferro grosso, comido de ferrugem, com marcas de dentes pelo lado de dentro. ABRIR BAIXO levanta a grade. Lá embaixo é escuro, então leve luz.
+    safe: true
+    scene:
+      kind: street
+      props:
+        - { piece: barrel, at: [-3.6, -2.4] }
+        - { piece: crate, at: [-2.8, 2.4] }
+        - { piece: crate, at: [3.4, -2.2], scale: 0.8 }
+        - { piece: lamp-post, at: [-3.8, 0.9] }
+
+  graveyard:
+    name: Campo das Lápides
+    desc: >
+      Um terreno de grama alta encostado à muralha oeste, atrás do bosque dos druidas.
+      Lápides tortas, um JAZIGO de pedra com a tampa trincada e um silêncio que não é o
+      do claustro. Quem cai lá fora e cansa de voltar acaba aqui. Dá para ler uma ou
+      outra LÁPIDE. O portão de ferro fica ao sul.
+    exits:
+      south: grate-lane
+    extras:
+      - keywords: [lapide, lapides, inscricao]
+        text: |
+          "Aqui descansa Bram, o Afoito. Não considerou o javali."
+          "Mestra Odila, boticária. Provou a própria receita."
+          "Um aprendiz. Desceu sem tocha."
+      - keywords: [jazigo, tampa]
+        text: A tampa trincou de dentro para fora, há muito tempo. O coveiro jura que foi a geada.
+    safe: true
+    scene:
+      kind: clearing
+      seed: 3
+      paths: [south]
+      props:
+        - { piece: sarcophagus, at: [-2.4, -1.4] }
+        - { piece: rock, at: [2.2, -2.0] }
+        - { piece: rock, at: [3.2, -0.6], scale: 0.8 }
+        - { piece: rock, at: [1.5, -0.5], scale: 0.9 }
+        - { piece: lamp-post, at: [-3.6, 2.2] }
+
+  # ---------------------------------------------------------------- lado leste: ofícios e muralha
+
+  crafts-street:
+    name: Rua dos Ofícios
+    desc: >
+      Aqui a cidade trabalha. O martelo do Odran marca o compasso a oeste, um curtidor
+      estica couro num cavalete e alguém, num andar de cima, ensaia a mesma nota de flauta
+      há uma semana. Ao sul, uma porta verde com um ramo de arruda pendurado é a botica.
+      A leste a rua desce até o Portão Leste. Ao norte, a Rua da Balança contorna o Cofre
+      do Vale.
+    exits:
+      west: forge
+      east: east-gate
+      south: apothecary
+      north: scale-street
+    safe: true
+    scene:
+      kind: street
+      props:
+        - { piece: weapon-rack, at: [-3.0, -2.0] }
+        - { piece: crate, at: [3.2, -2.4] }
+        - { piece: barrel, at: [-3.6, 2.6] }
+        - { piece: lamp-post, at: [3.6, 2.6] }
+
+  apothecary:
+    name: Botica da Maevra
+    desc: >
+      Uma sala comprida e fresca que cheira a hortelã, a enxofre e a alguma coisa que é
+      melhor não perguntar. FRASCOS de todas as cores sobem pelas prateleiras, cada um com
+      uma etiqueta numa letra miúda e impaciente. Poção se toma com TOMAR, de preferência
+      antes de precisar muito. A rua fica ao norte.
+    exits:
+      north: crafts-street
+    extras:
+      - keywords: [frascos, frasco, etiqueta, etiquetas, prateleiras]
+        text: |
+          "Água do lume. Fecha arranhão."
+          "Cura. Fecha o que a água do lume não fecha."
+          "Clareza. Devolve a mana."
+          "Fôlego. Devolve as pernas."
+          "Contra veneno. EM FALTA. Não insista."
+    safe: true
+    scene:
+      kind: shop
+      props:
+        - { piece: counter, at: [-1.2, -1.6] }
+        - { piece: bookshelf, at: [-3.4, -3.5] }
+        - { piece: table, at: [3.0, 1.8] }
+        - { piece: bush, at: [-3.8, 2.6], scale: 0.7 }
+        - { piece: rug, at: [0.4, 1.0], color: '#3a6a4a' }
+
+  east-gate:
+    name: Portão Leste
+    desc: >
+      O portão mais baixo da cidade, virado para onde o chão desce e a manhã chega
+      embrulhada em névoa. Além dele, a estrada de pedra some no Brejo da Garoa. As
+      folhas de carvalho estão fechadas e travadas por ordem da guarda, até segunda ordem.
+      Uma escada de pedra sobe para o adarve da muralha. A estrebaria fica ao sul, e a Rua
+      dos Ofícios, a oeste.
+    exits:
+      west: crafts-street
+      south: stables
+      up: wall-walk
+    safe: true
+    scene: { kind: gate, seed: 5 }
+
+  stables:
+    name: Estrebaria do Portão
+    desc: >
+      Seis baias, quatro vazias. Cheiro de feno, de couro e de mula, nessa ordem. Desde
+      que os portões fecharam, os animais dos mercadores comem de graça, e o cavalariço
+      reclama em nome deles. O portão fica ao norte.
+    exits:
+      north: east-gate
+    safe: true
+    scene:
+      kind: house
+      props:
+        - { piece: crate, at: [-3.6, -2.8] }
+        - { piece: crate, at: [-2.5, -3.0], scale: 0.8 }
+        - { piece: barrel, at: [3.6, -2.6] }
+        - { piece: bench, at: [-3.2, 2.2] }
+        - { piece: log, at: [2.8, 2.2] }
+
+  wall-walk:
+    name: Adarve da Muralha
+    desc: >
+      O caminho de ronda, no alto da muralha, com ameias de um lado e os telhados de
+      Valdoren do outro. Venta. Daqui a VISTA alcança longe, e é por isso que sempre há
+      alguém de olho. O adarve segue para o norte até a torre de vigia. A escada desce
+      para o Portão Leste.
+    exits:
+      down: east-gate
+      north: watchtower
+    extras:
+      - keywords: [vista, brejo, bosque, telhados, cidade, nevoa]
+        text: A leste, o Brejo da Garoa fumega como panela esquecida no fogo. Ao sul, as copas do Bosque Velho. Para dentro dos muros, os telhados, a fumaça da ferraria e o poço no meio da praça, pequeno como um botão.
+    safe: true
+    scene:
+      kind: street
+      props:
+        - { piece: banner, at: [-4.4, 1.4], rot: 90, color: '#8a2a2a' }
+        - { piece: crate, at: [-3.4, 2.6] }
+        - { piece: barrel, at: [-3.6, -2.2] }
+        - { piece: weapon-rack, at: [2.8, -2.4] }
+
+  watchtower:
+    name: Torre de Vigia
+    desc: >
+      Uma sala redonda no alto da torre do canto, com seteiras para os quatro lados. Um
+      braseiro, uma mesa com dados e canecas, lanças no cavalete. Num canto, uma cela de
+      grade para quem bebe mais do que aguenta. O adarve fica ao sul.
+    exits:
+      south: wall-walk
+    safe: true
+    scene:
+      kind: dungeon
+      props:
+        - { piece: weapon-rack, at: [-3.2, -3.2] }
+        - { piece: table, at: [2.2, -1.6] }
+        - { piece: bench, at: [3.2, 1.6], rot: 90 }
+        - { piece: campfire, at: [-1.6, -1.2], scale: 0.7 }
+        - { piece: bars, at: [-3.4, 2.4] }
+
+  scale-street:
+    name: Rua da Balança
+    desc: >
+      Uma rua curta e limpa que contorna os fundos do Cofre do Vale. Ganhou o nome da
+      balança de bronze pintada na parede do banco, do tamanho de uma carroça. A leste,
+      uma loja estreita com uma pena de ganso na tabuleta. Ao norte a rua se abre no Largo
+      do Conselho. Ao sul fica a Rua dos Ofícios.
+    exits:
+      south: crafts-street
+      east: scroll-shop
+      north: council-square
+    safe: true
+    scene:
+      kind: street
+      props:
+        - { piece: lamp-post, at: [-3.6, -2.4] }
+        - { piece: bench, at: [-3.0, 2.4] }
+        - { piece: bush, at: [3.6, 2.6] }
+        - { piece: banner, at: [-4.6, 0.8], color: '#c9a24a' }
+
+  scroll-shop:
+    name: Pena e Pergaminho
+    desc: >
+      Uma loja da largura de um corredor, forrada de escaninhos do chão ao teto. Em cada
+      um, um rolo lacrado. Cheira a tinta, a cera e a gato, embora não se veja gato
+      nenhum. Pergaminho se usa com RECITAR e serve uma vez só. A rua fica a oeste.
+    exits:
+      west: scale-street
+    safe: true
+    scene:
+      kind: shop
+      props:
+        - { piece: bookshelf, at: [-3.0, -3.5] }
+        - { piece: bookshelf, at: [-0.4, -3.5] }
+        - { piece: counter, at: [2.4, -1.4], rot: 90 }
+        - { piece: table, at: [-2.6, 1.8] }
+        - { piece: rug, at: [0.2, 1.0], color: '#4a3a6a' }
+
+  council-square:
+    name: Largo do Conselho
+    desc: >
+      Um largo calçado de pedra clara, com um chafariz baixo no meio e bancos onde os
+      velhos da cidade discutem o preço do trigo e o fim do mundo. A leste fica a Casa do
+      Conselho, com o estandarte de Valdoren na sacada. Ao norte, o Portão Norte. Ao sul,
+      a Rua da Balança.
+    exits:
+      south: scale-street
+      east: council-house
+      north: north-gate
+    safe: true
+    water: true
+    scene:
+      kind: square
+      props:
+        - { piece: fountain, at: [-2.2, -1.0] }
+        - { piece: bench, at: [2.4, 2.4], rot: 90 }
+        - { piece: bench, at: [-3.4, 2.2] }
+        - { piece: lamp-post, at: [3.4, -2.4] }
+        - { piece: banner, at: [2.0, -3.6], color: '#2e6a8a' }
+
+  council-house:
+    name: Casa do Conselho
+    desc: >
+      Um salão de lambris escuros, com uma mesa comprida e doze cadeiras, onze delas
+      vazias a esta hora. Mapas do vale, o livro de registro e uma pilha de petições que
+      cresce mais depressa do que alguém consegue ler. É aqui que se decide quando os
+      portões abrem. O largo fica a oeste.
+    exits:
+      west: council-square
+    safe: true
+    scene:
+      kind: guild
+      props:
+        - { piece: table, at: [0.4, -1.6], scale: 1.3 }
+        - { piece: bench, at: [0.4, -2.9] }
+        - { piece: bookshelf, at: [-3.0, -3.5] }
+        - { piece: banner, at: [3.4, -3.9], color: '#2e6a8a' }
+        - { piece: rug, at: [0.2, 1.0], color: '#6a2a3a' }
+        - { piece: chest, at: [3.6, 2.4] }
+
+  north-gate:
+    name: Portão Norte
+    desc: >
+      O portão mais velho de Valdoren e o menos usado. A estrada que saía daqui subia a
+      serra até as minas velhas, e faz tempo que ninguém tem motivo para ir lá. As folhas
+      estão fechadas, a tranca tem ferrugem e a guarda prefere assim. A oeste, um
+      portãozinho de madeira dá para um jardim. O Largo do Conselho fica ao sul.
+    exits:
+      south: council-square
+      west: garden
+    safe: true
+    scene: { kind: gate, seed: 9 }
+
+  garden:
+    name: Jardim das Lanternas
+    desc: >
+      Um jardim murado, de canteiros simples e um laguinho de carpas. Em cada galho há
+      uma LANTERNA de papel, e cada lanterna leva um nome. É costume da cidade acender uma
+      para quem saiu pelos portões e ainda não voltou. Algumas estão acesas há muito
+      tempo. O portão fica a leste.
+    exits:
+      east: north-gate
+    extras:
+      - keywords: [lanterna, lanternas, nome, nomes]
+        text: Papel encerado, uma vela curta e um nome escrito a pincel. Alguém troca as velas toda tarde. Há mais lanternas neste mês do que no ano passado inteiro.
+      - keywords: [laguinho, carpas, lago]
+        text: Carpas gordas, cor de cobre, que sobem à tona quando alguma sombra passa. Estão acostumadas a ganhar migalha.
+    safe: true
+    scene:
+      kind: clearing
+      seed: 11
+      paths: [east]
+      props:
+        - { piece: pond, at: [-2.2, -0.8] }
+        - { piece: bench, at: [-2.4, 2.2] }
+        - { piece: lamp-post, at: [1.6, -2.4] }
+        - { piece: lamp-post, at: [-3.8, -2.0] }
+        - { piece: bush, at: [2.6, 2.4] }
+
+  # ---------------------------------------------------------------- Galerias do Poço
+  # Debaixo da cidade. É onde um grupo novo luta junto antes de os portões abrirem.
+  # Nenhuma sala daqui é segura; as criaturas que vagam não sobem, porque a cidade é.
+
+  gallery-mouth:
+    name: Boca das Galerias
+    desc: >
+      Degraus de ferro descem da grade até um túnel de tijolo, baixo e molhado. São as
+      galerias que escoam a água da cidade para o fundo do poço, mais velhas do que
+      qualquer casa lá em cima. O chão está coberto de palha roída e de coisa pior. O
+      túnel segue para o sul. A grade fica logo acima.
+    exits:
+      up: { to: grate-lane, door: true }
+      south: market-gallery
+    dark: true
+    scene:
+      kind: cave
+      seed: 21
+      props:
+        - { piece: bones, at: [-2.6, 1.8] }
+        - { piece: barrel, at: [-3.4, -2.2] }
+        - { piece: crate, at: [2.4, 2.4], scale: 0.8 }
+
+  market-gallery:
+    name: Galeria do Mercado
+    desc: >
+      O túnel alarga debaixo da Rua do Mercado. Pelos ralos do teto caem cascas de nabo,
+      água suja e, de vez em quando, uma moeda que alguém lá em cima vai procurar em vão.
+      As ratazanas daqui são do tamanho de um cachorro pequeno e andam em bando. A boca
+      das galerias fica ao norte. A leste o túnel desce.
+    exits:
+      north: gallery-mouth
+      east: cask-gallery
+    dark: true
+    scene:
+      kind: cave
+      seed: 22
+      props:
+        - { piece: crate, at: [-3.2, -1.8] }
+        - { piece: bones, at: [2.4, -2.2] }
+        - { piece: rock, at: [-2.8, 2.4] }
+
+  cask-gallery:
+    name: Galeria dos Tonéis
+    desc: >
+      Este trecho passa por baixo da taverna, e o ar cheira a malte azedo. Tonéis podres,
+      largados aqui há gerações, viraram casa de besouro. Na parede norte, uma portinhola
+      de ferro com fechadura dá para o depósito do Javali Dourado. O túnel continua a
+      oeste e a leste, de onde vem um barulho de água.
+    exits:
+      west: market-gallery
+      east: well-bottom
+      north: { to: storeroom, door: true, locked: true, key: storeroom-key }
+    dark: true
+    scene:
+      kind: cave
+      seed: 23
+      props:
+        - { piece: barrel, at: [-3.0, -2.4], scale: 1.3 }
+        - { piece: barrel, at: [2.6, -2.6], scale: 1.2 }
+        - { piece: barrel, at: [-2.6, 2.4] }
+        - { piece: stalagmite, at: [3.0, 2.4] }
+
+  well-bottom:
+    name: Fundo do Poço
+    desc: >
+      O túnel desemboca numa câmara redonda, e você reconhece o lugar ao olhar para cima:
+      um círculo de céu, lá no alto, e a corda do balde. É o poço da praça, visto de
+      baixo. A água aqui é limpa e fria, e a luz que desce basta para enxergar. Uma
+      galeria vem do oeste. Outra, mais larga, segue para o sul.
+    exits:
+      west: cask-gallery
+      south: cistern
+    water: true
+    scene:
+      kind: cave
+      seed: 24
+      props:
+        - { piece: pond, at: [0.4, -1.6], scale: 1.4 }
+        - { piece: rock, at: [-3.0, -2.4] }
+        - { piece: rock, at: [3.2, 2.2], scale: 0.8 }
+        - { piece: reeds, at: [2.4, -2.6] }
+
+  cistern:
+    name: Cisterna Velha
+    desc: >
+      Um salão de abóbadas baixas, com água parada até o tornozelo. As colunas estão
+      cobertas de um limo grosso que, olhando bem, se mexe. Alguém ergueu uma barricada
+      de caixotes na passagem do leste, e alguém, do lado de lá, roeu um buraco nela. O
+      fundo do poço fica ao norte.
+    exits:
+      north: well-bottom
+      east: rat-court
+    dark: true
+    scene:
+      kind: cave
+      seed: 25
+      props:
+        - { piece: pond, at: [-1.8, 1.6], scale: 1.5 }
+        - { piece: stalagmite, at: [-3.2, -2.0] }
+        - { piece: stalagmite, at: [2.2, -2.6], scale: 1.2 }
+        - { piece: crate, at: [3.4, 1.6] }
+        - { piece: crate, at: [3.2, -1.6], scale: 0.8 }
+
+  rat-court:
+    name: Corte de Dente-Torto
+    desc: >
+      O fim das galerias. Um salão desabado pela metade, forrado de trapos, ossos e tudo
+      o que brilha e cabe na boca de um rato. No meio, sobre um monte de sucata, uma
+      cadeira de espaldar alto que já foi de alguém importante. Quem senta nela agora não
+      gosta de visita. A única saída é a oeste.
+    exits:
+      west: cistern
+    dark: true
+    scene:
+      kind: cave
+      seed: 26
+      props:
+        - { piece: throne, at: [1.4, -2.2] }
+        - { piece: bones, at: [-2.4, -2.2] }
+        - { piece: bones, at: [3.2, 1.8] }
+        - { piece: chest, at: [3.4, -1.6] }
+        - { piece: barrel, at: [-2.8, 2.4] }
 
 mobs:
   smith:
@@ -473,6 +985,266 @@ mobs:
     talk:
       - No norte ninguém ensina. A gente apanha até aprender. Aqui eu facilito. PRATICAR mostra o que eu ensino.
       - Cabeçada primeiro. Pergunta depois. Se sobrar alguém para responder.
+
+  # ---------------------------------------------------------------- gente da cidade
+
+  high-priest:
+    name: o sacerdote-mor Caldren
+    label: Caldren
+    keywords: [caldren, sacerdote, prior]
+    room: O sacerdote-mor Caldren caminha sob as arcadas, de mãos às costas, e observa quem passa.
+    desc: Um homem alto e curvado, de túnica clara e voz de quem nunca precisou gritar. Já viu gente acordar na nave do templo mais vezes do que consegue contar, e recebe cada um como se fosse o primeiro.
+    level: 25
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#f1ead8', accent: '#c9a24a', hat: hood, held: staff }
+    talk:
+      - A Fonte devolve quem cai, mas não devolve o que ficou no corpo. Volte para buscar, e volte acompanhado.
+      - Até o nível três a queda não custa nada. Depois, cada uma leva um pouco do que você aprendeu. Não é castigo. É o preço da pressa.
+      - A água anda inquieta. Ela desce do templo para o poço da praça, e do poço para as galerias. Alguma coisa lá embaixo anda mexendo com ela.
+
+  gate-sergeant:
+    name: o sargento Raddock
+    label: Sargento Raddock
+    keywords: [raddock, sargento, guarda]
+    room: O sargento Raddock monta guarda diante do portão fechado, de lança na mão.
+    desc: Um homem largo, de bigode ruivo e cota de malha remendada. Tem a paciência de quem responde à mesma pergunta quarenta vezes por dia.
+    level: 16
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
+    talk:
+      - O portão está fechado, e não fui eu que mandei. Ordem do Conselho, até segunda ordem. Tem coisa demais andando no Bosque Velho.
+      - Quer ser útil enquanto espera? Procure o caça-ratos, na travessa atrás do mercado. O que mora debaixo desta cidade também é problema da guarda, e a guarda não cabe no buraco.
+      - Quando este portão abrir, ninguém sai sozinho. Arranje companhia desde já.
+
+  storekeeper:
+    name: Torben
+    keywords: [torben, armazeneiro, dono]
+    room: Torben, o dono do armazém, pesa um saco de feijão e desconta o peso do saco.
+    desc: Um homem redondo, de avental de couro e lápis atrás da orelha. Honesto até o último grão, e faz questão de que você saiba disso.
+    level: 8
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#7a5a3a', accent: '#d8d0c0', hat: cap }
+    talk:
+      - Tudo o que a estrada pede, menos arma. LISTA mostra. E eu compro o que sobrar da caçada, se não estiver podre.
+      - Tocha queima e acaba. Lamparina custa caro e não acaba nunca. Quem desce às galerias mais de uma vez faz a conta sozinho.
+      - Ando perdendo saca de grão para rato. Não é rato de despensa. É rato que abre saca com faca. Vai entender.
+
+  herbalist:
+    name: Maevra
+    keywords: [maevra, boticaria]
+    room: Maevra, a boticária, mói alguma coisa num almofariz e não levanta os olhos.
+    desc: Uma elfa de mangas arregaçadas e dedos verdes até a segunda junta. Fala depressa, mede devagar e não erra dose.
+    level: 12
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#3a6a4a', accent: '#f1ead8', skin: '#e8dcc8', hat: hair, held: ladle }
+    talk:
+      - Frasco pequeno para arranhão, poção de cura para o resto. TOMAR é o verbo. LISTA mostra o que eu tenho.
+      - Contra veneno não tenho nada pronto. Falta erva, e a erva que falta cresce onde o portão não deixa ir.
+      - Pele, carapaça, rabo de bicho. Traga, que eu compro. Só não pergunte o que eu faço com isso.
+
+  scribe:
+    name: Mestre Quillon
+    keywords: [quillon, mestre, escriba]
+    room: Mestre Quillon copia um pergaminho com a língua entre os dentes.
+    desc: Um gnomo de óculos grossos e dedos pretos de tinta, empoleirado num banco alto demais para ele. Escreve magia para quem não sabe fazer, e cobra por letra.
+    level: 12
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#4a3a6a', accent: '#c9a24a', hat: cap, held: book, scale: 0.8 }
+    talk:
+      - Pergaminho é magia de bolso. RECITAR, e pronto. Serve uma vez, depois vira cinza.
+      - O de retorno leva você ao templo, de qualquer buraco. No meio da luta não funciona. Ninguém lê direito apanhando.
+      - Se sobrar algum lacrado, eu compro de volta. Usado, não. Usado é cinza.
+
+  baker:
+    name: Fenna
+    keywords: [fenna, padeira]
+    room: Fenna, a padeira, tira uma fornada com uma pá mais comprida que ela.
+    desc: Uma anã de braços enfarinhados e cara vermelha de forno. Acorda antes dos galos e acha isso uma virtude.
+    level: 5
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#d8c8a8', accent: '#b0563a', skin: '#a8a29a', hat: bun, held: ladle, scale: 0.9 }
+    talk:
+      - Pão de centeio para a mochila, torta para a fome grande. Herói de barriga vazia não sara, e isso a escola já devia ter ensinado.
+      - Bolo de mel é para quem voltou vivo. Mas eu vendo antes, se você prometer.
+
+  rat-catcher:
+    name: Jorren
+    keywords: [jorren, caca-ratos, rateiro, velho]
+    room: Jorren, o caça-ratos, está sentado num caixote ao lado da grade, com a perna enfaixada.
+    desc: Um velho magro, de casaco remendado, com uma coleção de ratoeiras pendurada no cinto e uma atadura fresca na canela. O cachimbo está apagado. Ele não parece ter notado.
+    level: 6
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#6a5a3a', accent: '#3a3a44', hat: cap, held: staff }
+    talk:
+      - Quarenta anos limpando essas galerias. Rato eu conheço. Aquilo lá embaixo não é mais rato. Anda de pé, monta guarda e tem rei.
+      - Dente-Torto, é como eu chamo. Senta numa cadeira velha depois da cisterna, com uma coroa de arame na cabeça. Foi um dos guardas dele que me fez isto na perna.
+      - Quer descer? ABRIR BAIXO levanta a grade. Leve luz, que lá não entra sol. E não vá só. As pequenas andam em bando, e os besouros nem esperam você chegar.
+      - Um conselho de graça. O fundo do poço tem água limpa e claridade. É o único lugar lá embaixo onde dá para tomar fôlego.
+
+  gravedigger:
+    name: o coveiro Ulric
+    label: Ulric
+    keywords: [ulric, coveiro]
+    room: O coveiro Ulric apoia o queixo no cabo da pá e conta as lápides, por garantia.
+    desc: Um meio-orc calado, de mãos enormes e gestos delicados. Conhece cada morto pelo nome e trata todos de senhor.
+    level: 7
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#3a3a44', accent: '#6a5a4a', skin: '#8fa56c', hat: hood, held: broom, scale: 1.1 }
+    talk:
+      - Cova eu cavo pouca. A Fonte devolve quase todo mundo. Aqui só fica quem cansou de voltar.
+      - O corpo fica onde caiu, com tudo o que você carregava. Meia hora, mais ou menos. Depois a terra cobra. Não demore.
+
+  east-guard:
+    name: o guarda Hesk
+    label: Guarda Hesk
+    keywords: [hesk, guarda]
+    room: O guarda Hesk boceja encostado na tranca do portão.
+    desc: Um rapaz comprido, de elmo grande demais e lança maior ainda. Entrou para a guarda pelo soldo e ficou pela sopa.
+    level: 9
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
+    talk:
+      - Fechado. Leste, sul e norte, tudo fechado. Dizem que o brejo anda cuspindo bandoleiro, e o Conselho não quer saber de surpresa.
+      - Lá de cima do adarve dá para ver a névoa. É só subir a escada. A vigia Irsa não gosta de visita, mas não morde.
+
+  stablehand:
+    name: Tolen
+    keywords: [tolen, cavalarico]
+    room: Tolen, o cavalariço, escova uma mula que finge não gostar.
+    desc: Um halfling de botas enormes e palha no cabelo. Conversa com os bichos o dia inteiro e estranha quando gente responde.
+    level: 3
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#6a7a4a', accent: '#8a6a3a', hat: hair, held: broom, scale: 0.8 }
+    talk:
+      - Montaria? Não tenho, não alugo e não empresto. As mulas são dos mercadores, e os mercadores estão presos aqui como todo mundo.
+      - Bicho sente antes. Faz uma semana que nenhuma delas dorme direito. Ficam de orelha em pé, viradas para o chão. Para o chão, veja só.
+
+  watchwoman:
+    name: a vigia Irsa
+    label: Vigia Irsa
+    keywords: [irsa, vigia]
+    room: A vigia Irsa mantém um olho na seteira e outro nos dados.
+    desc: Uma mulher atarracada, de cabelo grisalho cortado rente e um olho de vidro que ela jura enxergar melhor que o outro.
+    level: 14
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#8a94a4', accent: '#3a3a44', hat: helm, held: spear }
+    talk:
+      - Trinta invernos nesta torre. Lobo eu conto daqui, sem sair do banco. Este ano perdi a conta em duas noites.
+      - A cela? É para quem quer briga dentro dos muros. Aqui dentro ninguém luta, e quem tenta dorme ali.
+
+  clerk:
+    name: a intendente Corisande
+    label: Corisande
+    keywords: [corisande, intendente]
+    room: A intendente Corisande carimba uma petição sem ler e lê a seguinte sem carimbar.
+    desc: Uma meia-elfa de coque apertado e tinta nos punhos. É ela quem faz o Conselho funcionar, e o Conselho prefere não saber como.
+    level: 11
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#2e4a6a', accent: '#c9a24a', hat: bun, held: book }
+    talk:
+      - Os portões abrem quando o Conselho souber o que há do outro lado. Para saber, alguém precisa ir ver. Para ir ver, os portões precisam abrir. Estamos nisso há um mês.
+      - Quer provar que sabe se cuidar lá fora? Comece pelo que há aqui dentro. O caça-ratos da Travessa da Grade pede ajuda toda semana, e eu só tenho carimbo para oferecer.
+
+  north-guard:
+    name: a guarda Dalla
+    label: Guarda Dalla
+    keywords: [dalla, guarda]
+    room: A guarda Dalla tira ferrugem da tranca com a ponta da faca, por falta do que fazer.
+    desc: Uma anã de tranças curtas e cara fechada. Pegou o posto mais parado da muralha e desconfia que foi de propósito.
+    level: 10
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', skin: '#a8a29a', hat: helm, held: spear, scale: 0.9 }
+    talk:
+      - Este portão não abre desde antes de eu nascer. A estrada das minas está lá, debaixo do mato. As minas também, imagino.
+      - O jardim aqui ao lado? Vá, mas vá quieto. Tem gente que acende lanterna por quem não voltou.
+
+  # ---------------------------------------------------------------- Galerias do Poço
+
+  gallery-rat:
+    name: uma ratazana-do-poço
+    label: Ratazana
+    keywords: [ratazana, rato, poco]
+    room: Uma ratazana-do-poço fareja o ar, de pé nas patas de trás.
+    desc: Do tamanho de um cachorro pequeno, de pelo ensebado e olhos que brilham na luz da tocha. Sozinha, hesita. Em bando, não.
+    level: 2
+    flags: [wander, assist]
+    gold: [0, 3]
+    loot: [{ item: well-rat-pelt, chance: 45 }]
+    mini: { body: quadruped, color: '#5a4a3e', accent: '#d94a3a', scale: 0.7 }
+
+  muck-beetle:
+    name: um besouro-de-fossa
+    label: Besouro
+    keywords: [besouro, fossa]
+    room: Um besouro-de-fossa do tamanho de um prato estala as pinças.
+    desc: Uma carapaça preta e lustrosa, seis patas serrilhadas e um par de pinças que corta couro. Não enxerga quase nada e ataca tudo o que se mexe.
+    level: 3
+    flags: [aggressive]
+    defense: 6
+    loot: [{ item: beetle-shell, chance: 50 }]
+    death: O besouro-de-fossa vira de costas, mexe as patas mais um pouco e para.
+    mini: { body: spider, color: '#22222c', accent: '#6a8a3a', scale: 0.8 }
+
+  water-snake:
+    name: uma cobra-d'água
+    label: Cobra
+    keywords: [cobra, agua]
+    room: Uma cobra-d'água desliza pela beira do poço, sem pressa.
+    desc: Comprida, cinzenta e grossa como um pulso. Não tem veneno, e não precisa. Se ninguém a incomoda, ela não incomoda ninguém.
+    level: 3
+    flags: [sentinel]
+    loot: [{ item: snake-skin, chance: 60 }]
+    mini: { body: serpent, color: '#6a7a7a', accent: '#c9a24a' }
+
+  cistern-slime:
+    name: um limo rastejante
+    label: Limo
+    keywords: [limo, rastejante, gosma]
+    room: Um limo rastejante se desprende de uma coluna e escorre na sua direção.
+    desc: Uma massa verde-escura, sem olhos e sem pressa, que dissolve devagar tudo o que abraça. Dentro dela boiam moedas, fivelas e um dente.
+    level: 4
+    flags: [sentinel, aggressive]
+    hp: 55
+    attack: 4
+    gold: [3, 9]
+    loot: [{ item: copper-ring, chance: 25 }]
+    death: O limo perde a forma e se espalha na água, largando o que tinha engolido.
+    mini: { body: blob, color: '#3a6a3a', accent: '#8aa84a' }
+
+  rat-guard:
+    name: um rato-guarda
+    label: Rato-guarda
+    keywords: [rato-guarda, rato, guarda]
+    room: Um rato-guarda anda de pé, com uma tampa de panela amarrada no peito.
+    desc: Maior que os outros, e mais esperto do que um rato tem direito de ser. Usa uma tampa de panela de couraça e um espeto de assar de lança, e leva o serviço a sério.
+    level: 4
+    flags: [sentinel, aggressive, assist]
+    gold: [3, 8]
+    loot:
+      - { item: rawhide-bracers, chance: 20 }
+      - { item: well-rat-pelt, chance: 40 }
+    mini: { body: goblin, color: '#5a4a3e', accent: '#8a8f98', skin: '#6a5a4e', held: spear, scale: 0.9 }
+
+  rat-king:
+    name: Dente-Torto, o Rei dos Ratos
+    label: Dente-Torto
+    keywords: [dente-torto, dente, torto, rei, rato]
+    room: Dente-Torto, o Rei dos Ratos, observa você do alto de um trono de sucata.
+    desc: Um rato do tamanho de um homem, gordo, grisalho e coroado com um aro de arame e dentes. Um dos incisivos cresceu torto e lhe sai da boca como um punhal. Há inteligência naqueles olhos, e nenhuma boa vontade.
+    level: 6
+    flags: [sentinel, aggressive, boss]
+    hp: 190
+    damage: [2, 5, 3]
+    xp: 800
+    align: -400
+    gold: [40, 80]
+    death: Dente-Torto solta um guincho que ecoa por todas as galerias e desaba do trono. A coroa de arame rola pelo chão.
+    loot:
+      - { item: rat-crown }
+      - { item: tooth-necklace, chance: 60 }
+      - { item: gnawed-signet, chance: 35 }
+      - { item: bone-sceptre, chance: 35 }
+    mini: { body: goblin, color: '#4a3a30', accent: '#c9a24a', skin: '#7a6a5e', hat: crown, held: mace, scale: 1.35 }
 
 objects:
   lume-bread:
@@ -631,10 +1403,318 @@ objects:
     weight: 2
     value: 30
 
+  # ---------------------------------------------------------------- armazém
+
+  oil-lamp:
+    name: uma lamparina de azeite
+    keywords: [lamparina, azeite, lampiao]
+    desc: Latão, vidro grosso e um pavio que não acaba nunca, desde que ninguém pergunte como. Ilumina tanto quanto uma tocha e não fede.
+    type: light
+    wear: light
+    weight: 1.5
+    value: 70
+
+  burlap-sack:
+    name: um saco de estopa
+    keywords: [saco, estopa]
+    desc: Um saco grosseiro com uma corda na boca. Não vai nas costas nem na cintura, mas guarda muita coisa.
+    type: container
+    capacity: 20
+    weight: 0.5
+    value: 5
+
+  belt-pouch:
+    name: uma bolsa de cinto
+    keywords: [bolsa, cinto]
+    desc: Couro macio, um cordão e um botão de osso. Vai presa à cintura e guarda o que precisa ficar à mão.
+    type: container
+    wear: waist
+    capacity: 8
+    weight: 0.3
+    value: 10
+
+  tin-canteen:
+    name: um cantil de estanho
+    keywords: [cantil, estanho]
+    desc: Um cantil bojudo, com tampa de rosca e alça de couro. Cabe quase o dobro de um odre.
+    type: drink
+    sips: 10
+    weight: 1.5
+    value: 18
+
+  dried-meat:
+    name: uma tira de carne-seca
+    keywords: [carne, carne-seca, tira]
+    room: Uma tira de carne-seca ficou esquecida aqui.
+    desc: Salgada, dura e escura. Dura um mês na mochila e meia hora nos dentes.
+    type: food
+    fill: 24
+    weight: 0.3
+    value: 7
+
+  hard-cheese:
+    name: um queijo curado
+    keywords: [queijo, curado]
+    room: Um queijo curado espera por alguém com fome.
+    desc: Um queijo pequeno, de casca dura e cheiro que anuncia a chegada. Alimenta de verdade.
+    type: food
+    fill: 28
+    weight: 0.6
+    value: 8
+
+  leather-gloves:
+    name: um par de luvas de couro
+    keywords: [luvas, luva, par]
+    desc: Couro de cabra, costura por fora e palma reforçada. Protegem os dedos de corda, de espinho e de dente pequeno.
+    type: armor
+    wear: hands
+    armor: 1
+    weight: 0.5
+    value: 20
+
+  wool-leggings:
+    name: um par de calças de lã grossa
+    keywords: [calcas, calca, la, par]
+    desc: Lã batida, forrada nos joelhos. Esquentam no inverno, e seguram um arranhão em qualquer estação.
+    type: armor
+    wear: legs
+    armor: 1
+    weight: 1.5
+    value: 24
+
+  # ---------------------------------------------------------------- padaria e taverna
+
+  honey-cake:
+    name: um bolo de mel
+    keywords: [bolo, mel]
+    room: Um bolo de mel ficou esquecido aqui.
+    desc: Pequeno, dourado e pegajoso. Não mata a fome de ninguém, mas melhora o dia.
+    type: food
+    fill: 10
+    weight: 0.2
+    value: 3
+
+  rye-loaf:
+    name: um pão de centeio
+    keywords: [pao, centeio]
+    room: Um pão de centeio espera por alguém com fome.
+    desc: Escuro, pesado e de casca grossa. Aguenta uma semana na mochila sem reclamar.
+    type: food
+    fill: 20
+    weight: 0.5
+    value: 4
+
+  meat-pie:
+    name: uma torta de carne
+    keywords: [torta, carne]
+    room: Uma torta de carne esfria aqui, sem dono.
+    desc: Massa grossa, recheio farto e um furo no meio para sair o vapor. É almoço e jantar.
+    type: food
+    fill: 32
+    weight: 0.6
+    value: 9
+
+  stew-bowl:
+    name: uma tigela de ensopado
+    keywords: [tigela, ensopado]
+    room: Uma tigela de ensopado esfria aqui.
+    desc: Ensopado do Javali Dourado, grosso de batata e de carne que ninguém pergunta de quê. Enche até a alma.
+    type: food
+    fill: 36
+    weight: 0.8
+    value: 8
+
+  ale-mug:
+    name: uma caneca de cerveja
+    keywords: [caneca, cerveja]
+    desc: Cerveja clara, da casa, numa caneca de barro com o javali estampado. Mata a sede e solta a língua.
+    type: drink
+    sips: 3
+    weight: 0.5
+    value: 4
+
+  # ---------------------------------------------------------------- botica
+
+  healing-potion:
+    name: uma poção de cura
+    keywords: [pocao, cura]
+    desc: Um frasco bojudo, de líquido vermelho-escuro, lacrado com cera. Fecha em instantes o que o corpo levaria uma semana para fechar.
+    type: potion
+    use: { heal: 40 }
+    weight: 0.4
+    value: 45
+
+  clarity-tonic:
+    name: um tônico de clareza
+    keywords: [tonico, clareza]
+    desc: Azul, ralo e com gosto de moeda. Devolve a quem conjura parte do que a magia levou.
+    type: potion
+    use: { mana: 35 }
+    weight: 0.3
+    value: 40
+
+  stamina-elixir:
+    name: um elixir de fôlego
+    keywords: [elixir, folego]
+    desc: Um caldo verde de ervas amargas. Depois de um gole, as pernas esquecem que estavam cansadas.
+    type: potion
+    use: { move: 60 }
+    weight: 0.3
+    value: 15
+
+  # ---------------------------------------------------------------- pergaminhos
+
+  mending-scroll:
+    name: um pergaminho de alento
+    keywords: [pergaminho, alento]
+    desc: Uma prece curta do templo, copiada em tinta dourada. Quem a recita sente os ferimentos fecharem.
+    type: scroll
+    use: { heal: 30 }
+    weight: 0.1
+    value: 32
+
+  clarity-scroll:
+    name: um pergaminho de clareza
+    keywords: [pergaminho, clareza]
+    desc: Sete linhas que não rimam e não fazem sentido. Quem as recita em voz alta sente a mana voltar.
+    type: scroll
+    use: { mana: 50 }
+    weight: 0.1
+    value: 55
+
+  march-scroll:
+    name: um pergaminho de marcha
+    keywords: [pergaminho, marcha]
+    desc: Uma cantiga de estrada, com a marca de um sapato na margem. Quem a recita anda como se tivesse acabado de acordar.
+    type: scroll
+    use: { move: 100 }
+    weight: 0.1
+    value: 22
+
+  # ---------------------------------------------------------------- o que se traz das galerias
+
+  well-rat-pelt:
+    name: uma pele de ratazana-do-poço
+    keywords: [pele, ratazana]
+    room: Uma pele de ratazana ficou largada aqui.
+    desc: Pelo curto, grosso e ensebado. Não é bonita, mas a botica paga por ela.
+    type: treasure
+    weight: 0.5
+    value: 6
+
+  beetle-shell:
+    name: uma carapaça de besouro
+    keywords: [carapaca, besouro, casca]
+    room: Uma carapaça de besouro, preta e lustrosa, ficou largada aqui.
+    desc: Dura como chifre e leve como cortiça. Moída, entra em metade das receitas da botica.
+    type: treasure
+    weight: 1
+    value: 8
+
+  snake-skin:
+    name: uma pele de cobra-d'água
+    keywords: [pele, cobra]
+    room: Uma pele de cobra, comprida e cinzenta, ficou largada aqui.
+    desc: Escamas miúdas, cor de chumbo, que brilham um pouco contra a luz. Dá um bom cabo de faca.
+    type: treasure
+    weight: 0.5
+    value: 10
+
+  copper-ring:
+    name: um anel de cobre azinhavrado
+    keywords: [anel, cobre]
+    room: Um anel de cobre, verde de azinhavre, ficou largado aqui.
+    desc: Um aro simples, comido pelo que quer que o tenha engolido. Por dentro ainda se lê um nome, pela metade.
+    type: treasure
+    weight: 0.1
+    value: 15
+
+  rawhide-bracers:
+    name: um par de braçadeiras de couro cru
+    keywords: [bracadeiras, bracadeira, couro, par]
+    room: Um par de braçadeiras de couro cru ficou largado aqui.
+    desc: Couro mal curtido, costurado com arame por mãos pequenas. Feias, fedidas e resistentes.
+    type: armor
+    wear: arms
+    armor: 1
+    weight: 1
+    value: 22
+    level: 3
+
+  salve-jar:
+    name: um pote de unguento
+    keywords: [pote, unguento]
+    room: Um pote de unguento, tampado com cera, ficou esquecido aqui.
+    desc: Um pote de barro do tamanho de um punho, tampado com cera verde. Cheira a menta e a alguma coisa que é melhor não perguntar. Maevra o preparou para a perna do Jorren.
+    type: quest
+    weight: 0.5
+
+  rat-crown:
+    name: uma coroa de arame e dentes
+    keywords: [coroa, arame, dentes]
+    room: Uma coroa de arame e dentes está caída no chão.
+    desc: Um aro de arame torcido, enfeitado com dentes de todo tamanho e uma colher de prata amassada. Era de Dente-Torto. Alguém lá em cima vai querer ver isto.
+    type: quest
+    weight: 0.5
+
+  tooth-necklace:
+    name: um colar de dentes
+    keywords: [colar, dentes]
+    room: Um colar de dentes amarelos ficou largado aqui.
+    desc: Incisivos compridos, furados e enfiados num cordão de tripa. Quem usa isto no pescoço bate com mais vontade, e ninguém sabe dizer por quê.
+    type: armor
+    wear: neck
+    armor: 1
+    mods: { dam: 1 }
+    weight: 0.3
+    value: 90
+    level: 4
+
+  gnawed-signet:
+    name: um anel de sinete roído
+    keywords: [anel, sinete, roido]
+    room: Um anel de sinete, com marcas de dente, ficou largado aqui.
+    desc: Ouro velho, com o brasão de uma casa de Valdoren que ninguém mais lembra. Marcas de dente por toda a volta. No dedo, a mão parece saber sozinha onde acertar.
+    type: armor
+    wear: finger
+    mods: { hit: 1 }
+    weight: 0.1
+    value: 110
+    level: 4
+
+  bone-sceptre:
+    name: um cetro de osso roído
+    keywords: [cetro, osso, roido]
+    room: Um cetro de osso, roído nas pontas, ficou largado aqui.
+    desc: Um fêmur comprido, polido pelo uso, com um cristal de lume rachado amarrado na ponta. Dente-Torto batia com ele. Nas mãos de quem conjura, o cristal ainda responde.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: blunt }
+    mods: { mana: 10 }
+    held: mace
+    weight: 3
+    value: 120
+    level: 5
+
 shops:
   - keeper: smith
     sells: [short-sword, iron-mace, steel-dagger, oak-staff, leather-jerkin, wooden-shield, iron-helm, leather-boots]
     buys: [weapon, armor]
+  - keeper: storekeeper
+    sells: [school:torch, oil-lamp, school:backpack, burlap-sack, belt-pouch, school:waterskin, tin-canteen, dried-meat, hard-cheese, leather-gloves, wool-leggings]
+    buys: [food, drink, light, container, treasure, other]
+  - keeper: herbalist
+    sells: [school:lume-vial, healing-potion, clarity-tonic, stamina-elixir]
+    buys: [potion, treasure]
+  - keeper: scribe
+    sells: [school:recall-scroll, mending-scroll, clarity-scroll, march-scroll]
+    buys: [scroll]
+  - keeper: baker
+    sells: [honey-cake, rye-loaf, meat-pie]
+    buys: [food]
+  - keeper: innkeeper
+    sells: [stew-bowl, ale-mug]
+    buys: [food, drink]
 
 resets:
   - { mob: smith, room: forge }
@@ -651,3 +1731,163 @@ resets:
   - { object: storeroom-key, room: tavern-rooms }
   - { object: ale-keg, room: storeroom }
   - { object: stiletto, room: storeroom }
+  # O sacerdote-mor fica no claustro, e não na nave: um teste (game.test.ts) espera o templo vazio para quem chega.
+  - { mob: high-priest, room: cloister }
+  - { mob: gate-sergeant, room: south-gate }
+  - { mob: storekeeper, room: general-store }
+  - { mob: baker, room: bakery }
+  - { mob: rat-catcher, room: grate-lane }
+  - { mob: gravedigger, room: graveyard }
+  - { mob: herbalist, room: apothecary }
+  - { mob: east-guard, room: east-gate }
+  - { mob: stablehand, room: stables }
+  - { mob: watchwoman, room: watchtower }
+  - { mob: scribe, room: scroll-shop }
+  - { mob: clerk, room: council-house }
+  - { mob: north-guard, room: north-gate }
+  # Galerias do Poço: do mais fácil, junto à grade, ao mais difícil, no fundo.
+  - { mob: gallery-rat, room: gallery-mouth }
+  - { mob: gallery-rat, room: market-gallery, max: 3 }
+  - { mob: muck-beetle, room: market-gallery }
+  - { mob: muck-beetle, room: cask-gallery, max: 2 }
+  - { mob: gallery-rat, room: cask-gallery }
+  - { mob: water-snake, room: well-bottom }
+  - { mob: cistern-slime, room: cistern, max: 2 }
+  - { mob: muck-beetle, room: cistern }
+  - { mob: rat-king, room: rat-court }
+  - { mob: rat-guard, room: rat-court, max: 2 }
+
+# ---------------------------------------------------------------- Missões
+#
+# Quem oferece mostra um "!" na cena. FALAR com a pessoa traz a oferta, ACEITAR pega, MISSOES mostra o diário.
+
+quests:
+  rounds:
+    name: Ronda dos Portões
+    giver: gate-sergeant
+    intro: >-
+      Chegou agora da escola? Então faça por mim o que as minhas pernas já fizeram hoje. Passe pelo Portão Leste,
+      suba à Torre de Vigia, vá até o Portão Norte e volte para me dizer se está tudo no lugar. De quebra, você
+      aprende a andar na cidade.
+    steps:
+      - text: Vá até o Portão Leste. Da Praça do Poço, siga para leste pela ferraria e pela Rua dos Ofícios.
+        goal: { visit: east-gate }
+        done: O Portão Leste está fechado, com a tranca no lugar. O guarda Hesk acena com a cabeça.
+      - text: Suba ao adarve pela escada do Portão Leste e siga ao norte até a Torre de Vigia.
+        goal: { visit: watchtower }
+        done: Lá de cima se vê a névoa parada sobre o brejo e a linha escura do Bosque Velho. Nada se mexe. Por enquanto.
+      - text: Desça e vá até o Portão Norte. Da Rua dos Ofícios, siga ao norte pela Rua da Balança e pelo Largo do Conselho.
+        goal: { visit: north-gate }
+        done: O Portão Norte continua como sempre esteve, fechado e coberto de hera.
+      - text: Volte ao Portão Sul e conte ao sargento Raddock o que viu.
+        goal: { talk: gate-sergeant }
+        done: >-
+          Tudo no lugar? Ótimo. Agora você conhece a cidade melhor do que metade dos meus recrutas. Tome, pelo
+          serviço. E arranje companhia antes de este portão abrir.
+    reward: { xp: 150, gold: 25 }
+
+  salve:
+    name: Unguento para o Jorren
+    giver: herbalist
+    intro: >-
+      Você tem pernas boas, e o Jorren não. Um dos bichos das galerias abriu a canela dele, e o teimoso não sai do
+      lado daquela grade. Leve este pote até ele, na Travessa da Grade, atrás do mercado, e volte para me dizer se
+      ele passou o unguento ou se guardou no bolso.
+    steps:
+      - text: Leve o pote de unguento ao Jorren, o caça-ratos, na Travessa da Grade. Da Praça do Poço, vá a oeste pela taverna, siga pela Rua do Mercado e dobre ao norte.
+        goal: { deliver: salve-jar, to: rat-catcher }
+        gives: [salve-jar]
+        done: >-
+          Da Maevra? Ela não esquece de ninguém, aquela elfa. Diga que eu passo, sim. E diga que arde como fogo,
+          que é para ela ficar contente.
+      - text: Volte à Botica da Maevra, ao sul da Rua dos Ofícios, e conte como foi.
+        goal: { talk: herbalist }
+        done: Arde? Então está funcionando. Tome, para quando for a sua vez de voltar mancando.
+    reward: { xp: 120, gold: 15, items: [healing-potion] }
+
+  remedies:
+    name: Encomenda da Botica
+    giver: herbalist
+    level: 2
+    after: salve
+    intro: >-
+      Já que você anda para os lados da grade, preciso de matéria-prima. Pele de ratazana-do-poço e carapaça de
+      besouro-de-fossa. Não pergunte para quê. As ratazanas e os besouros vivem nas galerias debaixo da cidade, e
+      nem todo bicho deixa a pele inteira. Vai precisar insistir.
+    steps:
+      - text: Traga três peles de ratazana-do-poço para a Maevra. As ratazanas vivem nas Galerias do Poço, debaixo da grade da travessa.
+        goal: { deliver: well-rat-pelt, count: 3, to: herbalist }
+        done: Três peles, e quase sem furo. Serve. Agora a parte que faz barulho quando quebra.
+      - text: Traga duas carapaças de besouro-de-fossa para a Maevra. Os besouros atacam sem aviso, então chegue de arma na mão.
+        goal: { deliver: beetle-shell, count: 2, to: herbalist }
+        done: Perfeitas. Moídas, viram um pó que segura febre. Inteiras, viram dinheiro no seu bolso. Tome.
+    reward: { xp: 400, gold: 60, items: [clarity-tonic] }
+
+  sweep:
+    name: Limpeza das Galerias
+    giver: rat-catcher
+    level: 2
+    intro: >-
+      Com esta perna eu não desço tão cedo, e os bichos não vão esperar eu sarar. Faça o meu serviço por uns dias.
+      Seis ratazanas e três besouros, para começar. Leve esta tocha, que lá embaixo não entra sol. ABRIR BAIXO
+      levanta a grade. E leve alguém junto, se tiver quem levar.
+    steps:
+      - text: Mate seis ratazanas-do-poço nas Galerias do Poço. Na Travessa da Grade, ABRIR BAIXO e depois BAIXO. Sem luz não se enxerga nada lá embaixo, então SEGURAR TOCHA antes.
+        goal: { kill: gallery-rat, count: 6 }
+        gives: [school:torch]
+        done: As ratazanas somem das paredes por um instante. Só por um instante.
+      - text: Mate três besouros-de-fossa. Eles ficam na Galeria do Mercado, na Galeria dos Tonéis e na Cisterna Velha.
+        goal: { kill: muck-beetle, count: 3 }
+        done: A última carapaça estala debaixo do seu pé. O Jorren vai gostar de saber.
+      - text: Volte à Travessa da Grade e conte ao Jorren.
+        goal: { talk: rat-catcher }
+        done: >-
+          Seis e três? Eu ouvi daqui de cima. Você serve para isto, o que não é elogio que eu faça todo dia. Fique
+          com estes braçais. Eram meus, quando eu ainda descia.
+    reward: { xp: 600, gold: 40, items: [rawhide-bracers] }
+
+  crooked-tooth:
+    name: O Rei dos Ratos
+    giver: rat-catcher
+    level: 4
+    after: sweep
+    intro: >-
+      Agora o serviço de verdade. Depois da Cisterna Velha fica a corte do Dente-Torto. Ele não sai de lá, e tem
+      dois guardas que não saem do lado dele. Sozinho você não volta. Junte um grupo, com SEGUIR e AGRUPAR, derrube
+      os guardas, derrube o rei e vá contar ao sargento Raddock, no Portão Sul. A guarda paga por esse tipo de
+      notícia.
+    steps:
+      - text: Derrube os dois ratos-guarda na Corte de Dente-Torto, a leste da Cisterna Velha. Vá em grupo.
+        goal: { kill: rat-guard, count: 2 }
+        done: Os guardas caem, e a corte fica mais vazia do que o rei gostaria.
+      - text: Derrube Dente-Torto, o Rei dos Ratos.
+        goal: { kill: rat-king }
+        done: Dente-Torto tomba da cadeira velha, e a coroa de arame rola pelo chão. As galerias ficam em silêncio.
+      - text: Suba e conte ao sargento Raddock, no Portão Sul. Da Praça do Poço, siga ao sul pela Rua do Portão.
+        goal: { talk: gate-sergeant }
+        done: >-
+          O rei dos ratos? Morto? Quarenta anos o Jorren reclamando daquele buraco, e resolve um bando de recém-chegados.
+          A guarda paga a dívida. E fique com a coroa, que ninguém aqui vai querer pôr aquilo na cabeça.
+    reward: { xp: 2000, gold: 150, practices: 1 }
+
+  restless-water:
+    name: Água Inquieta
+    giver: high-priest
+    level: 3
+    intro: >-
+      A água da Fonte desce daqui para o poço da praça, e do poço para as galerias. Há dias ela chega turva à bacia.
+      Desça até o Fundo do Poço e veja com os seus olhos. Se o que turva a água for coisa viva, e eu temo que seja,
+      livre a cisterna dela. A entrada é pela grade da travessa, atrás do mercado.
+    steps:
+      - text: Desça às Galerias do Poço e chegue ao Fundo do Poço. Da Boca das Galerias, siga ao sul e depois duas vezes a leste.
+        goal: { visit: well-bottom }
+        done: A água do poço cai limpa lá de cima. O que a turva vem do sul, da cisterna, onde alguma coisa se arrasta.
+      - text: Mate dois limos rastejantes na Cisterna Velha, ao sul do Fundo do Poço.
+        goal: { kill: cistern-slime, count: 2 }
+        done: O limo se desfaz, e a água da cisterna começa a clarear.
+      - text: Volte ao Claustro da Fonte, ao norte do templo, e conte ao sacerdote-mor Caldren.
+        goal: { talk: high-priest }
+        done: >-
+          Limo. Então era isso. A bacia já corre mais clara, eu vi antes de você chegar. A Fonte agradece do jeito
+          dela, e eu do meu. Leve estes pergaminhos. Leia quando a luta estiver feia.
+    reward: { xp: 800, gold: 30, items: [mending-scroll, mending-scroll] }

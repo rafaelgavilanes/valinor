@@ -302,5 +302,8 @@ function residentWords(data: GameData): string[] {
   for (const area of data.areas) for (const mob of Object.values(area.mobs)) for (const k of mob.keywords) words.add(normalize(k));
   // A skill is used by typing its name, so nobody is called by one.
   for (const skill of Object.values(data.skills)) for (const k of [skill.name, ...skill.aliases]) words.add(normalize(k).split(/\s+/)[0]!);
+  // The same goes for gestures, and for the words that stand for "nobody" and "everybody" in a command.
+  for (const [id, social] of Object.entries(data.socials)) for (const k of [id, ...social.aliases]) words.add(normalize(k));
+  for (const k of ['tudo', 'todos', 'ninguem', 'mim', 'grupo']) words.add(k);
   return [...words];
 }

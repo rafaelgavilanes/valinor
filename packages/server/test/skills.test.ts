@@ -1,6 +1,7 @@
 import type { EntitiesMsg, FxMsg, SkillsMsg, VitalsMsg } from '@aurinor/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { MobDef } from '../src/data/schema';
+import { join as joinGroup } from '../src/engine/group';
 import { classSkills } from '../src/engine/skills';
 import { PULSES } from '../src/engine/loop';
 import type { Game } from '../src/game';
@@ -83,7 +84,7 @@ describe('the data', () => {
   it('brings an older character up to date: no effects, and the practices everyone now starts with', () => {
     const old = { schemaVersion: 2, practices: 1, skills: {} } as unknown as CharData;
     const now = upgradeCharData(old, data.tables, 'mage');
-    expect(now).toMatchObject({ schemaVersion: 3, affects: [], practices: 1 + data.tables.creation.startPractices });
+    expect(now).toMatchObject({ schemaVersion: 4, quests: {}, affects: [], practices: 1 + data.tables.creation.startPractices });
   });
 });
 
@@ -346,6 +347,13 @@ describe('spells', () => {
     for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
     p.data.hp = 100;
     lia.data.hp = 100;
+    // A group spell reaches the companions in the room, and nobody else.
+    await c.cmd('conjurar roda de cura');
+    expect(p.data.hp).toBeGreaterThan(100);
+    expect(lia.data.hp).toBe(100);
+    for (let i = 0; i < PULSES.round * 3; i++) made.game.loop.step();
+    joinGroup(made.game, p, lia);
+    p.data.hp = 100;
     await c.cmd('conjurar roda de cura');
     expect(p.data.hp).toBeGreaterThan(100);
     expect(lia.data.hp).toBeGreaterThan(100);

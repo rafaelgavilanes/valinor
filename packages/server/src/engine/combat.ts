@@ -8,10 +8,11 @@ import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import { absorbOf, hasFlag } from '../world/affects';
 import type { Room } from '../world/world';
-import { gainXp } from './advance';
+import { shareGold, shareKillXp } from './group';
+import { onKill } from './quests';
 import { addAffect, reveal, wake } from './affects';
 import { passive } from './skills';
-import { attrBonus, between, blowTier, chance, hitChance, killXp, mobXp, playerAttack, roll, xpToNext } from './rules';
+import { attrBonus, between, blowTier, chance, hitChance, playerAttack, roll, xpToNext } from './rules';
 
 // ------------------------------------------------------------ numbers
 
@@ -210,12 +211,13 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
   if (killer && isPlayer(killer) && !killer.gone) {
     killer.data.kills++;
     killer.data.align = Math.max(-1000, Math.min(1000, killer.data.align - Math.round(mob.def.align / 20)));
-    // In M5 the group shares this. For now it all goes to whoever struck the last blow.
-    gainXp(game, killer, killXp(mob.def.xp ?? mobXp(data.tables, mob.level), killer.level, mob.level));
+    // The companions in the room share the experience, the gold that fell loose and the credit for the kill.
+    const sharers = shareKillXp(game, killer, mob);
     if (mob.has('nocorpse') && gold > 0) {
-      killer.data.gold += gold;
       killer.line('item', `Você recolhe ${gold} de ouro.`);
+      shareGold(game, killer, gold);
     }
+    onKill(game, sharers, mob);
   }
 }
 

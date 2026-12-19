@@ -14,7 +14,9 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **M4 entregue:** 58 perícias e magias para as 8 classes, aprendidas com o mestre da guilda (`praticar`) e melhoradas com o uso; cada perícia se usa pelo nome e cada magia com `conjurar`; custo em mana ou movimento, recarga, efeitos temporários (`efeitos`), veneno, sono, esconder e esgueirar, segundo ataque, esquiva e aparo; portas com fechadura, chave e gazua; `prompt` configurável. Em Valdoren, as oito guildas com seus mestres e um alçapão trancado no Beco do Gato. Na tela: barra de botões com o que o personagem sabe, efeitos em vigor, magias no menu de toque do alvo e portas marcadas na cena.
 
-Ainda sem cidade completa, grupo e missões (M5), áreas de caça e chefe (M6).
+**M5 entregue:** Valdoren inteira, com 40 salas: armazém, botica, loja de pergaminhos, padaria, os portões Sul, Leste e Norte, a muralha e, debaixo da cidade, as **Galerias do Poço**, seis salas de caça para os níveis 2 a 6, com um chefe para grupo. **Grupo:** `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir`, `ajudar`, conversa de grupo (`gc` ou `;`), experiência e ouro divididos, quem segue anda junto e entra na luta do companheiro. **36 gestos** (`sorrir`, `acenar`, `abraçar`…, `sociais` mostra todos). **Missões** escritas nos arquivos de área: quem tem uma mostra "!" na cena, `falar` traz a oferta, `aceitar` pega, `missoes` abre o diário; são 7, uma na escola e seis na cidade, com entrega, caça, ronda e uma cadeia que termina no Rei dos Ratos. Na tela: painel do grupo com a vida de cada um, linha da missão sobre a cena e ações de grupo no toque em outro jogador.
+
+Ainda sem as três áreas de caça fora dos portões, o chefe final e os comandos de administrador (M6).
 
 ## Rodar no computador
 
@@ -36,7 +38,7 @@ Para virar administrador no modo de desenvolvimento, crie um `.env` a partir do 
 
 1. Com `npm run dev` rodando, veja no terminal a linha `Network: http://192.168.x.x:5173/`.
 2. No celular, ligado ao mesmo Wi-Fi, abra esse endereço no navegador.
-3. Entre com um e-mail qualquer e crie o personagem. Num segundo celular, use outro e-mail.
+3. Entre com um e-mail qualquer e crie o personagem. Num segundo celular, use outro e-mail. Para testar grupo sem um segundo aparelho, abra uma aba anônima no computador com outro e-mail.
 
 Se a página não abrir, o firewall do computador está barrando as portas 5173 e 8080.
 
@@ -47,9 +49,9 @@ Para testar de fora de casa, o jogo precisa estar publicado (seção abaixo).
 | Comando | O que faz |
 |---|---|
 | `npm run check` | Tipos, validador de áreas e testes automáticos |
-| `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, peça desconhecida ou em cima de uma saída, criatura sem reset, sala inalcançável, ajuda duplicada |
+| `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, peça desconhecida ou em cima de uma saída, criatura sem reset, sala inalcançável, ajuda duplicada, missão que pede criatura que não nasce ou objeto que não vem de lugar nenhum |
 | `npm test` | Testes do interpretador, da criação de personagem, dos dados e do jogo |
-| `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, vestem, lutam, compram, andam, conversam, caem, voltam e saem |
+| `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, pegam a missão da escola, vestem, lutam, compram, andam, conversam, formam grupo, trocam gestos, caem, voltam e saem |
 | `npm run sim:combat [lutas] [classe]` | Centenas de lutas de cada classe contra criaturas do seu nível, no motor do jogo e usando as perícias e magias de cada nível: vitórias, rodadas, vida e mana que sobram e abates por nível |
 | `npm run build` | Gera o cliente e o servidor para produção |
 

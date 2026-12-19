@@ -293,7 +293,7 @@ export async function creationInput(
           race: c.race,
           cls: c.cls,
           data: {
-            schemaVersion: 3,
+            schemaVersion: 4,
             gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
@@ -322,6 +322,7 @@ export async function creationInput(
             wimpy: 0,
             inn: 0,
             corpses: [],
+            quests: {},
             kills: 0,
             deaths: 0,
             affects: [],

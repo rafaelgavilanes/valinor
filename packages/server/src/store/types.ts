@@ -24,7 +24,7 @@ export interface SavedCorpse {
 }
 
 export interface CharData {
-  schemaVersion: 3;
+  schemaVersion: 4;
   /** Absent in characters created before the question existed: read as 'm'. */
   gender?: 'm' | 'f';
   attrs: Attrs;
@@ -61,6 +61,20 @@ export interface CharData {
   deaths: number;
   /** Temporary effects in force, with the ticks each has left. */
   affects: Affect[];
+  /** Quests taken, by quest key ("area:id"). */
+  quests: Record<string, QuestState>;
+  /** False when the character only joins a companion's fight on command. Absent reads as true. */
+  autoAssist?: boolean;
+}
+
+export interface QuestState {
+  /** Index of the step the character is at. */
+  step: number;
+  /** Count of the current step: creatures killed so far. */
+  n: number;
+  /** Kills of creatures that a later step asks for, by creature key, kept until that step comes. */
+  ahead?: Record<string, number>;
+  done?: boolean;
 }
 
 export interface CharSummary {

@@ -268,7 +268,7 @@ const skillSchema = z
     cooldown: int.min(0).default(0),
     /**
      * enemy: a creature (the opponent, when none is named). self: whoever uses it. friend: a character in the room (oneself, when none is named).
-     * room: every creature in the room. group: every character in the room. door: an exit.
+     * room: every creature in the room. group: whoever uses it and its companions in the room. door: an exit.
      */
     target: z.enum(['enemy', 'self', 'friend', 'room', 'group', 'door']).default('self'),
     /** Only works to open a fight, never in the middle of one. */
@@ -313,6 +313,57 @@ const shopSchema = z
   .strict();
 export type ShopDef = z.infer<typeof shopSchema>;
 
+/** A reference to something of this area ("wolf") or of another ("old-woods:wolf"). */
+const ref = z.string().regex(/^([a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$/, 'use "id" ou "área:id"');
+
+/** What one step of a quest asks for. Exactly one kind per step. */
+const goalSchema = z.union([
+  /** Talk to somebody. */
+  z.object({ talk: ref }).strict(),
+  /** Kill this many of a creature. Kills by the group count for everyone in the room. */
+  z.object({ kill: ref, count: int.positive().default(1) }).strict(),
+  /** Take this many of an object to somebody, who keeps them. */
+  z.object({ deliver: ref, count: int.positive().default(1), to: ref }).strict(),
+  /** Set foot in a room. */
+  z.object({ visit: ref }).strict(),
+]);
+export type QuestGoal = z.infer<typeof goalSchema>;
+
+const questSchema = z
+  .object({
+    name: z.string().min(1),
+    /** Who offers it. The offer comes up when a character that can take it talks to this creature. */
+    giver: ref,
+    /** Lowest level that can take it. */
+    level: int.positive().default(1),
+    /** Another quest that has to be finished first: "id" or "área:id". */
+    after: ref.optional(),
+    /** What the giver says when offering it. */
+    intro: z.string().min(1),
+    steps: z
+      .array(
+        z
+          .object({
+            /** The line of the diary: what to do now. */
+            text: z.string().min(1),
+            goal: goalSchema,
+            /** What the character reads when the step is done. With a `talk` or `deliver` goal, it is what that creature says. */
+            done: z.string().optional(),
+            /** Objects put in the character's hands when the step begins: the letter to carry, the vial to fill. */
+            gives: z.array(ref).default([]),
+          })
+          .strict(),
+      )
+      .min(1),
+    /** Handed out when the last step is done. */
+    reward: z
+      .object({ xp: int.nonnegative().default(0), gold: int.nonnegative().default(0), practices: int.nonnegative().default(0), items: z.array(ref).default([]) })
+      .strict()
+      .default({ xp: 0, gold: 0, practices: 0, items: [] }),
+  })
+  .strict();
+export type QuestDef = z.infer<typeof questSchema>;
+
 export const areaSchema = z
   .object({
     id: slug,
@@ -326,8 +377,8 @@ export const areaSchema = z
     objects: z.record(slug, objectSchema).default({}),
     resets: z.array(resetSchema).default([]),
     shops: z.array(shopSchema).default([]),
-    // Filled in by a later milestone. Declared so that area files can already carry it.
-    quests: z.array(z.unknown()).default([]),
+    /** Quests handed out by the residents of this area, by id. */
+    quests: z.record(slug, questSchema).default({}),
   })
   .strict();
 export type AreaDef = z.infer<typeof areaSchema>;
@@ -451,6 +502,8 @@ export const tablesSchema = z
     passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),
     /** Chance in percent that a poisoned blade poisons with a blow. */
     venomChance: z.number(),
+    /** A kill by a group is worth this much more for each companion in the room beyond the first, up to `maxBonus`. */
+    group: z.object({ xpBonusPerMember: z.number().min(0), maxBonus: z.number().min(0), maxSize: z.number().int().positive() }).strict(),
     shop: z.object({ buyRate: z.number() }).strict(),
     inn: z.object({ costPerLevel: z.number(), minCost: z.number().int(), ticks: z.number().int().positive() }).strict(),
     /** Ticks an object dropped on the floor lasts. */
@@ -474,11 +527,26 @@ const helpTopicSchema = z
 export type HelpTopic = z.infer<typeof helpTopicSchema>;
 export const helpSchema = z.array(helpTopicSchema);
 
+/** $n is whoever does it and $N the target; $o and $O are "o" or "a" by the gender of each ("cansad$o"). */
+const socialSchema = z
+  .object({
+    aliases: z.array(z.string().min(1)).default([]),
+    /** Done at nobody. */
+    none: z.object({ you: z.string().min(1), room: z.string().min(1) }).strict(),
+    /** Done at somebody in the room. Without it, the social takes no target. */
+    target: z.object({ you: z.string().min(1), victim: z.string().min(1), room: z.string().min(1) }).strict().optional(),
+  })
+  .strict();
+export type SocialDef = z.infer<typeof socialSchema>;
+/** Socials by the word the player types, without accents. */
+export const socialsSchema = z.record(slug, socialSchema);
+
 export interface GameData {
   races: Record<string, RaceDef>;
   classes: Record<string, ClassDef>;
   skills: Record<string, SkillDef>;
   tables: Tables;
   help: HelpTopic[];
+  socials: Record<string, SocialDef>;
   areas: AreaDef[];
 }

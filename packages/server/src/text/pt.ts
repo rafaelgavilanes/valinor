@@ -66,3 +66,24 @@ export const OPPOSITE: Record<Direction, Direction> = {
   up: 'down',
   down: 'up',
 };
+
+const CONTRACT: Record<string, Record<string, string>> = {
+  de: { o: 'do', a: 'da', os: 'dos', as: 'das', um: 'de um', uma: 'de uma' },
+  em: { o: 'no', a: 'na', os: 'nos', as: 'nas', um: 'em um', uma: 'em uma' },
+};
+
+function contract(prep: 'de' | 'em', name: string): string {
+  const [first = '', ...rest] = name.split(' ');
+  const joined = rest.length ? CONTRACT[prep]![first] : undefined;
+  return joined ? `${joined} ${rest.join(' ')}` : `${prep} ${name}`;
+}
+
+/** "de" joined to a name that may open with an article: "do corpo", "da mochila", "de uma tocha", "de Ana". */
+export function de(name: string): string {
+  return contract('de', name);
+}
+
+/** "em" joined the same way: "no corpo", "na mochila", "em Ana". */
+export function em(name: string): string {
+  return contract('em', name);
+}

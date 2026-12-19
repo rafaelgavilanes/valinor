@@ -6,7 +6,7 @@ import type { ZodType } from 'zod';
 import { DIR_TEXT, OPPOSITE, normalize } from '../text/pt';
 import { layoutArea } from '../world/layout';
 import { exitTarget, roomRef } from './refs';
-import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, tablesSchema, type AreaDef, type GameData, type ObjectDef } from './schema';
+import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, socialsSchema, tablesSchema, type AreaDef, type GameData, type ObjectDef } from './schema';
 
 export interface Problem {
   level: 'error' | 'warning';
@@ -192,6 +192,67 @@ export function validateData(data: GameData): Problem[] {
     }
   }
 
+  // Quests: everybody and everything a quest names exists, and a chain does not wait for itself.
+  const mobs = new Set<string>();
+  const questIds = new Set<string>();
+  /** Creatures some reset puts in the world, and objects a character can come by: loot, a shop shelf, the floor. */
+  const alive = new Set<string>();
+  const findable = new Set<string>();
+  for (const area of data.areas) {
+    for (const id of Object.keys(area.mobs)) mobs.add(`${area.id}:${id}`);
+    for (const id of Object.keys(area.quests)) questIds.add(`${area.id}:${id}`);
+    for (const reset of area.resets) {
+      if ('object' in reset) findable.add(`${area.id}:${reset.object}`);
+      else {
+        alive.add(`${area.id}:${reset.mob}`);
+        for (const entry of area.mobs[reset.mob]?.loot ?? []) findable.add(objectRef(area.id, entry.item));
+      }
+    }
+    for (const shop of area.shops) for (const r of shop.sells) findable.add(objectRef(area.id, r));
+  }
+  for (const area of data.areas) {
+    for (const [id, quest] of Object.entries(area.quests)) {
+      const where = `${area.id} › quests.${id}`;
+      const full = (r: string): string => (r.includes(':') ? r : `${area.id}:${r}`);
+      const needMob = (r: string, what: string): void => {
+        if (!mobs.has(full(r))) problems.push({ level: 'error', where, message: `${what} "${r}" não existe` });
+        else if (!alive.has(full(r))) problems.push({ level: 'error', where, message: `${what} "${r}" não nasce em sala nenhuma: a missão não tem como andar` });
+      };
+      const handed = new Set<string>();
+      const needObject = (r: string, what: string): void => {
+        if (!objects.has(full(r))) problems.push({ level: 'error', where, message: `${what} "${r}" não existe` });
+      };
+      needMob(quest.giver, 'quem dá a missão,');
+      if (quest.after && !questIds.has(full(quest.after))) problems.push({ level: 'error', where, message: `a missão anterior "${quest.after}" não existe` });
+      if (quest.after && full(quest.after) === `${area.id}:${id}`) problems.push({ level: 'error', where, message: 'a missão espera por ela mesma' });
+      quest.steps.forEach((step, i) => {
+        const goal = step.goal;
+        if ('talk' in goal) needMob(goal.talk, `no passo ${i + 1}, a criatura`);
+        else if ('kill' in goal) needMob(goal.kill, `no passo ${i + 1}, a criatura`);
+        else if ('deliver' in goal) {
+          for (const r of step.gives) handed.add(full(r));
+          needObject(goal.deliver, `no passo ${i + 1}, o objeto`);
+          needMob(goal.to, `no passo ${i + 1}, quem recebe,`);
+          if (objects.has(full(goal.deliver)) && !handed.has(full(goal.deliver)) && !findable.has(full(goal.deliver))) {
+            problems.push({ level: 'error', where, message: `no passo ${i + 1}, o objeto "${goal.deliver}" não vem de lugar nenhum: ninguém o entrega, larga ou vende` });
+          }
+        } else if (!rooms.has(full(goal.visit))) problems.push({ level: 'error', where, message: `no passo ${i + 1}, a sala "${goal.visit}" não existe` });
+        for (const r of step.gives) needObject(r, `no passo ${i + 1}, o objeto entregue`);
+      });
+      for (const r of quest.reward.items) needObject(r, 'o objeto da recompensa');
+    }
+  }
+
+  // Socials answer to one word each.
+  const socialWords = new Map<string, string>();
+  for (const [id, social] of Object.entries(data.socials)) {
+    for (const word of [id, ...social.aliases].map(normalize)) {
+      const other = socialWords.get(word);
+      if (other) problems.push({ level: 'error', where: `socials.yaml › ${id}`, message: `a palavra "${word}" já é do social "${other}"` });
+      socialWords.set(word, id);
+    }
+  }
+
   // Skills: every class a skill names exists, every object a spell creates exists, and no two skills answer to the same word.
   const skillWords = new Map<string, string>();
   const perClass = new Map<string, number>();
@@ -280,6 +341,7 @@ export function loadGameData(dataDir: string): { data: GameData; warnings: Probl
   const tables = readYaml(path.join(dataDir, 'tables.yaml'), tablesSchema, problems);
   const help = readYaml(path.join(dataDir, 'help.yaml'), helpSchema, problems);
   const skills = readYaml(path.join(dataDir, 'skills.yaml'), skillsSchema, problems);
+  const socials = readYaml(path.join(dataDir, 'socials.yaml'), socialsSchema, problems);
 
   const areas: AreaDef[] = [];
   const areasDir = path.join(dataDir, 'areas');
@@ -292,8 +354,8 @@ export function loadGameData(dataDir: string): { data: GameData; warnings: Probl
     areas.push(area);
   }
 
-  if (!races || !classes || !tables || !help || !skills) throw new DataError(problems.filter((p) => p.level === 'error'));
-  const data: GameData = { races, classes, skills, tables, help, areas };
+  if (!races || !classes || !tables || !help || !skills || !socials) throw new DataError(problems.filter((p) => p.level === 'error'));
+  const data: GameData = { races, classes, skills, tables, help, socials, areas };
   problems.push(...validateData(data));
   const errors = problems.filter((p) => p.level === 'error');
   if (errors.length) throw new DataError(errors);

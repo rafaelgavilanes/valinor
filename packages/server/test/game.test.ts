@@ -149,7 +149,7 @@ describe('walking and talking', () => {
 
   it('answers unknown commands and explains the known ones', async () => {
     const { ana } = await twoPlayers();
-    await ana.cmd('dançar');
+    await ana.cmd('xyzzy');
     expect(ana.text()).toContain('Hã? Digite AJUDA para ver os comandos.');
     await ana.cmd('ajuda sus');
     expect(ana.text().join('\n')).toContain('SUSSURRAR <jogador> <texto>');

@@ -1,4 +1,4 @@
-import type { ByeMsg, ClientConfig, Direction, EntityView, MapMsg, MenuMsg, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
+import type { ByeMsg, ClientConfig, Direction, EntityView, GroupMember, MapMsg, MenuMsg, QuestView, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
 import { drawMinimap } from './minimap';
 import type { Stage } from './scene/stage';
@@ -196,6 +196,51 @@ function renderVitals(v: VitalsMsg): void {
   notes.hidden = !warn.textContent && !effects.textContent;
 }
 
+/** The companions, each with health and mana. A tap on one who is in the room opens what can be done with them. */
+function renderGroup(members: GroupMember[]): void {
+  const box = $('group');
+  box.hidden = !members.length;
+  box.replaceChildren(
+    ...members.map((m) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = [m.self ? 'self' : '', m.here ? '' : 'away'].join(' ').trim();
+      const name = document.createElement('span');
+      name.textContent = `${m.leader ? '★ ' : ''}${m.name}`;
+      const bars = document.createElement('span');
+      bars.className = 'bars';
+      for (const [cls, value] of [['hp', m.hp], ['mana', m.mana]] as const) {
+        const bar = document.createElement('i');
+        bar.className = cls;
+        const fill = document.createElement('b');
+        fill.style.width = `${value}%`;
+        bar.appendChild(fill);
+        bars.appendChild(bar);
+      }
+      row.append(name, bars);
+      row.addEventListener('click', (event) => {
+        const entity = [...entities.values()].find((e) => e.kind === 'player' && e.name === m.name);
+        if (entity && !m.self) offerActions(entity.name, entity.actions, { x: event.clientX, y: event.clientY }, $('stage'), true);
+        else command('grupo');
+      });
+      return row;
+    }),
+  );
+}
+
+/** The quest being followed, in one line over the scene. A tap opens the diary. */
+function renderQuests(list: QuestView[]): void {
+  const box = $('quest');
+  const first = list[0];
+  box.hidden = !first;
+  if (!first) return;
+  const name = document.createElement('b');
+  name.textContent = `${first.name}${first.progress ? ` · ${first.progress}` : ''}${list.length > 1 ? ` (+${list.length - 1})` : ''}`;
+  const step = document.createElement('span');
+  step.textContent = first.step;
+  box.replaceChildren(name, step);
+}
+
 /** One button for each skill and spell the character knows. A tap uses it on the opponent, or on the character itself. */
 function renderSkills(list: SkillView[]): void {
   const box = $('skills');
@@ -329,6 +374,12 @@ function onMessage(msg: ServerMsg): void {
     case 'skills':
       renderSkills(msg.list);
       break;
+    case 'group':
+      renderGroup(msg.members);
+      break;
+    case 'quests':
+      renderQuests(msg.list);
+      break;
     case 'who':
       $('status').textContent = msg.online === 1 ? 'on-line · só você' : `${msg.online} on-line`;
       break;
@@ -449,9 +500,10 @@ function setupInput(): void {
   });
   // A tap anywhere else puts the action menu away.
   document.addEventListener('pointerdown', (event) => {
-    if (!(event.target as HTMLElement).closest('#actions, #log .tap')) $('actions').hidden = true;
+    if (!(event.target as HTMLElement).closest('#actions, #log .tap, #group')) $('actions').hidden = true;
   });
   $('flee').addEventListener('click', () => command('fugir'));
+  $('quest').addEventListener('click', () => command('missoes'));
   $('menu-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const field = $<HTMLInputElement>('menu-input');

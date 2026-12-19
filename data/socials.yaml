@@ -1,0 +1,346 @@
+# Sociais: gestos prontos. O jogador digita a palavra, com ou sem alvo: SORRIR, ou SORRIR THALIA.
+# $n é quem faz, $N é o alvo. $o vira "o" ou "a" conforme quem faz ("cansad$o").
+# `none` é o gesto sem alvo; `target`, o gesto para alguém da sala. Social novo é só mais uma entrada aqui.
+
+sorrir:
+  aliases: [smile]
+  none:
+    you: "Você sorri."
+    room: "$n sorri."
+  target:
+    you: "Você sorri para $N."
+    victim: "$n sorri para você."
+    room: "$n sorri para $N."
+
+rir:
+  aliases: [laugh, risada]
+  none:
+    you: "Você cai na risada."
+    room: "$n cai na risada."
+  target:
+    you: "Você ri de $N."
+    victim: "$n ri de você."
+    room: "$n ri de $N."
+
+gargalhar:
+  none:
+    you: "Você gargalha até perder o fôlego."
+    room: "$n gargalha até perder o fôlego."
+  target:
+    you: "Você gargalha na cara de $N."
+    victim: "$n gargalha na sua cara."
+    room: "$n gargalha na cara de $N."
+
+acenar:
+  aliases: [wave, tchau]
+  none:
+    you: "Você acena."
+    room: "$n acena."
+  target:
+    you: "Você acena para $N."
+    victim: "$n acena para você."
+    room: "$n acena para $N."
+
+saudar:
+  aliases: [salute, cumprimentar]
+  none:
+    you: "Você saúda a todos com um gesto largo."
+    room: "$n saúda a todos com um gesto largo."
+  target:
+    you: "Você saúda $N com respeito."
+    victim: "$n saúda você com respeito."
+    room: "$n saúda $N com respeito."
+
+reverencia:
+  aliases: [bow, curvar]
+  none:
+    you: "Você faz uma reverência."
+    room: "$n faz uma reverência."
+  target:
+    you: "Você faz uma reverência diante de $N."
+    victim: "$n faz uma reverência diante de você."
+    room: "$n faz uma reverência diante de $N."
+
+abracar:
+  aliases: [hug, abraco]
+  none:
+    you: "Você abre os braços, à espera de um abraço."
+    room: "$n abre os braços, à espera de um abraço."
+  target:
+    you: "Você dá um abraço apertado em $N."
+    victim: "$n dá um abraço apertado em você."
+    room: "$n dá um abraço apertado em $N."
+
+beijar:
+  aliases: [kiss]
+  none:
+    you: "Você manda um beijo para o ar."
+    room: "$n manda um beijo para o ar."
+  target:
+    you: "Você dá um beijo no rosto de $N."
+    victim: "$n dá um beijo no seu rosto."
+    room: "$n dá um beijo no rosto de $N."
+
+piscar:
+  aliases: [wink]
+  none:
+    you: "Você pisca um olho, cheio de segundas intenções."
+    room: "$n pisca um olho, cheio de segundas intenções."
+  target:
+    you: "Você pisca para $N."
+    victim: "$n pisca para você."
+    room: "$n pisca para $N."
+
+concordar:
+  aliases: [nod, sim]
+  none:
+    you: "Você faz que sim com a cabeça."
+    room: "$n faz que sim com a cabeça."
+  target:
+    you: "Você concorda com $N."
+    victim: "$n concorda com você."
+    room: "$n concorda com $N."
+
+negar:
+  aliases: [nao, discordar]
+  none:
+    you: "Você faz que não com a cabeça."
+    room: "$n faz que não com a cabeça."
+  target:
+    you: "Você discorda de $N."
+    victim: "$n discorda de você."
+    room: "$n discorda de $N."
+
+agradecer:
+  aliases: [thank, obrigado, obrigada, valeu]
+  none:
+    you: "Você agradece a todos."
+    room: "$n agradece a todos."
+  target:
+    you: "Você agradece a $N de coração."
+    victim: "$n agradece a você de coração."
+    room: "$n agradece a $N."
+
+desculpar:
+  aliases: [sorry, desculpa, perdao]
+  none:
+    you: "Você pede desculpas a quem estiver ouvindo."
+    room: "$n pede desculpas a quem estiver ouvindo."
+  target:
+    you: "Você pede desculpas a $N."
+    victim: "$n pede desculpas a você."
+    room: "$n pede desculpas a $N."
+
+aplaudir:
+  aliases: [applaud, palmas]
+  none:
+    you: "Você bate palmas."
+    room: "$n bate palmas."
+  target:
+    you: "Você aplaude $N."
+    victim: "$n aplaude você."
+    room: "$n aplaude $N."
+
+comemorar:
+  aliases: [cheer, viva]
+  none:
+    you: "Você ergue os punhos e comemora!"
+    room: "$n ergue os punhos e comemora!"
+  target:
+    you: "Você comemora com $N!"
+    victim: "$n comemora com você!"
+    room: "$n comemora com $N!"
+
+brindar:
+  aliases: [toast, saude]
+  none:
+    you: "Você ergue um brinde a Valdoren."
+    room: "$n ergue um brinde a Valdoren."
+  target:
+    you: "Você ergue um brinde a $N."
+    victim: "$n ergue um brinde a você."
+    room: "$n ergue um brinde a $N."
+
+chorar:
+  aliases: [cry]
+  none:
+    you: "Você chora baixinho."
+    room: "$n chora baixinho."
+  target:
+    you: "Você chora no ombro de $N."
+    victim: "$n chora no seu ombro."
+    room: "$n chora no ombro de $N."
+
+suspirar:
+  aliases: [sigh]
+  none:
+    you: "Você suspira fundo."
+    room: "$n suspira fundo."
+  target:
+    you: "Você olha para $N e suspira."
+    victim: "$n olha para você e suspira."
+    room: "$n olha para $N e suspira."
+
+bocejar:
+  aliases: [yawn]
+  none:
+    you: "Você boceja sem cerimônia."
+    room: "$n boceja sem cerimônia."
+
+espreguicar:
+  aliases: [stretch]
+  none:
+    you: "Você se espreguiça até estalar."
+    room: "$n se espreguiça até estalar."
+
+tremer:
+  aliases: [shiver]
+  none:
+    you: "Você treme dos pés à cabeça."
+    room: "$n treme dos pés à cabeça."
+  target:
+    you: "Você treme só de olhar para $N."
+    victim: "$n treme só de olhar para você."
+    room: "$n treme só de olhar para $N."
+
+corar:
+  aliases: [blush]
+  none:
+    you: "Você fica vermelh$o até as orelhas."
+    room: "$n fica vermelh$o até as orelhas."
+
+resmungar:
+  aliases: [grumble]
+  none:
+    you: "Você resmunga alguma coisa sobre a vida."
+    room: "$n resmunga alguma coisa sobre a vida."
+  target:
+    you: "Você resmunga alguma coisa sobre $N."
+    victim: "$n resmunga alguma coisa sobre você."
+    room: "$n resmunga alguma coisa sobre $N."
+
+bufar:
+  aliases: [snort]
+  none:
+    you: "Você bufa, sem paciência."
+    room: "$n bufa, sem paciência."
+  target:
+    you: "Você bufa para $N."
+    victim: "$n bufa para você."
+    room: "$n bufa para $N."
+
+encarar:
+  aliases: [stare, glare]
+  none:
+    you: "Você encara o horizonte com ar grave."
+    room: "$n encara o horizonte com ar grave."
+  target:
+    you: "Você encara $N sem piscar."
+    victim: "$n encara você sem piscar."
+    room: "$n encara $N sem piscar."
+
+cutucar:
+  aliases: [poke]
+  none:
+    you: "Você cutuca o ar, à procura de alguém."
+    room: "$n cutuca o ar, à procura de alguém."
+  target:
+    you: "Você cutuca $N."
+    victim: "$n cutuca você."
+    room: "$n cutuca $N."
+
+apontar:
+  aliases: [point]
+  none:
+    you: "Você aponta para um lugar qualquer."
+    room: "$n aponta para um lugar qualquer."
+  target:
+    you: "Você aponta para $N."
+    victim: "$n aponta para você."
+    room: "$n aponta para $N."
+
+afagar:
+  aliases: [pat, tapinha]
+  none:
+    you: "Você dá tapinhas no próprio ombro."
+    room: "$n dá tapinhas no próprio ombro."
+  target:
+    you: "Você dá um tapinha nas costas de $N."
+    victim: "$n dá um tapinha nas suas costas."
+    room: "$n dá um tapinha nas costas de $N."
+
+ombros:
+  aliases: [shrug]
+  none:
+    you: "Você dá de ombros."
+    room: "$n dá de ombros."
+  target:
+    you: "Você olha para $N e dá de ombros."
+    victim: "$n olha para você e dá de ombros."
+    room: "$n olha para $N e dá de ombros."
+
+dancar:
+  aliases: [dance]
+  none:
+    you: "Você ensaia uns passos de dança."
+    room: "$n ensaia uns passos de dança."
+  target:
+    you: "Você puxa $N para dançar."
+    victim: "$n puxa você para dançar."
+    room: "$n puxa $N para dançar."
+
+cantar:
+  aliases: [sing]
+  none:
+    you: "Você canta uma cantiga do vale."
+    room: "$n canta uma cantiga do vale."
+  target:
+    you: "Você canta uma cantiga para $N."
+    victim: "$n canta uma cantiga para você."
+    room: "$n canta uma cantiga para $N."
+
+assobiar:
+  aliases: [whistle]
+  none:
+    you: "Você assobia uma melodia."
+    room: "$n assobia uma melodia."
+  target:
+    you: "Você assobia para chamar a atenção de $N."
+    victim: "$n assobia para chamar a sua atenção."
+    room: "$n assobia para chamar a atenção de $N."
+
+pular:
+  aliases: [jump, saltar]
+  none:
+    you: "Você pula de alegria."
+    room: "$n pula de alegria."
+
+ajoelhar:
+  aliases: [kneel]
+  none:
+    you: "Você se ajoelha."
+    room: "$n se ajoelha."
+  target:
+    you: "Você se ajoelha diante de $N."
+    victim: "$n se ajoelha diante de você."
+    room: "$n se ajoelha diante de $N."
+
+vaiar:
+  aliases: [boo]
+  none:
+    you: "Você vaia com vontade."
+    room: "$n vaia com vontade."
+  target:
+    you: "Você vaia $N."
+    victim: "$n vaia você."
+    room: "$n vaia $N."
+
+pensar:
+  aliases: [ponder, hmm]
+  none:
+    you: "Você coça o queixo, pensativ$o."
+    room: "$n coça o queixo, pensativ$o."
+  target:
+    you: "Você olha para $N, pensativ$o."
+    victim: "$n olha para você, pensativ$o."
+    room: "$n olha para $N, pensativ$o."

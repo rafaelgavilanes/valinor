@@ -244,7 +244,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 | Área | Salas | Níveis | O que tem |
 |---|---|---|---|
 | **Pátio dos Aprendizes** | 15 | 1 a 2 | Escola. Cada sala ensina uma coisa: andar e olhar, pegar e vestir, lutar com o espantalho, comer e beber, descansar, comprar, praticar, falar e agrupar. Termina com a formatura e a porta para a praça. Quem já conhece pode pular |
-| **Valdoren** | 40 | — | Templo da Fonte, Praça do Poço, Taverna do Javali Dourado, Ferraria do Odran, armazém, botica, loja de pergaminhos, Cofre do Vale, as 4 guildas, mural de avisos, ruas, muralha, portões Sul, Leste e Norte |
+| **Valdoren** | 40 | 2 a 6 nas galerias | Templo da Fonte e claustro, Praça do Poço com o mural, Taverna do Javali Dourado, Ferraria do Odran, Cofre do Vale, as 8 guildas, Armazém do Torben, Botica da Maevra, Pena e Pergaminho, Padaria da Fenna, Rua do Mercado, Rua dos Ofícios, Rua da Balança, Largo e Casa do Conselho, portões Sul, Leste e Norte, adarve e Torre de Vigia, estrebaria, jardim, cemitério e, por uma grade na Travessa, as **Galerias do Poço**: 6 salas escuras com ratazanas, besouros, cobra, limos e, no fundo, Dente-Torto, o Rei dos Ratos (nível 6, com dois guardas, para grupo) |
 | **Bosque Velho** | 20 | 1 a 5 | Sai do Portão Sul. Lobos, javalis, aranhas, batedores goblins na Boca da Caverna. Clareira das Ervas |
 | **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, cobras (veneno), sanguessugas, bandoleiros num acampamento, fogo-fátuo, a cabana do eremita |
 | **Furnas de Grukk** | 25 | 10 a 15 | Entrada pelo fundo do Bosque Velho. Caverna, masmorra tomada e cripta. Goblins, xamãs, esqueletos. No fim, o Trono de Grukk |
@@ -253,16 +253,50 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 ### Missões
 
-| # | Quem dá | Missão | Tipo |
-|---|---|---|---|
-| 1 | Mestra da escola | **Formatura:** terminar o Pátio dos Aprendizes | tutorial |
-| 2 | Mestre Odran | **Presas e peles:** trazer presas de lobo e peles de javali | coleta |
-| 3 | Guarda Tobias | **Olhos na trilha:** abater os batedores goblins do bosque | caça |
-| 4 | Boticária | **Erva-da-lua:** colher a erva no brejo sem ser envenenado | coleta |
-| 5 | Dona Berta | **A Caneca de Prata:** derrotar Grukk e trazer a caneca | chefe, em grupo |
-| 6 | Sacerdote-mor do templo | **O sino rachado**, em três passos: (a) levar o recado ao eremita do brejo; (b) recuperar o badalo que os bandoleiros roubaram; (c) descer às Furnas e benzer o veio de lume que azedou | cadeia |
+No jogo desde o M5 (7):
 
-Missão é dado, não código. Objetivos disponíveis: falar com NPC, matar N criaturas, ter N itens, entregar item, visitar sala. Recompensas: experiência, ouro, item. `missoes` mostra o diário.
+| Quem dá | Missão | Nível | Passos |
+|---|---|---|---|
+| Halrik, porteiro da escola | **Formatura** | 1 | derrubar um espantalho, matar 2 ratazanas, falar com o Mestre Aldric, apresentar-se à Mestra Ilvara |
+| Sargento Raddock, Portão Sul | **Ronda dos Portões** | 1 | pisar no Portão Leste, na Torre de Vigia e no Portão Norte, e voltar |
+| Maevra, boticária | **Unguento para o Jorren** | 1 | levar o pote ao caça-ratos e voltar |
+| Maevra | **Encomenda da Botica** (depois do unguento) | 2 | entregar 3 peles de ratazana-do-poço, depois 2 carapaças de besouro |
+| Jorren, caça-ratos | **Limpeza das Galerias** | 2 | matar 6 ratazanas-do-poço, matar 3 besouros, voltar |
+| Jorren | **O Rei dos Ratos** (depois da limpeza), em grupo | 4 | derrubar os 2 guardas, derrubar Dente-Torto, contar ao sargento |
+| Sacerdote-mor Caldren | **Água Inquieta** | 3 | chegar ao Fundo do Poço, matar 2 limos, voltar |
+
+Entram com as áreas de caça, no M6:
+
+| Quem dá | Missão | Tipo |
+|---|---|---|
+| Mestre Odran | **Presas e peles:** trazer presas de lobo e peles de javali | coleta |
+| Sargento Raddock | **Olhos na trilha:** abater os batedores goblins do bosque | caça |
+| Maevra | **Erva-da-lua:** colher a erva no brejo sem ser envenenado | coleta |
+| Brenna | **A Caneca de Prata:** derrotar Grukk e trazer a caneca | chefe, em grupo |
+| Sacerdote-mor Caldren | **O sino rachado**, em três passos: (a) levar o recado ao eremita do brejo; (b) recuperar o badalo que os bandoleiros roubaram; (c) descer às Furnas e benzer o veio de lume que azedou | cadeia |
+
+Missão é dado, não código (formato na seção 8.1). Objetivos: falar com alguém, matar N criaturas, entregar N objetos, pisar numa sala. Recompensas: experiência, ouro, práticas, objetos.
+
+- Quem tem missão para o personagem mostra **!** na cena; quem espera por ele num passo mostra **?**. `falar` traz a oferta, `aceitar` pega, `missoes` mostra o diário, `abandonar <missão>` desiste.
+- Abate do grupo conta para todos os companheiros na sala. Entrega e conversa são de cada um.
+- Criatura abatida antes da hora conta: se um passo mais adiante pede besouros e o grupo já matou dois no caminho, o passo começa em 2 de 3.
+- O validador recusa missão que pede criatura que nenhum reset põe no mundo, ou objeto que ninguém entrega, larga ou vende.
+
+### Grupo
+
+- `seguir <nome>` segue; `agrupar <nome>` (ou `agrupar tudo`) põe no grupo quem já segue o líder. Chamar quem ainda não segue vale como convite: basta a pessoa seguir. Até 6 no grupo.
+- Quem segue anda junto com o líder, se estiver de pé e fora de luta.
+- **Experiência:** a do abate cresce 20% por companheiro presente além do primeiro (até 60%) e é dividida pelo nível de cada um; depois vale o ajuste de nível de sempre. Só conta quem está na sala.
+- **Ouro** de corpo de criatura e de moedas no chão é dividido em partes iguais entre os presentes; a sobra fica com quem pegou. `dividir <ouro>` reparte o que está na bolsa.
+- Quem está no grupo entra sozinho na luta do companheiro na rodada seguinte (`autoajuda` desliga; `ajudar <nome>` faz na mão).
+- Companheiro pode abrir o corpo de quem caiu.
+- `gconversa` (`gc`, `;`) fala só com o grupo, de qualquer sala. `grupo` mostra vida e mana de todos.
+- Sair do jogo, parar de seguir o líder ou ficar com um só desfaz o grupo.
+- Magias de alvo `group` (roda de cura, bênçãos) valem para os companheiros na sala.
+
+### Gestos
+
+`data/socials.yaml`, um por entrada: palavras em português e em inglês, o texto para quem faz, para o alvo e para a sala, sozinho e com alvo (`$n` quem faz, `$N` o alvo, `$o` vira "o" ou "a" conforme quem faz). São 36. Gesto não pode ter nome de comando nem de perícia, e nome de personagem não pode ser palavra de gesto.
 
 ---
 
@@ -279,8 +313,9 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |
 | Comércio | `lista`, `comprar`, `vender`, `avaliar`, `depositar`, `sacar`, `saldo`, `alugar` |
 | Guilda | `praticar` (`treinar`, `aprender`), `pericias` (`magias`) |
-| Gente | `dizer` (`'`), `gritar`, `sussurrar <jogador>`, `responder`, `conversa` (global, `.`), `gconversa` (grupo, `;`), `emote`, 30 ou mais sociais (`sorrir`, `acenar`, `abraçar`…) |
-| Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `resgatar` |
+| Gente | `dizer` (`'`), `gritar`, `sussurrar <jogador>`, `responder`, `conversa` (global, `.`), `gconversa` (grupo, `gc`, `;`), `emote` (`:`), 36 gestos (`sorrir`, `acenar`, `abraçar`…; `sociais` lista todos) |
+| Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `ajudar`, `autoajuda`, `resgatar` |
+| Missões | `falar`, `aceitar`, `missoes` (`diario`), `abandonar` |
 | Conta | `alias`, `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
 | Admin | `ir <sala>`, `criar criatura\|objeto <id>`, `recarregar [área]`, `avisar <texto>`, `desligar [minutos]`, `convidar <e-mail>` |
 
@@ -378,7 +413,21 @@ resets:
 
 shops:                         # a loja é um NPC da área que vende objetos de qualquer área
   - { keeper: hunter, sells: [hunting-knife, school:torch], buys: [weapon, treasure] }
-quests: []
+quests:                        # missões: quem dá, o que pede em cada passo e o que paga
+  wolf-pelts:
+    name: Peles para o inverno
+    giver: hunter
+    level: 2                   # nível mínimo (padrão 1)
+    after: first-hunt          # só depois de outra missão (opcional; aceita "área:id")
+    intro: Preciso de três peles de lobo antes da primeira geada.
+    steps:
+      - text: Mate três lobos no Bosque Velho.      # a linha do diário
+        goal: { kill: wolf, count: 3 }               # ou talk: <npc> · deliver: <objeto>, count, to: <npc> · visit: <sala>
+        done: O último lobo cai.                     # o que se lê ao cumprir (dito pelo NPC em talk e deliver)
+        gives: [school:torch]                        # objetos postos na mão quando o passo começa (opcional)
+      - text: Leve três peles ao caçador.
+        goal: { deliver: wolf-pelt, count: 3, to: hunter }
+    reward: { xp: 300, gold: 40, practices: 0, items: [hunting-knife] }
 ```
 
 - Vida, dano, defesa e experiência da criatura saem do nível, pelas tabelas. O arquivo só escreve o que foge do padrão.
@@ -386,7 +435,7 @@ quests: []
 - **Validador** (`npm run validate`): roda na carga do servidor, nos testes e antes de cada publicação.
   - Erros (impedem a carga): saída para sala inexistente, sala sem cena, peça ou cenário desconhecido, peça fora do chão, reset com criatura, objeto ou sala inexistente, sala inicial inexistente, comando sem ajuda, arma sem dado, armadura ou luz sem posição, recipiente sem capacidade, comida, bebida, poção ou pergaminho sem efeito, saque ou loja com objeto inexistente, item de loja sem preço.
   - Avisos: saída sem volta, sala inalcançável, criatura que nenhum reset coloca no mundo, duas salas no mesmo ponto do minimapa, peça em cima da seta de uma saída ou do lugar do jogador.
-  - Entram com o conteúdo deles: objeto inexistente em reset ou loja (M3), missão sem recompensa (M5).
+  - Missões (M5): quem dá, criaturas, objetos, salas e missão anterior têm de existir; criatura de missão tem de nascer em alguma sala; objeto pedido tem de vir de saque, loja, chão ou do próprio passo. Gestos: uma palavra para cada um, e nenhuma igual a comando ou perícia.
 
 ### 8.2 Cena 3D
 
@@ -397,7 +446,7 @@ quests: []
 - Saídas, portas, corpos, objetos no chão e miniaturas não se escrevem na cena: o cliente desenha a partir do estado que o servidor manda.
 - **Miniaturas:** corpo por tipo (`humanoid`, `quadruped`, `goblin`, `skeleton`, `spider`, `serpent`, `blob`, `wisp`) com cores e acessórios vindos dos dados. A do jogador muda com a raça (altura e largura), a classe (roupa e chapéu) e a arma empunhada (espada, maça, adaga, cajado, escudo).
 - **Animações:** no M2, entrada e saída pela borda da saída usada, fogo que tremula, setas que flutuam e as posições sentado, descansando e dormindo. No M3 e M4: golpe (investida curta), dano (pulo e clarão vermelho), morte (tomba e some), magia (anel de partículas na cor da escola).
-- **Toque:** vale na figura, na plaquinha do nome ou perto dela. Saída executa a direção; peça com `tap` executa o comando dela. Quem tem uma ação só a executa direto; quem tem mais abre um balão com as opções. No M2: NPC abre `falar` e `olhar`, jogador executa `olhar`. Entram depois: `matar` (M3), `lista` (M3), `seguir` e `agrupar` (M5), `pegar` e `abrir` (M3).
+- **Toque:** vale na figura, na plaquinha do nome ou perto dela. Saída executa a direção; peça com `tap` executa o comando dela. Quem tem uma ação só a executa direto; quem tem mais abre um balão com as opções. NPC abre `falar` e `olhar` (com missão, `falar` vira **Missão**); criatura, `matar` e as perícias; lojista, `lista`; objeto, `pegar` e `abrir`; outro jogador, `olhar`, **Seguir**, **Pôr no grupo** ou **Chamar para o grupo**, **Ajudar na luta** e **Acenar**. Sobre a cena ficam a linha da missão em curso (toque abre o diário) e o painel do grupo, com vida e mana de cada companheiro.
 - **Girar:** arrastar para o lado gira o diorama até 40 graus para cada lado.
 - **Minimapa:** o servidor manda as salas já visitadas da área, com posição em grade calculada pelas saídas. O cliente desenha em 2D e marca onde você está.
 - O código 3D é carregado à parte, depois do login. Em aparelho sem WebGL o jogo continua funcionando com texto e botões para saídas e presentes.
@@ -424,10 +473,12 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 | `menu` | pergunta com opções (escolha de personagem, raça, classe, atributos). Cada opção diz o comando que ela envia, e a resposta volta como `cmd` |
 | `text` | linhas com classe de estilo: `{ c: 'room' \| 'desc' \| 'exits' \| 'say' \| 'system'…, s, a? }`. `a` são os comandos de toque da linha (item da bolsa, item da loja). Vem marcado como `replay` quando é a repetição das últimas linhas depois de uma queda |
 | `room` | sala atual: id, nome, área, cena, saídas (com estado das portas), claridade |
-| `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado e os comandos de toque |
+| `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado, os comandos de toque, a marca de missão (`quest: 'offer' \| 'step'`) e a de companheiro de grupo (`grouped`) |
 | `entity` | mudança de um só: entrou, saiu (com direção), mudou de posição, de arma ou de faixa de vida |
 | `vitals` | vida, mana, movimento, experiência, ouro, posição, alvo e a faixa de vida dele, efeitos ativos com os minutos que faltam |
 | `skills` | o que o personagem já sabe usar: nome, comando, tipo, custo, alvo e rodadas até ficar pronta de novo. É a barra de botões do celular |
+| `group` | o grupo do personagem: nome, nível, vida e mana em porcentagem de cada um, quem lidera e quem está na sala. Lista vazia quando não há grupo |
+| `quests` | as missões em curso: nome, o passo atual e a contagem (`2/6`) |
 | `fx` | animação: `{ fx: 'hit' \| 'miss' \| 'die' \| 'heal' \| 'level' \| 'cast', id, by? }`. `id` é quem sofre, `by` é quem causa |
 | `map` | salas visitadas da área e a sala atual |
 | `who` | contagem de jogadores on-line |
@@ -438,7 +489,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção 
 
 **Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
 
-Versão atual do protocolo: **4** (M4). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `fx`, `map`, `who`, `pong` e `bye`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
+Versão atual do protocolo: **5** (M5). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `group`, `quests`, `fx`, `map`, `who`, `pong` e `bye`. Conversa de grupo e notícias de missão vêm no `text` com as classes `gchat` e `quest`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
 
 ---
 
@@ -504,7 +555,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 | **M2** ✔ | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate (15 salas, 13 moradores, `falar`, posições) | Percorrer a escola vendo e tocando cada sala |
 | **M3** ✔ | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** ✔ | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
-| **M5** | Valdoren inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |
+| **M5** ✔ | Valdoren inteira com as Galerias do Poço, canais, 36 gestos, grupo com divisão de experiência e ouro, resgate, missões como dado, diário e marcas na cena | Dois ou mais jogadores agrupados fazendo as missões da cidade e derrubando o Rei dos Ratos |
 | **M6** | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, comandos de administrador, testes, script dos dois jogadores, ajuste de equilíbrio, publicação final | O critério de pronto: quatro amigos da escola até Grukk |
 
 Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo numerado), fórmulas (acerto, dano, experiência, divisão de grupo), validador e, no M6, o script que conecta dois jogadores e percorre criação, escola, compra, grupo, luta, morte e missão.

@@ -139,6 +139,11 @@ async function run(): Promise<void> {
 
     console.log('\nEscola');
     await ana.cmd('falar halrik');
+    await ana.text('ouve o porteiro oferecer a missão', 'Missão oferecida: Formatura');
+    await ana.cmd('aceitar');
+    await ana.text('aceita a missão', 'Missão aceita: Formatura');
+    await ana.expect('recebe a missão no painel', (m) => m.t === 'quests' && m.list.some((q) => q.name === 'Formatura'));
+    await ana.cmd('falar halrik');
     await ana.text('ouve o porteiro', 'Halrik diz:');
     await ana.cmd('olhar placa');
     await ana.text('lê a placa do portão', 'Arco da Formatura fica três salas ao norte');
@@ -182,6 +187,7 @@ async function run(): Promise<void> {
     await ana.text('derruba o espantalho e ganha experiência', 'pontos de experiência', 60000);
     await beto.expect('vê o espantalho cair', (m) => m.t === 'fx' && m.fx === 'die', 60000);
     await ana.expect('fica sem alvo', (m) => m.t === 'vitals' && m.target === undefined);
+    await ana.expect('avança a missão para o porão', (m) => m.t === 'quests' && m.list.some((q) => q.name === 'Formatura' && q.progress === '0/2'));
     await ana.cmd('leste');
     await ana.room('school:shop');
     await ana.cmd('lista');
@@ -286,10 +292,34 @@ async function run(): Promise<void> {
     await beto.cmd('quem');
     await beto.text('vê os dois em QUEM', '2 on-line.');
 
-    console.log('\nQueda e retorno');
-    ana.drop();
+    console.log('\nGrupo e gestos');
     await beto.cmd('leste');
     await beto.room('valdoren:square');
+    await beto.cmd('seguir ana');
+    await ana.text('vê Beto passar a segui-la', 'Beto passa a seguir você.');
+    await ana.cmd('agrupar beto');
+    await beto.text('entra para o grupo', 'Você agora faz parte do grupo de Ana.');
+    await beto.expect('recebe o painel do grupo', (m) => m.t === 'group' && m.members.length === 2 && m.members.some((x) => x.name === 'Ana' && x.leader === true));
+    await ana.cmd('gc vamos juntos');
+    await beto.text('lê a conversa do grupo', '[Grupo] Ana: vamos juntos');
+    await beto.cmd('acenar ana');
+    await ana.text('recebe o aceno', 'Beto acena para você.');
+    await ana.cmd('wave');
+    await beto.text('vê o gesto pelo nome em inglês', 'Ana acena.');
+    await ana.cmd('norte');
+    await ana.room('valdoren:temple');
+    await beto.text('vai atrás da líder', 'Ana parte para o norte, e você vai atrás.');
+    await ana.cmd('sul');
+    await beto.room('valdoren:square');
+    await ana.cmd('grupo');
+    await ana.text('vê o grupo na lista', 'Beto');
+    await beto.cmd('seguir eu');
+    await ana.text('vê o grupo se desfazer', 'O grupo se desfez.');
+    await ana.expect('fica sem painel de grupo', (m) => m.t === 'group' && m.members.length === 0);
+
+    console.log('\nQueda e retorno');
+    ana.drop();
+    await beto.cmd('olhar');
     await beto.text('vê Ana sem conexão', 'Ana está aqui. (sem conexão)');
     await beto.cmd('dizer Ana, cadê você?');
     await beto.text('fala para a sala', "Você diz: 'Ana, cadê você?'");

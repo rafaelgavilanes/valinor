@@ -58,6 +58,45 @@
     RESPONDER <texto> responde ao último sussurro que você recebeu.
     EMOTE <ação> descreve um gesto: EMOTE coça a cabeça. Atalho: : no começo da linha.
 
+- id: grupo
+  title: Andar e lutar em grupo
+  commands: [seguir, agrupar, grupo, desagrupar, gconversa, dividir, ajudar, autoajuda]
+  text: |
+    Um grupo tem um líder, que vai na frente, e os companheiros, que o seguem.
+    Para montar: cada companheiro usa SEGUIR <líder>, e o líder usa AGRUPAR TUDO (ou AGRUPAR <nome>).
+    Também vale o contrário: o líder usa AGRUPAR <nome> para chamar, e quem foi chamado aceita com SEGUIR <líder>.
+    No celular, toque no outro personagem: Seguir, Chamar para o grupo, Pôr no grupo.
+    Quem segue anda junto quando o líder anda. SEGUIR EU faz você parar de seguir.
+    GRUPO mostra a vida e a mana de cada um. O painel do grupo, na tela, mostra o mesmo.
+    GCONVERSA <texto>, ou ; antes do texto, fala só com o grupo, onde quer que cada um esteja.
+    A experiência de cada abate é dividida entre os companheiros que estão na sala, pelo nível de cada um, e o grupo ganha um bônus por lutar junto. O ouro que a criatura carregava é repartido em partes iguais por quem o pega.
+    DIVIDIR <ouro> reparte uma quantia da sua bolsa com os companheiros que estão na sala.
+    Quando um companheiro luta na mesma sala, você entra na luta sozinho. AUTOAJUDA desliga e liga isso; AJUDAR <nome> entra na luta de alguém quando você mandar.
+    Magias de grupo, como a roda de cura, alcançam os companheiros que estão na sala.
+    O corpo de um companheiro caído pode ser aberto por qualquer um do grupo, para devolver o que era dele.
+    DESAGRUPAR tira você do grupo. Se você é o líder, desfaz o grupo; DESAGRUPAR <nome> tira só aquela pessoa.
+
+- id: missoes
+  title: Missões
+  commands: [missoes, aceitar, abandonar]
+  text: |
+    Alguns moradores têm trabalho para dar. Quem tem uma missão para você mostra um ! sobre a cabeça.
+    FALAR <nome> ouve a proposta, e ACEITAR fica com ela.
+    MISSOES (ou DIARIO) mostra o que você tem a fazer agora em cada missão e as que já cumpriu.
+    O passo de uma missão pode ser falar com alguém, abater criaturas, levar algo a alguém ou chegar a um lugar.
+    Quando o passo termina com um morador, ele mostra um ? sobre a cabeça: FALAR com ele.
+    Abates feitos em grupo contam para todos os companheiros que estão na sala.
+    A recompensa vem quando o último passo é cumprido: experiência, ouro e, às vezes, um objeto.
+    ABANDONAR <nome> desiste de uma missão. Quem a deu pode dar de novo.
+
+- id: sociais
+  title: Gestos prontos
+  commands: [sociais]
+  text: |
+    SOCIAIS mostra a lista de gestos: SORRIR, ACENAR, ABRAÇAR, RIR, APLAUDIR e muitos outros.
+    Digite o gesto sozinho, ou com o nome de alguém que está na sala: ACENAR THALIA.
+    Para um gesto que não está na lista, use EMOTE <texto>: EMOTE coça a cabeça.
+
 - id: combate
   title: Combate
   commands: [matar, fugir, covardia, considerar]
