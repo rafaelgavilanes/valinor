@@ -1641,6 +1641,14 @@ objects:
     value: 22
     level: 3
 
+  salve-jar:
+    name: um pote de unguento
+    keywords: [pote, unguento]
+    room: Um pote de unguento, tampado com cera, ficou esquecido aqui.
+    desc: Um pote de barro do tamanho de um punho, tampado com cera verde. Cheira a menta e a alguma coisa que é melhor não perguntar. Maevra o preparou para a perna do Jorren.
+    type: quest
+    weight: 0.5
+
   rat-crown:
     name: uma coroa de arame e dentes
     keywords: [coroa, arame, dentes]
@@ -1748,3 +1756,138 @@ resets:
   - { mob: muck-beetle, room: cistern }
   - { mob: rat-king, room: rat-court }
   - { mob: rat-guard, room: rat-court, max: 2 }
+
+# ---------------------------------------------------------------- Missões
+#
+# Quem oferece mostra um "!" na cena. FALAR com a pessoa traz a oferta, ACEITAR pega, MISSOES mostra o diário.
+
+quests:
+  rounds:
+    name: Ronda dos Portões
+    giver: gate-sergeant
+    intro: >-
+      Chegou agora da escola? Então faça por mim o que as minhas pernas já fizeram hoje. Passe pelo Portão Leste,
+      suba à Torre de Vigia, vá até o Portão Norte e volte para me dizer se está tudo no lugar. De quebra, você
+      aprende a andar na cidade.
+    steps:
+      - text: Vá até o Portão Leste. Da Praça do Poço, siga para leste pela ferraria e pela Rua dos Ofícios.
+        goal: { visit: east-gate }
+        done: O Portão Leste está fechado, com a tranca no lugar. O guarda Hesk acena com a cabeça.
+      - text: Suba ao adarve pela escada do Portão Leste e siga ao norte até a Torre de Vigia.
+        goal: { visit: watchtower }
+        done: Lá de cima se vê a névoa parada sobre o brejo e a linha escura do Bosque Velho. Nada se mexe. Por enquanto.
+      - text: Desça e vá até o Portão Norte. Da Rua dos Ofícios, siga ao norte pela Rua da Balança e pelo Largo do Conselho.
+        goal: { visit: north-gate }
+        done: O Portão Norte continua como sempre esteve, fechado e coberto de hera.
+      - text: Volte ao Portão Sul e conte ao sargento Raddock o que viu.
+        goal: { talk: gate-sergeant }
+        done: >-
+          Tudo no lugar? Ótimo. Agora você conhece a cidade melhor do que metade dos meus recrutas. Tome, pelo
+          serviço. E arranje companhia antes de este portão abrir.
+    reward: { xp: 150, gold: 25 }
+
+  salve:
+    name: Unguento para o Jorren
+    giver: herbalist
+    intro: >-
+      Você tem pernas boas, e o Jorren não. Um dos bichos das galerias abriu a canela dele, e o teimoso não sai do
+      lado daquela grade. Leve este pote até ele, na Travessa da Grade, atrás do mercado, e volte para me dizer se
+      ele passou o unguento ou se guardou no bolso.
+    steps:
+      - text: Leve o pote de unguento ao Jorren, o caça-ratos, na Travessa da Grade. Da Praça do Poço, vá a oeste pela taverna, siga pela Rua do Mercado e dobre ao norte.
+        goal: { deliver: salve-jar, to: rat-catcher }
+        gives: [salve-jar]
+        done: >-
+          Da Maevra? Ela não esquece de ninguém, aquela elfa. Diga que eu passo, sim. E diga que arde como fogo,
+          que é para ela ficar contente.
+      - text: Volte à Botica da Maevra, ao sul da Rua dos Ofícios, e conte como foi.
+        goal: { talk: herbalist }
+        done: Arde? Então está funcionando. Tome, para quando for a sua vez de voltar mancando.
+    reward: { xp: 120, gold: 15, items: [healing-potion] }
+
+  remedies:
+    name: Encomenda da Botica
+    giver: herbalist
+    level: 2
+    after: salve
+    intro: >-
+      Já que você anda para os lados da grade, preciso de matéria-prima. Pele de ratazana-do-poço e carapaça de
+      besouro-de-fossa. Não pergunte para quê. As ratazanas e os besouros vivem nas galerias debaixo da cidade, e
+      nem todo bicho deixa a pele inteira. Vai precisar insistir.
+    steps:
+      - text: Traga três peles de ratazana-do-poço para a Maevra. As ratazanas vivem nas Galerias do Poço, debaixo da grade da travessa.
+        goal: { deliver: well-rat-pelt, count: 3, to: herbalist }
+        done: Três peles, e quase sem furo. Serve. Agora a parte que faz barulho quando quebra.
+      - text: Traga duas carapaças de besouro-de-fossa para a Maevra. Os besouros atacam sem aviso, então chegue de arma na mão.
+        goal: { deliver: beetle-shell, count: 2, to: herbalist }
+        done: Perfeitas. Moídas, viram um pó que segura febre. Inteiras, viram dinheiro no seu bolso. Tome.
+    reward: { xp: 400, gold: 60, items: [clarity-tonic] }
+
+  sweep:
+    name: Limpeza das Galerias
+    giver: rat-catcher
+    level: 2
+    intro: >-
+      Com esta perna eu não desço tão cedo, e os bichos não vão esperar eu sarar. Faça o meu serviço por uns dias.
+      Seis ratazanas e três besouros, para começar. Leve esta tocha, que lá embaixo não entra sol. ABRIR BAIXO
+      levanta a grade. E leve alguém junto, se tiver quem levar.
+    steps:
+      - text: Mate seis ratazanas-do-poço nas Galerias do Poço. Na Travessa da Grade, ABRIR BAIXO e depois BAIXO. Sem luz não se enxerga nada lá embaixo, então SEGURAR TOCHA antes.
+        goal: { kill: gallery-rat, count: 6 }
+        gives: [school:torch]
+        done: As ratazanas somem das paredes por um instante. Só por um instante.
+      - text: Mate três besouros-de-fossa. Eles ficam na Galeria do Mercado, na Galeria dos Tonéis e na Cisterna Velha.
+        goal: { kill: muck-beetle, count: 3 }
+        done: A última carapaça estala debaixo do seu pé. O Jorren vai gostar de saber.
+      - text: Volte à Travessa da Grade e conte ao Jorren.
+        goal: { talk: rat-catcher }
+        done: >-
+          Seis e três? Eu ouvi daqui de cima. Você serve para isto, o que não é elogio que eu faça todo dia. Fique
+          com estes braçais. Eram meus, quando eu ainda descia.
+    reward: { xp: 600, gold: 40, items: [rawhide-bracers] }
+
+  crooked-tooth:
+    name: O Rei dos Ratos
+    giver: rat-catcher
+    level: 4
+    after: sweep
+    intro: >-
+      Agora o serviço de verdade. Depois da Cisterna Velha fica a corte do Dente-Torto. Ele não sai de lá, e tem
+      dois guardas que não saem do lado dele. Sozinho você não volta. Junte um grupo, com SEGUIR e AGRUPAR, derrube
+      os guardas, derrube o rei e vá contar ao sargento Raddock, no Portão Sul. A guarda paga por esse tipo de
+      notícia.
+    steps:
+      - text: Derrube os dois ratos-guarda na Corte de Dente-Torto, a leste da Cisterna Velha. Vá em grupo.
+        goal: { kill: rat-guard, count: 2 }
+        done: Os guardas caem, e a corte fica mais vazia do que o rei gostaria.
+      - text: Derrube Dente-Torto, o Rei dos Ratos.
+        goal: { kill: rat-king }
+        done: Dente-Torto tomba da cadeira velha, e a coroa de arame rola pelo chão. As galerias ficam em silêncio.
+      - text: Suba e conte ao sargento Raddock, no Portão Sul. Da Praça do Poço, siga ao sul pela Rua do Portão.
+        goal: { talk: gate-sergeant }
+        done: >-
+          O rei dos ratos? Morto? Quarenta anos o Jorren reclamando daquele buraco, e resolve um bando de recém-chegados.
+          A guarda paga a dívida. E fique com a coroa, que ninguém aqui vai querer pôr aquilo na cabeça.
+    reward: { xp: 2000, gold: 150, practices: 1 }
+
+  restless-water:
+    name: Água Inquieta
+    giver: high-priest
+    level: 3
+    intro: >-
+      A água da Fonte desce daqui para o poço da praça, e do poço para as galerias. Há dias ela chega turva à bacia.
+      Desça até o Fundo do Poço e veja com os seus olhos. Se o que turva a água for coisa viva, e eu temo que seja,
+      livre a cisterna dela. A entrada é pela grade da travessa, atrás do mercado.
+    steps:
+      - text: Desça às Galerias do Poço e chegue ao Fundo do Poço. Da Boca das Galerias, siga ao sul e depois duas vezes a leste.
+        goal: { visit: well-bottom }
+        done: A água do poço cai limpa lá de cima. O que a turva vem do sul, da cisterna, onde alguma coisa se arrasta.
+      - text: Mate dois limos rastejantes na Cisterna Velha, ao sul do Fundo do Poço.
+        goal: { kill: cistern-slime, count: 2 }
+        done: O limo se desfaz, e a água da cisterna começa a clarear.
+      - text: Volte ao Claustro da Fonte, ao norte do templo, e conte ao sacerdote-mor Caldren.
+        goal: { talk: high-priest }
+        done: >-
+          Limo. Então era isso. A bacia já corre mais clara, eu vi antes de você chegar. A Fonte agradece do jeito
+          dela, e eu do meu. Leve estes pergaminhos. Leia quando a luta estiver feia.
+    reward: { xp: 800, gold: 30, items: [mending-scroll, mending-scroll] }

@@ -195,9 +195,20 @@ export function validateData(data: GameData): Problem[] {
   // Quests: everybody and everything a quest names exists, and a chain does not wait for itself.
   const mobs = new Set<string>();
   const questIds = new Set<string>();
+  /** Creatures some reset puts in the world, and objects a character can come by: loot, a shop shelf, the floor. */
+  const alive = new Set<string>();
+  const findable = new Set<string>();
   for (const area of data.areas) {
     for (const id of Object.keys(area.mobs)) mobs.add(`${area.id}:${id}`);
     for (const id of Object.keys(area.quests)) questIds.add(`${area.id}:${id}`);
+    for (const reset of area.resets) {
+      if ('object' in reset) findable.add(`${area.id}:${reset.object}`);
+      else {
+        alive.add(`${area.id}:${reset.mob}`);
+        for (const entry of area.mobs[reset.mob]?.loot ?? []) findable.add(objectRef(area.id, entry.item));
+      }
+    }
+    for (const shop of area.shops) for (const r of shop.sells) findable.add(objectRef(area.id, r));
   }
   for (const area of data.areas) {
     for (const [id, quest] of Object.entries(area.quests)) {
@@ -205,7 +216,9 @@ export function validateData(data: GameData): Problem[] {
       const full = (r: string): string => (r.includes(':') ? r : `${area.id}:${r}`);
       const needMob = (r: string, what: string): void => {
         if (!mobs.has(full(r))) problems.push({ level: 'error', where, message: `${what} "${r}" não existe` });
+        else if (!alive.has(full(r))) problems.push({ level: 'error', where, message: `${what} "${r}" não nasce em sala nenhuma: a missão não tem como andar` });
       };
+      const handed = new Set<string>();
       const needObject = (r: string, what: string): void => {
         if (!objects.has(full(r))) problems.push({ level: 'error', where, message: `${what} "${r}" não existe` });
       };
@@ -217,8 +230,12 @@ export function validateData(data: GameData): Problem[] {
         if ('talk' in goal) needMob(goal.talk, `no passo ${i + 1}, a criatura`);
         else if ('kill' in goal) needMob(goal.kill, `no passo ${i + 1}, a criatura`);
         else if ('deliver' in goal) {
+          for (const r of step.gives) handed.add(full(r));
           needObject(goal.deliver, `no passo ${i + 1}, o objeto`);
           needMob(goal.to, `no passo ${i + 1}, quem recebe,`);
+          if (objects.has(full(goal.deliver)) && !handed.has(full(goal.deliver)) && !findable.has(full(goal.deliver))) {
+            problems.push({ level: 'error', where, message: `no passo ${i + 1}, o objeto "${goal.deliver}" não vem de lugar nenhum: ninguém o entrega, larga ou vende` });
+          }
         } else if (!rooms.has(full(goal.visit))) problems.push({ level: 'error', where, message: `no passo ${i + 1}, a sala "${goal.visit}" não existe` });
         for (const r of step.gives) needObject(r, `no passo ${i + 1}, o objeto entregue`);
       });

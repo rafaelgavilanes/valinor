@@ -1,3 +1,4 @@
+import { de, em } from '../text/pt';
 import { look } from './look';
 import { corpseChanged } from '../engine/corpses';
 import { carryLimit } from '../engine/rules';
@@ -57,7 +58,7 @@ function takeFromContainer(game: Game, p: Player, room: Room, container: Item, w
   const everything = word === 'tudo' || word === 'todos';
   let took = false;
   if ((wantsGold || everything) && container.gold > 0) {
-    p.line('item', `Você pega ${container.gold} de ouro de ${container.name}.`);
+    p.line('item', `Você pega ${container.gold} de ouro ${de(container.name)}.`);
     // What a creature carried is the group's; what a companion dropped by dying is the companion's, and goes into one hand.
     if (container.corpse && !container.corpse.ownerId) shareGold(game, p, container.gold);
     else p.data.gold += container.gold;
@@ -75,14 +76,14 @@ function takeFromContainer(game: Game, p: Player, room: Room, container: Item, w
       }
       remove(container.contents, item);
       p.inventory.push(item);
-      p.line('item', `Você pega ${item.name} de ${container.name}.`);
+      p.line('item', `Você pega ${item.name} ${de(container.name)}.`);
       took = true;
     }
   }
   if (!took) return;
   p.dirty = true;
   p.vitalsDirty = true;
-  game.world.toRoom(room, 'plain', `${p.name} mexe em ${container.name}.`, [p]);
+  game.world.toRoom(room, 'plain', `${p.name} mexe ${em(container.name)}.`, [p]);
   if (container.corpse?.ownerId) {
     corpseChanged(game, room, container);
     game.world.refreshRoom(room);
@@ -312,7 +313,7 @@ export const itemCommands: CommandDef[] = [
       const where = args[args.length - 1]!;
       const container = pickOne(p.inventory, where) ?? pickOne(p.room.items, where);
       if (!container) return p.line('plain', 'Você não vê esse recipiente aqui.');
-      if (container.def.type !== 'container' || container.corpse) return p.line('plain', `Não dá para guardar nada em ${container.name}.`);
+      if (container.def.type !== 'container' || container.corpse) return p.line('plain', `Não dá para guardar nada ${em(container.name)}.`);
       const wanted = pickItems(p.inventory, args[0]!).filter((i) => i !== container);
       if (!wanted.length) return p.line('plain', 'Você não carrega isso.');
       let inside = container.contents.reduce((sum, i) => sum + i.weight, 0);
@@ -322,13 +323,13 @@ export const itemCommands: CommandDef[] = [
           continue;
         }
         if (inside + item.weight > (container.def.capacity ?? 0)) {
-          p.line('plain', `${item.Name} não cabe em ${container.name}.`);
+          p.line('plain', `${item.Name} não cabe ${em(container.name)}.`);
           continue;
         }
         remove(p.inventory, item);
         container.contents.push(item);
         inside += item.weight;
-        p.line('item', `Você guarda ${item.name} em ${container.name}.`);
+        p.line('item', `Você guarda ${item.name} ${em(container.name)}.`);
       }
       p.dirty = true;
     },

@@ -154,11 +154,21 @@ function advance(game: Game, p: Player, quest: Quest, state: QuestState, speaker
   state.n = 0;
   const next = quest.steps[state.step];
   if (next) {
-    p.line('quest', `[${quest.def.name}] ${clean(next.def.text)}`);
     hand(game, p, next.gives);
+    // What was killed before its turn came already counts.
+    const goal = next.goal;
+    const early = goal.kind === 'kill' ? (state.ahead?.[goal.mob] ?? 0) : 0;
+    if (goal.kind === 'kill' && early) {
+      delete state.ahead![goal.mob];
+      if (!Object.keys(state.ahead!).length) delete state.ahead;
+      state.n = Math.min(early, goal.count);
+      if (state.n >= goal.count) return advance(game, p, quest, state);
+    }
+    p.line('quest', `[${quest.def.name}] ${clean(next.def.text)}${goal.kind === 'kill' && state.n ? ` (${state.n} de ${goal.count})` : ''}`);
     return changed(game, p);
   }
   state.done = true;
+  delete state.ahead;
   const r = quest.def.reward;
   p.line('title', `Missão cumprida: ${quest.def.name}!`);
   if (r.gold) {
@@ -212,7 +222,15 @@ export function onKill(game: Game, sharers: Player[], mob: Mob): void {
     if (p.gone) continue;
     for (const { quest, state, step } of active(game, p)) {
       const goal = step.goal;
-      if (goal.kind !== 'kill' || goal.mob !== mob.key) continue;
+      if (goal.kind !== 'kill' || goal.mob !== mob.key) {
+        // A creature that a later step asks for: the kill is kept for when that step comes.
+        const later = quest.steps.slice(state.step + 1).find((s) => s.goal.kind === 'kill' && s.goal.mob === mob.key)?.goal;
+        if (later?.kind === 'kill' && (state.ahead?.[mob.key] ?? 0) < later.count) {
+          state.ahead = { ...state.ahead, [mob.key]: (state.ahead?.[mob.key] ?? 0) + 1 };
+          p.dirty = true;
+        }
+        continue;
+      }
       state.n++;
       p.dirty = true;
       p.questsDirty = true;

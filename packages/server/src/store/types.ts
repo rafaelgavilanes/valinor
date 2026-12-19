@@ -72,6 +72,8 @@ export interface QuestState {
   step: number;
   /** Count of the current step: creatures killed so far. */
   n: number;
+  /** Kills of creatures that a later step asks for, by creature key, kept until that step comes. */
+  ahead?: Record<string, number>;
   done?: boolean;
 }
 
