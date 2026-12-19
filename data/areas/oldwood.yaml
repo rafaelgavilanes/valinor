@@ -1,0 +1,1047 @@
+# Bosque Velho: a primeira área de caça, ao sul de Valdoren. 20 salas, níveis 1 a 5.
+# A entrada é pela Estrada do Sul, que sai do Portão Sul. No fundo do bosque fica a Boca da Caverna,
+# de onde um buraco desce para as Furnas (a ligação é feita na outra ponta).
+id: oldwood
+name: Bosque Velho
+levels: [1, 5]
+reset: { everyTicks: 4 }
+
+rooms:
+  # ---------------------------------------------------------------- a entrada
+
+  south-road:
+    name: Estrada do Sul
+    desc: >
+      A estrada de terra batida sai do Portão Sul e some, cem passos adiante, debaixo das
+      primeiras copas. Os sulcos das carroças param aqui: faz tempo que ninguém atravessa o
+      bosque de roda. Uma PLACA torta foi pregada num mourão pela guarda. A muralha de
+      Valdoren fica ao norte. Ao sul, a sombra começa.
+    exits:
+      north: valdoren:south-gate
+      south: wood-edge
+    safe: true
+    extras:
+      - keywords: [placa, mourao, aviso]
+        text: >-
+          "BOSQUE VELHO. Raposa e lobo novo na orla. Lobo feito e javali para dentro. Aranha onde a mata fecha.
+          Goblin no fundo, junto da caverna. Quem não passou do nível 3 não passa do carvalho tombado. Ninguém
+          vai sozinho até o fim. Sgt. Raddock."
+    scene:
+      kind: clearing
+      seed: 101
+      paths: [north, south]
+      props:
+        - { piece: sign, at: [1.8, -1.2], tap: olhar placa }
+        - { piece: tree, at: [-3.2, 2.2], scale: 1.3 }
+        - { piece: tree, at: [3.0, 2.0], scale: 1.2 }
+        - { piece: rock, at: [-2.8, -2.0] }
+        - { piece: bush, at: [2.8, -2.4] }
+
+  wood-edge:
+    name: Orla do Bosque
+    desc: >
+      As primeiras árvores são finas e deixam o sol passar. O chão é de capim alto e
+      tocos velhos, cortados quando a cidade ainda precisava de lenha por perto. Alguma
+      coisa ruiva corre entre as moitas e para, de longe, para olhar você. A estrada fica
+      ao norte. A trilha entra na mata para o sul.
+    exits:
+      north: south-road
+      south: fork-trail
+    scene:
+      kind: forest
+      seed: 102
+      paths: [north, south]
+      props:
+        - { piece: log, at: [-2.8, 2.2] }
+        - { piece: bush, at: [2.6, -2.0] }
+        - { piece: bush, at: [-3.2, -2.2] }
+        - { piece: rock, at: [2.4, 2.0], scale: 0.8 }
+
+  fork-trail:
+    name: Trilha da Forquilha
+    desc: >
+      A trilha chega a um pinheiro partido por raio, de tronco aberto em forquilha, e ali
+      se divide em três. Para oeste, uma picada limpa a machado leva até uma coluna de
+      fumaça. Para leste ouve-se água correndo. Para o sul a mata engrossa e a trilha
+      continua, mais estreita. A orla fica ao norte.
+    exits:
+      north: wood-edge
+      west: woodcutter-hut
+      east: brook
+      south: old-oak
+    scene:
+      kind: forest
+      seed: 103
+      paths: [north, south, east, west]
+      props:
+        - { piece: tree, at: [-1.8, -1.6], scale: 1.5 }
+        - { piece: rock, at: [2.6, -2.0] }
+        - { piece: bush, at: [-2.8, 2.2] }
+        - { piece: log, at: [2.4, 2.0] }
+
+  woodcutter-hut:
+    name: Cabana do Lenhador
+    desc: >
+      Uma cabana de troncos com o telhado coberto de musgo e uma pilha de lenha maior do
+      que ela. Dentro cabem uma cama, uma mesa, um fogo aceso e o dono. Nenhum bicho do
+      bosque chega perto: o cheiro de fumaça e o machado atrás da porta resolvem. É um
+      bom lugar para DESCANSAR. Edrun também vende o básico, e LISTA mostra o quê. A
+      trilha fica a leste.
+    exits:
+      east: fork-trail
+    safe: true
+    scene:
+      kind: house
+      seed: 104
+      props:
+        - { piece: fireplace, at: [-1.8, -3.0] }
+        - { piece: bed, at: [-3.4, 1.8] }
+        - { piece: table, at: [2.0, -1.4] }
+        - { piece: bench, at: [2.0, -0.2] }
+        - { piece: crate, at: [2.8, 2.4] }
+        - { piece: barrel, at: [-3.4, -1.8] }
+
+  brook:
+    name: Riacho das Pedras
+    desc: >
+      Um riacho raso corre sobre seixos redondos e forma um poço fundo o bastante para
+      encher um cantil e lavar um ferimento. A água é fria e limpa. Rastros de casco
+      miúdo marcam a lama da margem. A trilha da forquilha fica a oeste. Para o sul, a
+      margem leva a uma clareira.
+    exits:
+      west: fork-trail
+      south: herb-clearing
+    water: true
+    scene:
+      kind: clearing
+      seed: 105
+      paths: [west, south]
+      props:
+        - { piece: pond, at: [1.6, -1.4], scale: 1.3 }
+        - { piece: rock, at: [2.8, -2.4] }
+        - { piece: rock, at: [-0.4, -2.2], scale: 0.7 }
+        - { piece: reeds, at: [3.0, -0.2] }
+        - { piece: tree, at: [-3.0, -2.4], scale: 1.2 }
+        - { piece: bush, at: [-2.8, 2.2] }
+
+  # ---------------------------------------------------------------- o meio do bosque
+
+  old-oak:
+    name: Carvalho Tombado
+    desc: >
+      Um carvalho que levou trezentos anos para crescer caiu atravessado na trilha, e
+      ninguém teve tamanho para tirá-lo dali. Passa-se por baixo, entre as raízes
+      arrancadas. Na casca, alguém riscou marcas de garra na altura do peito de um homem.
+      Não foi gente. Daqui para dentro os lobos não fogem. A forquilha fica ao norte, a
+      clareira das ervas a leste, a moita dos javalis a oeste. A trilha segue para o sul.
+    exits:
+      north: fork-trail
+      east: herb-clearing
+      west: boar-thicket
+      south: wolf-run
+    extras:
+      - keywords: [marcas, garra, casca, risco]
+        text: Quatro sulcos paralelos, fundos, de baixo para cima. Lobo marca território assim. O dono destas é maior do que lobo costuma ser.
+    scene:
+      kind: forest
+      seed: 106
+      paths: [north, south, east, west]
+      props:
+        - { piece: log, at: [-1.6, -1.6], scale: 1.8, rot: 20 }
+        - { piece: rock, at: [2.6, -2.2] }
+        - { piece: bush, at: [-2.8, 2.2] }
+        - { piece: bush, at: [2.4, 2.0] }
+
+  herb-clearing:
+    name: Clareira das Ervas
+    desc: >
+      O bosque se abre num círculo de sol, e o chão é um tapete de folhas miúdas, cada
+      canteiro de um verde diferente. Ninguém plantou: as ervas crescem aqui desde antes
+      de a cidade ter nome, e a botica inteira de Valdoren depende delas. Os cervos vêm
+      pastar e não se importam com visita. A erva-mansa, de folha prateada, fecha corte
+      pequeno, e basta PEGAR. O riacho fica ao norte, o carvalho tombado a oeste. Para o
+      sul o terreno desce para uma grota.
+    exits:
+      north: brook
+      west: old-oak
+      south: fern-hollow
+    extras:
+      - keywords: [ervas, canteiro, canteiros, folhas]
+        text: Sálvia, arruda, erva-mansa de folha prateada e meia dúzia que só a Maevra sabe o nome. A erva-mansa é a que serve para quem não é boticário.
+    scene:
+      kind: clearing
+      seed: 107
+      paths: [north, west, south]
+      props:
+        - { piece: bush, at: [-2.6, -2.2], color: '#7fae6a' }
+        - { piece: bush, at: [2.6, -2.0], color: '#9fc48a' }
+        - { piece: bush, at: [2.8, 1.8], color: '#6a9a5a' }
+        - { piece: bush, at: [-2.8, 2.2], color: '#a8c8a0' }
+        - { piece: rock, at: [1.8, -0.8], scale: 0.7 }
+
+  boar-thicket:
+    name: Moita dos Javalis
+    desc: >
+      O mato aqui foi revirado como se alguém tivesse arado sem método. São os javalis,
+      que fuçam atrás de raiz e de bolota e não gostam de plateia. Túneis baixos abertos
+      na moita mostram por onde eles passam, e o cheiro avisa que estão perto. O carvalho
+      tombado fica a leste. Para o sul o chão vira lama.
+    exits:
+      east: old-oak
+      south: mud-wallow
+    scene:
+      kind: forest
+      seed: 108
+      paths: [east, south]
+      props:
+        - { piece: bush, at: [-2.8, -2.2], scale: 1.4 }
+        - { piece: bush, at: [-3.0, 1.8], scale: 1.3 }
+        - { piece: bush, at: [2.4, -2.2], scale: 1.2 }
+        - { piece: log, at: [2.4, 2.0] }
+
+  mud-wallow:
+    name: Lamaçal
+    desc: >
+      Uma baixada onde a água da chuva não escoa. A lama chega à canela e guarda o
+      molde de cada casco que passou. No meio, um buraco largo e raso serve de banheira
+      aos javalis, e o mais velho deles não divide. A moita fica ao norte, a trilha dos
+      lobos a leste. Para o sul, entre pedras, abre-se uma toca, e de lá vem um cheiro de
+      pelo molhado e de osso.
+    exits:
+      north: boar-thicket
+      east: wolf-run
+      south: wolf-den
+    scene:
+      kind: marsh
+      seed: 109
+      props:
+        - { piece: pond, at: [-1.8, -1.2], scale: 1.4, color: '#5a4a34' }
+        - { piece: reeds, at: [-3.2, 1.8] }
+        - { piece: rock, at: [2.6, 2.2] }
+        - { piece: log, at: [2.4, -2.2] }
+
+  wolf-run:
+    name: Trilha dos Lobos
+    desc: >
+      A trilha aqui não é de gente. É um corredor de terra socada por patas, que corta o
+      bosque de leste a oeste, com tufos de pelo cinzento presos nos espinheiros. Os
+      lobos passam em fila, sem barulho, e quem para no meio do caminho vira assunto
+      deles. O carvalho tombado fica ao norte, o lamaçal a oeste, uma grota a leste. Para
+      o sul a mata fecha de vez.
+    exits:
+      north: old-oak
+      west: mud-wallow
+      east: fern-hollow
+      south: dark-wood
+    scene:
+      kind: forest
+      seed: 110
+      paths: [east, west, north, south]
+      props:
+        - { piece: bones, at: [2.4, -2.0] }
+        - { piece: bush, at: [-2.8, -2.2] }
+        - { piece: rock, at: [-2.6, 2.2] }
+        - { piece: tree, at: [2.6, 2.0], scale: 1.3 }
+
+  fern-hollow:
+    name: Grota das Samambaias
+    desc: >
+      Uma grota úmida, forrada de samambaias que batem no ombro. O ar é parado e cheira
+      a terra. Entre uma folha e outra, fios de teia brilham com o sereno, cada vez mais
+      grossos na direção do sul. A clareira das ervas fica ao norte, a trilha dos lobos a
+      oeste. A leste, um muro de pedra caído aparece no meio do verde.
+    exits:
+      north: herb-clearing
+      west: wolf-run
+      east: ruined-shrine
+      south: web-grove
+    scene:
+      kind: forest
+      seed: 111
+      paths: [north, south]
+      props:
+        - { piece: bush, at: [-2.8, -2.2], scale: 1.3, color: '#4f8a4a' }
+        - { piece: bush, at: [2.6, -2.2], scale: 1.2, color: '#4f8a4a' }
+        - { piece: bush, at: [-2.8, 2.2], scale: 1.2, color: '#5a9a52' }
+        - { piece: rock, at: [2.4, 2.0] }
+
+  ruined-shrine:
+    name: Capela Caída
+    desc: >
+      Quatro paredes sem teto e um altar rachado ao meio por uma raiz. Foi uma capela
+      de beira de estrada, quando havia estrada. Hoje serve de esconderijo a quem caça
+      sem licença do Conselho: há um fogo abafado no canto, peles estendidas para secar e
+      um sujeito que não gosta de ser encontrado. A única saída é a oeste, pela grota.
+    exits:
+      west: fern-hollow
+    extras:
+      - keywords: [altar, raiz, pedra]
+        text: Na pedra do altar ainda se vê uma concha entalhada, sinal da Fonte. A raiz que o partiu sai do chão, atravessa a pedra e volta para o chão, sem pressa nenhuma.
+    scene:
+      kind: clearing
+      seed: 112
+      paths: [west]
+      props:
+        - { piece: altar, at: [0.2, -2.4] }
+        - { piece: campfire, at: [2.6, 1.8] }
+        - { piece: rock, at: [3.2, -2.2], scale: 1.3 }
+        - { piece: rock, at: [-2.8, -2.6], scale: 1.2 }
+        - { piece: crate, at: [-2.6, 2.4], scale: 0.8 }
+
+  wolf-den:
+    name: Toca da Alcateia
+    desc: >
+      Uma laje enorme tombou sobre outras duas e fez um abrigo baixo e fundo. O chão é
+      um tapete de ossos roídos, e as paredes foram alisadas por gerações de lombos. É
+      aqui que a alcateia dorme e é aqui que manda a Loba Velha, que já viu mais invernos
+      do que qualquer lobo tem direito. Quem entra sozinho não costuma sair. A única
+      saída é ao norte, pelo lamaçal.
+    exits:
+      north: mud-wallow
+    scene:
+      kind: cave
+      seed: 113
+      props:
+        - { piece: bones, at: [-2.6, -1.8] }
+        - { piece: bones, at: [2.4, 1.8] }
+        - { piece: bones, at: [2.6, -2.0], scale: 0.8 }
+        - { piece: rock, at: [-3.0, 2.0], scale: 1.3 }
+
+  # ---------------------------------------------------------------- o fundo do bosque
+
+  dark-wood:
+    name: Mata Fechada
+    desc: >
+      As copas se fecham lá em cima e o dia vira um fim de tarde permanente. Os
+      troncos são grossos, cobertos de líquen, e crescem tão juntos que a trilha precisa
+      contorná-los. Nenhum passarinho canta aqui. Fios de teia cruzam o caminho na altura
+      do rosto, e é melhor não descobrir quem os esticou. A trilha dos lobos fica ao
+      norte. A leste as teias engrossam. Para o sul, a mata abre num descampado de pedra.
+    exits:
+      north: wolf-run
+      east: web-grove
+      south: standing-stones
+    scene:
+      kind: forest
+      seed: 114
+      paths: [north, south]
+      props:
+        - { piece: tree, at: [-2.6, -2.0], scale: 1.5 }
+        - { piece: tree, at: [2.4, 2.0], scale: 1.5 }
+        - { piece: tree, at: [-2.8, 2.2], scale: 1.4 }
+        - { piece: rock, at: [2.4, -2.2] }
+
+  web-grove:
+    name: Bosque das Teias
+    desc: >
+      Aqui as árvores estão mortas e continuam de pé, embrulhadas em seda cinzenta do
+      chão à copa. O que parece neblina é teia. Casulos do tamanho de um coelho, e alguns
+      do tamanho de um cervo, balançam nos galhos. As aranhas-do-bosque não esperam a
+      presa cair na rede: descem atrás dela. A grota fica ao norte, a mata fechada a
+      oeste. A leste, as teias formam um túnel.
+    exits:
+      north: fern-hollow
+      west: dark-wood
+      east: spider-nest
+    extras:
+      - keywords: [casulo, casulos, seda, teia, teias]
+        text: Seda grossa, enrolada com capricho. Dentro do casulo mais próximo há um coelho, ou o que sobrou dele. Dentro do maior, você prefere não olhar.
+    scene:
+      kind: forest
+      seed: 115
+      paths: [north, west, east]
+      props:
+        - { piece: tree, at: [-2.6, -2.2], scale: 1.4, color: '#8a8f98' }
+        - { piece: tree, at: [2.4, 2.2], scale: 1.3, color: '#9aa0a8' }
+        - { piece: bush, at: [-2.8, 2.2], color: '#b8bcc4' }
+        - { piece: bones, at: [1.8, -1.6] }
+
+  spider-nest:
+    name: Ninho das Fiandeiras
+    desc: >
+      O túnel de teia termina num bojo fechado, branco e abafado, onde a luz entra
+      coada pela seda. O chão cede debaixo do pé como um colchão. No centro, sobre um
+      monte de casulos velhos, fica a fiandeira-mãe, gorda e paciente, cercada das
+      filhas. Tudo aqui gruda. A única saída é a oeste, por onde você veio.
+    exits:
+      west: web-grove
+    scene:
+      kind: cave
+      seed: 116
+      props:
+        - { piece: bones, at: [-2.4, -2.0] }
+        - { piece: bones, at: [2.4, 2.0] }
+        - { piece: rock, at: [2.6, -2.2], color: '#c8ccd2' }
+        - { piece: rock, at: [-2.8, 2.2], scale: 0.8, color: '#c8ccd2' }
+
+  standing-stones:
+    name: Pedras de Pé
+    desc: >
+      Num descampado no meio da mata, sete pedras compridas foram fincadas em roda por
+      gente de quem não ficou nem o nome. Três ainda estão de pé. Nas outras, deitadas,
+      alguém mais recente riscou a faca uns bonecos tortos de orelha pontuda, com setas
+      apontando para o sul e para o leste. É marca de goblin. A mata fechada fica ao
+      norte. Uma trilha pisada sai para leste, e outra desce para o sul.
+    exits:
+      north: dark-wood
+      east: goblin-trail
+      south: watch-post
+    extras:
+      - keywords: [pedras, pedra, riscos, bonecos, marca, setas]
+        text: Os riscos velhos, quase apagados, são espirais. Os novos são bonecos de orelha pontuda, um deles maior e com uma coroa. As setas apontam para a caverna.
+    scene:
+      kind: clearing
+      seed: 117
+      paths: [north, east, south]
+      props:
+        - { piece: rock, at: [-2.4, -2.0], scale: 1.6 }
+        - { piece: rock, at: [2.2, -2.2], scale: 1.5 }
+        - { piece: rock, at: [-2.8, 1.8], scale: 1.4 }
+        - { piece: log, at: [2.4, 2.2], color: '#8a8f98' }
+
+  goblin-trail:
+    name: Trilha Pisada
+    desc: >
+      O mato foi cortado a facão, mal e depressa, e o chão está cheio de pegadas
+      pequenas, de pé descalço e de três dedos. Ossos de galinha, um sapato sem par e
+      uma panela furada marcam o caminho. Quem fez esta trilha vai e volta da cidade de
+      noite e não se preocupa em esconder. As pedras de pé ficam a oeste. Para o sul a
+      trilha chega a um paredão de rocha.
+    exits:
+      west: standing-stones
+      south: cave-mouth
+    scene:
+      kind: forest
+      seed: 118
+      paths: [west, south]
+      props:
+        - { piece: bones, at: [-2.2, -2.0] }
+        - { piece: crate, at: [2.4, -2.2], scale: 0.7 }
+        - { piece: bush, at: [-2.8, 2.2] }
+        - { piece: rock, at: [2.6, 2.0] }
+
+  watch-post:
+    name: Posto dos Batedores
+    desc: >
+      Uma plataforma de galhos amarrados com cipó, trepada num tronco oco, de onde se
+      vigia a trilha sem ser visto. Embaixo, um fogo pequeno, restos de comida e uma
+      pilha de coisas roubadas que ainda não foram levadas para dentro. Os batedores
+      goblins fazem turno aqui, e o turno nunca está vazio. As pedras de pé ficam ao
+      norte. A leste, o paredão e a boca da caverna.
+    exits:
+      north: standing-stones
+      east: cave-mouth
+    scene:
+      kind: clearing
+      seed: 119
+      paths: [north, east]
+      props:
+        - { piece: campfire, at: [-1.8, -1.2] }
+        - { piece: tree, at: [-3.0, -2.4], scale: 1.5 }
+        - { piece: crate, at: [2.4, -2.2] }
+        - { piece: barrel, at: [-2.8, 2.2] }
+        - { piece: log, at: [2.2, 2.2] }
+
+  cave-mouth:
+    name: Boca da Caverna
+    desc: >
+      O bosque acaba num paredão de rocha cinzenta, e no pé do paredão abre-se uma
+      boca larga e baixa, escorada com troncos. Os goblins acampam bem na entrada: peles
+      esticadas, um tambor, lanças fincadas no chão. No fundo do abrigo, um BURACO desce
+      para o escuro, e dele sobe um ar frio que cheira a fumaça e a muita gente junta. O
+      que mora lá embaixo não é serviço para um viajante só, nem para dois: é para grupo
+      calejado. A trilha pisada fica ao norte, o posto dos batedores a oeste.
+    exits:
+      north: goblin-trail
+      west: watch-post
+    extras:
+      - keywords: [buraco, escuro, fundo, descida]
+        text: >-
+          Degraus cavados na pedra, gastos por pés pequenos, descem em curva e somem. Lá de baixo vem um batuque
+          surdo e, de vez em quando, uma voz grossa que manda e muitas vozes finas que obedecem. Os batedores
+          daqui de cima são só os olhos. O resto está lá embaixo.
+    scene:
+      kind: cave
+      seed: 120
+      props:
+        - { piece: tent, at: [-2.6, -2.0] }
+        - { piece: campfire, at: [1.6, -1.4] }
+        - { piece: bones, at: [-2.8, 2.2] }
+        - { piece: stalagmite, at: [1.8, 2.6], scale: 0.8 }
+        - { piece: weapon-rack, at: [-0.8, -2.2] }
+
+# ------------------------------------------------------------------ Criaturas
+
+mobs:
+  woodcutter:
+    name: Edrun, o lenhador
+    label: Edrun
+    keywords: [edrun, lenhador, velho]
+    room: Edrun, o lenhador, racha lenha diante da cabana, sem perder o ritmo.
+    desc: Um homem de barba cinzenta e braços de quem derruba árvore há quarenta anos. Fala pouco, e quase sempre para avisar. Conhece cada trilha do bosque e não entra mais na metade delas.
+    level: 12
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#6a4a2a', accent: '#8a2a2a', hat: cap, held: hammer }
+    talk:
+      - Aqui dentro bicho nenhum entra. Descanse o quanto quiser. Se faltar tocha ou comida, LISTA mostra o que eu tenho. E eu compro presa, pele e couro.
+      - Raposa e lobo novo você acha na orla e na forquilha, e eles não atacam primeiro. Do carvalho tombado para dentro, o lobo é feito e ataca. Javali fica a oeste do carvalho. Javali não avisa.
+      - A leste da forquilha tem o riacho, com água boa, e depois a Clareira das Ervas. A erva-mansa de lá fecha corte. É só pegar e TOMAR.
+      - Onde a mata fecha, olhe para cima. As aranhas descem. A picada delas envenena, e veneno não deixa você se recuperar direito. Leve cura.
+      - No fundo, depois das pedras de pé, é goblin. Batedor, por enquanto. Acampam na boca de uma caverna. Não desça naquele buraco. Eu ouço o tambor daqui, de noite.
+      - A Loba Velha mora numa toca ao sul do lamaçal. Já levou dois cachorros meus e um aprendiz. Se for atrás dela, vá de dois, e mate os outros lobos primeiro.
+
+  fox:
+    name: uma raposa magra
+    label: Raposa
+    keywords: [raposa, magra]
+    room: Uma raposa magra observa você de trás de uma moita, pronta para correr.
+    desc: Ruiva, de costela à mostra e rabo cheio. Vive de roubar galinha na beira da cidade e sabe muito bem o que é gente. Não procura briga.
+    level: 1
+    flags: [wander, wimpy]
+    loot: [{ item: fox-tail, chance: 45 }]
+    mini: { body: quadruped, color: '#c8642a', accent: '#f1ead8', scale: 0.65 }
+
+  stag:
+    name: um cervo
+    label: Cervo
+    keywords: [cervo, veado]
+    room: Um cervo pasta entre as ervas e levanta a cabeça a cada estalo.
+    desc: Alto, pardo, de galhada larga. Tolera gente enquanto a gente fica longe. Acuado, dá coice e chifrada, e depois some no mato.
+    level: 2
+    flags: [wander, wimpy]
+    loot:
+      - { item: venison, chance: 60 }
+      - { item: antler, chance: 30 }
+    mini: { body: quadruped, color: '#9a7a4a', accent: '#e8dcc8', scale: 1.05 }
+
+  young-wolf:
+    name: um lobo novo
+    label: Lobo novo
+    keywords: [lobo, novo, lobinho]
+    room: Um lobo novo fareja a trilha, de orelha em pé.
+    desc: Ainda não tem um ano. As patas são grandes demais para o corpo e a coragem também. Não ataca gente sozinho, mas nunca está tão sozinho quanto parece.
+    level: 2
+    flags: [wander, assist]
+    loot: [{ item: wolf-fang, chance: 60 }]
+    mini: { body: quadruped, color: '#8a8f98', accent: '#5a5f68', scale: 0.8 }
+
+  wolf:
+    name: um lobo cinzento
+    label: Lobo
+    keywords: [lobo, cinzento]
+    room: Um lobo cinzento encara você de cabeça baixa, sem piscar.
+    desc: Magro, comprido e do tamanho de um bezerro. O pelo é cor de cinza e os olhos são amarelos. Um lobo destes não late nem rosna antes. Só vem.
+    level: 3
+    flags: [wander, aggressive, assist]
+    loot:
+      - { item: wolf-fang, chance: 60 }
+      - { item: wolf-pelt-cloak, chance: 6 }
+    mini: { body: quadruped, color: '#6a6f78', accent: '#d9c24a' }
+
+  boar:
+    name: um javali
+    label: Javali
+    keywords: [javali, porco]
+    room: Um javali fuça a terra e bufa quando percebe você.
+    desc: Um barril de músculo e mau humor, coberto de cerda preta, com duas presas curvas que rasgam de baixo para cima. Enxerga mal, ouve bem e decide rápido.
+    level: 3
+    flags: [aggressive]
+    hp: 42
+    loot:
+      - { item: boar-hide, chance: 60 }
+      - { item: boar-tusk, chance: 25 }
+    mini: { body: quadruped, color: '#3a2e26', accent: '#e8dcc8', scale: 0.95 }
+
+  old-boar:
+    name: um javali velho
+    label: Javali velho
+    keywords: [javali, velho, porco]
+    room: Um javali velho, de presas amarelas e lombo cheio de cicatriz, raspa o casco no chão.
+    desc: Passou de dez invernos, o que para um javali é quase uma lenda. Tem o couro tão grosso que flecha de caçador ficou espetada nele e ele nem notou. Quando abaixa a cabeça, o melhor é não estar na frente.
+    level: 4
+    flags: [sentinel, aggressive]
+    hp: 60
+    loot:
+      - { item: boar-hide, chance: 60 }
+      - { item: boar-tusk, chance: 40 }
+      - { item: boar-hide-vest, chance: 10 }
+    attacks:
+      - name: investida
+        chance: 15
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [2, 4] }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: $n abaixa a cabeça e atropela $N.
+          victim: $n abaixa a cabeça e atropela você. O chão sobe de encontro às suas costas.
+    death: O javali velho dá mais dois passos, de teimoso, e cai de lado na lama.
+    mini: { body: quadruped, color: '#2a2220', accent: '#d9c24a', scale: 1.15 }
+
+  wood-spider:
+    name: uma aranha-do-bosque
+    label: Aranha
+    keywords: [aranha, bosque]
+    room: Uma aranha-do-bosque desce por um fio, devagar, na sua direção.
+    desc: O corpo é do tamanho de um gato, peludo e listrado de cinza. As pernas dobram esse tamanho. A picada não mata de uma vez, e esse é o problema, porque o veneno fica.
+    level: 3
+    flags: [aggressive]
+    loot: [{ item: spider-silk, chance: 50 }]
+    attacks:
+      - name: picada venenosa
+        chance: 25
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [1, 3] }
+          - { type: affect, name: veneno de aranha, ticks: 3, dot: 2, flags: [poison], wearOff: O veneno da aranha deixa o seu sangue. }
+        msg:
+          room: $n crava as presas em $N.
+          victim: $n crava as presas em você, e a ferida começa a arder.
+    death: A aranha-do-bosque encolhe as pernas e fica do tamanho de um punho.
+    mini: { body: spider, color: '#6a6a72', accent: '#c8ccd2', scale: 0.85 }
+
+  weaver:
+    name: a fiandeira-mãe
+    label: Fiandeira-mãe
+    keywords: [fiandeira, mae, aranha]
+    room: A fiandeira-mãe ocupa o centro do ninho, e oito olhos acompanham cada passo seu.
+    desc: Uma aranha do tamanho de um boi deitado, de abdome branco e inchado, coberta de filhotes que vão e vêm. Não corre atrás de ninguém. Joga a teia, espera a presa parar de se mexer e então chega.
+    level: 5
+    flags: [sentinel, aggressive]
+    hp: 85
+    gold: [4, 12]
+    loot:
+      - { item: spider-silk }
+      - { item: silk-gloves, chance: 25 }
+      - { item: web-staff, chance: 25 }
+    attacks:
+      - name: teia
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: daze, rounds: 1 }
+          - { type: affect, name: teia grudenta, ticks: 2, mods: { hit: -2, dex: -2 }, wearOff: Você se livra dos últimos fios de teia. }
+        msg:
+          room: $n cospe um jato de teia e enrola $N dos pés ao peito.
+          victim: $n cospe um jato de teia que enrola você dos pés ao peito.
+      - name: picada venenosa
+        chance: 25
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [1, 4] }
+          - { type: affect, name: veneno de fiandeira, ticks: 4, dot: 3, flags: [poison], wearOff: O veneno da fiandeira deixa o seu sangue. }
+        msg:
+          room: $n crava as presas em $N.
+          victim: $n crava as presas em você. O braço fica dormente e depois queima.
+    death: A fiandeira-mãe desaba sobre os casulos, e os filhotes somem pelas frestas do ninho.
+    mini: { body: spider, color: '#d8d8dc', accent: '#8a2a2a', scale: 1.6 }
+
+  poacher:
+    name: um caçador furtivo
+    label: Caçador furtivo
+    keywords: [cacador, furtivo, homem]
+    room: Um caçador furtivo levanta do fogo com a lança na mão e nenhum bom-dia.
+    desc: Um sujeito magro, de roupa remendada com pele crua e cara de quem deve em todas as tavernas de Valdoren. Caça onde o Conselho proíbe e não quer testemunha.
+    level: 4
+    flags: [sentinel, aggressive]
+    align: -200
+    gold: [8, 20]
+    loot:
+      - { item: hunting-spear, chance: 18 }
+      - { item: fox-tail, chance: 50 }
+      - { item: wolf-fang, chance: 30 }
+    death: O caçador furtivo larga a lança e cai junto do fogo que não vai mais apagar.
+    mini: { body: humanoid, color: '#5a5a3a', accent: '#3a2a1a', hat: hood, held: spear }
+
+  she-wolf:
+    name: a Loba Velha
+    label: Loba Velha
+    keywords: [loba, velha, alfa]
+    room: A Loba Velha se levanta do fundo da toca, grisalha, enorme e sem pressa nenhuma.
+    desc: Tem o focinho branco, uma orelha rasgada e o tamanho de um pônei. Manda na alcateia há mais tempo do que Edrun corta lenha. Um olho é leitoso. O outro acompanha você com uma atenção que bicho não devia ter.
+    level: 6
+    flags: [sentinel, aggressive, boss]
+    hp: 170
+    damage: [2, 4, 3]
+    xp: 650
+    gold: [0, 0]
+    loot:
+      - { item: wolf-fang }
+      - { item: she-wolf-mantle, chance: 60 }
+      - { item: fang-amulet, chance: 40 }
+    attacks:
+      - name: bote
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [2, 4] }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: $n salta sobre $N e derruba com o peso do corpo.
+          victim: $n salta sobre você e derruba com o peso do corpo.
+    boss:
+      summon:
+        mob: wolf
+        count: 1
+        at: [50]
+        text: A Loba Velha joga a cabeça para trás e uiva. De fora da toca, um uivo responde, e já vem perto.
+      enrage:
+        below: 25
+        damage: 1.3
+        text: A Loba Velha sangra, mostra os dentes até a gengiva e passa a morder para matar.
+    death: A Loba Velha tomba devagar, como árvore. Lá fora, o bosque inteiro fica quieto por um instante.
+    mini: { body: quadruped, color: '#b8bcc4', accent: '#d9c24a', scale: 1.5 }
+
+  goblin-scout:
+    name: um batedor goblin
+    label: Batedor goblin
+    keywords: [batedor, goblin]
+    room: Um batedor goblin agacha junto à trilha, de faca na mão e olho em tudo.
+    desc: Bate na cintura de um homem, tem a pele cor de limo, orelhas compridas e dentes de quem nunca viu boticário. Veste retalhos de couro roubado. O serviço dele é ver, contar e voltar para avisar. Você acaba de virar notícia.
+    level: 4
+    flags: [aggressive, assist, wimpy]
+    align: -300
+    gold: [3, 10]
+    loot:
+      - { item: goblin-token, chance: 45 }
+      - { item: goblin-chopper, chance: 8 }
+      - { item: scout-hood, chance: 8 }
+    death: O batedor goblin solta um guincho fino e cai de cara no chão.
+    mini: { body: goblin, color: '#5a4a32', accent: '#3a2a1a', skin: '#7a9a52', hat: hood, held: dagger, scale: 0.85 }
+
+  goblin-tracker:
+    name: um rastreador goblin
+    label: Rastreador goblin
+    keywords: [rastreador, goblin]
+    room: Um rastreador goblin, de colar de orelhas no pescoço, vigia a boca da caverna.
+    desc: Mais alto que os batedores e bem mais velho, o que entre goblins quer dizer mais esperto e mais ruim. É ele quem distribui os turnos e os cascudos. Usa botas boas, tiradas de alguém que não precisa mais delas.
+    level: 5
+    flags: [sentinel, aggressive]
+    align: -350
+    gold: [10, 24]
+    loot:
+      - { item: tracker-boots, chance: 25 }
+      - { item: goblin-chopper, chance: 20 }
+      - { item: goblin-token }
+    attacks:
+      - name: rasteira
+        chance: 15
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [1, 4] }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: $n passa a perna em $N, que vai ao chão.
+          victim: $n passa a perna em você, e você vai ao chão.
+    death: O rastreador goblin cai de joelhos, tenta gritar para dentro da caverna e não consegue.
+    mini: { body: goblin, color: '#3a3a2a', accent: '#8a2a2a', skin: '#6a8a48', hat: cap, held: sword }
+
+# ------------------------------------------------------------------ Objetos
+
+objects:
+  # o que se vende
+  wolf-fang:
+    name: uma presa de lobo
+    keywords: [presa, lobo, dente]
+    room: Uma presa de lobo ficou largada aqui.
+    desc: Comprida como um dedo, amarelada, com a ponta ainda afiada. Odran paga por elas, e ninguém pergunta por quê.
+    type: treasure
+    weight: 0.1
+    value: 8
+
+  boar-hide:
+    name: um couro de javali
+    keywords: [couro, javali, pele]
+    room: Um couro de javali, grosso e cerdoso, ficou largado aqui.
+    desc: Grosso como um dedo e duro de cortar. Bem curtido, vira colete que segura faca.
+    type: treasure
+    weight: 3
+    value: 12
+
+  boar-tusk:
+    name: uma presa de javali
+    keywords: [presa, javali]
+    room: Uma presa de javali, curva e amarela, ficou largada aqui.
+    desc: Curva, lascada na ponta, do tamanho de uma faca de mesa. Serve de cabo, de amuleto ou de enfeite de taverna.
+    type: treasure
+    weight: 0.5
+    value: 14
+
+  fox-tail:
+    name: um rabo de raposa
+    keywords: [rabo, raposa, cauda]
+    room: Um rabo de raposa, ruivo e cheio, ficou largado aqui.
+    desc: Ruivo, de ponta branca. Vira gola de casaco ou enfeite de chapéu.
+    type: treasure
+    weight: 0.2
+    value: 5
+
+  antler:
+    name: uma galhada de cervo
+    keywords: [galhada, chifre, cervo]
+    room: Uma galhada de cervo ficou largada aqui.
+    desc: Seis pontas de cada lado, lisa e pesada. Os artesãos da Rua dos Ofícios fazem botão, pente e cabo de faca com isto.
+    type: treasure
+    weight: 2
+    value: 12
+
+  spider-silk:
+    name: um novelo de seda de aranha
+    keywords: [novelo, seda, aranha, teia]
+    room: Um novelo de seda de aranha, cinzento e pegajoso, ficou largado aqui.
+    desc: Fio mais fino que cabelo e mais forte que barbante. Gruda um pouco nos dedos. Quem costura paga bem por ele.
+    type: treasure
+    weight: 0.2
+    value: 10
+
+  goblin-token:
+    name: um amuleto goblin de osso
+    keywords: [amuleto, goblin, osso]
+    room: Um amuleto de osso, riscado a faca, ficou largado aqui.
+    desc: Um pedaço de costela com um boneco de orelha pontuda riscado a faca e, acima dele, uma coroa. Todo batedor carrega um. A guarda de Valdoren gosta de contar quantos sobram.
+    type: treasure
+    weight: 0.1
+    value: 9
+
+  venison:
+    name: um naco de carne de cervo
+    keywords: [naco, carne, cervo]
+    room: Um naco de carne de cervo ficou largado aqui.
+    desc: Carne escura e magra. Crua não é nenhum banquete, mas mata a fome.
+    type: food
+    fill: 10
+    weight: 1
+    value: 6
+
+  wild-sage:
+    name: um maço de erva-mansa
+    keywords: [maco, erva, erva-mansa, mansa]
+    room: Um maço de erva-mansa, de folha prateada, cresce ao alcance da mão.
+    desc: Folhas miúdas e prateadas, de gosto amargo. Mastigadas, fecham corte pequeno. É só TOMAR ERVA.
+    type: potion
+    use: { heal: 12 }
+    weight: 0.1
+    value: 6
+
+  # o que se veste e se empunha
+  wolf-pelt-cloak:
+    name: uma capa de pele de lobo
+    keywords: [capa, pele, lobo]
+    room: Uma capa de pele de lobo ficou largada aqui.
+    desc: Uma pele cinzenta inteira, com as patas dianteiras fazendo de fecho. Esquenta, protege um pouco e impressiona quem nunca viu um lobo de perto.
+    type: armor
+    wear: back
+    armor: 1
+    weight: 2
+    value: 45
+    level: 2
+
+  boar-hide-vest:
+    name: um colete de couro de javali
+    keywords: [colete, couro, javali]
+    room: Um colete de couro de javali ficou largado aqui.
+    desc: Couro de javali curtido em três camadas e rebitado nos ombros. Duro de vestir no primeiro dia. Depois não se quer outra coisa.
+    type: armor
+    wear: body
+    armor: 4
+    notFor: [mage]
+    weight: 6
+    value: 110
+    level: 4
+
+  silk-gloves:
+    name: um par de luvas de seda de aranha
+    keywords: [luvas, luva, seda, par]
+    room: Um par de luvas cinzentas, finas como teia, ficou largado aqui.
+    desc: Tecidas com o fio da fiandeira-mãe. Não pesam nada, não rasgam e deixam os dedos mais certeiros do que estavam.
+    type: armor
+    wear: hands
+    armor: 1
+    mods: { dex: 1 }
+    weight: 0.2
+    value: 95
+    level: 4
+
+  scout-hood:
+    name: um capuz de batedor
+    keywords: [capuz, batedor]
+    room: Um capuz de couro escuro ficou largado aqui.
+    desc: Couro mole, tingido de fuligem, com dois furos para orelhas que você não tem. Abafa o barulho e deixa o olho livre.
+    type: armor
+    wear: head
+    armor: 1
+    mods: { hit: 1 }
+    weight: 0.5
+    value: 70
+    level: 3
+
+  tracker-boots:
+    name: um par de botas de rastreador
+    keywords: [botas, bota, rastreador, par]
+    room: Um par de botas de cano alto, bem engraxadas, ficou largado aqui.
+    desc: Couro bom, sola dupla e cano até o joelho. Foram de um mensageiro de Valdoren, depois de um goblin, e agora procuram um terceiro dono.
+    type: armor
+    wear: feet
+    armor: 2
+    mods: { move: 15 }
+    weight: 2
+    value: 120
+    level: 5
+
+  fang-amulet:
+    name: um amuleto de presa grisalha
+    keywords: [amuleto, presa, grisalha]
+    room: Uma presa enorme, presa a um cordão de couro, ficou largada aqui.
+    desc: Um canino do comprimento de uma mão, amarrado num cordão de couro. Era da Loba Velha. Quem o leva no pescoço ataca sem hesitar.
+    type: armor
+    wear: neck
+    mods: { hit: 1, hp: 6 }
+    weight: 0.2
+    value: 130
+    level: 5
+
+  she-wolf-mantle:
+    name: um manto de pelo grisalho
+    keywords: [manto, pelo, grisalho, loba]
+    room: Um manto de pelo grisalho, grande demais para ser de lobo comum, ficou largado aqui.
+    desc: A pele da Loba Velha, do focinho branco à ponta do rabo. Pesa nos ombros como uma mão amiga e segura mais golpe do que pele devia segurar.
+    type: armor
+    wear: back
+    armor: 2
+    mods: { hp: 8 }
+    weight: 3
+    value: 150
+    level: 5
+
+  hunting-spear:
+    name: uma lança de caça
+    keywords: [lanca, caca]
+    room: Uma lança de caça, de ponta larga, ficou largada aqui.
+    desc: Cabo de freixo, ponta de ferro em folha e uma travessa logo abaixo, para o javali não subir pela haste. Fura fundo.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: pierce }
+    held: spear
+    notFor: [mage]
+    weight: 4
+    value: 85
+    level: 3
+
+  goblin-chopper:
+    name: um cutelo goblin
+    keywords: [cutelo, goblin]
+    room: Um cutelo de lâmina larga e cabo curto ficou largado aqui.
+    desc: Metade facão, metade machadinha, forjado sem capricho e afiado com ele. Feio de doer. O talho que abre também é.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: slash }
+    mods: { dam: 1 }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 4
+    value: 95
+    level: 4
+
+  web-staff:
+    name: um cajado enredado
+    keywords: [cajado, enredado, teia]
+    room: Um cajado coberto de teia velha ficou largado aqui.
+    desc: Um galho de teixo que passou anos no ninho das fiandeiras, até a seda entrar na madeira. Vibra de leve na mão de quem conjura, como fio esticado.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 8], kind: blunt }
+    mods: { mana: 8 }
+    held: staff
+    weight: 3
+    value: 100
+    level: 4
+
+# ------------------------------------------------------------------ Loja
+
+shops:
+  - keeper: woodcutter
+    sells: [school:torch, school:waterskin, valdoren:dried-meat, valdoren:hard-cheese]
+    buys: [treasure, food]
+
+# ------------------------------------------------------------------ Resets
+
+resets:
+  - { mob: woodcutter, room: woodcutter-hut }
+  - { object: wild-sage, room: herb-clearing, max: 2 }
+  # orla: nível 1 e 2, ninguém ataca primeiro
+  - { mob: fox, room: wood-edge, max: 2 }
+  - { mob: young-wolf, room: fork-trail, max: 2 }
+  - { mob: fox, room: brook }
+  - { mob: stag, room: brook }
+  - { mob: stag, room: herb-clearing, max: 2 }
+  # meio: nível 3 e 4
+  - { mob: young-wolf, room: old-oak }
+  - { mob: wolf, room: old-oak }
+  - { mob: boar, room: boar-thicket, max: 2 }
+  - { mob: boar, room: mud-wallow }
+  - { mob: old-boar, room: mud-wallow }
+  - { mob: wolf, room: wolf-run, max: 3 }
+  - { mob: wood-spider, room: fern-hollow }
+  - { mob: poacher, room: ruined-shrine }
+  - { mob: she-wolf, room: wolf-den }
+  - { mob: wolf, room: wolf-den, max: 2 }
+  # fundo: nível 3 a 5
+  - { mob: wolf, room: dark-wood }
+  - { mob: wood-spider, room: dark-wood }
+  - { mob: wood-spider, room: web-grove, max: 3 }
+  - { mob: weaver, room: spider-nest }
+  - { mob: wood-spider, room: spider-nest, max: 2 }
+  - { mob: old-boar, room: standing-stones }
+  - { mob: goblin-scout, room: standing-stones }
+  - { mob: goblin-scout, room: goblin-trail, max: 2 }
+  - { mob: goblin-scout, room: watch-post, max: 2 }
+  - { mob: goblin-scout, room: cave-mouth, max: 2 }
+  - { mob: goblin-tracker, room: cave-mouth }
+
+# ------------------------------------------------------------------ Missões
+#
+# Quem oferece fica em Valdoren: o ferreiro Odran e o sargento Raddock, no Portão Sul.
+
+quests:
+  fangs-and-hides:
+    name: Presas e peles
+    giver: valdoren:smith
+    level: 2
+    intro: >-
+      Você tem cara de quem anda pelo bosque. Então me faça um favor que paga. Preciso de presa de lobo para
+      cabo de punhal e de couro de javali para avental de forja. Quatro presas primeiro, que é o que falta para
+      a encomenda desta semana. Lobo tem da forquilha para dentro. Nem todo lobo deixa a presa inteira.
+    steps:
+      - text: Traga quatro presas de lobo ao Odran, na ferraria. Os lobos ficam no Bosque Velho, ao sul do Portão Sul, da forquilha para dentro.
+        goal: { deliver: wolf-fang, count: 4, to: 'valdoren:smith' }
+        done: Quatro, e nenhuma rachada. Serve. Agora o couro. Javali fica a oeste do carvalho tombado, e não gosta de visita.
+      - text: Traga três couros de javali ao Odran. Os javalis ficam na Moita dos Javalis e no Lamaçal, a oeste do Carvalho Tombado.
+        goal: { deliver: boar-hide, count: 3, to: 'valdoren:smith' }
+        done: >-
+          Couro bom. Dois viram avental e o terceiro já virou outra coisa: fiz este colete ontem, com o que sobrou
+          da última leva, e ele é do seu tamanho. Leve. Quem me traz material não sai daqui de mão vazia.
+    reward: { xp: 700, gold: 80, items: [boar-hide-vest] }
+
+  eyes-on-the-trail:
+    name: Olhos na trilha
+    giver: valdoren:gate-sergeant
+    level: 3
+    intro: >-
+      Este portão está fechado para carroça por causa de goblin. Batedores. Ficam no fundo do Bosque Velho, na
+      boca de uma caverna, contando quem passa na estrada. Enquanto tiverem olhos na trilha, o Conselho não abre
+      nada. Vá até a Boca da Caverna, veja quantos são e deixe cinco a menos. Leve companhia, que eles nunca
+      estão sós.
+    steps:
+      - text: Chegue à Boca da Caverna, no fundo do Bosque Velho. Da Estrada do Sul, siga sempre ao sul até as Pedras de Pé, depois a leste e ao sul.
+        goal: { visit: cave-mouth }
+        done: A boca da caverna está ocupada, e o acampamento é maior do que o sargento imaginava. Do buraco no fundo sobe um batuque.
+      - text: Mate cinco batedores goblins. Eles ficam nas Pedras de Pé, na Trilha Pisada, no Posto dos Batedores e na Boca da Caverna.
+        goal: { kill: goblin-scout, count: 5 }
+        done: Cinco batedores a menos. Os que sobraram vão pensar duas vezes antes de chegar perto da estrada.
+      - text: Volte ao Portão Sul e conte ao sargento Raddock o que viu.
+        goal: { talk: 'valdoren:gate-sergeant' }
+        done: >-
+          Cinco. E um buraco com tambor lá embaixo. Então não é bando, é reino. Isso vai para o Conselho ainda
+          hoje. Você fez o serviço de uma patrulha inteira, e a guarda paga por patrulha. Quanto ao buraco: ainda
+          não. Quando você tiver três amigos e dez níveis a mais, a gente conversa.
+    reward: { xp: 1200, gold: 100, practices: 1 }
