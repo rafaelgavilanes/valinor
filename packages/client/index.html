@@ -53,10 +53,15 @@
 
     <main id="view-game" hidden>
       <section id="stage" aria-label="Cena da sala">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div id="labels" aria-hidden="true"></div>
         <div id="room-name"></div>
         <div id="room-area"></div>
+        <!-- Plain panel: what the stage shows when the device cannot draw the 3D scene. -->
         <div id="exits"></div>
         <div id="entities"></div>
+        <button type="button" id="map" aria-label="Mapa das salas visitadas" hidden><canvas id="minimap"></canvas></button>
+        <div id="actions" role="menu" hidden></div>
       </section>
       <div id="hud">
         <span id="hud-name">—</span>

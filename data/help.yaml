@@ -6,15 +6,35 @@
     Digite a direção para andar: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO.
     As formas curtas são N, S, L, O, C e B.
     SAIDAS mostra para onde cada saída leva.
-    No celular, toque nos botões de direção ou nas saídas da cena.
+    No celular, toque nos botões de direção ou nas setas douradas da cena.
+    O botão de mapa, no canto da cena, mostra as salas que você já visitou.
 
 - id: olhar
   title: Olhar
   commands: [olhar]
   text: |
     OLHAR (ou OL) descreve a sala onde você está.
-    OLHAR <jogador> mostra quem é a pessoa.
+    OLHAR <alguém> mostra quem é a pessoa ou a criatura.
+    OLHAR <coisa> examina um detalhe citado na descrição: OLHAR PLACA.
     OLHAR <direção> diz o que fica para aquele lado.
+    Havendo dois iguais, 2.GATO escolhe o segundo.
+
+- id: moradores
+  title: Conversar com os moradores
+  commands: [falar]
+  text: |
+    FALAR <nome> puxa conversa com um morador: FALAR ZECA.
+    Muitos têm mais de uma coisa a dizer. Repita o comando para ouvir o resto.
+    Na cena, toque no morador para falar com ele.
+    Com outros jogadores, use DIZER.
+
+- id: posicao
+  title: Sentar, descansar e dormir
+  commands: [sentar, descansar, dormir, acordar, levantar]
+  text: |
+    SENTAR, DESCANSAR e DORMIR recuperam vida, mana e movimento, cada um mais que o anterior.
+    Dormindo você não vê nem ouve o que acontece na sala.
+    ACORDAR ou LEVANTAR põe você de pé. É preciso estar de pé para andar.
 
 - id: ficha
   title: Sua ficha

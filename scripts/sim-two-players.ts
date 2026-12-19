@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { ClientMsg, ServerMsg } from '@aurinor/shared';
+import { PROTOCOL_VERSION, type ClientMsg, type ServerMsg } from '@aurinor/shared';
 import WebSocket from 'ws';
 import { startApp } from '../packages/server/src/app';
 import { loadConfig } from '../packages/server/src/config';
@@ -44,7 +44,7 @@ class Bot {
       this.ws.once('open', () => resolve());
       this.ws.once('error', reject);
     });
-    this.send({ t: 'hello', protocol: 1, token: `dev:${this.email}` });
+    this.send({ t: 'hello', protocol: PROTOCOL_VERSION, token: `dev:${this.email}` });
   }
 
   send(msg: ClientMsg): void {
@@ -113,7 +113,7 @@ class Bot {
     await this.cmd('pronto');
     await this.menu('create-confirm');
     await this.cmd('criar');
-    await this.room('valdoren:temple');
+    await this.room('school:entrance');
   }
 }
 
@@ -134,6 +134,37 @@ async function run(): Promise<void> {
     await beto.connect();
     await beto.create('nevari', 'mago');
     await ana.text('vê Beto chegar', 'Beto chega.');
+
+    console.log('\nEscola');
+    await ana.cmd('falar zeca');
+    await ana.text('ouve o porteiro', 'Zeca diz:');
+    await ana.cmd('olhar placa');
+    await ana.text('lê a placa do portão', 'Arco da Formatura fica três salas ao norte');
+    await ana.cmd('norte');
+    await ana.expect('recebe a cena do pátio', (m) => m.t === 'room' && m.id === 'school:courtyard' && m.scene.kind === 'square' && (m.scene.props?.length ?? 0) > 0);
+    await ana.expect('recebe o mapa com duas salas', (m) => m.t === 'map' && m.rooms.length === 2 && m.here === 'school:courtyard');
+    await beto.text('vê Ana sair', 'Ana parte para o norte.');
+    await beto.cmd('n');
+    await beto.room('school:courtyard');
+    await ana.expect('vê o boneco de Beto entrar pelo sul', (m) => m.t === 'entity' && m.op === 'enter' && m.entity?.name === 'Beto' && m.dir === 'south' && m.entity.mini.cls === 'mage');
+    await beto.cmd('sentar');
+    await ana.expect('vê Beto sentar', (m) => m.t === 'entity' && m.op === 'update' && m.entity?.name === 'Beto' && m.entity.pose === 'sit');
+    await beto.cmd('levantar');
+    await ana.cmd('cima');
+    await ana.expect('encontra o sineiro na torre', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.name.includes('Juca')));
+    await ana.cmd('baixo');
+    await ana.room('school:courtyard');
+
+    console.log('\nCaminho de veterano até a cidade');
+    for (const bot of [ana, beto]) {
+      await bot.cmd('norte');
+      await bot.room('school:fellowship');
+      await bot.cmd('norte');
+      await bot.room('school:arch');
+      await bot.cmd('leste');
+      await bot.room('valdoren:temple');
+    }
+    await ana.text('vê Beto chegar ao templo', 'Beto chega do oeste.');
 
     console.log('\nAndar');
     await ana.cmd('sul');

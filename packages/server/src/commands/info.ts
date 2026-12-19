@@ -20,6 +20,7 @@ function alignText(a: number): string {
 export const infoCommands: CommandDef[] = [
   {
     name: 'ficha',
+    whileAsleep: true,
     aliases: ['status', 'score', 'sc'],
     run({ game, player: p }) {
       const d = p.data;
@@ -36,6 +37,7 @@ export const infoCommands: CommandDef[] = [
   },
   {
     name: 'quem',
+    whileAsleep: true,
     aliases: ['who'],
     run({ game, player: p }) {
       const players = [...game.world.players.values()].sort((a, b) => b.rec.level - a.rec.level || a.name.localeCompare(b.name, 'pt-BR'));
@@ -51,6 +53,7 @@ export const infoCommands: CommandDef[] = [
   },
   {
     name: 'ajuda',
+    whileAsleep: true,
     aliases: ['help', 'comandos', '?'],
     run({ game, player: p, args }) {
       const topics = game.data.help.filter((t) => p.isAdmin || !t.admin);

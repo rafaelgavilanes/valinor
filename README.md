@@ -6,9 +6,11 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Em que ponto está
 
-**M1 entregue:** servidor com os laços de tempo, protocolo, login, criação de personagem (4 raças, 4 classes, 5 atributos), interpretador de comandos em português com abreviações e apelidos, 6 salas de teste em Valdoren, conversa entre jogadores, salvamento e reconexão.
+**M1 entregue:** servidor com os laços de tempo, protocolo, login, criação de personagem (4 raças, 4 classes, 5 atributos), interpretador de comandos em português com abreviações e apelidos, conversa entre jogadores, salvamento e reconexão.
 
-Ainda sem diorama 3D (M2), combate, itens e lojas (M3), perícias e magias (M4), cidade completa, grupo e missões (M5), áreas de caça e chefe (M6).
+**M2 entregue:** diorama 3D de cada sala montado a partir dos dados (14 cenários, 36 peças, miniaturas que mudam com raça e classe), toque na cena para andar, falar e olhar, minimapa das salas visitadas, e o **Pátio dos Aprendizes**: 15 salas com 13 moradores que ensinam o jogo. Novos comandos: `falar`, `sentar`, `descansar`, `dormir`, `acordar`, `levantar`.
+
+Ainda sem combate, itens e lojas (M3), perícias e magias (M4), cidade completa, grupo e missões (M5), áreas de caça e chefe (M6). Os moradores da escola já explicam esses assuntos; os comandos chegam nos marcos seguintes.
 
 ## Rodar no computador
 
@@ -41,7 +43,7 @@ Para testar de fora de casa, o jogo precisa estar publicado (seção abaixo).
 | Comando | O que faz |
 |---|---|
 | `npm run check` | Tipos, validador de áreas e testes automáticos |
-| `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, sala inalcançável, ajuda duplicada |
+| `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, peça desconhecida ou em cima de uma saída, criatura sem reset, sala inalcançável, ajuda duplicada |
 | `npm test` | Testes do interpretador, da criação de personagem, dos dados e do jogo |
 | `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, andam, conversam, caem, voltam e saem |
 | `npm run build` | Gera o cliente e o servidor para produção |
@@ -59,15 +61,17 @@ supabase/         migrações do banco
 
 O cliente não conhece regra nem mapa. Tudo o que o jogador faz chega ao servidor como texto, igual a um comando digitado.
 
-**Área nova** é um arquivo novo em `data/areas/`, sem mexer no motor. Rode `npm run validate` depois de editar.
+**Área nova** é um arquivo novo em `data/areas/`, sem mexer no motor. Rode `npm run validate` depois de editar. O melhor exemplo é `data/areas/school.yaml`.
+
+**Galeria de cenas** (só no modo de desenvolvimento): com `npm run dev` ligado, `http://localhost:5173/gallery.html?kind=tavern&exits=north,east` mostra um cenário sem entrar no jogo. Parâmetros: `kind`, `exits`, `seed`, `props` (`all` ou `peça@x,z,rot;…`), `minis` (`players`, `bodies`, `poses`, `only`), `dark=1`.
 
 ## Publicar
 
-Produção usa o Supabase para o login e o banco, e o Fly.io para o servidor. Nada disso está criado ainda.
+Produção usa o Supabase para o login e o banco, e o Fly.io para o servidor. O projeto no Supabase existe; a conta no Fly.io ainda não.
 
 ### Supabase
 
-1. Criar um projeto só do jogo, na região `sa-east-1`.
+1. Projeto criado em 19/12/2026: **Aurinor**, na organização Jogos (plano gratuito, região `ca-central-1`). O endereço já está em `fly.toml`.
 2. Aplicar `supabase/migrations/20261219000000_init.sql`.
 3. Em Authentication → Emails, configurar o SMTP próprio. O envio embutido só entrega para membros da organização.
 4. No modelo de e-mail "Magic Link", incluir o código além do link: `{{ .Token }}`.
@@ -79,7 +83,7 @@ Produção usa o Supabase para o login e o banco, e o Fly.io para o servidor. Na
 2. Guardar os segredos no Fly, nunca no repositório:
 
 ```bash
-fly secrets set SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SECRET_KEY=... ADMIN_EMAILS=...
+fly secrets set SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SECRET_KEY=... ADMIN_EMAILS=...
 ```
 
 3. Gerar um token de publicação (`fly tokens create deploy`) e salvá-lo no GitHub em Settings → Secrets → Actions, com o nome `FLY_API_TOKEN`.

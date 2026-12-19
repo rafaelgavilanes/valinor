@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aurinor — galeria de cenas</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      #stage { height: 100dvh; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Development tool, not part of the game build. Shows one scenery with sample
+      miniatures, to check pieces and sceneries without walking the world:
+        /gallery.html?kind=forest&exits=north,east&minis=bodies&props=well@-2,1;tree@3,-2
+    -->
+    <section id="stage" class="live">
+      <canvas id="scene"></canvas>
+      <div id="labels"></div>
+      <div id="room-name"></div>
+      <div id="room-area"></div>
+    </section>
+    <script type="module" src="/src/gallery.ts"></script>
+  </body>
+</html>

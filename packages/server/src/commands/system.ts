@@ -6,6 +6,7 @@ const MAX_ALIASES = 30;
 export const systemCommands: CommandDef[] = [
   {
     name: 'alias',
+    whileAsleep: true,
     aliases: ['apelido'],
     run({ game, player: p, rest }) {
       const aliases = p.data.aliases;
@@ -35,6 +36,7 @@ export const systemCommands: CommandDef[] = [
   },
   {
     name: 'salvar',
+    whileAsleep: true,
     aliases: ['save'],
     async run({ game, player: p }) {
       await game.save(p);
@@ -43,6 +45,7 @@ export const systemCommands: CommandDef[] = [
   },
   {
     name: 'sair',
+    whileAsleep: true,
     aliases: ['quit'],
     async run({ game, player: p }) {
       p.line('system', 'Até a próxima. Seu personagem foi salvo.');

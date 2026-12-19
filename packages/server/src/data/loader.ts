@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { DIRECTIONS, type Direction } from '@aurinor/shared';
+import { DIRECTIONS, EXIT_SPOTS, PASSABLE_PIECES, PLAYER_SPOT } from '@aurinor/shared';
 import { parse } from 'yaml';
 import type { ZodType } from 'zod';
-import { OPPOSITE } from '../text/pt';
+import { DIR_TEXT, OPPOSITE } from '../text/pt';
+import { layoutArea } from '../world/layout';
+import { exitTarget, roomRef } from './refs';
 import { areaSchema, classesSchema, helpSchema, racesSchema, tablesSchema, type AreaDef, type GameData } from './schema';
 
 export interface Problem {
@@ -36,27 +38,17 @@ function readYaml<T>(file: string, schema: ZodType<T>, problems: Problem[]): T |
   return result.data;
 }
 
-/** Splits "area:room" (or a bare "room" inside `areaId`) into a global room id. */
-export function roomRef(areaId: string, ref: string): string {
-  return ref.includes(':') ? ref : `${areaId}:${ref}`;
-}
-
-export function exitTarget(exit: AreaDef['rooms'][string]['exits'][Direction]): string | null {
-  if (!exit) return null;
-  return typeof exit === 'string' ? exit : exit.to;
-}
-
 /** Cross-reference checks that a schema cannot express. */
 export function validateData(data: GameData): Problem[] {
   const problems: Problem[] = [];
-  const rooms = new Map<string, { area: AreaDef; exits: AreaDef['rooms'][string]['exits'] }>();
+  const rooms = new Map<string, { area: AreaDef; exits: AreaDef['rooms'][string]['exits']; scene: AreaDef['rooms'][string]['scene'] }>();
   const areaIds = new Set<string>();
 
   for (const area of data.areas) {
     if (areaIds.has(area.id)) problems.push({ level: 'error', where: area.id, message: 'há duas áreas com este id' });
     areaIds.add(area.id);
     for (const [local, room] of Object.entries(area.rooms)) {
-      rooms.set(`${area.id}:${local}`, { area, exits: room.exits });
+      rooms.set(`${area.id}:${local}`, { area, exits: room.exits, scene: room.scene });
       if (!room.scene) problems.push({ level: 'error', where: `${area.id}:${local}`, message: 'sala sem cena' });
     }
   }
@@ -75,6 +67,39 @@ export function validateData(data: GameData): Problem[] {
       if (!back || roomRef(dest.area.id, back) !== id) {
         problems.push({ level: 'warning', where: id, message: `a saída ${dir} leva a "${target}", mas de lá não há volta por ${OPPOSITE[dir]}` });
       }
+    }
+  }
+
+  // A piece standing on an exit marker hides it; one on the player's spot hides the player.
+  for (const [id, room] of rooms) {
+    for (const prop of room.scene?.props ?? []) {
+      if (PASSABLE_PIECES.includes(prop.piece)) continue;
+      const reach = 0.8 * (prop.scale ?? 1);
+      const near = (spot: readonly [number, number]): boolean => Math.hypot(prop.at[0] - spot[0], prop.at[1] - spot[1]) < reach;
+      for (const dir of DIRECTIONS) {
+        if (room.exits[dir] && near(EXIT_SPOTS[dir])) {
+          problems.push({ level: 'warning', where: id, message: `a peça "${prop.piece}" em [${prop.at.join(', ')}] fica em cima da seta da saída ${DIR_TEXT[dir].name}` });
+        }
+      }
+      if (near(PLAYER_SPOT)) {
+        problems.push({ level: 'warning', where: id, message: `a peça "${prop.piece}" em [${prop.at.join(', ')}] fica em cima do lugar do jogador, no meio da sala` });
+      }
+    }
+  }
+
+  for (const area of data.areas) {
+    area.resets.forEach((reset, i) => {
+      const where = `${area.id} › resets[${i}]`;
+      if (!area.mobs[reset.mob]) problems.push({ level: 'error', where, message: `a criatura "${reset.mob}" não existe nesta área` });
+      if (!area.rooms[reset.room]) problems.push({ level: 'error', where, message: `a sala "${reset.room}" não existe nesta área` });
+    });
+    for (const id of Object.keys(area.mobs)) {
+      if (!area.resets.some((r) => r.mob === id)) {
+        problems.push({ level: 'warning', where: `${area.id} › mobs.${id}`, message: 'nenhum reset coloca esta criatura no mundo' });
+      }
+    }
+    for (const [a, b] of layoutArea(area).overlaps) {
+      problems.push({ level: 'warning', where: `${area.id}:${b}`, message: `cai no mesmo ponto do mapa que "${a}"; o minimapa vai desenhar uma sobre a outra` });
     }
   }
 
@@ -138,3 +163,5 @@ export function loadGameData(dataDir: string): { data: GameData; warnings: Probl
   if (errors.length) throw new DataError(errors);
   return { data, warnings: problems.filter((p) => p.level === 'warning') };
 }
+
+export { exitTarget, roomRef } from './refs';

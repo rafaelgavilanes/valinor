@@ -1,4 +1,4 @@
-# Valdoren, a cidade inicial. No M1 são só as salas de teste; a cidade completa vem no M5.
+# Valdoren, a cidade inicial. Por enquanto são só as salas de teste; a cidade completa vem no M5.
 id: valdoren
 name: Valdoren
 levels: [1, 50]
@@ -9,10 +9,19 @@ rooms:
     desc: >
       Uma nave de pedra clara, fresca mesmo ao meio-dia. No centro, a água brota de um veio
       de lume e enche uma bacia rasa, lançando reflexos dourados no teto. É aqui que os
-      viajantes acordam quando a sorte acaba. A porta ao sul dá para a praça.
+      viajantes acordam quando a sorte acaba. A porta ao sul dá para a praça; uma porta
+      lateral, a oeste, leva ao Pátio dos Aprendizes.
     exits:
       south: square
-    scene: { kind: temple }
+      west: school:arch
+    safe: true
+    scene:
+      kind: temple
+      props:
+        - { piece: fountain, at: [0, -1.6], scale: 1.2 }
+        - { piece: altar, at: [-3.2, -3.0] }
+        - { piece: banner, at: [2.8, -3.9], color: '#2e6a8a' }
+        - { piece: torch, at: [-4.9, 1.8], rot: 90 }
 
   square:
     name: Praça do Poço

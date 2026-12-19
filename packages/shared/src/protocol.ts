@@ -3,7 +3,7 @@
  * All strings are plain text. Clients must render them with textContent, never as HTML.
  */
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export const LIMITS = {
   /** Longest command text the server accepts, in characters. */
@@ -117,13 +117,47 @@ export interface ExitView {
   door?: 'open' | 'closed' | 'locked';
 }
 
+/** One piece of scenery placed on the floor of a room. */
+export interface SceneProp {
+  piece: PieceName;
+  /** Position on the floor: x from -5 (west) to 5 (east), z from -4 (north) to 4 (south). */
+  at: [number, number];
+  scale?: number;
+  /** Rotation around the vertical axis, in degrees. */
+  rot?: number;
+  /** Main colour, as #rrggbb, for pieces that take one (banner, rug, tent, stall). */
+  color?: string;
+  /** Command sent when the piece is tapped: a sign to read, a chest to open. */
+  tap?: string;
+}
+
 /** Data-driven description of the 3D diorama of a room. Interpreted only by the client. */
 export interface SceneSpec {
-  kind: string;
+  kind: SceneKind;
+  /** Scatters the automatic decoration (trees, rocks, flowers) the same way every time. */
   seed?: number;
+  /** Sides with a worn path on the ground, in outdoor sceneries. Defaults to the exits. */
   paths?: Direction[];
-  props?: Array<{ piece: string; at: [number, number]; scale?: number; rot?: number; color?: string }>;
+  props?: SceneProp[];
 }
+
+/** How a miniature looks. Players send race, class and weapon; creatures send the rest from their data. */
+export interface MiniSpec {
+  body: MiniBody;
+  race?: string;
+  cls?: string;
+  weapon?: string;
+  /** Main colour (clothes, fur), as #rrggbb. */
+  color?: string;
+  /** Second colour (trim, apron, mane). */
+  accent?: string;
+  skin?: string;
+  hat?: MiniHat;
+  held?: MiniHeld;
+  scale?: number;
+}
+
+export type Pose = 'stand' | 'sit' | 'rest' | 'sleep';
 
 export interface RoomMsg {
   t: 'room';
@@ -142,8 +176,9 @@ export interface EntityView {
   kind: EntityKind;
   /** Short label shown over the miniature. */
   name: string;
-  /** Miniature description: body type plus data-driven look. */
-  mini: { body: string; race?: string; cls?: string; weapon?: string; color?: string };
+  mini: MiniSpec;
+  /** Absent means standing. */
+  pose?: Pose;
   /** True for the miniature of the player receiving the message. */
   self?: boolean;
   /** Free-form state shown next to the name: "sem conexão", "dormindo". */
@@ -182,6 +217,22 @@ export interface VitalsMsg {
   position: string;
 }
 
+/** The rooms of the current area the character has already visited, on a grid. */
+export interface MapMsg {
+  t: 'map';
+  area: string;
+  /** Id of the room the character is in. */
+  here: string;
+  rooms: Array<{
+    id: string;
+    x: number;
+    y: number;
+    /** Floor: rooms reached by going up or down sit on another level. */
+    z: number;
+    exits: Direction[];
+  }>;
+}
+
 export interface WhoMsg {
   t: 'who';
   online: number;
@@ -217,6 +268,7 @@ export type ServerMsg =
   | EntitiesMsg
   | EntityMsg
   | VitalsMsg
+  | MapMsg
   | WhoMsg
   | PongMsg
   | ByeMsg;
@@ -248,3 +300,73 @@ export const SCENE_KINDS = [
   'crypt',
 ] as const;
 export type SceneKind = (typeof SCENE_KINDS)[number];
+
+/** Scenery pieces the client knows how to build. Area files place them with `scene.props`. */
+export const PIECES = [
+  'table',
+  'bench',
+  'barrel',
+  'crate',
+  'counter',
+  'fireplace',
+  'torch',
+  'campfire',
+  'forge',
+  'anvil',
+  'weapon-rack',
+  'target',
+  'well',
+  'fountain',
+  'stall',
+  'lamp-post',
+  'sign',
+  'banner',
+  'bell',
+  'rug',
+  'bookshelf',
+  'bed',
+  'chest',
+  'altar',
+  'tree',
+  'bush',
+  'rock',
+  'log',
+  'pond',
+  'reeds',
+  'tent',
+  'stalagmite',
+  'bones',
+  'sarcophagus',
+  'throne',
+  'bars',
+] as const;
+export type PieceName = (typeof PIECES)[number];
+
+/** Body plans for miniatures. */
+export const MINI_BODIES = ['humanoid', 'quadruped', 'goblin', 'skeleton', 'spider', 'serpent', 'blob', 'wisp'] as const;
+export type MiniBody = (typeof MINI_BODIES)[number];
+
+export const MINI_HATS = ['none', 'hair', 'bun', 'cap', 'hood', 'helm', 'wizard', 'crown'] as const;
+export type MiniHat = (typeof MINI_HATS)[number];
+
+export const MINI_HELD = ['none', 'sword', 'dagger', 'mace', 'staff', 'spear', 'hammer', 'shield', 'book', 'broom', 'ladle'] as const;
+export type MiniHeld = (typeof MINI_HELD)[number];
+
+/** Floor of every diorama, in scene units. Props must stay inside it. */
+export const FLOOR = { halfWidth: 5, halfDepth: 4 } as const;
+
+/** Where the marker of each exit sits on the floor, as [x, z]. Scene pieces should keep clear of the ones in use. */
+export const EXIT_SPOTS: Record<Direction, readonly [number, number]> = {
+  north: [0, -3.4],
+  south: [0, 3.5],
+  east: [4.5, 0],
+  west: [-4.4, 0],
+  up: [3.9, -3],
+  down: [3.7, 2.9],
+};
+
+/** Pieces that lie on the floor or hang on a wall: nobody bumps into them. */
+export const PASSABLE_PIECES: readonly PieceName[] = ['rug', 'pond', 'banner', 'torch'];
+
+/** Where the player's own miniature stands. */
+export const PLAYER_SPOT: readonly [number, number] = [0, 0.9];

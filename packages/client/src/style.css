@@ -198,13 +198,111 @@ button:focus-visible {
 #stage {
   position: relative;
   flex: none;
-  height: 30dvh;
-  min-height: 170px;
+  height: 38dvh;
+  min-height: 210px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   background: radial-gradient(ellipse at 50% 40%, #2a3350, #11141f 75%);
   overflow: hidden;
   border-bottom: 1px solid var(--line);
 }
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+#stage.live #scene {
+  display: block;
+}
+#stage.live #exits,
+#stage.live #entities {
+  display: none;
+}
+#labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#labels .label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #0b0e18b8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--cyan);
+  will-change: transform;
+}
+#labels .label.self {
+  color: #fff3cf;
+  border: 1px solid #e8c17088;
+}
+#labels .label.npc {
+  color: #ecd58a;
+}
+#labels .label.mob {
+  color: #ff9a8a;
+}
+#labels .label.exit {
+  color: var(--gold);
+  background: none;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+#map {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 3px;
+  line-height: 0;
+  border-radius: 10px;
+  background: #0b0e1890;
+  border-color: #3a4060;
+  z-index: 2;
+}
+#map.large {
+  background: #0b0e18f0;
+  box-shadow: 0 6px 24px #000a;
+}
+#actions {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #0b0e18f2;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #000a;
+}
+#actions[hidden] {
+  display: none;
+}
+#actions span {
+  font-size: 12px;
+  color: var(--dim);
+  padding: 0 4px;
+}
+#actions button {
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+}
 #room-name {
+  pointer-events: none;
+  z-index: 1;
   position: absolute;
   left: 12px;
   top: 8px;
@@ -213,6 +311,8 @@ button:focus-visible {
   text-shadow: 0 2px 6px #000a;
 }
 #room-area {
+  pointer-events: none;
+  z-index: 1;
   position: absolute;
   left: 12px;
   top: 34px;

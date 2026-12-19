@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { PROTOCOL_VERSION } from '@aurinor/shared';
 import { clock, makeGame, settle, TestClient } from './helpers';
 
 beforeEach(() => clock.install());
@@ -31,7 +32,7 @@ describe('login and character creation', () => {
   it('refuses a bad token and an old protocol', async () => {
     const { game, gateway } = makeGame();
     const a = new TestClient(gateway, game);
-    await a.send({ t: 'hello', protocol: 1, token: 'not-a-token' });
+    await a.send({ t: 'hello', protocol: PROTOCOL_VERSION, token: 'not-a-token' });
     expect(a.last('bye')).toMatchObject({ reason: 'auth' });
     expect(a.closed).toBe(true);
     const b = new TestClient(gateway, game);

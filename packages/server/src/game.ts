@@ -21,6 +21,7 @@ export class Game {
   readonly world: World;
   readonly loop = new GameLoop();
   readonly commands: CommandRegistry = buildCommands();
+  private ticks = 0;
 
   constructor(
     public data: GameData,
@@ -45,6 +46,14 @@ export class Game {
   }
 
   private tick(): void {
+    this.ticks++;
+    for (const area of this.data.areas) {
+      if (!area.reset || this.ticks % area.reset.everyTicks !== 0) continue;
+      for (const mob of this.world.resetArea(area.id)) {
+        this.world.toRoom(mob.room, mob.isNpc ? 'npc' : 'mob', `${mob.Name} chega.`);
+        this.world.announceMob(mob, 'enter');
+      }
+    }
     for (const p of this.world.players.values()) {
       p.data.playedSeconds += 60;
       if (p.dirty) void this.save(p);
@@ -70,6 +79,10 @@ export class Game {
       p.line('plain', 'Hã? Digite AJUDA para ver os comandos.');
       return;
     }
+    if (p.data.position === 'sleeping' && !def.whileAsleep) {
+      p.line('plain', 'Você está dormindo. Digite ACORDAR primeiro.');
+      return;
+    }
     const fail = (err: unknown): void => {
       console.error(`[cmd] ${def.name} failed`, err);
       if (!p.gone) p.line('bad', 'Algo deu errado com esse comando. O erro foi registrado.');
@@ -89,6 +102,8 @@ export class Game {
   enter(rec: CharRecord, role: Role, conn: PlayerSink): Player {
     const p = new Player(rec, role);
     p.conn = conn;
+    // Nobody walks into the world asleep or mid-fight.
+    rec.data.position = 'standing';
     this.world.add(p);
     this.world.toAll('system', `[${p.name} entrou em Aurinor.]`, [p]);
     this.world.toRoom(p.room, 'player', `${p.name} chega.`, [p]);

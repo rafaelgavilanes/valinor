@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { ClientMsg, ServerMsg, TextMsg } from '@aurinor/shared';
+import { PROTOCOL_VERSION, type ClientMsg, type ServerMsg, type TextMsg } from '@aurinor/shared';
 import { vi } from 'vitest';
 import { loadConfig, type Config } from '../src/config';
 import { loadGameData } from '../src/data/loader';
@@ -23,8 +23,13 @@ export const clock = {
 
 export const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
-export function makeGame(overrides: Partial<Config> = {}) {
+/**
+ * A game on the real data files. Characters start in the temple unless `startRoom` says
+ * otherwise, so that tests about the engine do not depend on where the school puts newcomers.
+ */
+export function makeGame(overrides: Partial<Config> = {}, startRoom: string | null = 'valdoren:temple') {
   const { data } = loadGameData(DATA_DIR);
+  if (startRoom) data.tables.creation.startRoom = startRoom;
   const store = new FileStore();
   const config: Config = { ...loadConfig({ AUTH_MODE: 'dev', DATA_DIR }), ...overrides };
   const game = new Game(data, store, config);
@@ -68,7 +73,7 @@ export class TestClient {
   }
 
   hello(email: string): Promise<void> {
-    return this.send({ t: 'hello', protocol: 1, token: `dev:${email}` });
+    return this.send({ t: 'hello', protocol: PROTOCOL_VERSION, token: `dev:${email}` });
   }
 
   cmd(text: string): Promise<void> {

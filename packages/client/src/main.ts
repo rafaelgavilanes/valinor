@@ -1,5 +1,7 @@
-import type { ByeMsg, ClientConfig, Direction, EntityView, MenuMsg, RoomMsg, ServerMsg, TextLine, VitalsMsg } from '@aurinor/shared';
+import type { ByeMsg, ClientConfig, Direction, EntityView, MapMsg, MenuMsg, RoomMsg, ServerMsg, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
+import { drawMinimap } from './minimap';
+import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -54,6 +56,72 @@ function command(text: string, echo = true): void {
   if (echo) print({ c: 'echo', s: `> ${clean}` });
   if (!socket.send({ t: 'cmd', text: clean })) print({ c: 'system', s: 'Sem conexão. O comando não foi enviado.' });
   log.scrollTop = log.scrollHeight;
+}
+
+// ---------------------------------------------------------------- 3D stage
+
+let stage: Stage | null = null;
+let stageState: 'none' | 'loading' | 'ready' | 'failed' = 'none';
+
+/** Loads the 3D code the first time a room arrives, so that the login screen stays light. */
+function startStage(): void {
+  if (stageState !== 'none') return;
+  stageState = 'loading';
+  import('./scene/stage')
+    .then(({ Stage }) => {
+      stage = new Stage($('stage'), $<HTMLCanvasElement>('scene'), $('labels'), {
+        command: (cmd) => command(cmd),
+        entity: (entity, at) => offerActions(entity, at),
+      });
+      stageState = 'ready';
+      $('stage').classList.add('live');
+      if (room) stage.setRoom(room);
+      stage.setEntities([...entities.values()]);
+    })
+    .catch((err) => {
+      // No WebGL, or the code did not load: the plain panel of exits and names stays.
+      console.warn('3D scene unavailable', err);
+      stageState = 'failed';
+    });
+}
+
+/** A tap on someone: run the only action, or let the player pick one. */
+function offerActions(entity: EntityView, at: { x: number; y: number }): void {
+  const box = $('actions');
+  if (entity.actions.length <= 1) {
+    box.hidden = true;
+    if (entity.actions[0]) command(entity.actions[0].cmd);
+    return;
+  }
+  const title = document.createElement('span');
+  title.textContent = entity.name;
+  box.replaceChildren(
+    title,
+    ...entity.actions.map((action) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = action.label;
+      b.addEventListener('click', () => {
+        box.hidden = true;
+        command(action.cmd);
+      });
+      return b;
+    }),
+  );
+  box.hidden = false;
+  const host = $('stage').getBoundingClientRect();
+  const x = Math.max(8, Math.min(host.width - box.offsetWidth - 8, at.x - host.left - box.offsetWidth / 2));
+  const y = Math.max(8, Math.min(host.height - box.offsetHeight - 8, at.y - host.top - box.offsetHeight - 14));
+  box.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+let map: MapMsg | null = null;
+let mapLarge = false;
+
+function renderMap(): void {
+  $('map').hidden = !map;
+  $('map').classList.toggle('large', mapLarge);
+  if (map) drawMinimap($<HTMLCanvasElement>('minimap'), map, mapLarge);
 }
 
 function renderRoom(): void {
@@ -168,17 +236,31 @@ function onMessage(msg: ServerMsg): void {
     case 'room':
       show('game');
       room = msg;
+      $('actions').hidden = true;
       renderRoom();
+      startStage();
+      stage?.setRoom(msg);
       break;
     case 'entities':
       entities.clear();
       for (const e of msg.list) entities.set(e.id, e);
       renderEntities();
+      stage?.setEntities(msg.list);
       break;
     case 'entity':
-      if (msg.op === 'leave') entities.delete(msg.id);
-      else if (msg.entity) entities.set(msg.id, msg.entity);
+      if (msg.op === 'leave') {
+        entities.delete(msg.id);
+        stage?.leave(msg.id, msg.dir);
+      } else if (msg.entity) {
+        entities.set(msg.id, msg.entity);
+        if (msg.op === 'enter') stage?.enter(msg.entity, msg.dir);
+        else stage?.update(msg.entity);
+      }
       renderEntities();
+      break;
+    case 'map':
+      map = msg;
+      renderMap();
       break;
     case 'vitals':
       show('game');
@@ -297,6 +379,14 @@ function setupInput(): void {
       input.value = b.dataset.fill;
       input.focus();
     } else if (b.dataset.cmd) command(b.dataset.cmd);
+  });
+  $('map').addEventListener('click', () => {
+    mapLarge = !mapLarge;
+    renderMap();
+  });
+  // A tap anywhere else puts the action menu away.
+  document.addEventListener('pointerdown', (event) => {
+    if (!(event.target as HTMLElement).closest('#actions')) $('actions').hidden = true;
   });
   $('menu-form').addEventListener('submit', (event) => {
     event.preventDefault();

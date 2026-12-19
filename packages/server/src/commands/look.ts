@@ -2,6 +2,8 @@ import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import type { Game } from '../game';
 import { DIR_TEXT } from '../text/pt';
 import type { Player } from '../world/player';
+import { POSITION_TEXT } from '../world/world';
+import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
 function exitsLine(p: Player): string {
@@ -21,9 +23,13 @@ export function look(_game: Game, p: Player): void {
   p.line('room', room.name);
   p.line('desc', room.def.desc.replace(/\s+/g, ' ').trim());
   p.line('exits', exitsLine(p));
+  for (const mob of room.mobs) {
+    p.line(mob.isNpc ? 'npc' : 'mob', mob.def.room ?? `${mob.Name} está aqui.`);
+  }
   for (const other of room.players) {
     if (other === p) continue;
-    p.line('player', `${other.name} está aqui.${other.linkDeadAt ? ' (sem conexão)' : ''}`);
+    const how = other.data.position === 'standing' ? 'está aqui' : `está aqui, ${POSITION_TEXT[other.data.position]}`;
+    p.line('player', `${other.name} ${how}.${other.linkDeadAt ? ' (sem conexão)' : ''}`);
   }
 }
 
@@ -48,6 +54,17 @@ export const lookCommands: CommandDef[] = [
         p.line('player', `${describe(game, target)}.`);
         if (target.linkDeadAt) p.line('system', `${target.name} está sem conexão.`);
         target.line('plain', `${p.name} olha para você.`);
+        return;
+      }
+      const mob = game.world.findMob(p.room, args);
+      if (mob) {
+        p.line(mob.isNpc ? 'npc' : 'mob', (mob.def.desc ?? `Você não vê nada de especial em ${mob.name}.`).replace(/\s+/g, ' ').trim());
+        if (mob.def.talk.length) p.line('system', `Para conversar: FALAR ${mob.handle.toUpperCase()}.`);
+        return;
+      }
+      const extra = p.room.def.extras.find((x) => matchesKeywords(x.keywords, args));
+      if (extra) {
+        for (const line of extra.text.trim().split('\n')) p.line('desc', line.trim());
         return;
       }
       const dir = Object.entries(DIR_WORDS).find(([word]) => word.startsWith(args[0]!))?.[1];

@@ -299,15 +299,22 @@ rooms:
       paths: [north, east, south]
       props:
         - { piece: rock, at: [-1.9, 2.9], scale: 1.1 }
+        - { piece: sign, at: [1.8, 1.4], rot: -20, tap: olhar placa }
+    extras:
+      - keywords: [placa]
+        text: '"Valdoren ao norte. Lobos em toda parte."'
 
 mobs:
   grey-wolf:
     name: um lobo cinzento
     keywords: [lobo, cinzento]
+    room: Um lobo cinzento fareja o chão, de orelhas em pé.   # linha que aparece na sala
+    desc: Magro, de pelo falhado. Não tira os olhos de você.  # resposta a OLHAR LOBO
     level: 2
-    flags: [wander]
-    mini: wolf
-    loot: [{ item: wolf-fang, chance: 70 }]
+    flags: [wander]            # npc, sentinel, wander, aggressive, assist, wimpy
+    mini: { body: quadruped, color: '#8a8f99', scale: 1.1 }
+    talk: []                   # falas que FALAR percorre, uma por vez (NPCs)
+    loot: [{ item: wolf-fang, chance: 70 }]   # entra no M3
 
 objects:
   wolf-fang: { name: uma presa de lobo, type: treasure, weight: 0.2, value: 10 }
@@ -321,19 +328,24 @@ quests: []
 
 - Vida, dano, defesa e experiência da criatura saem do nível, pelas tabelas. O arquivo só escreve o que foge do padrão.
 - `recarregar` lê os arquivos de novo, valida e troca a área em memória sem derrubar ninguém. Se o arquivo novo tiver erro, a área antiga continua valendo e o erro aparece para o administrador.
-- **Validador** (`npm run validate`): saída para sala inexistente, saída sem volta (aviso), criatura, objeto ou miniatura inexistente em reset, loja ou missão, sala sem cena, peça de cena desconhecida, sala inalcançável, missão sem recompensa, comando sem ajuda. Roda na carga do servidor, nos testes e antes de cada publicação.
+- **Validador** (`npm run validate`): roda na carga do servidor, nos testes e antes de cada publicação.
+  - Erros (impedem a carga): saída para sala inexistente, sala sem cena, peça ou cenário desconhecido, peça fora do chão, reset com criatura ou sala inexistente, sala inicial inexistente, comando sem ajuda.
+  - Avisos: saída sem volta, sala inalcançável, criatura que nenhum reset coloca no mundo, duas salas no mesmo ponto do minimapa, peça em cima da seta de uma saída ou do lugar do jogador.
+  - Entram com o conteúdo deles: objeto inexistente em reset ou loja (M3), missão sem recompensa (M5).
 
 ### 8.2 Cena 3D
 
 - `scene.kind` escolhe o cenário base, que define chão, paredes, luz e fundo: `tavern`, `shop`, `temple`, `guild`, `house`, `street`, `square`, `gate`, `forest`, `clearing`, `marsh`, `cave`, `dungeon`, `crypt` (14).
-- `scene.props` acrescenta peças da biblioteca: `table`, `barrel`, `counter`, `fireplace`, `torch`, `forge`, `anvil`, `well`, `stall`, `tree`, `rock`, `pond`, `log`, `altar`, `fountain`, `bookshelf`, `bed`, `chest`, `bones`, `sarcophagus`, `throne`, `bars`, `stalagmite`, `lamp-post`, `banner`, `crate`, `sign`, `reeds`, `tent`, `campfire`. São cerca de 30, portadas e ampliadas do protótipo.
+- `scene.props` acrescenta peças da biblioteca (36): `table`, `bench`, `barrel`, `crate`, `counter`, `fireplace`, `torch`, `campfire`, `forge`, `anvil`, `weapon-rack`, `target`, `well`, `fountain`, `stall`, `lamp-post`, `sign`, `banner`, `bell`, `rug`, `bookshelf`, `bed`, `chest`, `altar`, `tree`, `bush`, `rock`, `log`, `pond`, `reeds`, `tent`, `stalagmite`, `bones`, `sarcophagus`, `throne`, `bars`. Cada peça tem posição `at: [x, z]` no chão de 10 × 8 e, se quiser, `scale`, `rot` (graus), `color` e `tap` (o comando que um toque nela executa, como `olhar placa`).
+- O chão vai de x −5 a 5 e de z −4 a 4. Norte é o fundo (z negativo), oeste é a esquerda. As setas das saídas têm lugar fixo (`EXIT_SPOTS` no pacote `shared`) e o meio da sala é das miniaturas.
 - `seed` espalha árvores, pedras e flores sempre do mesmo jeito para a mesma sala.
 - Saídas, portas, corpos, objetos no chão e miniaturas não se escrevem na cena: o cliente desenha a partir do estado que o servidor manda.
 - **Miniaturas:** corpo por tipo (`humanoid`, `quadruped`, `goblin`, `skeleton`, `spider`, `serpent`, `blob`, `wisp`) com cores e acessórios vindos dos dados. A do jogador muda com a raça (altura e largura), a classe (roupa e chapéu) e a arma empunhada (espada, maça, adaga, cajado, escudo).
-- **Animações:** golpe (investida curta), dano (pulo e clarão vermelho), morte (tomba e some), magia (anel de partículas na cor da escola), entrada e saída pela borda da saída usada.
-- **Toque:** saída executa a direção; criatura abre `olhar` e `matar`; NPC abre `falar` e `lista`; jogador abre `olhar`, `seguir` e `agrupar`; objeto no chão executa `pegar`; baú e porta, `abrir`.
+- **Animações:** no M2, entrada e saída pela borda da saída usada, fogo que tremula, setas que flutuam e as posições sentado, descansando e dormindo. No M3 e M4: golpe (investida curta), dano (pulo e clarão vermelho), morte (tomba e some), magia (anel de partículas na cor da escola).
+- **Toque:** vale na figura, na plaquinha do nome ou perto dela. Saída executa a direção; peça com `tap` executa o comando dela. Quem tem uma ação só a executa direto; quem tem mais abre um balão com as opções. No M2: NPC abre `falar` e `olhar`, jogador executa `olhar`. Entram depois: `matar` (M3), `lista` (M3), `seguir` e `agrupar` (M5), `pegar` e `abrir` (M3).
+- **Girar:** arrastar para o lado gira o diorama até 40 graus para cada lado.
 - **Minimapa:** o servidor manda as salas já visitadas da área, com posição em grade calculada pelas saídas. O cliente desenha em 2D e marca onde você está.
-- Em aparelho sem WebGL o jogo continua funcionando só com texto.
+- O código 3D é carregado à parte, depois do login. Em aparelho sem WebGL o jogo continua funcionando com texto e botões para saídas e presentes.
 
 ---
 
@@ -370,7 +382,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção 
 
 **Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
 
-No M1 existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `who`, `pong` e `bye`. `fx` e `map` entram no M2 e no M3.
+Versão atual do protocolo: **2** (M2). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `map`, `who`, `pong` e `bye`. `fx` entra no M3. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
 
 ---
 
@@ -433,7 +445,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 | Marco | Entrega | Como você confere |
 |---|---|---|
 | **M1** ✔ | Monorepo, servidor com os laços de tempo, protocolo, login por e-mail, criação de personagem, interpretador com abreviações, 6 salas de teste, `dizer`, `gritar`, `quem`, salvamento, reconexão, publicação automática preparada | Dois celulares entram, criam personagem, andam e conversam |
-| **M2** | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate | Percorrer a escola vendo e tocando cada sala |
+| **M2** ✔ | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate (15 salas, 13 moradores, `falar`, posições) | Percorrer a escola vendo e tocando cada sala |
 | **M3** | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
 | **M5** | Valdoren inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |

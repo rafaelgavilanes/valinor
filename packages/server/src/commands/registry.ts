@@ -16,6 +16,8 @@ export interface CommandDef {
   /** Other full words that run this command, including the Diku family's English ones. */
   aliases?: string[];
   admin?: boolean;
+  /** True for the few commands that work while the character sleeps. */
+  whileAsleep?: boolean;
   run(ctx: Ctx): void | Promise<void>;
 }
 

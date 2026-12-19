@@ -17,6 +17,8 @@ export class Player {
   queue: string[] = [];
   /** Name of whoever last whispered to this player, for `responder`. */
   lastTell: string | null = null;
+  /** Next line each talkative creature will say to this player, by creature definition. */
+  readonly talked = new Map<string, number>();
   dirty = false;
   /** Set once the character has left the world, so that late async work can tell. */
   gone = false;
