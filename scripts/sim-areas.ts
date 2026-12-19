@@ -6,7 +6,8 @@
  *    how often the character wins and what is left of its health.
  * 2. Every chief in its own room, with whatever stands beside it, against a group: the group the chief was made
  *    for, and one character alone, who is supposed to lose.
- * 3. A rough count of the hours of play from level 1 to 15.
+ * 3. The fullest rooms of each area, all at once, against one warrior and against four.
+ * 4. A rough count of the hours of play from level 1 to 15, from the fights measured in part 1.
  *
  * Usage: npm run sim:areas [fights per row] [area]
  */
@@ -79,6 +80,9 @@ function battle(party: Fighter[], room: Room, mobs: Mob[], maxRounds: number): {
   return out;
 }
 
+/** What the fights of part 1 cost, by creature level: rounds and share of the health gone, summed over the rows. */
+const measured = new Map<number, { rounds: number; lost: number; rows: number }>();
+
 const HUNTING = game.data.areas.filter((a) => Object.values(a.mobs).some((m) => !m.flags.includes('npc')) && a.id !== 'school');
 
 async function creatures(): Promise<void> {
@@ -116,6 +120,8 @@ async function creatures(): Promise<void> {
       const won = rows.reduce((s, r) => s + r.wins, 0);
       const hp = won ? rows.reduce((s, r) => s + r.hp, 0) / won : 0;
       const rounds = rows.reduce((s, r) => s + r.rounds, 0) / (rows.length * FIGHTS);
+      const m = measured.get(def.level) ?? { rounds: 0, lost: 0, rows: 0 };
+      measured.set(def.level, { rounds: m.rounds + rounds, lost: m.lost + (1 - hp), rows: m.rows + 1 });
       say(
         `  ${pad(def.level, 3)}  ${def.name.padEnd(30).slice(0, 30)}  ${pad(Math.round(wins * 100), 4)}%   ${`${classes[worst.cls]!.name} ${Math.round((worst.wins / FIGHTS) * 100)}%`.padEnd(15)}  ${pad(Math.round(hp * 100), 4)}%  ${pad(rounds.toFixed(1), 7)}  ${pad(Math.round(under * 100), 8)}%  ${def.attacks.map((a) => a.name).join(', ')}`,
       );
@@ -151,8 +157,8 @@ async function chiefs(): Promise<void> {
       if (!def.flags.includes('boss') || def.flags.includes('npc')) continue;
       const place = court(area.id, id);
       if (!place) continue;
-      for (const diff of [-2, 0]) {
-        const level = Math.max(1, Math.min(15, def.level + diff));
+      const top = Math.min(15, def.level);
+      for (const level of [Math.max(1, top - 2), top]) {
         for (const [label, list] of parties) {
           const party: Fighter[] = [];
           for (const cls of list) party.push(prepare(await hero(cls), cls, level));
@@ -179,20 +185,79 @@ async function chiefs(): Promise<void> {
   }
 }
 
+/** The fullest rooms of each area: everything the resets put there at once, against one warrior and against four. */
+async function packs(): Promise<void> {
+  const fights = Math.max(10, Math.round(FIGHTS / 2));
+  say(`\n3. BANDOS — ${fights} lutas por linha. As três salas mais cheias de cada área, com tudo o que os resets põem nelas de uma vez.\n`);
+  say('  sala                           criaturas (níveis)        grupo             vence  sobram  vida  rodadas');
+  for (const area of HUNTING) {
+    if (ONLY && ONLY !== area.id) continue;
+    const rooms = new Map<string, Array<{ id: string; index: number }>>();
+    area.resets.forEach((r, index) => {
+      if (!('mob' in r)) return;
+      const def = area.mobs[r.mob]!;
+      if (def.flags.includes('npc') || def.flags.includes('boss')) return;
+      const list = rooms.get(r.room) ?? [];
+      rooms.set(r.room, list);
+      for (let i = 0; i < r.max; i++) list.push({ id: r.mob, index });
+    });
+    const weight = (list: Array<{ id: string }>): number => list.reduce((sum, m) => sum + area.mobs[m.id]!.level, 0);
+    const fullest = [...rooms.entries()]
+      .filter(([room, list]) => list.length > 1 && !area.resets.some((r) => 'mob' in r && r.room === room && area.mobs[r.mob]!.flags.includes('boss')))
+      .sort((a, b) => weight(b[1]) - weight(a[1]))
+      .slice(0, 3);
+    for (const [roomId, list] of fullest) {
+      const room = game.world.rooms.get(`${area.id}:${roomId}`)!;
+      const levels = list.map((m) => area.mobs[m.id]!.level);
+      const level = Math.min(15, Math.round(levels.reduce((a, b) => a + b, 0) / levels.length));
+      for (const [label, cast] of [['sozinho', ['warrior']], ['quatro', ['warrior', 'cleric', 'mage', 'thief']]] as Array<[string, string[]]>) {
+        const party: Fighter[] = [];
+        for (const cls of cast) party.push(prepare(await hero(cls), cls, level));
+        let wins = 0;
+        let alive = 0;
+        let hp = 0;
+        let rounds = 0;
+        for (let i = 0; i < fights; i++) {
+          clearRoom(room);
+          const r = battle(party, room, list.map((m) => new Mob(`${area.id}:${m.id}`, area.mobs[m.id]!, room, m.index, tables)), 300);
+          rounds += r.rounds;
+          if (!r.won) continue;
+          wins++;
+          alive += r.alive;
+          hp += r.hp;
+        }
+        say(
+          `  ${room.def.name.padEnd(29).slice(0, 29)}  ${`${list.length} (${levels.join(', ')})`.padEnd(24).slice(0, 24)}  ${`${label}, nível ${level}`.padEnd(16)}  ${pad(Math.round((wins / fights) * 100), 4)}%  ${pad(wins ? (alive / wins).toFixed(1) : '-', 6)}  ${pad(wins ? `${Math.round((hp / wins) * 100)}%` : '-', 4)}  ${pad(Math.round(rounds / fights), 7)}`,
+        );
+      }
+    }
+    game.world.resetArea(area.id);
+  }
+}
+
 /** Hours from 1 to 15, counting the fight, the walk to the next creature and the rest to get health back. */
 function pace(): void {
-  say('\n3. RITMO — conta de padaria, para um personagem sozinho caçando criaturas do próprio nível.');
-  say('   Cada abate custa a luta (rodadas de 2 s), 20 s de caminhada e o descanso para repor a vida perdida.');
-  say('   Em grupo a experiência por abate cai, mas os abates saem mais depressa e as missões pagam a mais.\n');
+  say('\n4. RITMO — conta de padaria, para um personagem sozinho, bem equipado, caçando criaturas do próprio nível.');
+  say('   Cada abate custa a luta medida acima (rodadas de 2 s), 25 s de caminhada e o descanso para repor a vida perdida.');
+  say('   Fica de fora o que não é caça: missões, compras, mortes, conversa. Em grupo a experiência por abate cai,');
+  say('   mas o grupo derruba criaturas mais altas, que valem mais, e os chefes.\n');
+  // Levels nobody fought in this run borrow the numbers of the nearest level that was fought.
+  const near = (level: number): { rounds: number; lost: number } => {
+    const known = [...measured.keys()].sort((a, b) => Math.abs(a - level) - Math.abs(b - level))[0];
+    const m = known === undefined ? null : measured.get(known)!;
+    return m ? { rounds: m.rounds / m.rows, lost: m.lost / m.rows } : { rounds: 4 + level * 0.3, lost: 0.12 };
+  };
+  const { hp: perTick, resting } = tables.regen;
   let total = 0;
   const marks: string[] = [];
   for (let level = 1; level < 15; level++) {
     const kills = Math.ceil(xpToNext(tables, level) / Math.max(1, killXp(mobXp(tables, level), level, level)));
-    // From the class tables above: some 5 to 11 rounds a kill, and a tenth to a quarter of the health gone.
-    const fight = (4 + level * 0.5) * 2;
-    const rest = 25 + level * 4;
-    const seconds = kills * (fight + 20 + rest);
-    total += seconds;
+    const { rounds, lost } = near(level);
+    const busy = rounds * 2 + 25;
+    // Health comes back on its own while walking and fighting; what is still missing is rested away.
+    const missing = Math.max(0, lost - (perTick * busy) / 60);
+    const rest = (missing / (perTick * resting)) * 60;
+    total += kills * (busy + rest);
     if ([5, 10, 14].includes(level)) marks.push(`nível ${level + 1} com ${(total / 3600).toFixed(1)} h`);
   }
   say(`   ${marks.join(' · ')}. As missões da fase 1 pagam cerca de ${questXp()} de experiência a mais.`);
@@ -206,6 +271,7 @@ async function main(): Promise<void> {
   say(`Equilíbrio das áreas de caça, no motor do jogo. Personagens humanos, com as perícias do nível a 85% e o melhor equipamento que os arquivos dão.`);
   await creatures();
   await chiefs();
+  await packs();
   pace();
   process.exit(0);
 }
