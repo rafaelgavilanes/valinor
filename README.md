@@ -72,7 +72,7 @@ Produção usa o Supabase para o login e o banco, e o Fly.io para o servidor. O 
 ### Supabase
 
 1. Projeto criado em 19/12/2026: **Aurinor**, na organização Jogos (plano gratuito, região `ca-central-1`). O endereço já está em `fly.toml`.
-2. Aplicar `supabase/migrations/20261219000000_init.sql`.
+2. Tabelas criadas em 19/12/2026 com `supabase/migrations/20261219000000_init.sql` (migração `init`). Conferido: quem não está logado não lê nem grava nenhuma tabela.
 3. Em Authentication → Emails, configurar o SMTP próprio. O envio embutido só entrega para membros da organização.
 4. No modelo de e-mail "Magic Link", incluir o código além do link: `{{ .Token }}`.
 5. Em Authentication → URL Configuration, pôr o endereço do jogo em Site URL.
@@ -80,10 +80,10 @@ Produção usa o Supabase para o login e o banco, e o Fly.io para o servidor. O 
 ### Fly.io
 
 1. Criar a conta e o aplicativo (`fly apps create aurinor`; se o nome estiver ocupado, trocar também em `fly.toml`).
-2. Guardar os segredos no Fly, nunca no repositório:
+2. Guardar os segredos no Fly, nunca no repositório. A chave publicável não é segredo e já está em `fly.toml`; a chave secreta (`sb_secret_...`, em Settings → API Keys) é:
 
 ```bash
-fly secrets set SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SECRET_KEY=... ADMIN_EMAILS=...
+fly secrets set SUPABASE_SECRET_KEY=... ADMIN_EMAILS=...
 ```
 
 3. Gerar um token de publicação (`fly tokens create deploy`) e salvá-lo no GitHub em Settings → Secrets → Actions, com o nome `FLY_API_TOKEN`.
