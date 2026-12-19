@@ -1,6 +1,9 @@
-import { LIMITS, type ServerMsg, type TextClass, type TextLine } from '@aurinor/shared';
+import { LIMITS, type ServerMsg, type TapAction, type TextClass, type TextLine } from '@aurinor/shared';
+import type { Attr, ItemMod } from '../data/schema';
 import type { CharData, CharRecord, Role } from '../store/types';
 import type { Gender } from '../text/pt';
+import type { Being } from './being';
+import { EQUIP_POSITIONS, type EquipPos, type Item } from './item';
 import type { Room } from './world';
 
 /** Whatever carries messages to a client. A WebSocket connection in production, an array in tests. */
@@ -20,7 +23,13 @@ export class Player {
   lastTell: string | null = null;
   /** Next line each talkative creature will say to this player, by creature definition. */
   readonly talked = new Map<string, number>();
+  /** Who this character is trading blows with. */
+  fighting: Being | null = null;
+  inventory: Item[] = [];
+  equipment: Partial<Record<EquipPos, Item>> = {};
   dirty = false;
+  /** Set when hp, mana, movement, gold or the opponent changed: the status bar goes out when the pulse ends. */
+  vitalsDirty = false;
   /** Set once the character has left the world, so that late async work can tell. */
   gone = false;
   readonly enteredAt = Date.now();
@@ -38,6 +47,13 @@ export class Player {
   get name(): string {
     return this.rec.name;
   }
+  /** The name at the start of a sentence. Creatures need the capital; characters already have it. */
+  get Name(): string {
+    return this.rec.name;
+  }
+  get level(): number {
+    return this.rec.level;
+  }
   /** Grammatical gender for the texts about this character. */
   get gender(): Gender {
     return this.rec.data.gender ?? 'm';
@@ -49,9 +65,70 @@ export class Player {
     return this.role === 'admin';
   }
 
+  // ------------------------------------------------------------ numbers, with what is worn
+
+  /** Sum of a bonus over everything worn. `armor` also counts the defense of each piece. */
+  mod(name: ItemMod): number {
+    let total = 0;
+    for (const pos of EQUIP_POSITIONS) {
+      const item = this.equipment[pos];
+      if (!item) continue;
+      total += item.def.mods?.[name] ?? 0;
+      if (name === 'armor') total += item.def.armor ?? 0;
+    }
+    return total;
+  }
+
+  attr(a: Attr): number {
+    return this.data.attrs[a] + this.mod(a);
+  }
+
+  get hp(): number {
+    return this.data.hp;
+  }
+  set hp(value: number) {
+    this.data.hp = value;
+    this.dirty = true;
+    this.vitalsDirty = true;
+  }
+  get maxHp(): number {
+    return Math.max(1, this.data.maxHp + this.mod('hp'));
+  }
+  get maxMana(): number {
+    return Math.max(0, this.data.maxMana + this.mod('mana'));
+  }
+  get maxMove(): number {
+    return Math.max(1, this.data.maxMove + this.mod('move'));
+  }
+
+  /** Weight of everything carried and worn. */
+  get load(): number {
+    let total = 0;
+    for (const item of this.inventory) total += item.weight;
+    for (const pos of EQUIP_POSITIONS) total += this.equipment[pos]?.weight ?? 0;
+    return Math.round(total * 10) / 10;
+  }
+
+  /** True when the character holds a light that still burns. */
+  get hasLight(): boolean {
+    return EQUIP_POSITIONS.some((pos) => this.equipment[pos]?.shines);
+  }
+
+  /** Writes what is carried and worn into the save data. */
+  sync(): void {
+    this.data.inventory = this.inventory.map((i) => i.save());
+    this.data.equipment = {};
+    for (const pos of EQUIP_POSITIONS) {
+      const item = this.equipment[pos];
+      if (item) this.data.equipment[pos] = item.save();
+    }
+  }
+
+  // ------------------------------------------------------------ text
+
   /** Queues a line of text. Lines go out together when the pulse ends. */
-  line(c: TextClass, s: string): void {
-    this.out.push({ c, s });
+  line(c: TextClass, s: string, a?: TapAction[]): void {
+    this.out.push(a?.length ? { c, s, a } : { c, s });
   }
 
   send(msg: ServerMsg): void {
@@ -73,3 +150,5 @@ export class Player {
     return this.history.slice();
   }
 }
+
+

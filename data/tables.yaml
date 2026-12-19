@@ -11,8 +11,48 @@ creation:
   startMove: 100
   startGold: 15
   startRoom: school:entrance
+  # O que todo personagem novo carrega, e o que cada classe acrescenta.
+  kit:
+    all: [school:bread, school:waterskin, school:torch, school:apprentice-tunic]
+    byClass:
+      warrior: [school:training-sword]
+      mage: [school:training-staff]
+      cleric: [school:training-mace]
+      thief: [school:training-dagger]
 charactersPerAccount: 3
 # Experiência para passar do nível n ao n+1: cubic*n^3 + square*n^2 + linear*n
 xpToNext: { cubic: 30, square: 120, linear: 150 }
 # Experiência de uma criatura de nível L: base + linear*L + square*L^2
 mobXp: { base: 25, linear: 20, square: 5 }
+# Vida de uma criatura de nível L: base + linear*L + square*L^2, arredondado para baixo
+mobHp: { base: 8.5, linear: 6, square: 0.5 }
+# Golpe de uma criatura de nível L: 1d(sides + sidesPerLevel*L) + bonusPerLevel*L
+mobDamage: { sides: 3, sidesPerLevel: 1, bonusPerLevel: 0.5 }
+combat:
+  baseHit: 60        # chance de acerto, em %, com ataque igual à defesa
+  hitPerPoint: 3     # o que cada ponto de diferença soma
+  minHit: 5
+  maxHit: 95
+  bareHands: [1, 3]  # 1d3
+  fleeChance: 60
+  fleeXpLoss: 0.01   # fração da experiência do nível
+death:
+  room: valdoren:temple
+  xpLoss: 0.10       # fração da experiência do nível
+  freeUntilLevel: 3  # até aqui, morrer não custa experiência
+  corpseMinutes: 30
+  mobCorpseTicks: 5
+# Fração do máximo recuperada por tick, em pé, e por quanto cada posição multiplica.
+regen: { hp: 0.07, mana: 0.07, move: 0.2, sitting: 1.5, resting: 2, sleeping: 3, inn: 2, starving: 0.5 }
+# Fome e sede: ticks de barriga cheia até vazia.
+needs: { max: 40 }
+# Carga máxima: base + perStr * Força
+carry: { base: 20, perStr: 5 }
+levelUp: { practices: 2, move: [3, 6] }
+# A loja compra por esta fração do preço cheio.
+shop: { buyRate: 0.4 }
+inn: { costPerLevel: 2, minCost: 5, ticks: 30 }
+# Ticks que um objeto largado no chão dura.
+litterTicks: 30
+# Pontos de movimento que um passo custa, pelo cenário da sala de destino. O que não está aqui custa 1.
+moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2 }

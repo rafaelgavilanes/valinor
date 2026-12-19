@@ -1,0 +1,458 @@
+import { look } from './look';
+import { corpseChanged } from '../engine/corpses';
+import { carryLimit } from '../engine/rules';
+import type { Game } from '../game';
+import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
+import type { Player } from '../world/player';
+import { pickItems, type Room } from '../world/world';
+import { carriedActions, pickOne, pileText, piles, showEquipment } from './describe';
+import type { CommandDef } from './registry';
+
+const GOLD_WORDS = new Set(['ouro', 'moedas', 'moeda', 'dinheiro', 'gold', 'coins']);
+const WATER_WORDS = new Set(['fonte', 'chafariz', 'agua', 'poco', 'bica']);
+
+function limit(game: Game, p: Player): number {
+  return carryLimit(game.data.tables, p.attr('str'));
+}
+
+function fits(game: Game, p: Player, item: Item): boolean {
+  return p.load + item.weight <= limit(game, p);
+}
+
+function remove<T>(list: T[], value: T): void {
+  const i = list.indexOf(value);
+  if (i >= 0) list.splice(i, 1);
+}
+
+/** Something about the character's look or numbers changed with what it wears. */
+function equipmentChanged(game: Game, p: Player, lightChanged: boolean): void {
+  const d = p.data;
+  d.hp = Math.min(d.hp, p.maxHp);
+  d.mana = Math.min(d.mana, p.maxMana);
+  d.move = Math.min(d.move, p.maxMove);
+  p.dirty = true;
+  p.vitalsDirty = true;
+  if (lightChanged && p.room.def.dark) {
+    game.world.relight(p.room);
+    if (game.world.canSee(p)) look(game, p);
+  } else game.world.refreshEntity(p);
+}
+
+// ------------------------------------------------------------ taking
+
+function mayOpen(p: Player, container: Item): string | null {
+  const owner = container.corpse?.ownerId;
+  // In M5 the owner's group gets a hand in too.
+  return owner && owner !== p.id ? 'Esse corpo não é seu. Só quem o deixou pode mexer nele.' : null;
+}
+
+function takeFromContainer(game: Game, p: Player, room: Room, container: Item, word: string, onFloor: boolean): void {
+  if (container.def.type !== 'container') return p.line('plain', `${container.Name} não é um recipiente.`);
+  const denied = mayOpen(p, container);
+  if (denied) return p.line('plain', denied);
+  const wantsGold = GOLD_WORDS.has(word);
+  const everything = word === 'tudo' || word === 'todos';
+  let took = false;
+  if ((wantsGold || everything) && container.gold > 0) {
+    p.data.gold += container.gold;
+    p.line('item', `Você pega ${container.gold} de ouro de ${container.name}.`);
+    container.gold = 0;
+    took = true;
+  } else if (wantsGold) return p.line('plain', 'Não há ouro ali.');
+  if (!wantsGold) {
+    const wanted = pickItems(container.contents, word);
+    if (!wanted.length && !took) return p.line('plain', container.contents.length ? 'Não há isso ali dentro.' : `${container.Name} não tem nada dentro.`);
+    for (const item of wanted) {
+      // What comes out of a bag already on the back weighs the same in the hand.
+      if (onFloor && !fits(game, p, item)) {
+        p.line('plain', `${item.Name} é peso demais para você agora.`);
+        continue;
+      }
+      remove(container.contents, item);
+      p.inventory.push(item);
+      p.line('item', `Você pega ${item.name} de ${container.name}.`);
+      took = true;
+    }
+  }
+  if (!took) return;
+  p.dirty = true;
+  p.vitalsDirty = true;
+  game.world.toRoom(room, 'plain', `${p.name} mexe em ${container.name}.`, [p]);
+  if (container.corpse?.ownerId) {
+    corpseChanged(game, room, container);
+    game.world.refreshRoom(room);
+  }
+}
+
+function takeFromFloor(game: Game, p: Player, word: string): void {
+  const room = p.room;
+  const wanted = pickItems(room.items, word);
+  const all = word.startsWith('tudo') || word.startsWith('todos');
+  if (!wanted.length) return p.line('plain', all ? 'Não há nada para pegar aqui.' : 'Você não vê isso aqui.');
+  let took = 0;
+  for (const item of wanted) {
+    if (item.def.flags.includes('notake')) {
+      if (!all) p.line('plain', item.corpse ? 'Um corpo não se leva embora. Para pegar o que está nele: PEGAR TUDO CORPO.' : `${item.Name} não sai daqui.`);
+      continue;
+    }
+    if (!fits(game, p, item)) {
+      p.line('plain', `${item.Name} é peso demais para você agora.`);
+      continue;
+    }
+    remove(room.items, item);
+    delete item.litter;
+    p.inventory.push(item);
+    p.line('item', `Você pega ${item.name}.`);
+    game.world.toRoom(room, 'plain', `${p.name} pega ${item.name}.`, [p]);
+    took++;
+  }
+  if (!took) return;
+  p.dirty = true;
+  game.world.refreshRoom(room);
+}
+
+// ------------------------------------------------------------ wearing
+
+const WEAR_TEXT: Partial<Record<EquipPos, [string, string]>> = {
+  wield: ['Você empunha', 'empunha'],
+  hold: ['Você segura', 'segura'],
+  light: ['Você acende e ergue', 'acende'],
+  shield: ['Você prende ao braço', 'prende ao braço'],
+};
+
+function unwear(game: Game, p: Player, pos: EquipPos, quiet = false): Item | null {
+  const item = p.equipment[pos];
+  if (!item) return null;
+  delete p.equipment[pos];
+  p.inventory.push(item);
+  p.line('item', `Você ${item.def.type === 'light' ? 'apaga e guarda' : pos === 'wield' || pos === 'hold' || pos === 'shield' ? 'guarda' : 'tira'} ${item.name}.`);
+  if (!quiet) game.world.toRoom(p.room, 'plain', `${p.name} guarda ${item.name}.`, [p]);
+  return item;
+}
+
+function wear(game: Game, p: Player, item: Item): boolean {
+  const slot = item.def.wear;
+  if (!slot) {
+    p.line('plain', `${item.Name} não é coisa de vestir nem de empunhar.`);
+    return false;
+  }
+  if (p.level < item.def.level) {
+    p.line('plain', `${item.Name} pede nível ${item.def.level}. Você está no ${p.level}.`);
+    return false;
+  }
+  if (item.def.notFor.includes(p.rec.cls)) {
+    p.line('plain', `Gente da sua classe não sabe usar ${item.name}.`);
+    return false;
+  }
+  if (item.def.type === 'light' && !item.shines) {
+    p.line('plain', `${item.Name} já queimou até o fim.`);
+    return false;
+  }
+  const places = positionsFor(slot);
+  const pos = places.find((x) => !p.equipment[x]) ?? places[0]!;
+  // The place is taken: what was there goes back to the bag.
+  if (p.equipment[pos]) unwear(game, p, pos, true);
+  remove(p.inventory, item);
+  p.equipment[pos] = item;
+  const [you, they] = WEAR_TEXT[pos] ?? ['Você veste', 'veste'];
+  p.line('item', `${you} ${item.name}.`);
+  game.world.toRoom(p.room, 'plain', `${p.name} ${they} ${item.name}.`, [p]);
+  return true;
+}
+
+function wearCommand(name: string, aliases: string[], verb: string): CommandDef {
+  return {
+    name,
+    aliases,
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', `${verb} o quê?`);
+      const wanted = pickItems(p.inventory, args[0]!);
+      if (!wanted.length) return p.line('plain', 'Você não carrega isso.');
+      const all = wanted.length > 1;
+      let light = false;
+      let any = false;
+      for (const item of wanted) {
+        // With "tudo", only what has a free place goes on, and nothing complains.
+        if (all && (!item.def.wear || positionsFor(item.def.wear).every((x) => p.equipment[x]) || p.level < item.def.level || item.def.notFor.includes(p.rec.cls))) continue;
+        if (wear(game, p, item)) {
+          any = true;
+          light ||= item.def.type === 'light';
+        }
+      }
+      if (any) equipmentChanged(game, p, light);
+      else if (all) p.line('plain', 'Nada do que você carrega tem lugar livre no corpo.');
+    },
+  };
+}
+
+// ------------------------------------------------------------ eating, drinking, using
+
+function applyUse(game: Game, p: Player, item: Item): void {
+  const use = item.def.use ?? {};
+  const d = p.data;
+  if (use.heal) {
+    d.hp = Math.min(p.maxHp, d.hp + use.heal);
+    p.line('good', 'Um calor bom corre pelo seu corpo. Você se sente melhor.');
+    game.world.fx(p.room, 'heal', p);
+    game.world.refreshEntity(p);
+  }
+  if (use.mana) {
+    d.mana = Math.min(p.maxMana, d.mana + use.mana);
+    p.line('good', 'Sua mente clareia.');
+  }
+  if (use.move) {
+    d.move = Math.min(p.maxMove, d.move + use.move);
+    p.line('good', 'Suas pernas se firmam.');
+  }
+  p.dirty = true;
+  p.vitalsDirty = true;
+  if (use.recall) {
+    const dest = game.world.rooms.get(game.data.tables.death.room) ?? game.world.startRoom();
+    if (dest === p.room) return p.line('plain', 'Nada acontece. Você já está aqui.');
+    const from = p.room;
+    const light = p.hasLight;
+    game.world.toRoom(from, 'player', `${p.name} some num clarão dourado.`, [p]);
+    game.world.announceEntity(p, 'leave', undefined, from);
+    game.world.place(p, dest);
+    if (light && from.def.dark) game.world.relight(from);
+    game.world.toRoom(dest, 'player', `${p.name} surge num clarão dourado.`, [p]);
+    game.world.announceEntity(p, 'enter');
+    p.line('good', 'O mundo dobra, e você está no templo.');
+    look(game, p);
+    game.world.sendScene(p);
+  }
+}
+
+function useCommand(name: string, aliases: string[], type: 'potion' | 'scroll', you: string, they: string, ask: string): CommandDef {
+  return {
+    name,
+    aliases,
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', ask);
+      const item = pickOne(p.inventory, args[0]!);
+      if (!item) return p.line('plain', 'Você não carrega isso.');
+      if (item.def.type !== type) return p.line('plain', type === 'potion' ? `${item.Name} não é de tomar.` : `${item.Name} não é de recitar.`);
+      if (item.def.use?.recall && p.fighting) return p.line('plain', 'No meio da luta você não consegue se concentrar.');
+      remove(p.inventory, item);
+      p.line('item', `${you} ${item.name}.`);
+      game.world.toRoom(p.room, 'plain', `${p.name} ${they} ${item.name}.`, [p]);
+      applyUse(game, p, item);
+    },
+  };
+}
+
+function drinkWater(game: Game, p: Player): void {
+  const max = game.data.tables.needs.max;
+  if (p.data.thirst >= max) return p.line('plain', 'Você não está com sede.');
+  p.data.thirst = max;
+  p.dirty = true;
+  p.vitalsDirty = true;
+  p.line('good', 'Você bebe até matar a sede. A água é fresca e boa.');
+  game.world.toRoom(p.room, 'plain', `${p.name} bebe água.`, [p]);
+}
+
+export const itemCommands: CommandDef[] = [
+  {
+    name: 'inventario',
+    aliases: ['i', 'inv', 'inventory', 'bolsa'],
+    whileAsleep: true,
+    run({ game, player: p }) {
+      p.line('title', `Você carrega (peso ${p.load} de ${limit(game, p)})`);
+      if (!p.inventory.length) p.line('plain', '  Nada.');
+      for (const pile of piles(p.inventory)) p.line('item', `  ${pileText(pile)}`, carriedActions(pile.item));
+      p.line('plain', `Ouro na bolsa: ${p.data.gold}.`);
+    },
+  },
+  {
+    name: 'equipamento',
+    aliases: ['eq', 'equip', 'equipment'],
+    whileAsleep: true,
+    run({ player: p }) {
+      p.line('title', 'Você está usando');
+      if (!showEquipment(p, p, true)) p.line('plain', '  Nada. VESTIR <peça> e EMPUNHAR <arma> resolvem isso.');
+    },
+  },
+  {
+    name: 'pegar',
+    aliases: ['apanhar', 'get', 'take'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Pegar o quê?');
+      if (!game.world.canSee(p)) {
+        // Your own body you find by touch: the torch that would light the way is probably in it.
+        const mine = args.length > 1 ? pickOne(p.room.items.filter((i) => i.corpse?.ownerId === p.id), args[args.length - 1]!) : null;
+        if (!mine) return p.line('plain', 'Está escuro demais para achar qualquer coisa.');
+        p.line('plain', 'Você tateia no escuro até achar o seu corpo.');
+        return takeFromContainer(game, p, p.room, mine, args[0]!, true);
+      }
+      if (args.length === 1) {
+        if (GOLD_WORDS.has(args[0]!)) return p.line('plain', 'Não há ouro solto aqui. Tente PEGAR OURO CORPO.');
+        return takeFromFloor(game, p, args[0]!);
+      }
+      const where = args[args.length - 1]!;
+      const onFloor = pickOne(p.room.items, where);
+      const container = onFloor ?? pickOne(p.inventory, where);
+      if (!container) return p.line('plain', 'Você não vê esse recipiente aqui.');
+      takeFromContainer(game, p, p.room, container, args[0]!, onFloor !== null);
+    },
+  },
+  {
+    name: 'largar',
+    aliases: ['soltar', 'drop'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Largar o quê?');
+      const wanted = pickItems(p.inventory, args[0]!);
+      if (!wanted.length) return p.line('plain', 'Você não carrega isso.');
+      for (const item of wanted) {
+        remove(p.inventory, item);
+        item.litter = game.data.tables.litterTicks;
+        p.room.items.push(item);
+        p.line('item', `Você larga ${item.name}.`);
+        game.world.toRoom(p.room, 'plain', `${p.name} larga ${item.name}.`, [p]);
+      }
+      p.dirty = true;
+      game.world.refreshRoom(p.room);
+    },
+  },
+  {
+    name: 'colocar',
+    aliases: ['guardar', 'por', 'put'],
+    run({ game, player: p, args }) {
+      if (args.length < 2) return p.line('plain', 'Use COLOCAR <objeto> <recipiente>. Exemplo: COLOCAR PAO MOCHILA.');
+      const where = args[args.length - 1]!;
+      const container = pickOne(p.inventory, where) ?? pickOne(p.room.items, where);
+      if (!container) return p.line('plain', 'Você não vê esse recipiente aqui.');
+      if (container.def.type !== 'container' || container.corpse) return p.line('plain', `Não dá para guardar nada em ${container.name}.`);
+      const wanted = pickItems(p.inventory, args[0]!).filter((i) => i !== container);
+      if (!wanted.length) return p.line('plain', 'Você não carrega isso.');
+      let inside = container.contents.reduce((sum, i) => sum + i.weight, 0);
+      for (const item of wanted) {
+        if (item.def.type === 'container') {
+          p.line('plain', `${item.Name} não cabe: um recipiente não vai dentro de outro.`);
+          continue;
+        }
+        if (inside + item.weight > (container.def.capacity ?? 0)) {
+          p.line('plain', `${item.Name} não cabe em ${container.name}.`);
+          continue;
+        }
+        remove(p.inventory, item);
+        container.contents.push(item);
+        inside += item.weight;
+        p.line('item', `Você guarda ${item.name} em ${container.name}.`);
+      }
+      p.dirty = true;
+    },
+  },
+  {
+    name: 'dar',
+    aliases: ['entregar', 'give'],
+    run({ game, player: p, args }) {
+      const gold = /^\d+$/.test(args[0] ?? '') && GOLD_WORDS.has(args[1] ?? '');
+      const who = args[gold ? 2 : 1];
+      if (!who) return p.line('plain', 'Use DAR <objeto> <jogador> ou DAR <quantia> OURO <jogador>.');
+      const target = game.world.findPlayer(who, p.room.players);
+      if (!target || target === p) return p.line('plain', game.world.findMob(p.room, [who]) ? 'Só dá para entregar coisas a outros jogadores.' : 'Não há ninguém assim aqui.');
+      if (gold) {
+        const amount = Number(args[0]);
+        if (amount < 1 || amount > p.data.gold) return p.line('plain', `Você tem ${p.data.gold} de ouro na bolsa.`);
+        p.data.gold -= amount;
+        target.data.gold += amount;
+        p.line('item', `Você entrega ${amount} de ouro a ${target.name}.`);
+        target.line('item', `${p.name} entrega ${amount} de ouro a você.`);
+      } else {
+        const item = pickOne(p.inventory, args[0]!);
+        if (!item) return p.line('plain', 'Você não carrega isso.');
+        if (!fits(game, target, item)) return p.line('plain', `${target.name} não aguenta mais peso.`);
+        remove(p.inventory, item);
+        target.inventory.push(item);
+        p.line('item', `Você entrega ${item.name} a ${target.name}.`);
+        target.line('item', `${p.name} entrega ${item.name} a você.`);
+        game.world.toRoom(p.room, 'plain', `${p.name} entrega ${item.name} a ${target.name}.`, [p, target]);
+      }
+      for (const x of [p, target]) {
+        x.dirty = true;
+        x.vitalsDirty = true;
+      }
+    },
+  },
+  wearCommand('vestir', ['usar', 'wear'], 'Vestir'),
+  wearCommand('empunhar', ['wield'], 'Empunhar'),
+  wearCommand('segurar', ['acender', 'hold', 'light'], 'Segurar'),
+  {
+    name: 'remover',
+    aliases: ['tirar', 'desvestir', 'remove'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Remover o quê?');
+      const worn = EQUIP_POSITIONS.filter((pos) => p.equipment[pos]);
+      const items = pickItems(worn.map((pos) => p.equipment[pos]!), args[0]!);
+      if (!items.length) return p.line('plain', 'Você não está usando isso.');
+      let light = false;
+      for (const pos of worn) {
+        const item = p.equipment[pos]!;
+        if (!items.includes(item)) continue;
+        light ||= item.def.type === 'light';
+        unwear(game, p, pos);
+      }
+      equipmentChanged(game, p, light);
+    },
+  },
+  {
+    name: 'comer',
+    aliases: ['eat'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Comer o quê?');
+      const item = pickOne(p.inventory, args[0]!);
+      if (!item) return p.line('plain', 'Você não carrega isso.');
+      if (item.def.type !== 'food') return p.line('plain', `${item.Name} não é de comer.`);
+      const max = game.data.tables.needs.max;
+      if (p.data.hunger >= max) return p.line('plain', 'Você está de barriga cheia.');
+      remove(p.inventory, item);
+      p.data.hunger = Math.min(max, p.data.hunger + (item.def.fill ?? 1));
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('good', `Você come ${item.name}.${p.data.hunger >= max ? ' Agora sim, barriga cheia.' : ''}`);
+      game.world.toRoom(p.room, 'plain', `${p.name} come ${item.name}.`, [p]);
+    },
+  },
+  {
+    name: 'beber',
+    aliases: ['drink'],
+    run({ game, player: p, args }) {
+      const max = game.data.tables.needs.max;
+      if (args.length && WATER_WORDS.has(args[0]!)) {
+        return p.room.def.water ? drinkWater(game, p) : p.line('plain', 'Não há água para beber aqui.');
+      }
+      const item = args.length ? pickOne(p.inventory, args[0]!) : (p.inventory.find((i) => i.def.type === 'drink' && i.charge > 0) ?? null);
+      if (!item) {
+        if (!args.length && p.room.def.water) return drinkWater(game, p);
+        return p.line('plain', args.length ? 'Você não carrega isso.' : 'Você não tem o que beber. Um odre cheio resolve.');
+      }
+      if (item.def.type === 'potion') return p.line('plain', `Poção se toma: TOMAR ${item.handle.toUpperCase()}.`);
+      if (item.def.type !== 'drink') return p.line('plain', `${item.Name} não é de beber.`);
+      if (item.charge <= 0) return p.line('plain', `${item.Name} está vazio. ENCHER ${item.handle.toUpperCase()} numa fonte resolve.`);
+      if (p.data.thirst >= max) return p.line('plain', 'Você não está com sede.');
+      item.charge--;
+      p.data.thirst = Math.min(max, p.data.thirst + 10);
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('good', `Você bebe um gole de ${item.name}.${item.charge === 0 ? ' Era o último.' : ''}`);
+      game.world.toRoom(p.room, 'plain', `${p.name} bebe de ${item.name}.`, [p]);
+    },
+  },
+  {
+    name: 'encher',
+    aliases: ['fill'],
+    run({ game, player: p, args }) {
+      if (!p.room.def.water) return p.line('plain', 'Não há água aqui para encher nada.');
+      const item = args.length ? pickOne(p.inventory, args[0]!) : (p.inventory.find((i) => i.def.type === 'drink') ?? null);
+      if (!item) return p.line('plain', args.length ? 'Você não carrega isso.' : 'Você não tem o que encher.');
+      if (item.def.type !== 'drink') return p.line('plain', `${item.Name} não guarda água.`);
+      if (item.charge >= (item.def.sips ?? 0)) return p.line('plain', `${item.Name} já está cheio.`);
+      item.charge = item.def.sips ?? 0;
+      p.dirty = true;
+      p.line('good', `Você enche ${item.name}.`);
+      game.world.toRoom(p.room, 'plain', `${p.name} enche ${item.name}.`, [p]);
+    },
+  },
+  useCommand('tomar', ['quaff'], 'potion', 'Você toma', 'toma', 'Tomar o quê?'),
+  useCommand('recitar', ['recite'], 'scroll', 'Você recita', 'recita', 'Recitar o quê?'),
+];

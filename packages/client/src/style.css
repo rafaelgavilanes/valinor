@@ -194,6 +194,7 @@ button:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 #stage {
   position: relative;
@@ -250,6 +251,28 @@ button:focus-visible {
 }
 #labels .label.mob {
   color: #ff9a8a;
+}
+#labels .label.item,
+#labels .label.corpse {
+  color: #c9cbd6;
+  font-weight: 500;
+}
+#labels .label.fighting {
+  border: 1px solid #ff9a8a88;
+}
+#labels .label i.hp {
+  display: block;
+  height: 3px;
+  margin: 1px 0 2px;
+  border-radius: 2px;
+  background: #3a1f24;
+  overflow: hidden;
+}
+#labels .label i.hp b {
+  display: block;
+  height: 100%;
+  background: #e0584c;
+  transition: width 0.25s;
 }
 #labels .label.exit {
   color: var(--gold);
@@ -506,6 +529,69 @@ button:focus-visible {
 #log .system {
   color: var(--dim);
   font-style: italic;
+}
+#log .tap {
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 1px -6px;
+  padding: 2px 6px;
+  background: #1c2032;
+}
+#log .tap::after {
+  content: ' ›';
+  color: var(--gold);
+}
+#log .tap:active {
+  background: #2a3048;
+}
+
+#hud-notes {
+  padding: 2px 12px 4px;
+  font-size: 12px;
+  color: #ffb39a;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+#fight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  background: #2a1a1e;
+  border-bottom: 1px solid #5a2a2e;
+  flex: none;
+}
+#fight[hidden],
+#hud-notes[hidden] {
+  display: none;
+}
+#fight span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 48%;
+  color: #ffc9bf;
+}
+#fight .bar {
+  flex: 1;
+  height: 10px;
+  background: #1f2233;
+  border-radius: 5px;
+  overflow: hidden;
+}
+#fight .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b9433c, #d9704c);
+  transition: width 0.3s;
+}
+#fight button {
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-color: var(--red);
+  color: #ffd9d2;
 }
 
 #pad {

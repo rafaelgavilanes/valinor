@@ -5,9 +5,16 @@ import { argWords, expandAlias, splitCommand } from './commands/parser';
 import type { CommandRegistry } from './commands/registry';
 import type { Config } from './config';
 import type { GameData } from './data/schema';
+import { combatRound, stopFighting } from './engine/combat';
+import { restoreCorpses, stowCorpses } from './engine/corpses';
 import { GameLoop, PULSES } from './engine/loop';
+import { aggression, wander } from './engine/mobs';
+import type { Rng } from './engine/rules';
+import { worldTick } from './engine/tick';
+import { upgradeCharData } from './store/migrate';
 import type { CharRecord, Role, Store } from './store/types';
 import { cleanText, g } from './text/pt';
+import { EQUIP_POSITIONS, type Item } from './world/item';
 import { Player, type Sink } from './world/player';
 import { World } from './world/world';
 
@@ -21,6 +28,8 @@ export class Game {
   readonly world: World;
   readonly loop = new GameLoop();
   readonly commands: CommandRegistry = buildCommands();
+  /** Every die the game rolls comes from here. Tests swap it for a fixed sequence. */
+  rng: Rng = Math.random;
   private ticks = 0;
 
   constructor(
@@ -29,8 +38,11 @@ export class Game {
     readonly config: Config,
   ) {
     this.world = new World(data);
-    this.loop.every(1, () => this.pulse());
+    this.loop.every(PULSES.round, () => this.round());
+    this.loop.every(PULSES.mobile, () => wander(this));
     this.loop.every(PULSES.tick, () => this.tick());
+    // Last, so that whatever the other tasks wrote goes out in the same pulse.
+    this.loop.every(1, () => this.pulse());
   }
 
   // ------------------------------------------------------------ time
@@ -45,19 +57,24 @@ export class Game {
     this.world.flushAll();
   }
 
+  private round(): void {
+    combatRound(this);
+    aggression(this);
+  }
+
   private tick(): void {
     this.ticks++;
+    worldTick(this);
     for (const area of this.data.areas) {
       if (!area.reset || this.ticks % area.reset.everyTicks !== 0) continue;
-      for (const mob of this.world.resetArea(area.id)) {
+      const { mobs, rooms } = this.world.resetArea(area.id);
+      for (const mob of mobs) {
         this.world.toRoom(mob.room, mob.isNpc ? 'npc' : 'mob', `${mob.Name} chega.`);
         this.world.announceMob(mob, 'enter');
       }
+      for (const room of rooms) this.world.refreshRoom(room);
     }
-    for (const p of this.world.players.values()) {
-      p.data.playedSeconds += 60;
-      if (p.dirty) void this.save(p);
-    }
+    for (const p of this.world.players.values()) if (p.dirty) void this.save(p);
   }
 
   private dropLinkDead(): void {
@@ -100,11 +117,19 @@ export class Game {
 
   /** Puts a stored character into the world, bound to a connection. */
   enter(rec: CharRecord, role: Role, conn: PlayerSink): Player {
+    upgradeCharData(rec.data, this.data.tables, rec.cls);
     const p = new Player(rec, role);
     p.conn = conn;
     // Nobody walks into the world asleep or mid-fight.
     rec.data.position = 'standing';
+    p.inventory = rec.data.inventory.map((s) => this.world.loadItem(s)).filter((i): i is Item => i !== null);
+    for (const pos of EQUIP_POSITIONS) {
+      const saved = rec.data.equipment[pos];
+      const item = saved ? this.world.loadItem(saved) : null;
+      if (item) p.equipment[pos] = item;
+    }
     this.world.add(p);
+    restoreCorpses(this, p);
     this.world.toAll('system', `[${p.name} entrou em Aurinor.]`, [p]);
     this.world.toRoom(p.room, 'player', `${p.name} chega.`, [p]);
     this.world.announceEntity(p, 'enter');
@@ -147,9 +172,15 @@ export class Game {
     if (p.gone) return;
     const conn = p.conn as PlayerSink | null;
     p.flush();
-    this.world.toRoom(p.room, 'player', farewell, [p]);
+    const room = p.room;
+    // Whoever was fighting the character lowers the weapon.
+    stopFighting(this, p);
+    for (const mob of room.mobs) if (mob.fighting === p) stopFighting(this, mob);
+    this.world.toRoom(room, 'player', farewell, [p]);
     this.world.announceEntity(p, 'leave');
     this.world.remove(p);
+    stowCorpses(this, p);
+    if (room.def.dark) this.world.relight(room);
     this.world.toAll('system', `[${p.name} saiu de Aurinor.]`);
     this.broadcastWho();
     await this.save(p);
@@ -158,6 +189,7 @@ export class Game {
 
   async save(p: Player): Promise<void> {
     p.dirty = false;
+    p.sync();
     try {
       await this.store.saveCharacter(p.rec);
     } catch (err) {

@@ -10,7 +10,9 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **M2 entregue:** diorama 3D de cada sala montado a partir dos dados (14 cenários, 36 peças, miniaturas que mudam com raça e classe), toque na cena para andar, falar e olhar, minimapa das salas visitadas, e o **Pátio dos Aprendizes**: 15 salas com 13 moradores que ensinam o jogo. Novos comandos: `falar`, `sentar`, `descansar`, `dormir`, `acordar`, `levantar`.
 
-Ainda sem combate, itens e lojas (M3), perícias e magias (M4), cidade completa, grupo e missões (M5), áreas de caça e chefe (M6). Os moradores da escola já explicam esses assuntos; os comandos chegam nos marcos seguintes.
+**M3 entregue:** combate em rodadas de 2 segundos (`matar`, `fugir`, `covardia`, `considerar`), criaturas que atacam, ajudam, fogem e vagam, experiência e níveis até 15, morte com corpo que guarda tudo e volta ao templo, objetos e equipamento em 15 posições, peso, recipientes, comida e bebida, fome e sede, poção, pergaminho, tocha que acaba e salas escuras, lojas, banco e estalagem. Na cena: objetos e corpos no chão, golpes animados, barra de vida do adversário com botão de fuga, e toda linha da bolsa ou da loja responde ao toque. Na escola: espantalhos no terreiro, ratazanas no porão, a lojinha de Vessa; na cidade: a forja de Odran, o Cofre do Vale e os quartos do Javali Dourado.
+
+Ainda sem perícias e magias (M4), cidade completa, grupo e missões (M5), áreas de caça e chefe (M6). Até o M4, Mago e Clérigo lutam só com a arma, e por isso apanham mais que deveriam.
 
 ## Rodar no computador
 
@@ -45,7 +47,8 @@ Para testar de fora de casa, o jogo precisa estar publicado (seção abaixo).
 | `npm run check` | Tipos, validador de áreas e testes automáticos |
 | `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, peça desconhecida ou em cima de uma saída, criatura sem reset, sala inalcançável, ajuda duplicada |
 | `npm test` | Testes do interpretador, da criação de personagem, dos dados e do jogo |
-| `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, andam, conversam, caem, voltam e saem |
+| `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, vestem, lutam, compram, andam, conversam, caem, voltam e saem |
+| `npm run sim:combat` | Milhares de lutas de cada classe contra criaturas do seu nível, com as fórmulas do jogo: vitórias, rodadas, vida que sobra e abates por nível |
 | `npm run build` | Gera o cliente e o servidor para produção |
 
 ## Como o projeto se divide

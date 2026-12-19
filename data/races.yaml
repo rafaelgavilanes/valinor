@@ -8,6 +8,7 @@ human:
   mods: {}
   extraPoints: 2
   perk: Dois pontos de atributo a mais na criação e uma prática extra a cada 3 níveis.
+  traits: { practiceEvery: 3 }
 dwarf:
   name: Anão
   nameF: Anã
@@ -15,6 +16,7 @@ dwarf:
   desc: Povo baixo e largo das pedreiras, teimoso como a rocha que escava.
   mods: { str: 1, con: 2, dex: -1, int: -1 }
   perk: Enxerga no escuro e resiste a veneno.
+  traits: { darkvision: true }
 elf:
   name: Elfo
   nameF: Elfa
@@ -22,6 +24,7 @@ elf:
   desc: Povo esguio das matas antigas, de olhos claros e memória comprida.
   mods: { int: 2, wis: 1, con: -2 }
   perk: Dez por cento a mais de mana e olho bom para criaturas escondidas.
+  traits: { manaFactor: 1.1 }
 halfling:
   name: Pequenino
   nameF: Pequenina
@@ -29,3 +32,4 @@ halfling:
   desc: Povo miúdo e ligeiro, de passo silencioso e apetite famoso.
   mods: { dex: 2, wis: 1, str: -2 }
   perk: Mais difícil de acertar e gasta menos movimento.
+  traits: { defense: 1, lightStep: 1 }

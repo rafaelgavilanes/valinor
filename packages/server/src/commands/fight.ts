@@ -1,0 +1,71 @@
+import { attackOf, defenseOf, flee, startFight, whyNotAttack } from '../engine/combat';
+import { conditionText } from '../engine/rules';
+import type { CommandDef } from './registry';
+
+function measure(diff: number): string {
+  if (diff <= -5) return 'Nem vale o suor.';
+  if (diff <= -2) return 'Parece fácil.';
+  if (diff <= 1) return 'Parece uma luta justa.';
+  if (diff <= 3) return 'Vai dar trabalho.';
+  if (diff <= 6) return 'Só com muita sorte.';
+  return 'Seria suicídio.';
+}
+
+export const fightCommands: CommandDef[] = [
+  {
+    name: 'matar',
+    aliases: ['atacar', 'kill', 'k', 'hit'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Atacar quem?');
+      if (!game.world.canSee(p)) return p.line('plain', 'Está escuro demais para achar um alvo.');
+      const target = game.world.findMob(p.room, args) ?? game.world.findPlayer(args[0]!, p.room.players);
+      if (!target) return p.line('plain', 'Não há ninguém assim aqui.');
+      const why = whyNotAttack(game, p, target);
+      if (why) return p.line('plain', why);
+      if (p.fighting === target) return p.line('plain', 'Você já está fazendo o melhor que pode!');
+      if (p.fighting) return p.line('plain', 'Uma luta de cada vez.');
+      p.line('hit', `Você parte para cima de ${target.name}!`);
+      game.world.toRoom(p.room, 'plain', `${p.name} parte para cima de ${target.name}!`, [p]);
+      startFight(game, p, target);
+    },
+  },
+  {
+    name: 'fugir',
+    aliases: ['flee', 'fuga'],
+    run({ game, player: p }) {
+      flee(game, p);
+    },
+  },
+  {
+    name: 'covardia',
+    aliases: ['wimpy'],
+    whileAsleep: true,
+    run({ player: p, args }) {
+      const max = Math.floor(p.maxHp / 3);
+      if (!args.length) {
+        return p.line('plain', p.data.wimpy > 0 ? `Você foge por conta própria quando a vida cai abaixo de ${p.data.wimpy}. COVARDIA 0 desliga.` : `A covardia está desligada. COVARDIA <vida> liga, até ${max}.`);
+      }
+      const value = Number(args[0]);
+      if (!Number.isInteger(value) || value < 0) return p.line('plain', 'Use COVARDIA <vida>. Exemplo: COVARDIA 10.');
+      p.data.wimpy = Math.min(max, value);
+      p.dirty = true;
+      if (p.data.wimpy === 0) return p.line('plain', 'Covardia desligada. Agora é até o fim.');
+      p.line('plain', `Certo. Abaixo de ${p.data.wimpy} de vida, você foge por conta própria.${value > max ? ` (O limite é um terço da sua vida: ${max}.)` : ''}`);
+    },
+  },
+  {
+    name: 'considerar',
+    aliases: ['medir', 'consider', 'con'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Medir forças com quem?');
+      if (!game.world.canSee(p)) return p.line('plain', 'Está escuro demais para medir quem quer que seja.');
+      const mob = game.world.findMob(p.room, args);
+      if (!mob) return p.line('plain', 'Não há ninguém assim aqui.');
+      if (mob.isNpc) return p.line('plain', `${mob.Name} não é de briga.`);
+      // Level tells most of it; gear tips the scale a little.
+      const edge = Math.round((mob.attack - defenseOf(game, p) - (attackOf(game, p) - mob.defense)) / 3);
+      p.line('plain', `${mob.Name}: ${measure(mob.level - p.level + Math.max(-1, Math.min(1, edge)))}`);
+      p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}.`);
+    },
+  },
+];

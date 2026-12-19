@@ -48,6 +48,7 @@ export const systemCommands: CommandDef[] = [
     whileAsleep: true,
     aliases: ['quit'],
     async run({ game, player: p }) {
+      if (p.fighting) return p.line('plain', 'No meio da luta? Primeiro vença, ou então FUGIR.');
       p.line('system', 'Até a próxima. Seu personagem foi salvo.');
       await game.quit(p, `${p.name} deixa Aurinor.`);
     },

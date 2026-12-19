@@ -6,7 +6,7 @@ import type { ZodType } from 'zod';
 import { DIR_TEXT, OPPOSITE } from '../text/pt';
 import { layoutArea } from '../world/layout';
 import { exitTarget, roomRef } from './refs';
-import { areaSchema, classesSchema, helpSchema, racesSchema, tablesSchema, type AreaDef, type GameData } from './schema';
+import { areaSchema, classesSchema, helpSchema, racesSchema, tablesSchema, type AreaDef, type GameData, type ObjectDef } from './schema';
 
 export interface Problem {
   level: 'error' | 'warning';
@@ -87,20 +87,96 @@ export function validateData(data: GameData): Problem[] {
     }
   }
 
+  const objects = new Map<string, ObjectDef>();
+  for (const area of data.areas) for (const [id, def] of Object.entries(area.objects)) objects.set(`${area.id}:${id}`, def);
+  const objectRef = (areaId: string, ref: string): string => (ref.includes(':') ? ref : `${areaId}:${ref}`);
+
+  for (const [key, def] of objects) {
+    const where = key.replace(':', ' › objects.');
+    const need = (ok: boolean, message: string): void => {
+      if (!ok) problems.push({ level: 'error', where, message });
+    };
+    switch (def.type) {
+      case 'weapon':
+        need(def.weapon !== undefined && def.wear === 'wield', 'arma precisa de `weapon` (o dado) e de `wear: wield`');
+        break;
+      case 'armor':
+        need(def.wear !== undefined && def.wear !== 'wield' && def.wear !== 'light', 'armadura precisa de `wear` com o lugar do corpo');
+        break;
+      case 'light':
+        need(def.wear === 'light', 'luz precisa de `wear: light`');
+        break;
+      case 'container':
+        need(def.capacity !== undefined, 'recipiente precisa de `capacity`');
+        break;
+      case 'food':
+        need(def.fill !== undefined, 'comida precisa de `fill`');
+        break;
+      case 'drink':
+        need(def.sips !== undefined, 'bebida precisa de `sips`');
+        break;
+      case 'potion':
+      case 'scroll':
+        need(def.use !== undefined && Object.keys(def.use).length > 0, 'poção e pergaminho precisam de `use` com pelo menos um efeito');
+        break;
+      default:
+    }
+    if (def.weapon && def.wear !== 'wield') problems.push({ level: 'error', where, message: 'só o que se empunha (`wear: wield`) leva `weapon`' });
+    for (const cls of def.notFor) if (!data.classes[cls]) problems.push({ level: 'error', where, message: `a classe "${cls}" em notFor não existe` });
+  }
+
   for (const area of data.areas) {
+    const placedMobs = new Set<string>();
+    const used = new Set<string>();
     area.resets.forEach((reset, i) => {
       const where = `${area.id} › resets[${i}]`;
-      if (!area.mobs[reset.mob]) problems.push({ level: 'error', where, message: `a criatura "${reset.mob}" não existe nesta área` });
       if (!area.rooms[reset.room]) problems.push({ level: 'error', where, message: `a sala "${reset.room}" não existe nesta área` });
-    });
-    for (const id of Object.keys(area.mobs)) {
-      if (!area.resets.some((r) => r.mob === id)) {
-        problems.push({ level: 'warning', where: `${area.id} › mobs.${id}`, message: 'nenhum reset coloca esta criatura no mundo' });
+      if ('object' in reset) {
+        used.add(`${area.id}:${reset.object}`);
+        if (!area.objects[reset.object]) problems.push({ level: 'error', where, message: `o objeto "${reset.object}" não existe nesta área` });
+        return;
       }
+      placedMobs.add(reset.mob);
+      const mob = area.mobs[reset.mob];
+      if (!mob) problems.push({ level: 'error', where, message: `a criatura "${reset.mob}" não existe nesta área` });
+      else if (!mob.flags.includes('npc') && area.rooms[reset.room]?.safe) {
+        problems.push({ level: 'warning', where, message: `"${reset.mob}" pode ser atacada, mas nasce numa sala onde ninguém luta (safe)` });
+      }
+    });
+    for (const [id, mob] of Object.entries(area.mobs)) {
+      const where = `${area.id} › mobs.${id}`;
+      if (!placedMobs.has(id)) problems.push({ level: 'warning', where, message: 'nenhum reset coloca esta criatura no mundo' });
+      for (const entry of mob.loot) {
+        const key = objectRef(area.id, entry.item);
+        used.add(key);
+        if (!objects.has(key)) problems.push({ level: 'error', where, message: `o objeto "${entry.item}" do espólio não existe` });
+      }
+      if (mob.gold && mob.gold[0] > mob.gold[1]) problems.push({ level: 'error', where, message: 'em `gold`, o primeiro número é o menor' });
     }
+    area.shops.forEach((shop, i) => {
+      const where = `${area.id} › shops[${i}]`;
+      if (!area.mobs[shop.keeper]) problems.push({ level: 'error', where, message: `o dono "${shop.keeper}" não existe nesta área` });
+      else if (!area.mobs[shop.keeper]!.flags.includes('npc')) problems.push({ level: 'warning', where, message: `o dono "${shop.keeper}" não tem a marca npc: alguém pode matá-lo` });
+      for (const ref of shop.sells) {
+        const def = objects.get(objectRef(area.id, ref));
+        if (!def) problems.push({ level: 'error', where, message: `o objeto "${ref}" à venda não existe` });
+        else if (def.value <= 0) problems.push({ level: 'error', where, message: `o objeto "${ref}" está à venda sem preço (value)` });
+      }
+    });
     for (const [a, b] of layoutArea(area).overlaps) {
       problems.push({ level: 'warning', where: `${area.id}:${b}`, message: `cai no mesmo ponto do mapa que "${a}"; o minimapa vai desenhar uma sobre a outra` });
     }
+  }
+
+  const kit = data.tables.creation.kit;
+  for (const key of [...kit.all, ...Object.values(kit.byClass).flat()]) {
+    if (!objects.has(key)) problems.push({ level: 'error', where: 'tables.yaml › creation.kit', message: `o objeto "${key}" não existe (escreva "área:objeto")` });
+  }
+  for (const cls of Object.keys(kit.byClass)) {
+    if (!data.classes[cls]) problems.push({ level: 'error', where: 'tables.yaml › creation.kit', message: `a classe "${cls}" não existe` });
+  }
+  if (!rooms.has(data.tables.death.room)) {
+    problems.push({ level: 'error', where: 'tables.yaml › death.room', message: `a sala "${data.tables.death.room}" não existe` });
   }
 
   const start = data.tables.creation.startRoom;

@@ -19,6 +19,7 @@
     "test": "vitest run",
     "validate": "tsx scripts/validate-areas.ts",
     "sim": "tsx scripts/sim-two-players.ts",
+    "sim:combat": "tsx scripts/sim-combat.ts",
     "check": "npm run typecheck && npm run validate && npm run test"
   },
   "devDependencies": {

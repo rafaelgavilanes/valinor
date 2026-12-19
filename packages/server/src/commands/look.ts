@@ -1,8 +1,10 @@
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
+import { conditionText } from '../engine/rules';
 import type { Game } from '../game';
 import { DIR_TEXT, kindName } from '../text/pt';
 import type { Player } from '../world/player';
 import { positionText } from '../world/world';
+import { findOwned, itemFacts, pickOne, showContents, showEquipment } from './describe';
 import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
@@ -17,18 +19,35 @@ export function describe(game: Game, subject: Player): string {
   return `${subject.name}, ${race} ${cls} de nível ${subject.rec.level}`;
 }
 
+const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
 /** The text picture of the room the player is in. */
-export function look(_game: Game, p: Player): void {
+export function look(game: Game, p: Player): void {
   const room = p.room;
+  if (!game.world.canSee(p)) {
+    p.line('room', 'Escuridão');
+    p.line('desc', 'Está escuro como breu. Você não enxerga a própria mão. Com uma luz acesa seria outra conversa: SEGURAR TOCHA.');
+    p.line('exits', exitsLine(p));
+    return;
+  }
   p.line('room', room.name);
-  p.line('desc', room.def.desc.replace(/\s+/g, ' ').trim());
+  p.line('desc', squash(room.def.desc));
   p.line('exits', exitsLine(p));
+  for (const { item, count } of game.world.floorPiles(room)) {
+    const text = squash(item.def.room ?? `${item.Name} está no chão.`);
+    p.line('item', count > 1 ? `(${count}) ${text}` : text);
+  }
   for (const mob of room.mobs) {
-    p.line(mob.isNpc ? 'npc' : 'mob', mob.def.room ?? `${mob.Name} está aqui.`);
+    const text = mob.fighting ? `${mob.Name} está aqui, lutando com ${mob.fighting === p ? 'você' : mob.fighting.name}.` : squash(mob.def.room ?? `${mob.Name} está aqui.`);
+    p.line(mob.isNpc ? 'npc' : 'mob', text);
   }
   for (const other of room.players) {
     if (other === p) continue;
-    const how = other.data.position === 'standing' ? 'está aqui' : `está aqui, ${positionText(other.data.position, other.gender)}`;
+    const how = other.fighting
+      ? `está aqui, lutando com ${other.fighting.name}`
+      : other.data.position === 'standing'
+        ? 'está aqui'
+        : `está aqui, ${positionText(other.data.position, other.gender)}`;
     p.line('player', `${other.name} ${how}.${other.linkDeadAt ? ' (sem conexão)' : ''}`);
   }
 }
@@ -38,30 +57,44 @@ const DIR_WORDS: Record<string, Direction> = Object.fromEntries(DIRECTIONS.map((
 export const lookCommands: CommandDef[] = [
   {
     name: 'olhar',
-    aliases: ['ver', 'examinar', 'look'],
+    aliases: ['ver', 'examinar', 'ler', 'look', 'examine', 'read'],
     run({ game, player: p, args }) {
       if (!args.length) {
         look(game, p);
         game.world.sendScene(p);
         return;
       }
-      const target = game.world.findPlayer(args[0]!, p.room.players);
-      if (target === p) {
+      const sees = game.world.canSee(p);
+      const target = sees ? game.world.findPlayer(args[0]!, p.room.players) : null;
+      if (target === p || args[0] === 'mim' || args[0] === 'eu') {
         p.line('plain', `Você é ${describe(game, p)}.`);
+        if (!showEquipment(p, p, true)) p.line('plain', 'Você não veste nada de especial.');
         return;
       }
       if (target) {
         p.line('player', `${describe(game, target)}.`);
+        p.line('plain', `${target.name} está ${conditionText(target.hp, target.maxHp)}.`);
+        if (showEquipment(p, target, false) === false) p.line('plain', `${target.name} não veste nada de especial.`);
         if (target.linkDeadAt) p.line('system', `${target.name} está sem conexão.`);
         target.line('plain', `${p.name} olha para você.`);
         return;
       }
-      const mob = game.world.findMob(p.room, args);
+      const mob = sees ? game.world.findMob(p.room, args) : null;
       if (mob) {
-        p.line(mob.isNpc ? 'npc' : 'mob', (mob.def.desc ?? `Você não vê nada de especial em ${mob.name}.`).replace(/\s+/g, ' ').trim());
+        p.line(mob.isNpc ? 'npc' : 'mob', squash(mob.def.desc ?? `Você não vê nada de especial em ${mob.name}.`));
+        if (!mob.isNpc) p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}.`);
         if (mob.def.talk.length) p.line('system', `Para conversar: FALAR ${mob.handle.toUpperCase()}.`);
         return;
       }
+      // What is on the character can be felt in the dark; what is on the floor cannot.
+      const item = findOwned(p, args[0]!) ?? (sees ? pickOne(p.room.items, args[0]!) : null);
+      if (item) {
+        p.line('item', squash(item.def.desc ?? `Você não vê nada de especial em ${item.name}.`));
+        for (const fact of itemFacts(item)) p.line('plain', fact);
+        if (item.def.type === 'container') showContents(p, item);
+        return;
+      }
+      if (!sees) return p.line('plain', 'Está escuro demais para ver qualquer coisa.');
       const extra = p.room.def.extras.find((x) => matchesKeywords(x.keywords, args));
       if (extra) {
         for (const line of extra.text.trim().split('\n')) p.line('desc', line.trim());

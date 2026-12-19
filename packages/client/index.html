@@ -61,8 +61,8 @@
         <div id="exits"></div>
         <div id="entities"></div>
         <button type="button" id="map" aria-label="Mapa das salas visitadas" hidden><canvas id="minimap"></canvas></button>
-        <div id="actions" role="menu" hidden></div>
       </section>
+      <div id="actions" role="menu" hidden></div>
       <div id="hud">
         <span id="hud-name">—</span>
         <div class="bars">
@@ -71,6 +71,12 @@
           <div class="bar move" title="Movimento"><i id="bar-move"></i><span id="txt-move"></span></div>
         </div>
         <em id="hud-gold"></em>
+      </div>
+      <div id="hud-notes" hidden></div>
+      <div id="fight" hidden>
+        <span>Lutando com <b id="fight-name"></b></span>
+        <div class="bar hp" title="Vida do adversário"><i id="bar-target"></i></div>
+        <button type="button" id="flee">Fugir</button>
       </div>
       <div id="log" aria-live="polite"></div>
       <div id="pad">
@@ -82,9 +88,9 @@
         <button data-cmd="baixo" data-dir="down">Baixo</button>
         <button data-cmd="olhar">Olhar</button>
         <button data-fill="dizer ">Dizer</button>
-        <button data-cmd="quem">Quem</button>
+        <button data-cmd="inventario">Bolsa</button>
+        <button data-cmd="equipamento">Equip.</button>
         <button data-cmd="ficha">Ficha</button>
-        <button data-cmd="saidas">Saídas</button>
         <button data-cmd="ajuda">Ajuda</button>
       </div>
       <form id="cmd-form">

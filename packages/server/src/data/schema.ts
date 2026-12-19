@@ -1,4 +1,4 @@
-import { DIRECTIONS, FLOOR, MINI_BODIES, MINI_HATS, MINI_HELD, PIECES, SCENE_KINDS } from '@aurinor/shared';
+import { DIRECTIONS, FLOOR, ITEM_ICONS, MINI_BODIES, MINI_HATS, MINI_HELD, PIECES, SCENE_KINDS } from '@aurinor/shared';
 import { z } from 'zod';
 
 const slug = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use letras minúsculas, números e hífen');
@@ -50,7 +50,12 @@ const roomSchema = z
     /** Details that OLHAR <palavra> describes: a sign, a painting, an inscription. */
     extras: z.array(z.object({ keywords: z.array(z.string().min(1)).min(1), text: z.string().min(1) }).strict()).default([]),
     dark: z.boolean().default(false),
+    /** Nobody fights here. */
     safe: z.boolean().default(false),
+    /** There is water to drink and to fill a waterskin with: a fountain, a well. */
+    water: z.boolean().default(false),
+    /** A rented room: only whoever paid the innkeeper comes in, and rest here counts double. */
+    inn: z.boolean().default(false),
   })
   .strict();
 
@@ -66,7 +71,79 @@ const miniSchema = z
   })
   .strict();
 
-export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy'] as const;
+/**
+ * npc: a townsperson, never attacked. sentinel: stays put. wander: walks around its area.
+ * aggressive: attacks whoever it sees. assist: joins its own kind in a fight. wimpy: runs when badly hurt.
+ * passive: never hits back (a training dummy). nocorpse: leaves no body, what it carried falls to the floor.
+ * banker, innkeeper: offer that service where they stand.
+ */
+export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper'] as const;
+
+const int = z.number().int();
+/** Dice as [how many, sides]: [2, 4] is 2d4. */
+const dice = z.tuple([int.min(1).max(20), int.min(1).max(100)]);
+
+export const ITEM_TYPES = ['weapon', 'armor', 'container', 'food', 'drink', 'potion', 'scroll', 'light', 'key', 'treasure', 'quest', 'other'] as const;
+export type ItemType = (typeof ITEM_TYPES)[number];
+
+/** Where on the body a piece goes. `finger` has two places; every other slot has one. */
+export const WEAR_SLOTS = ['light', 'head', 'neck', 'body', 'back', 'arms', 'hands', 'finger', 'waist', 'legs', 'feet', 'shield', 'wield', 'hold'] as const;
+export type WearSlot = (typeof WEAR_SLOTS)[number];
+
+export const ITEM_MODS = ['hit', 'dam', 'armor', 'hp', 'mana', 'move', 'str', 'int', 'wis', 'dex', 'con'] as const;
+export type ItemMod = (typeof ITEM_MODS)[number];
+
+/** What drinking a potion or reciting a scroll does. Skills and spells add their own kinds in M4. */
+const useSchema = z
+  .object({
+    heal: int.positive().optional(),
+    mana: int.positive().optional(),
+    move: int.positive().optional(),
+    /** Takes the character back to the temple. */
+    recall: z.literal(true).optional(),
+  })
+  .strict();
+
+const objectSchema = z
+  .object({
+    /** As it reads in a sentence: "uma espada curta". */
+    name: z.string().min(1),
+    keywords: z.array(z.string().min(1)).min(1),
+    /** The line the object adds to the room when it lies on the floor. */
+    room: z.string().optional(),
+    desc: z.string().optional(),
+    type: z.enum(ITEM_TYPES),
+    weight: z.number().min(0).max(500).default(1),
+    /** Full price in a shop, in gold. */
+    value: int.min(0).default(0),
+    /** Lowest level that can wear or wield it. */
+    level: int.min(1).max(60).default(1),
+    wear: z.enum(WEAR_SLOTS).optional(),
+    weapon: z.object({ dice, kind: z.enum(['slash', 'pierce', 'blunt']).default('slash') }).strict().optional(),
+    /** Defense the piece adds while worn. */
+    armor: int.min(0).max(30).optional(),
+    /** Bonuses while worn, wielded or held. */
+    mods: z.partialRecord(z.enum(ITEM_MODS), int).optional(),
+    /** Container: how much weight fits inside. */
+    capacity: z.number().positive().optional(),
+    /** Food: how much hunger a bite kills. */
+    fill: int.positive().optional(),
+    /** Drink container: how many sips it holds. */
+    sips: int.positive().optional(),
+    /** Light: ticks it burns for. Leave out for a light that never goes out. */
+    ticks: int.positive().optional(),
+    use: useSchema.optional(),
+    /** Classes that cannot wear or wield it. */
+    notFor: z.array(slug).default([]),
+    /** What the wielder's miniature carries. */
+    held: z.enum(MINI_HELD).optional(),
+    /** Shape on the floor of the scene. Defaults by type. */
+    icon: z.enum(ITEM_ICONS).optional(),
+    /** notake: part of the room, nobody carries it away. */
+    flags: z.array(z.enum(['notake'])).default([]),
+  })
+  .strict();
+export type ObjectDef = z.infer<typeof objectSchema>;
 
 const mobSchema = z
   .object({
@@ -84,19 +161,45 @@ const mobSchema = z
     mini: miniSchema.default({ body: 'humanoid' }),
     /** What the creature says to FALAR, one entry at a time, in order. */
     talk: z.array(z.string().min(1)).default([]),
+    // Health, attack, defense, damage and experience come from the level, by the tables. Write them only to stray from it.
+    hp: int.positive().optional(),
+    attack: int.optional(),
+    defense: int.optional(),
+    /** [dice, sides, bonus] */
+    damage: z.tuple([int.min(1), int.min(1), int]).optional(),
+    xp: int.min(0).optional(),
+    /** What the room reads when it dies. Defaults to "<Name> tomba sem vida." */
+    death: z.string().optional(),
+    /** From -1000 (evil) to 1000 (good). Killing it pulls the killer the other way. */
+    align: int.min(-1000).max(1000).default(0),
+    /** Gold it carries, as [least, most]. */
+    gold: z.tuple([int.min(0), int.min(0)]).optional(),
+    /** What it may leave in its corpse. `chance` is a percentage. */
+    loot: z.array(z.object({ item: z.string().min(1), chance: z.number().min(0).max(100).default(100) }).strict()).default([]),
   })
   .strict();
 export type MobDef = z.infer<typeof mobSchema>;
 
-const resetSchema = z
+const max = z.number().int().positive().max(20).default(1);
+const resetSchema = z.union([
+  /** Keeps `max` of this creature alive, born in `room`. */
+  z.object({ mob: slug, room: slug, max }).strict(),
+  /** Keeps `max` of this object on the floor of `room`. */
+  z.object({ object: slug, room: slug, max }).strict(),
+]);
+export type ResetDef = z.infer<typeof resetSchema>;
+
+const shopSchema = z
   .object({
-    mob: slug,
-    room: slug,
-    /** How many of this creature the reset keeps alive. */
-    max: z.number().int().positive().max(20).default(1),
+    /** The creature that tends the shop. The shop is wherever it stands. */
+    keeper: slug,
+    /** Objects always in stock: "bread", or "other-area:bread". */
+    sells: z.array(z.string().min(1)).min(1),
+    /** Types of object the keeper buys. Defaults to the types it sells. */
+    buys: z.array(z.enum(ITEM_TYPES)).optional(),
   })
   .strict();
-export type ResetDef = z.infer<typeof resetSchema>;
+export type ShopDef = z.infer<typeof shopSchema>;
 
 export const areaSchema = z
   .object({
@@ -104,12 +207,14 @@ export const areaSchema = z
     name: z.string().min(1),
     levels: z.tuple([z.number().int(), z.number().int()]),
     reset: z.object({ everyTicks: z.number().int().positive() }).strict().optional(),
+    /** A place to learn: dying here costs no experience. */
+    gentle: z.boolean().default(false),
     rooms: z.record(slug, roomSchema),
     mobs: z.record(slug, mobSchema).default({}),
+    objects: z.record(slug, objectSchema).default({}),
     resets: z.array(resetSchema).default([]),
-    objects: z.record(slug, z.unknown()).default({}),
-    // Filled in by later milestones. Declared so that area files can already carry them.
-    shops: z.array(z.unknown()).default([]),
+    shops: z.array(shopSchema).default([]),
+    // Filled in by a later milestone. Declared so that area files can already carry it.
     quests: z.array(z.unknown()).default([]),
   })
   .strict();
@@ -126,6 +231,22 @@ const raceSchema = z
     mods: z.partialRecord(attr, z.number().int()).default({}),
     extraPoints: z.number().int().default(0),
     perk: z.string(),
+    /** What the perk does, for the engine. */
+    traits: z
+      .object({
+        /** Sees in dark rooms without a light. */
+        darkvision: z.boolean().optional(),
+        /** Added to defense. */
+        defense: z.number().int().optional(),
+        /** Multiplies the mana gained at each level. */
+        manaFactor: z.number().positive().optional(),
+        /** Taken off the movement cost of each step, never below 1. */
+        lightStep: z.number().int().optional(),
+        /** One extra practice every this many levels. */
+        practiceEvery: z.number().int().positive().optional(),
+      })
+      .strict()
+      .default({}),
   })
   .strict();
 export type RaceDef = z.infer<typeof raceSchema>;
@@ -166,11 +287,55 @@ export const tablesSchema = z
         startMove: z.number().int(),
         startGold: z.number().int(),
         startRoom: z.string(),
+        /** Objects every new character carries, and the ones each class adds. */
+        kit: z.object({ all: z.array(z.string()).default([]), byClass: z.record(slug, z.array(z.string())).default({}) }).strict(),
       })
       .strict(),
     charactersPerAccount: z.number().int().positive(),
     xpToNext: z.object({ cubic: z.number(), square: z.number(), linear: z.number() }).strict(),
     mobXp: z.object({ base: z.number(), linear: z.number(), square: z.number() }).strict(),
+    mobHp: z.object({ base: z.number(), linear: z.number(), square: z.number() }).strict(),
+    /** A creature of level L hits for 1d(sides + sidesPerLevel*L) + bonusPerLevel*L. */
+    mobDamage: z.object({ sides: z.number(), sidesPerLevel: z.number(), bonusPerLevel: z.number() }).strict(),
+    combat: z
+      .object({
+        /** Chance to hit, in percent, when attack equals defense, and what each point of difference adds. */
+        baseHit: z.number(),
+        hitPerPoint: z.number(),
+        minHit: z.number(),
+        maxHit: z.number(),
+        bareHands: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+        fleeChance: z.number(),
+        /** Fraction of the level's experience that running away costs. */
+        fleeXpLoss: z.number(),
+      })
+      .strict(),
+    death: z
+      .object({
+        room: z.string(),
+        /** Fraction of the level's experience lost. */
+        xpLoss: z.number(),
+        /** Up to this level, dying costs no experience. */
+        freeUntilLevel: z.number().int(),
+        corpseMinutes: z.number().positive(),
+        /** Ticks the corpse of a creature lasts. */
+        mobCorpseTicks: z.number().int().positive(),
+      })
+      .strict(),
+    /** Fraction of the maximum recovered each tick while standing, and what each position multiplies it by. */
+    regen: z
+      .object({ hp: z.number(), mana: z.number(), move: z.number(), sitting: z.number(), resting: z.number(), sleeping: z.number(), inn: z.number(), starving: z.number() })
+      .strict(),
+    /** Hunger and thirst: ticks from full to empty. */
+    needs: z.object({ max: z.number().int().positive() }).strict(),
+    carry: z.object({ base: z.number(), perStr: z.number() }).strict(),
+    levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]) }).strict(),
+    shop: z.object({ buyRate: z.number() }).strict(),
+    inn: z.object({ costPerLevel: z.number(), minCost: z.number().int(), ticks: z.number().int().positive() }).strict(),
+    /** Ticks an object dropped on the floor lasts. */
+    litterTicks: z.number().int().positive(),
+    /** Movement points a step costs, by the scenery of the room walked into. Anything not listed costs 1. */
+    moveCost: z.partialRecord(z.enum(SCENE_KINDS), z.number().int().positive()).default({}),
   })
   .strict();
 export type Tables = z.infer<typeof tablesSchema>;

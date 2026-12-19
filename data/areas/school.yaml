@@ -3,7 +3,9 @@
 id: school
 name: Pátio dos Aprendizes
 levels: [1, 2]
-reset: { everyTicks: 5 }
+reset: { everyTicks: 3 }
+# Aqui se aprende: morrer na escola não custa experiência.
+gentle: true
 
 rooms:
   entrance:
@@ -49,8 +51,9 @@ rooms:
           "NORTE: roda dos companheiros, salas de estudo e o Arco da Formatura."
           "SAIDAS mostra para onde cada caminho leva."
       - keywords: [chafariz, agua, fonte]
-        text: A água sai morna da pedra e tem um brilho dourado bem fraco. É o lume do vale, manso como um gato dormindo.
+        text: A água sai morna da pedra e tem um brilho dourado bem fraco. É o lume do vale, manso como um gato dormindo. Dá para BEBER e para ENCHER o odre.
     safe: true
+    water: true
     scene:
       kind: square
       props:
@@ -127,6 +130,8 @@ rooms:
       - keywords: [etiqueta, etiquetas, prateleiras]
         text: |
           "Mochilas: cabem coisas dentro." "Tochas: acenda antes de descer." "Escada: é a escada."
+          "INVENTARIO: o que você carrega. EQUIPAMENTO: o que você veste."
+          "VESTIR, EMPUNHAR, SEGURAR: põem no corpo. REMOVER: tira."
     safe: true
     scene:
       kind: shop
@@ -146,7 +151,6 @@ rooms:
     exits:
       up: storeroom
     dark: true
-    safe: true
     scene:
       kind: cave
       seed: 12
@@ -161,7 +165,7 @@ rooms:
     desc: >
       Mesas compridas, bancos tortos e um caldeirão do tamanho de uma banheira fumegando
       sobre o fogo. O cheiro de ensopado de abóbora lembra que aventureiro também sente
-      fome. O dormitório fica a oeste e a alameda ao norte.
+      fome. Há pão na mesa para quem quiser PEGAR. O dormitório fica a oeste e a alameda ao norte.
     exits:
       north: lane
       west: dormitory
@@ -207,19 +211,25 @@ rooms:
     name: Terreiro dos Espantalhos
     desc: >
       Um terreiro de chão batido, cercado de estacas. Alvos de palha e bonecos de treino
-      aguentam calados o que os aprendizes têm a dizer com espada, maça e adaga. A lojinha
-      fica a leste e o pátio a oeste.
+      aguentam calados o que os aprendizes têm a dizer com espada, maça e adaga. Uma PLACA
+      numa estaca resume a lição. A lojinha fica a leste e o pátio a oeste.
     exits:
       west: courtyard
       east: shop
     extras:
+      - keywords: [placa, estaca]
+        text: |
+          "Antes de tudo: EMPUNHAR a arma e VESTIR a túnica."
+          "MATAR ESPANTALHO começa a luta. Daí em diante os golpes saem sozinhos, a cada rodada."
+          "CONSIDERAR <alvo> mede o tamanho da encrenca. FUGIR tira você dela."
+          "COVARDIA <vida> faz você fugir por conta própria quando a vida baixa demais."
       - keywords: [alvo, alvos, boneco, bonecos, palha]
         text: Remendados tantas vezes que já são mais remendo que palha. Um deles tem um balde na cabeça e um sorriso pintado.
-    safe: true
     scene:
       kind: clearing
       seed: 5
       props:
+        - { piece: sign, at: [1.7, 2.8], rot: -15, tap: olhar placa }
         - { piece: target, at: [-2.8, -2.2] }
         - { piece: target, at: [0.4, -2.9] }
         - { piece: weapon-rack, at: [3.4, -2.8] }
@@ -230,10 +240,16 @@ rooms:
     name: Lojinha de Vessa
     desc: >
       Um balcão, três prateleiras e uma vendedora que conhece cada moeda pelo nome. Tudo
-      aqui é barato e quase tudo presta. O terreiro fica a oeste.
+      aqui é barato e quase tudo presta. Uma PLACA no balcão explica o negócio. O terreiro
+      fica a oeste.
     exits:
       west: yard
     extras:
+      - keywords: [placa, balcao]
+        text: |
+          "LISTA mostra o que há e quanto custa. COMPRAR <objeto> leva."
+          "VENDER <objeto> passa adiante o que sobrou. AVALIAR <objeto> diz quanto eu pago."
+          "Fiado só amanhã."
       - keywords: [prateleira, prateleiras, mercadoria]
         text: Pão dormido, odres, tochas, uma adaga com a ponta um pouco torta. O essencial para sair vivo da primeira tarde.
     safe: true
@@ -408,9 +424,9 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#7a5a3a', accent: '#e8e0cc', skin: '#a8a29a', hat: none, held: book, scale: 0.88 }
     talk:
-      - Tudo que você carrega tem peso, e as suas costas têm limite. O que não couber, guarde numa mochila ou largue.
-      - Coisa na bolsa não protege ninguém. Armadura se veste, arma se empunha, tocha se segura. Cada pedaço do corpo aguenta uma peça.
-      - Vai descer ao porão? Está escuro lá embaixo. Sem luz você não enxerga nem a própria mão.
+      - Tudo que você carrega tem peso, e as suas costas têm limite. INVENTARIO mostra a bolsa. O que não couber, guarde numa mochila ou largue.
+      - Coisa na bolsa não protege ninguém. VESTIR a túnica, EMPUNHAR a arma, SEGURAR a tocha. Cada pedaço do corpo aguenta uma peça, e EQUIPAMENTO mostra todas.
+      - Vai descer ao porão? Está escuro lá embaixo, e tem ratazana. SEGURAR TOCHA antes de descer, e leve a arma na mão.
 
   cook:
     name: Maelis
@@ -422,8 +438,8 @@ mobs:
     mini: { body: humanoid, color: '#b0563a', accent: '#f1ead8', hat: bun, held: ladle }
     talk:
       - Senta, menino. Herói de barriga vazia não recupera vida nem fôlego. Fome e sede chegam devagar, mas chegam.
-      - Leve sempre pão e um odre cheio. Quando a barriga roncar, coma. Quando a boca secar, beba. Não tem segredo.
-      - O odre você enche em qualquer fonte. A do pátio serve, e a água de lá ainda esquenta os ossos.
+      - Leve sempre pão e um odre cheio. Quando a barriga roncar, COMER PAO. Quando a boca secar, BEBER. Não tem segredo.
+      - O odre você enche em qualquer fonte, com ENCHER ODRE. A do pátio serve, e a água de lá ainda esquenta os ossos.
 
   sergeant:
     name: a sargento Kelda
@@ -435,9 +451,10 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#b23a2e', skin: '#a8a29a', hat: helm, held: sword, scale: 0.9 }
     talk:
-      - Luta aqui não é dança! Você escolhe o alvo, e daí em diante os golpes saem sozinhos, uma rodada atrás da outra, até alguém cair.
-      - Se a coisa ficar feia, fuja. Fugir não é vergonha. Vergonha é acordar no templo sem saber onde ficou a mochila.
-      - Quem morre perde experiência e larga tudo no corpo. Então olhe bem o tamanho do bicho antes de puxar a espada.
+      - Luta aqui não é dança! Arma na mão, e MATAR ESPANTALHO. Daí em diante os golpes saem sozinhos, uma rodada atrás da outra, até alguém cair.
+      - Se a coisa ficar feia, FUGIR. Fugir não é vergonha. Vergonha é acordar no templo sem saber onde ficou a mochila.
+      - Quem morre acorda no templo e larga tudo no corpo. Lá fora ainda perde experiência. Então CONSIDERAR o bicho antes de puxar a espada.
+      - Espantalho não revida. Quer um bicho de verdade? Tem ratazana no porão da despensa. Leve luz.
 
   shopkeeper:
     name: Vessa
@@ -448,7 +465,7 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a8a6a', accent: '#e8c170', hat: hair, scale: 0.8 }
     talk:
-      - Em toda loja é igual, freguês. Você pede a lista, escolhe, paga. O que sobrar da caçada, eu compro. Pago menos do que vendo, que eu não sou boba.
+      - Em toda loja é igual, freguês. LISTA mostra, COMPRAR leva. O que sobrar da caçada, VENDER. Pago menos do que vendo, que eu não sou boba.
       - Ouro demais na bolsa é ouro perdido quando você cai. Em Valdoren tem o Cofre do Vale. Deposite lá o que não for gastar.
 
   veteran:
@@ -536,10 +553,191 @@ mobs:
     label: Gato
     keywords: [gato, preto]
     room: Um gato preto observa você de cima de um barril, sem piscar.
-    desc: Gordo, lustroso e dono do porão. O que quer que corresse por aqui já não corre mais.
+    desc: Gordo, lustroso e dono do porão. As ratazanas discordam, mas de longe.
     level: 1
-    flags: [sentinel]
+    flags: [npc, sentinel]
     mini: { body: quadruped, color: '#26232b', accent: '#e8c170', scale: 0.6 }
+
+  scarecrow:
+    name: um espantalho de treino
+    label: Espantalho
+    keywords: [espantalho, boneco]
+    room: Um espantalho de treino espera de braços abertos, com um balde na cabeça.
+    desc: Palha, estopa e um sorriso pintado. Já apanhou de todo herói de Valdoren e não guarda rancor.
+    level: 1
+    flags: [sentinel, passive, nocorpse]
+    hp: 18
+    xp: 20
+    death: O espantalho se desmancha num monte de palha. Alguém vai ter de remontar.
+    loot: [{ item: straw, chance: 50 }]
+    mini: { body: humanoid, color: '#c9a24a', accent: '#8a5a36', skin: '#d8c48a', hat: cap }
+
+  cellar-rat:
+    name: uma ratazana
+    label: Ratazana
+    keywords: [ratazana, rato]
+    room: Uma ratazana do tamanho de um gato pequeno rói alguma coisa num canto.
+    desc: Pelo arrepiado, dentes amarelos e nenhum medo de aprendiz.
+    level: 1
+    hp: 12
+    gold: [0, 2]
+    loot: [{ item: rat-tail, chance: 60 }]
+    mini: { body: quadruped, color: '#6a5a4a', accent: '#d94a3a', scale: 0.55 }
+
+objects:
+  bread:
+    name: um pão dormido
+    keywords: [pao, dormido]
+    room: Um pão dormido espera por alguém com fome.
+    desc: Duro por fora, razoável por dentro. Mata a fome, que é o que importa.
+    type: food
+    fill: 14
+    weight: 0.5
+    value: 3
+
+  waterskin:
+    name: um odre de couro
+    keywords: [odre, couro]
+    desc: Couro de cabra costurado com capricho. Cabe água para uma tarde inteira.
+    type: drink
+    sips: 6
+    weight: 1
+    value: 8
+
+  torch:
+    name: uma tocha
+    keywords: [tocha]
+    desc: Um pau com estopa embebida em sebo. Fede, mas ilumina.
+    type: light
+    wear: light
+    ticks: 30
+    weight: 1
+    value: 4
+
+  apprentice-tunic:
+    name: uma túnica de aprendiz
+    keywords: [tunica, aprendiz]
+    desc: Lã grossa, cor de terra, com o brasão da escola bordado no peito. Segura um arranhão ou dois.
+    type: armor
+    wear: body
+    armor: 1
+    weight: 2
+    value: 6
+
+  training-sword:
+    name: uma espada de treino
+    keywords: [espada, treino]
+    desc: Ferro sem fio e sem enfeite. Pesa como uma espada de verdade, que é para o braço ir aprendendo.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 6], kind: slash }
+    held: sword
+    notFor: [mage, cleric]
+    weight: 3
+    value: 10
+
+  training-mace:
+    name: uma maça de treino
+    keywords: [maca, treino]
+    desc: Um cabo de freixo com uma cabeça de ferro arredondada. Simples e convincente.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 5], kind: blunt }
+    held: mace
+    notFor: [mage, thief]
+    weight: 3
+    value: 10
+
+  training-dagger:
+    name: uma adaga de treino
+    keywords: [adaga, treino]
+    desc: Curta, leve e com a ponta um pouco torta. Ainda assim entra.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 4], kind: pierce }
+    held: dagger
+    weight: 1
+    value: 8
+
+  training-staff:
+    name: um cajado de treino
+    keywords: [cajado, treino]
+    desc: Um bordão de carvalho da sua altura, liso de tanto uso.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 4], kind: blunt }
+    held: staff
+    weight: 2
+    value: 8
+
+  leather-cap:
+    name: um gorro de couro
+    keywords: [gorro, couro]
+    desc: Couro fervido, forrado de lã. Não é bonito. É melhor que a cabeça nua.
+    type: armor
+    wear: head
+    armor: 1
+    weight: 1
+    value: 8
+
+  sandals:
+    name: um par de sandálias reforçadas
+    keywords: [sandalias, sandalia, par]
+    desc: Sola de couro dobrado e tiras largas. Feitas para andar muito.
+    type: armor
+    wear: feet
+    armor: 1
+    weight: 1
+    value: 7
+
+  backpack:
+    name: uma mochila de lona
+    keywords: [mochila, lona]
+    desc: Lona encerada, duas alças e uma fivela. Vai nas costas e carrega o que as mãos não podem.
+    type: container
+    wear: back
+    capacity: 30
+    weight: 1
+    value: 12
+
+  lume-vial:
+    name: um frasco de água do lume
+    keywords: [frasco, agua, lume]
+    desc: Água do chafariz, guardada num frasco de vidro grosso. Brilha fraquinho no escuro e fecha ferimentos.
+    type: potion
+    use: { heal: 15 }
+    weight: 0.3
+    value: 14
+
+  recall-scroll:
+    name: um pergaminho de retorno
+    keywords: [pergaminho, retorno]
+    desc: Três linhas numa letra antiga. Quem as recita volta ao Templo da Fonte, esteja onde estiver.
+    type: scroll
+    use: { recall: true }
+    weight: 0.1
+    value: 20
+
+  straw:
+    name: um punhado de palha
+    keywords: [palha, punhado]
+    desc: Palha de espantalho. Lembrança de uma vitória que ninguém vai cantar.
+    type: treasure
+    weight: 0.1
+    value: 1
+
+  rat-tail:
+    name: um rabo de ratazana
+    keywords: [rabo, ratazana]
+    desc: Comprido, pelado e pouco apetitoso. Vessa paga uma moeda por ele, ninguém sabe para quê.
+    type: treasure
+    weight: 0.1
+    value: 3
+
+shops:
+  - keeper: shopkeeper
+    sells: [bread, waterskin, torch, leather-cap, sandals, backpack, lume-vial, recall-scroll]
+    buys: [food, drink, light, armor, weapon, container, potion, scroll, treasure]
 
 resets:
   - { mob: gatekeeper, room: entrance }
@@ -555,3 +753,6 @@ resets:
   - { mob: librarian, room: library }
   - { mob: drillmaster, room: practice-hall }
   - { mob: headmistress, room: arch }
+  - { mob: scarecrow, room: yard, max: 2 }
+  - { mob: cellar-rat, room: cellar, max: 2 }
+  - { object: bread, room: refectory, max: 2 }

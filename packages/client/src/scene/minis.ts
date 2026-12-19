@@ -1,4 +1,4 @@
-import type { EntityView, MiniBody, MiniHat, MiniHeld, MiniSpec } from '@aurinor/shared';
+import type { EntityView, ItemIcon, MiniBody, MiniHat, MiniHeld, MiniSpec } from '@aurinor/shared';
 import * as THREE from 'three';
 import { ball, box, cone, cyl, group, hex, shade, type Parent } from './build';
 
@@ -228,7 +228,89 @@ export interface Mini {
   sideways: boolean;
 }
 
+/** Small shapes for what lies on a floor. Each returns the height of its label. */
+const ITEMS: Record<ItemIcon, (g: Parent) => number> = {
+  sack(g) {
+    ball(g, 0.2, 0x8a6a42, 0, 0.2, 0).scale.set(1, 0.9, 1);
+    cyl(g, 0.05, 0.09, 0.1, 0x6a4a2a, 0, 0.34, 0, 6);
+    return 0.6;
+  },
+  weapon(g) {
+    const blade = box(g, 0.07, 0.03, 0.6, 0xd0d4dc, 0, 0.08, 0);
+    blade.rotation.y = 0.6;
+    box(g, 0.22, 0.04, 0.06, 0x8a5a36, -0.12, 0.08, -0.18).rotation.y = 0.6;
+    return 0.45;
+  },
+  armor(g) {
+    box(g, 0.34, 0.3, 0.2, 0x7a6a5a, 0, 0.07, 0);
+    box(g, 0.12, 0.2, 0.16, 0x6a5a4a, -0.22, 0.14, 0);
+    box(g, 0.12, 0.2, 0.16, 0x6a5a4a, 0.22, 0.14, 0);
+    return 0.6;
+  },
+  food(g) {
+    ball(g, 0.15, 0xc9a06a, 0, 0.16, 0).scale.set(1.3, 0.7, 1);
+    return 0.45;
+  },
+  drink(g) {
+    ball(g, 0.16, 0x7a4a2a, 0, 0.2, 0).scale.set(1, 1.1, 0.8);
+    cyl(g, 0.04, 0.06, 0.12, 0x3a2a1a, 0, 0.36, 0, 6);
+    return 0.65;
+  },
+  potion(g) {
+    cyl(g, 0.11, 0.13, 0.2, 0x9fe8ff, 0, 0.07, 0, 7, true);
+    cyl(g, 0.04, 0.05, 0.1, 0xd8d0c0, 0, 0.27, 0, 6);
+    return 0.6;
+  },
+  scroll(g) {
+    const roll = cyl(g, 0.06, 0.06, 0.4, 0xf1ead8, 0, 0.07, 0, 7);
+    roll.rotation.z = Math.PI / 2;
+    box(g, 0.05, 0.14, 0.14, 0xb23a2e, 0, 0.07, 0);
+    return 0.4;
+  },
+  light(g) {
+    const stick = cyl(g, 0.03, 0.03, 0.5, 0x6a452a, 0, 0.07, 0, 5);
+    stick.rotation.z = 1.1;
+    ball(g, 0.07, 0x3a2a1a, 0.2, 0.2, 0);
+    return 0.5;
+  },
+  key(g) {
+    cyl(g, 0.08, 0.08, 0.03, 0xe8c170, -0.1, 0.07, 0, 8);
+    box(g, 0.26, 0.03, 0.04, 0xe8c170, 0.08, 0.07, 0);
+    return 0.4;
+  },
+  gem(g) {
+    ball(g, 0.11, 0x8ad4a0, 0, 0.18, 0, true);
+    return 0.5;
+  },
+  coins(g) {
+    for (const [x, z, h] of [[0, 0, 0.1], [0.12, 0.06, 0.06], [-0.1, 0.08, 0.04]] as const) cyl(g, 0.08, 0.08, h, 0xe8c170, x, 0.07, z, 8);
+    return 0.4;
+  },
+  chest(g) {
+    box(g, 0.44, 0.26, 0.3, 0x7a4a2a, 0, 0.07, 0);
+    box(g, 0.46, 0.06, 0.32, 0xc9a24a, 0, 0.3, 0);
+    return 0.6;
+  },
+  corpse(g) {
+    box(g, 0.62, 0.14, 0.3, 0x6a6470, 0.05, 0.07, 0);
+    ball(g, 0.15, 0xd8d0c0, -0.38, 0.2, 0);
+    box(g, 0.3, 0.1, 0.1, 0x5a5460, 0.45, 0.07, 0.1);
+    box(g, 0.3, 0.1, 0.1, 0x5a5460, 0.45, 0.07, -0.1);
+    return 0.6;
+  },
+};
+
+/** An object on the floor: no pedestal, only a faint disc so that a thumb finds it. */
+function buildItem(entity: EntityView): Mini {
+  const root = new THREE.Group();
+  cyl(root, 0.42, 0.42, 0.03, entity.kind === 'corpse' ? 0x2a2630 : 0x2e3140, 0, 0, 0, 12);
+  const figure = group(root);
+  const height = (ITEMS[entity.icon ?? 'sack'] ?? ITEMS.sack)(figure);
+  return { root, figure, height, sideways: false };
+}
+
 export function buildMini(entity: EntityView): Mini {
+  if (entity.kind === 'item' || entity.kind === 'corpse') return buildItem(entity);
   const spec = entity.mini;
   const root = new THREE.Group();
   const scale = spec.scale ?? 1;

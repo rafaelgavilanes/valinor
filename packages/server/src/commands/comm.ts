@@ -13,7 +13,7 @@ function tell(game: Game, p: Player, target: Player, text: string): void {
 export const commCommands: CommandDef[] = [
   {
     name: 'dizer',
-    aliases: ['diz', 'say'],
+    aliases: ['d', 'diz', 'say'],
     run({ game, player: p, rest }) {
       if (!rest) return p.line('plain', 'Dizer o quê?');
       p.line('say', `Você diz: '${rest}'`);

@@ -1,6 +1,6 @@
-import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type RoomMsg } from '@aurinor/shared';
+import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type FxMsg, type RoomMsg } from '@aurinor/shared';
 import * as THREE from 'three';
-import { box, cone, emptyParts, group, hashString, rng, type SceneParts } from './build';
+import { ball, box, cone, emptyParts, group, hashString, rng, type SceneParts } from './build';
 import { KIND_BUILDERS, type Env } from './kinds';
 import { buildMini, type Mini } from './minis';
 import { buildPiece } from './pieces';
@@ -35,7 +35,13 @@ const EDGE: Record<Direction, [number, number]> = {
 // Chosen so that neighbours differ on screen either sideways (x − z) or in depth (x + z): labels need the room.
 const SLOTS_BACK: Array<[number, number]> = [[2.1, -2.0], [-2.0, -1.4], [0.3, -2.8], [-3.6, 0.4], [3.7, 0.4], [-3.4, -2.6], [2.9, -3.0], [-0.6, -1.0], [3.9, -1.9], [-1.9, -3.2]];
 const SLOTS_FRONT: Array<[number, number]> = [[1.9, 1.5], [-2.3, 1.7], [-0.6, 3.1], [3.3, 2.7], [-3.9, 3.0], [1.3, 3.3], [3.9, 1.2], [-3.9, 1.2], [0.9, -0.4], [-1.6, 0.2]];
+/** Where things on the floor lie: around the player's feet, clear of the standing places. */
+const SLOTS_FLOOR: Array<[number, number]> = [[-1.2, 2.2], [1.3, 2.4], [-2.9, 0.6], [2.8, 0.2], [0.2, 2.9], [-1.0, -0.3], [1.2, -1.2], [-3.0, 2.3], [3.0, 2.0], [0.4, -1.8]];
 const SELF_SPOT: [number, number] = [PLAYER_SPOT[0], PLAYER_SPOT[1]];
+
+/** What makes a miniature look the way it does. When none of it changed, only the name tag is rewritten. */
+const lookOf = (v: EntityView): string => JSON.stringify([v.kind, v.mini, v.pose ?? '', v.icon ?? '', v.self ?? false]);
+const isThing = (v: EntityView): boolean => v.kind === 'item' || v.kind === 'corpse';
 
 interface Actor {
   view: EntityView;
@@ -49,6 +55,19 @@ interface Actor {
   from: [number, number];
   to: [number, number];
   leaving: boolean;
+  /** Remaining lunge toward `aim`, from 1 to 0. */
+  lunge: number;
+  aim: [number, number];
+  /** Remaining fall, from 1 to 0. At 0 the miniature is gone. */
+  dying: number;
+}
+
+interface Spark {
+  mesh: THREE.Mesh;
+  vx: number;
+  vy: number;
+  vz: number;
+  life: number;
 }
 
 interface ExitMark {
@@ -72,6 +91,7 @@ export class Stage {
   private parts: SceneParts = emptyParts();
   private actors = new Map<string, Actor>();
   private exits: ExitMark[] = [];
+  private sparks: Spark[] = [];
   private blocked: Array<[number, number, number]> = [];
   private roomId = '';
   private still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -222,6 +242,7 @@ export class Stage {
     }
     for (const a of this.actors.values()) a.label.remove();
     for (const e of this.exits) e.label.remove();
+    this.sparks = [];
     this.actors.clear();
     this.exits = [];
     this.parts = emptyParts();
@@ -229,13 +250,14 @@ export class Stage {
 
   // ------------------------------------------------------------ entities
 
+  /** The whole list of who and what is in the room. Whoever is already drawn stays where it is. */
   setEntities(list: EntityView[]): void {
-    for (const [id, actor] of this.actors) {
-      this.roomGroup?.remove(actor.mini.root);
-      actor.label.remove();
-      this.actors.delete(id);
+    const ids = new Set(list.map((v) => v.id));
+    for (const [id, actor] of [...this.actors]) if (!ids.has(id) && !actor.dying) this.removeActor(id);
+    for (const view of list) {
+      if (this.actors.has(view.id)) this.update(view);
+      else this.addActor(view);
     }
-    for (const view of list) this.addActor(view);
   }
 
   enter(view: EntityView, from?: Direction): void {
@@ -253,7 +275,8 @@ export class Stage {
 
   leave(id: string, toward?: Direction): void {
     const actor = this.actors.get(id);
-    if (!actor) return;
+    // Whoever is falling dead leaves when the fall ends.
+    if (!actor || actor.dying) return;
     if (!toward || this.still) return this.removeActor(id);
     actor.from = [actor.mini.root.position.x, actor.mini.root.position.z];
     actor.to = EDGE[toward];
@@ -264,10 +287,61 @@ export class Stage {
   update(view: EntityView): void {
     const old = this.actors.get(view.id);
     if (!old) return void this.addActor(view);
-    // Rebuild in place: the look may have changed (pose, weapon), the spot does not.
+    if (old.dying) return;
+    if (lookOf(old.view) === lookOf(view)) {
+      // Same figure: only the tag over it changes (health, state, how many in the pile).
+      old.view = view;
+      this.writeLabel(old.label, view);
+      return;
+    }
+    // Rebuild in place: the look changed (pose, weapon), the spot does not.
     const slot = old.slot;
     this.removeActor(view.id);
     this.addActor(view, slot);
+  }
+
+  /** Plays what the server says happened: a blow, a miss, a death, a cure, a new level. */
+  fx(msg: FxMsg): void {
+    const subject = this.actors.get(msg.id);
+    if (!subject || this.still) {
+      if (subject && msg.fx === 'die') this.removeActor(msg.id);
+      return;
+    }
+    const at = subject.mini.root.position;
+    const by = msg.by ? this.actors.get(msg.by) : undefined;
+    if (by && (msg.fx === 'hit' || msg.fx === 'miss')) {
+      by.lunge = 1;
+      by.aim = [at.x, at.z];
+    }
+    switch (msg.fx) {
+      case 'hit':
+        subject.hop = Math.max(subject.hop, 0.6);
+        this.burst(at.x, subject.mini.height * 0.6, at.z, 0xff5a4a, 7);
+        break;
+      case 'die':
+        subject.dying = 1;
+        subject.label.remove();
+        this.burst(at.x, subject.mini.height * 0.5, at.z, 0xd8d0c0, 9);
+        break;
+      case 'heal':
+        this.burst(at.x, subject.mini.height * 0.7, at.z, 0x8ad4a0, 8);
+        break;
+      case 'level':
+        subject.hop = 1;
+        this.burst(at.x, subject.mini.height, at.z, 0xffe9a8, 14);
+        break;
+      default:
+    }
+  }
+
+  /** A puff of glowing crumbs flying out of a point. */
+  private burst(x: number, y: number, z: number, color: number, count: number): void {
+    if (!this.roomGroup) return;
+    for (let i = 0; i < count; i++) {
+      const mesh = ball(this.roomGroup, 0.07, color, x, y, z, true);
+      const angle = (i / count) * Math.PI * 2;
+      this.sparks.push({ mesh, vx: Math.cos(angle) * 1.6, vy: 1.4 + (i % 3) * 0.5, vz: Math.sin(angle) * 1.6, life: 1 });
+    }
   }
 
   /** A short hop: the entity did or suffered something. */
@@ -281,13 +355,15 @@ export class Stage {
     const mini = buildMini(view);
     const slot = keep ?? this.pickSlot(view);
     mini.root.position.set(slot[0], 0, slot[1]);
-    this.face(mini, slot);
+    if (isThing(view)) mini.root.rotation.y = (hashString(view.id) % 60) / 10;
+    else this.face(mini, slot);
     this.pose(mini, view);
     mini.root.userData.entity = view.id;
     this.roomGroup.add(mini.root);
     this.parts.taps.push(mini.root);
-    const label = this.makeLabel(view.state ? `${view.name} · ${view.state}` : view.name, view.self ? 'self' : view.kind);
-    const actor: Actor = { view, mini, label, slot, hop: 0, walk: 0, from: slot, to: slot, leaving: false };
+    const label = this.makeLabel('', view.self ? 'self' : view.kind);
+    this.writeLabel(label, view);
+    const actor: Actor = { view, mini, label, slot, hop: 0, walk: 0, from: slot, to: slot, leaving: false, lunge: 0, aim: slot, dying: 0 };
     this.actors.set(view.id, actor);
     return actor;
   }
@@ -304,12 +380,25 @@ export class Stage {
     this.actors.delete(id);
   }
 
+  /** Name, state and, for whoever is hurt or fighting, a thin bar of health. */
+  private writeLabel(label: HTMLDivElement, view: EntityView): void {
+    label.textContent = view.state ? `${view.name} · ${view.state}` : view.name;
+    label.classList.toggle('fighting', view.fighting === true);
+    if (view.hp === undefined) return;
+    const bar = document.createElement('i');
+    bar.className = 'hp';
+    const fill = document.createElement('b');
+    fill.style.width = `${view.hp}%`;
+    bar.appendChild(fill);
+    label.appendChild(bar);
+  }
+
   private pickSlot(view: EntityView): [number, number] {
     if (view.self) return SELF_SPOT;
     const taken = [...this.actors.values()].map((a) => a.slot);
     const ok = (s: [number, number]): boolean =>
       taken.every((t) => Math.hypot(t[0] - s[0], t[1] - s[1]) > 0.9) && this.blocked.every(([bx, bz, br]) => Math.hypot(bx - s[0], bz - s[1]) > br + 0.35);
-    const order = view.kind === 'player' ? [...SLOTS_FRONT, ...SLOTS_BACK] : [...SLOTS_BACK, ...SLOTS_FRONT];
+    const order = isThing(view) ? [...SLOTS_FLOOR, ...SLOTS_FRONT] : view.kind === 'player' ? [...SLOTS_FRONT, ...SLOTS_BACK] : [...SLOTS_BACK, ...SLOTS_FRONT];
     const found = order.find(ok);
     if (found) return found;
     // A crowded room: anywhere near the middle that is not on top of somebody.
@@ -437,7 +526,9 @@ export class Stage {
       if (!head || a.leaving) continue;
       const dx = e.clientX - host.left - head.x;
       const dy = e.clientY - host.top - head.y;
-      if (Math.abs(dx) < 24 && dy > -12 && dy < 44) return this.events.entity(a.view, { x: e.clientX, y: e.clientY });
+      // A tag pushed up by its neighbours leaves a gap over the head: the gap belongs to the figure too.
+      const gap = Math.max(12, host.top + head.y - a.label.getBoundingClientRect().bottom + 4);
+      if (Math.abs(dx) < 24 && dy > -gap && dy < 44) return this.events.entity(a.view, { x: e.clientX, y: e.clientY });
     }
     if (pad) this.events.command(pad);
   };
@@ -508,9 +599,28 @@ export class Stage {
           this.removeActor(id);
           continue;
         }
+      } else if (a.dying > 0) {
+        // Topples over, sinks and is gone.
+        a.dying = Math.max(0, a.dying - dt / 0.7);
+        const k = 1 - a.dying;
+        a.mini.figure.rotation.z = Math.min(1, k * 2) * (Math.PI / 2);
+        root.scale.setScalar(Math.max(0.01, 1 - Math.max(0, k - 0.5) * 2));
+        if (a.dying === 0) this.removeActor(id);
+        continue;
+      } else if (a.lunge > 0) {
+        // A short step toward the opponent and back.
+        a.lunge = Math.max(0, a.lunge - dt / 0.32);
+        const reach = Math.sin(a.lunge * Math.PI) * 0.35;
+        const dx = a.aim[0] - a.slot[0];
+        const dz = a.aim[1] - a.slot[1];
+        const len = Math.max(0.01, Math.hypot(dx, dz));
+        root.position.x = a.slot[0] + (dx / len) * Math.min(len * 0.5, 1.6) * reach * 2;
+        root.position.z = a.slot[1] + (dz / len) * Math.min(len * 0.5, 1.6) * reach * 2;
       } else if (a.hop > 0) {
         a.hop = Math.max(0, a.hop - dt / 0.5);
         root.position.y = 0.35 * Math.sin(a.hop * Math.PI);
+      } else if (isThing(a.view)) {
+        root.position.y = 0;
       } else if (a.view.pose !== 'sleep') {
         root.position.y = 0.03 * Math.sin(t * 2.2 + root.position.x);
       }
@@ -520,6 +630,20 @@ export class Stage {
       place(root, a.label, a.mini.height);
     }
     for (const e of this.exits) place(e.obj, e.label, e.height);
+    this.sparks = this.sparks.filter((sp) => {
+      sp.life -= dt / 0.55;
+      if (sp.life <= 0) {
+        sp.mesh.parent?.remove(sp.mesh);
+        sp.mesh.geometry.dispose();
+        return false;
+      }
+      sp.vy -= 6 * dt;
+      sp.mesh.position.x += sp.vx * dt;
+      sp.mesh.position.y = Math.max(0.05, sp.mesh.position.y + sp.vy * dt);
+      sp.mesh.position.z += sp.vz * dt;
+      sp.mesh.scale.setScalar(Math.max(0.1, sp.life));
+      return true;
+    });
     this.spreadLabels(w, h);
     this.renderer.render(this.scene, this.camera);
   };

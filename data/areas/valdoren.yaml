@@ -1,4 +1,5 @@
-# Valdoren, a cidade inicial. Por enquanto são só as salas de teste; a cidade completa vem no M5.
+# Valdoren, a cidade inicial. Por enquanto são o templo, a praça, a taverna, a ferraria e o banco;
+# a cidade completa vem no M5.
 id: valdoren
 name: Valdoren
 levels: [1, 50]
@@ -15,6 +16,7 @@ rooms:
       south: square
       west: school:arch
     safe: true
+    water: true
     scene:
       kind: temple
       props:
@@ -34,35 +36,70 @@ rooms:
       west: tavern
       east: forge
       south: south-gate
+    safe: true
+    water: true
     scene: { kind: square }
 
   tavern:
     name: Taverna do Javali Dourado
     desc: >
       O calor da lareira abraça você. Mesas de carvalho, barris empilhados e o cheiro de
-      ensopado enchem o salão. Uma escada estreita sobe para os quartos.
+      ensopado enchem o salão. Uma escada estreita sobe para os quartos, que são de quem
+      pagou: ALUGAR resolve isso com a dona da casa.
     exits:
       east: square
       up: tavern-rooms
+    safe: true
     scene: { kind: tavern }
 
   tavern-rooms:
     name: Quartos do Javali Dourado
     desc: >
       Um corredor de tábuas que rangem, com meia dúzia de portas baixas. Pelo cheiro de
-      lavanda, Dona Berta trocou os lençóis hoje.
+      lavanda, Brenna trocou os lençóis hoje. Aqui o sono rende o dobro.
     exits:
       down: tavern
-    scene: { kind: house }
+    safe: true
+    inn: true
+    scene:
+      kind: house
+      props:
+        - { piece: bed, at: [-3.2, -2.4] }
+        - { piece: bed, at: [-0.8, -2.4] }
+        - { piece: rug, at: [0.2, 0.8], color: '#7a4a6a' }
 
   forge:
     name: Ferraria do Odran
     desc: >
       A forja ruge e faíscas saltam da bigorna. Espadas e cotas pendem das paredes, à
-      espera de dono.
+      espera de dono. Uma porta de ferro, ao norte, dá no Cofre do Vale.
     exits:
       west: square
-    scene: { kind: shop }
+      north: bank
+    safe: true
+    scene:
+      kind: shop
+      props:
+        - { piece: forge, at: [-3.4, -2.6] }
+        - { piece: anvil, at: [-1.4, -1.6] }
+        - { piece: weapon-rack, at: [3.2, -3.2] }
+
+  bank:
+    name: Cofre do Vale
+    desc: >
+      Uma sala estreita de pedra, sem janela, com uma grade de ferro de parede a parede.
+      Atrás dela, livros de contas empilhados até o teto e um cofre do tamanho de um
+      armário. Ouro guardado aqui não se perde quando você cai. A ferraria fica ao sul.
+    exits:
+      south: forge
+    safe: true
+    scene:
+      kind: shop
+      props:
+        - { piece: bars, at: [0.4, -2.0] }
+        - { piece: chest, at: [-2.6, -3.0], scale: 1.3 }
+        - { piece: bookshelf, at: [2.8, -3.5] }
+        - { piece: torch, at: [-4.9, 1.6], rot: 90 }
 
   south-gate:
     name: Portão Sul
@@ -72,4 +109,151 @@ rooms:
       até segunda ordem.
     exits:
       north: square
+    safe: true
     scene: { kind: gate }
+
+mobs:
+  smith:
+    name: Odran
+    keywords: [odran, ferreiro]
+    room: Odran, o ferreiro, bate o ferro sem tirar os olhos da brasa.
+    desc: Um anão de braços grossos como toras e barba chamuscada nas pontas. Fala pouco e cobra o justo.
+    level: 14
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#5a4a3a', accent: '#2a2a30', skin: '#a8a29a', hat: none, held: hammer, scale: 0.9 }
+    talk:
+      - Arma boa e couro no lombo. O resto é conversa. LISTA mostra o que eu tenho pronto.
+      - O que você trouxer da caçada, eu olho. Ferro e couro eu compro. Rabo de bicho, leve a outro.
+
+  innkeeper:
+    name: Brenna
+    keywords: [brenna, estalajadeira, dona]
+    room: Brenna, a dona do Javali Dourado, enxuga canecas e vigia a escada.
+    desc: Uma mulher de riso fácil e braço firme. Ninguém sobe aquela escada sem pagar, e ninguém desce com fome.
+    level: 9
+    flags: [npc, sentinel, innkeeper]
+    mini: { body: humanoid, color: '#8a3a4a', accent: '#f1ead8', hat: bun, held: ladle }
+    talk:
+      - Cansou, viajante? ALUGAR um quarto custa pouco, e lá em cima o sono rende o dobro.
+      - Quem dorme no mato acorda com lobo no pé. Quem dorme aqui acorda inteiro.
+
+  banker:
+    name: Corvin
+    keywords: [corvin, tesoureiro]
+    room: Corvin, o tesoureiro, confere uma coluna de números pela terceira vez.
+    desc: Um homem seco, de dedos manchados de tinta e óculos de aro fino. Sabe o saldo de cada alma de Valdoren, e não comenta.
+    level: 10
+    flags: [npc, sentinel, banker]
+    mini: { body: humanoid, color: '#2e3a4a', accent: '#c9a24a', hat: hair, held: book }
+    talk:
+      - O Cofre do Vale guarda o que você não quer perder. DEPOSITAR <quantia> entra, SACAR <quantia> sai, SALDO confere.
+      - Ouro na bolsa fica no corpo quando você cai. Ouro no cofre fica no cofre. Faça as contas.
+
+objects:
+  short-sword:
+    name: uma espada curta
+    keywords: [espada, curta]
+    desc: Dois palmos e meio de aço bem temperado, com a marca de Odran junto ao punho.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: slash }
+    held: sword
+    notFor: [mage, cleric]
+    weight: 4
+    value: 60
+    level: 2
+
+  iron-mace:
+    name: uma maça de ferro
+    keywords: [maca, ferro]
+    desc: Cabo de carvalho e uma cabeça de ferro com seis arestas. Dispensa explicação.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 3], kind: blunt }
+    mods: { dam: 1 }
+    held: mace
+    notFor: [mage, thief]
+    weight: 5
+    value: 55
+    level: 2
+
+  steel-dagger:
+    name: uma adaga de aço
+    keywords: [adaga, aco]
+    desc: Fina, equilibrada e reta. Ao contrário da de treino.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 6], kind: pierce }
+    mods: { hit: 1 }
+    held: dagger
+    weight: 1
+    value: 45
+    level: 2
+
+  oak-staff:
+    name: um cajado de carvalho ferrado
+    keywords: [cajado, carvalho, ferrado]
+    desc: Carvalho velho com ponteiras de ferro. Serve de apoio na subida e de argumento na descida.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 6], kind: blunt }
+    mods: { mana: 5 }
+    held: staff
+    weight: 3
+    value: 40
+    level: 2
+
+  leather-jerkin:
+    name: um gibão de couro
+    keywords: [gibao, couro]
+    desc: Couro grosso, fervido e rebitado. Cheira a curtume e vale cada moeda.
+    type: armor
+    wear: body
+    armor: 3
+    weight: 5
+    value: 50
+    level: 2
+
+  wooden-shield:
+    name: um escudo de madeira
+    keywords: [escudo, madeira]
+    desc: Tábuas de tília com aro de ferro e uma alça de couro. Já veio com alguns talhos, de teste.
+    type: armor
+    wear: shield
+    armor: 2
+    notFor: [mage, thief]
+    weight: 4
+    value: 35
+
+  iron-helm:
+    name: um elmo de ferro
+    keywords: [elmo, ferro]
+    desc: Um casco de ferro batido com proteção para o nariz. Esquenta no sol e salva no aperto.
+    type: armor
+    wear: head
+    armor: 2
+    notFor: [mage]
+    weight: 3
+    value: 40
+    level: 3
+
+  leather-boots:
+    name: um par de botas de couro
+    keywords: [botas, bota, par]
+    desc: Cano alto, sola grossa, costura dupla. Aguentam o bosque e o brejo.
+    type: armor
+    wear: feet
+    armor: 1
+    mods: { move: 10 }
+    weight: 2
+    value: 30
+
+shops:
+  - keeper: smith
+    sells: [short-sword, iron-mace, steel-dagger, oak-staff, leather-jerkin, wooden-shield, iron-helm, leather-boots]
+    buys: [weapon, armor]
+
+resets:
+  - { mob: smith, room: forge }
+  - { mob: innkeeper, room: tavern }
+  - { mob: banker, room: bank }

@@ -1,4 +1,5 @@
 import type { Attrs } from '../data/schema';
+import type { EquipPos, SavedItem } from '../world/item';
 
 export type Role = 'player' | 'admin';
 
@@ -11,8 +12,18 @@ export interface Account {
 export type Position = 'standing' | 'sitting' | 'resting' | 'sleeping' | 'fighting';
 
 /** Everything about a character that lives in the `data` jsonb column. Bump `schemaVersion` when the shape changes. */
+/** What a character left behind when it died, until somebody fetches it or it falls apart. */
+export interface SavedCorpse {
+  id: string;
+  roomId: string;
+  /** When it falls apart, as a timestamp. */
+  expiresAt: number;
+  gold: number;
+  items: SavedItem[];
+}
+
 export interface CharData {
-  schemaVersion: 1;
+  schemaVersion: 2;
   /** Absent in characters created before the question existed: read as 'm'. */
   gender?: 'm' | 'f';
   attrs: Attrs;
@@ -35,6 +46,18 @@ export interface CharData {
   visited: string[];
   createdAt: string;
   playedSeconds: number;
+  inventory: SavedItem[];
+  equipment: Partial<Record<EquipPos, SavedItem>>;
+  /** Ticks of food and of water left. */
+  hunger: number;
+  thirst: number;
+  /** Health below which the character runs from a fight by itself. 0 turns it off. */
+  wimpy: number;
+  /** Ticks of rented room left. */
+  inn: number;
+  corpses: SavedCorpse[];
+  kills: number;
+  deaths: number;
 }
 
 export interface CharSummary {

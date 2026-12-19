@@ -16,7 +16,9 @@
     OLHAR (ou OL) descreve a sala onde você está.
     OLHAR <alguém> mostra quem é a pessoa ou a criatura.
     OLHAR <coisa> examina um detalhe citado na descrição: OLHAR PLACA.
+    OLHAR <objeto> examina o que você carrega, veste ou vê no chão, e mostra o que há dentro de um recipiente.
     OLHAR <direção> diz o que fica para aquele lado.
+    Em sala escura você só enxerga com uma luz acesa na mão. Anões enxergam sem ela.
     Havendo dois iguais, 2.GATO escolhe o segundo.
 
 - id: moradores
@@ -32,7 +34,9 @@
   title: Sentar, descansar e dormir
   commands: [sentar, descansar, dormir, acordar, levantar]
   text: |
-    SENTAR, DESCANSAR e DORMIR recuperam vida, mana e movimento, cada um mais que o anterior.
+    Vida, mana e movimento voltam sozinhos, um pouco a cada minuto.
+    SENTAR, DESCANSAR e DORMIR aceleram isso, cada um mais que o anterior.
+    Com fome ou com sede, tudo volta pela metade.
     Dormindo você não vê nem ouve o que acontece na sala.
     ACORDAR ou LEVANTAR põe você de pé. É preciso estar de pé para andar.
 
@@ -40,7 +44,7 @@
   title: Sua ficha
   commands: [ficha, quem]
   text: |
-    FICHA mostra nível, vida, mana, movimento, atributos, experiência e ouro.
+    FICHA mostra nível, vida, mana, movimento, atributos, ataque, defesa, carga, experiência e ouro.
     QUEM lista os jogadores que estão on-line.
 
 - id: falar
@@ -53,6 +57,81 @@
     SUSSURRAR <jogador> <texto> fala só com uma pessoa, onde ela estiver.
     RESPONDER <texto> responde ao último sussurro que você recebeu.
     EMOTE <ação> descreve um gesto: EMOTE coça a cabeça. Atalho: : no começo da linha.
+
+- id: combate
+  title: Combate
+  commands: [matar, fugir, covardia, considerar]
+  text: |
+    MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
+    CONSIDERAR <alvo> compara a criatura com você, antes de puxar a arma.
+    FUGIR tenta tirar você da luta por uma saída ao acaso. Nem sempre dá certo, e custa um pouco de experiência.
+    COVARDIA <vida> faz você fugir por conta própria quando a vida cai abaixo desse valor. COVARDIA 0 desliga.
+    No meio da luta não dá para andar, sentar nem sair do jogo.
+    Na cena, toque na criatura e escolha Atacar. A barra vermelha sobre ela mostra quanto falta.
+    Veja também AJUDA MORTE.
+
+- id: morte
+  title: Morte
+  text: |
+    Quem morre acorda no Templo da Fonte com 1 de vida.
+    Tudo que você carregava e vestia fica no seu corpo, na sala onde caiu, com o ouro da bolsa.
+    Volte lá e digite PEGAR TUDO CORPO. Só você pode mexer no seu corpo.
+    O corpo dura 30 minutos. Se ele se desfizer, um acólito do templo traz suas coisas de volta.
+    Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada.
+    Ouro depositado no banco está a salvo.
+
+- id: objetos
+  title: Objetos e bolsa
+  commands: [inventario, equipamento, pegar, largar, colocar, dar]
+  text: |
+    INVENTARIO (ou I) mostra o que você carrega e o peso. EQUIPAMENTO (ou EQ) mostra o que você veste.
+    PEGAR <objeto> apanha do chão. PEGAR TUDO apanha tudo.
+    PEGAR <objeto> <recipiente> tira de dentro: PEGAR PAO MOCHILA, PEGAR TUDO CORPO, PEGAR OURO CORPO.
+    LARGAR <objeto> deixa no chão. O que fica no chão some depois de um tempo.
+    COLOCAR <objeto> <recipiente> guarda: COLOCAR PAO MOCHILA.
+    DAR <objeto> <jogador> entrega a alguém na sala. DAR 10 OURO <jogador> entrega moedas.
+    Havendo dois iguais, 2.PAO escolhe o segundo e TUDO.PAO escolhe todos.
+    Sua carga máxima depende da Força.
+    Na tela, toque numa linha do inventário para ver o que dá para fazer com o objeto.
+
+- id: vestir
+  title: Vestir e empunhar
+  commands: [vestir, empunhar, segurar, remover]
+  text: |
+    VESTIR <peça> põe uma armadura no lugar dela no corpo. VESTIR TUDO veste o que tiver lugar livre.
+    EMPUNHAR <arma> põe a arma na mão. Sem arma você luta com os punhos.
+    SEGURAR <objeto> segura uma tocha (que acende) ou outro objeto de mão.
+    REMOVER <peça> tira e guarda na bolsa. REMOVER TUDO tira tudo.
+    Se o lugar já estiver ocupado, a peça antiga volta para a bolsa.
+    Algumas peças pedem um nível mínimo, e algumas classes não usam certas armas.
+
+- id: comer
+  title: Comer, beber e poções
+  commands: [comer, beber, encher, tomar, recitar]
+  text: |
+    Fome e sede chegam devagar. Com fome ou com sede você se recupera pela metade.
+    COMER <comida> mata a fome.
+    BEBER toma um gole do odre. Onde há fonte ou poço, BEBER FONTE mata a sede de uma vez.
+    ENCHER <odre> enche o odre numa fonte ou num poço.
+    TOMAR <poção> bebe uma poção. RECITAR <pergaminho> lê um pergaminho mágico.
+
+- id: loja
+  title: Lojas
+  commands: [lista, comprar, vender, avaliar]
+  text: |
+    Onde há um vendedor, LISTA mostra o que ele tem e quanto custa.
+    COMPRAR <objeto> leva um. COMPRAR 3 <objeto> leva três.
+    VENDER <objeto> vende o que está na sua bolsa. A loja paga 40% do preço cheio e só compra o tipo de coisa com que trabalha.
+    AVALIAR <objeto> diz quanto o vendedor paga, sem vender.
+    Na tela, toque no vendedor para ver a loja e numa linha da lista para comprar.
+
+- id: banco
+  title: Banco e estalagem
+  commands: [depositar, sacar, saldo, alugar]
+  text: |
+    No Cofre do Vale: DEPOSITAR <quantia>, SACAR <quantia> e SALDO. TUDO vale no lugar da quantia.
+    Ouro no banco não fica no corpo quando você morre.
+    Na estalagem: ALUGAR paga um quarto por 30 minutos. Lá em cima, descanso e sono rendem o dobro.
 
 - id: alias
   title: Apelidos de comando

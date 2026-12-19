@@ -173,7 +173,8 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 - O personagem volta ao **Templo da Fonte** com 1 de vida.
 - Fica um **corpo** na sala da morte, com tudo que você carregava e vestia. O ouro da bolsa fica no corpo; o do banco está seguro.
-- Só o dono e o grupo dele pegam o que está no corpo. O corpo dura 30 minutos e sobrevive a reinício do servidor. Se sumir, os itens aparecem no templo, para ninguém perder tudo por um servidor caído.
+- Só o dono pega o que está no corpo (o grupo dele também, a partir do M5). O corpo dura 30 minutos de relógio e está gravado também na ficha do dono: sobrevive a reinício do servidor, sai do mundo quando o dono sai e volta com ele. Se o prazo vencer, tudo volta para a bolsa do dono, para ninguém perder tudo por um servidor caído.
+- No escuro, o dono acha o próprio corpo pelo tato: a tocha pode ter ficado lá dentro.
 - Perda: 10% da experiência do nível atual, sem descer de nível. Até o nível 3 e dentro da escola não se perde nada.
 
 ### 5.5 Tempo do servidor
@@ -184,7 +185,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 | Rodada | 2 s | Combate |
 | Movimento de criaturas | 8 s | Criaturas que vagam, caçam e fogem |
 | Tick | 60 s | Regeneração, fome e sede, duração dos efeitos e das luzes, salvamento |
-| Reset de área | 8 a 15 ticks | Repõe criaturas e objetos conforme os resets do arquivo. Uma área com jogadores espera mais |
+| Reset de área | 8 a 15 ticks (3 na escola) | Repõe criaturas e objetos conforme os resets do arquivo |
 
 - Regeneração por tick: depende de nível, CON e posição. Dormindo recupera 3 vezes mais que em pé; descansando, 2 vezes. Quarto de estalagem dobra.
 - **Fome e sede:** dois contadores que descem a cada tick. No zero aparece o aviso e a regeneração cai pela metade. Ninguém morre de fome.
@@ -195,8 +196,8 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 - Tipos: arma, armadura, recipiente, comida, bebida (com odre que se enche na fonte), poção, pergaminho, luz, chave, tesouro, item de missão.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
-- Portas com fechadura e chave existem no motor (o Ladrão precisa delas).
-- Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que vende. O dono da loja é um NPC com estoque que se repõe no reset.
+- Portas com fechadura e chave entram no M4, junto com o Ladrão, que precisa delas.
+- Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que o arquivo da área lista. O dono da loja é um NPC. No M3 o estoque não acaba.
 - **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
 - **Estalagem** (Javali Dourado): `alugar` um quarto recupera tudo em poucos ticks, por um preço que sobe com o nível.
 
@@ -313,25 +314,41 @@ mobs:
     room: Um lobo cinzento fareja o chão, de orelhas em pé.   # linha que aparece na sala
     desc: Magro, de pelo falhado. Não tira os olhos de você.  # resposta a OLHAR LOBO
     level: 2
-    flags: [wander]            # npc, sentinel, wander, aggressive, assist, wimpy
+    flags: [wander]            # npc, sentinel, wander, aggressive, assist, wimpy, passive, nocorpse, undead, boss, banker, innkeeper
+    gold: [0, 3]               # moedas que carrega, entre o mínimo e o máximo
     mini: { body: quadruped, color: '#8a8f99', scale: 1.1 }
     talk: []                   # falas que FALAR percorre, uma por vez (NPCs)
-    loot: [{ item: wolf-fang, chance: 70 }]   # entra no M3
+    loot: [{ item: wolf-fang, chance: 70 }]   # o que pode ficar no corpo, em %
 
 objects:
-  wolf-fang: { name: uma presa de lobo, type: treasure, weight: 0.2, value: 10 }
+  wolf-fang: { name: uma presa de lobo, keywords: [presa, lobo], type: treasure, weight: 0.2, value: 10 }
+  hunting-knife:
+    name: uma faca de caça
+    keywords: [faca, caca]
+    type: weapon               # weapon, armor, container, food, drink, potion, scroll, light, key, treasure, quest, other
+    wear: wield                # posição do corpo; arma é sempre wield
+    weapon: { dice: [1, 6], kind: pierce }   # slash, pierce (usa DES) ou blunt
+    level: 2                   # nível mínimo para usar
+    notFor: [mage]             # classes que não usam
+    mods: { hit: 1 }           # hit, dam, armor, hp, mana, move, str, int, wis, dex, con
+    weight: 1
+    value: 25
+    held: dagger               # o que a miniatura mostra na mão
+    icon: weapon               # como aparece no chão da cena
 
 resets:
   - { mob: grey-wolf, room: trail, max: 2 }
+  - { object: wolf-fang, room: trail, max: 1 }   # objeto que reaparece no chão
 
-shops: []
+shops:                         # a loja é um NPC da área que vende objetos de qualquer área
+  - { keeper: hunter, sells: [hunting-knife, school:torch], buys: [weapon, treasure] }
 quests: []
 ```
 
 - Vida, dano, defesa e experiência da criatura saem do nível, pelas tabelas. O arquivo só escreve o que foge do padrão.
 - `recarregar` lê os arquivos de novo, valida e troca a área em memória sem derrubar ninguém. Se o arquivo novo tiver erro, a área antiga continua valendo e o erro aparece para o administrador.
 - **Validador** (`npm run validate`): roda na carga do servidor, nos testes e antes de cada publicação.
-  - Erros (impedem a carga): saída para sala inexistente, sala sem cena, peça ou cenário desconhecido, peça fora do chão, reset com criatura ou sala inexistente, sala inicial inexistente, comando sem ajuda.
+  - Erros (impedem a carga): saída para sala inexistente, sala sem cena, peça ou cenário desconhecido, peça fora do chão, reset com criatura, objeto ou sala inexistente, sala inicial inexistente, comando sem ajuda, arma sem dado, armadura ou luz sem posição, recipiente sem capacidade, comida, bebida, poção ou pergaminho sem efeito, saque ou loja com objeto inexistente, item de loja sem preço.
   - Avisos: saída sem volta, sala inalcançável, criatura que nenhum reset coloca no mundo, duas salas no mesmo ponto do minimapa, peça em cima da seta de uma saída ou do lugar do jogador.
   - Entram com o conteúdo deles: objeto inexistente em reset ou loja (M3), missão sem recompensa (M5).
 
@@ -369,12 +386,12 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 |---|---|
 | `welcome` | versão do protocolo, nome do jogo e papel da conta |
 | `menu` | pergunta com opções (escolha de personagem, raça, classe, atributos). Cada opção diz o comando que ela envia, e a resposta volta como `cmd` |
-| `text` | linhas com classe de estilo: `{ c: 'room' \| 'desc' \| 'exits' \| 'say' \| 'system'…, s }`. Vem marcado como `replay` quando é a repetição das últimas linhas depois de uma queda |
+| `text` | linhas com classe de estilo: `{ c: 'room' \| 'desc' \| 'exits' \| 'say' \| 'system'…, s, a? }`. `a` são os comandos de toque da linha (item da bolsa, item da loja). Vem marcado como `replay` quando é a repetição das últimas linhas depois de uma queda |
 | `room` | sala atual: id, nome, área, cena, saídas (com estado das portas), claridade |
 | `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado e os comandos de toque |
 | `entity` | mudança de um só: entrou, saiu (com direção), mudou de posição, de arma ou de faixa de vida |
 | `vitals` | vida, mana, movimento, experiência, ouro, posição, alvo e a faixa de vida dele, efeitos ativos |
-| `fx` | animação: `{ kind: 'hit' \| 'miss' \| 'damage' \| 'death' \| 'cast' \| 'heal', from, to, amount? }` |
+| `fx` | animação: `{ fx: 'hit' \| 'miss' \| 'die' \| 'heal' \| 'level', id, by? }`. `id` é quem sofre, `by` é quem causa |
 | `map` | salas visitadas da área e a sala atual |
 | `who` | contagem de jogadores on-line |
 | `pong` | resposta ao `ping` |
@@ -384,7 +401,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção 
 
 **Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
 
-Versão atual do protocolo: **2** (M2). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `map`, `who`, `pong` e `bye`. `fx` entra no M3. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
+Versão atual do protocolo: **3** (M3). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `fx`, `map`, `who`, `pong` e `bye`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
 
 ---
 
@@ -448,7 +465,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 |---|---|---|
 | **M1** ✔ | Monorepo, servidor com os laços de tempo, protocolo, login por e-mail, criação de personagem, interpretador com abreviações, 6 salas de teste, `dizer`, `gritar`, `quem`, salvamento, reconexão, publicação automática preparada | Dois celulares entram, criam personagem, andam e conversam |
 | **M2** ✔ | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate (15 salas, 13 moradores, `falar`, posições) | Percorrer a escola vendo e tocando cada sala |
-| **M3** | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
+| **M3** ✔ | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
 | **M5** | Valdoren inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |
 | **M6** | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, comandos de administrador, testes, script dos dois jogadores, ajuste de equilíbrio, publicação final | O critério de pronto: quatro amigos da escola até Grukk |

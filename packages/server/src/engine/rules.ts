@@ -1,4 +1,22 @@
-import type { Tables } from '../data/schema';
+import type { Attrs, ClassDef, Tables } from '../data/schema';
+
+/** A source of numbers in [0, 1). The game uses Math.random; tests and the simulator pass their own. */
+export type Rng = () => number;
+
+/** Whole number from `min` to `max`, both included. */
+export function between(rng: Rng, min: number, max: number): number {
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
+export function roll(rng: Rng, count: number, sides: number): number {
+  let total = 0;
+  for (let i = 0; i < count; i++) total += between(rng, 1, sides);
+  return total;
+}
+
+export function chance(rng: Rng, percent: number): boolean {
+  return rng() * 100 < percent;
+}
 
 /** Experience needed to go from `level` to `level + 1`. */
 export function xpToNext(tables: Tables, level: number): number {
@@ -12,7 +30,62 @@ export function mobXp(tables: Tables, level: number): number {
   return base + linear * level + square * level ** 2;
 }
 
+/**
+ * What a kill is worth to someone of `level`: a stronger creature pays 10% more per level, up to 50%;
+ * a weaker one 15% less per level, and nothing from eight levels down.
+ */
+export function killXp(base: number, level: number, mobLevel: number): number {
+  const diff = mobLevel - level;
+  const factor = diff >= 0 ? 1 + Math.min(0.5, diff * 0.1) : Math.max(0, 1 + diff * 0.15);
+  return diff <= -8 ? 0 : Math.round(base * factor);
+}
+
+export function mobHp(tables: Tables, level: number): number {
+  const { base, linear, square } = tables.mobHp;
+  return Math.floor(base + linear * level + square * level ** 2);
+}
+
+/** Damage dice of a creature of the given level, as [count, sides, bonus]. */
+export function mobDamage(tables: Tables, level: number): [number, number, number] {
+  const { sides, sidesPerLevel, bonusPerLevel } = tables.mobDamage;
+  return [1, Math.max(2, Math.round(sides + sidesPerLevel * level)), Math.floor(bonusPerLevel * level)];
+}
+
 /** Attribute bonus: (value - 10) / 2, rounded down. */
 export function attrBonus(value: number): number {
   return Math.floor((value - 10) / 2);
+}
+
+/** Chance to land a blow, in percent. */
+export function hitChance(tables: Tables, attack: number, defense: number): number {
+  const { baseHit, hitPerPoint, minHit, maxHit } = tables.combat;
+  return Math.max(minHit, Math.min(maxHit, baseHit + hitPerPoint * (attack - defense)));
+}
+
+/** A character's attack before equipment: level by the class factor, plus strength, or dexterity with a piercing weapon. */
+export function playerAttack(cls: ClassDef | undefined, level: number, attrs: Attrs, piercing: boolean): number {
+  return Math.floor(level * (cls?.attackFactor ?? 0.5)) + attrBonus(piercing ? attrs.dex : attrs.str);
+}
+
+export function carryLimit(tables: Tables, str: number): number {
+  return tables.carry.base + tables.carry.perStr * str;
+}
+
+/** How hard a blow landed, from 0 (a scratch) to 3, by the share of the victim's health it took. */
+export function blowTier(damage: number, victimMaxHp: number): 0 | 1 | 2 | 3 {
+  const share = damage / Math.max(1, victimMaxHp);
+  if (share < 0.1) return 0;
+  if (share < 0.25) return 1;
+  if (share < 0.5) return 2;
+  return 3;
+}
+
+/** How someone looks, by the health left. */
+export function conditionText(hp: number, maxHp: number): string {
+  const share = hp / Math.max(1, maxHp);
+  if (share >= 1) return 'em plena forma';
+  if (share >= 0.75) return 'com alguns arranhões';
+  if (share >= 0.5) return 'com ferimentos';
+  if (share >= 0.25) return 'sangrando muito';
+  return 'quase morrendo';
 }

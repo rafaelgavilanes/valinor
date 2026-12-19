@@ -3,7 +3,7 @@
  * All strings are plain text. Clients must render them with textContent, never as HTML.
  */
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 export const LIMITS = {
   /** Longest command text the server accepts, in characters. */
@@ -69,9 +69,17 @@ export type TextClass =
   | 'title'
   | 'system';
 
+/** A command offered by a tap: on a miniature, or on a line of text such as an inventory entry. */
+export interface TapAction {
+  cmd: string;
+  label: string;
+}
+
 export interface TextLine {
   c: TextClass;
   s: string;
+  /** Commands a tap on this line offers. The first is the default. */
+  a?: TapAction[];
 }
 
 export interface WelcomeMsg {
@@ -183,8 +191,14 @@ export interface EntityView {
   self?: boolean;
   /** Free-form state shown next to the name: "sem conexão", "dormindo". */
   state?: string;
+  /** Health from 0 to 100, sent while the entity is hurt or fighting. */
+  hp?: number;
+  /** True while the entity is in a fight. */
+  fighting?: boolean;
+  /** What an object on the floor looks like. Only for `item` and `corpse`. */
+  icon?: ItemIcon;
   /** Commands offered when the entity is tapped. The first is the default. */
-  actions: Array<{ cmd: string; label: string }>;
+  actions: TapAction[];
 }
 
 export interface EntitiesMsg {
@@ -215,6 +229,20 @@ export interface VitalsMsg {
   xpNext: number;
   gold: number;
   position: string;
+  /** Who the character is fighting, with health from 0 to 100. */
+  target?: { name: string; hp: number };
+  /** Short warnings for the status bar: "com fome", "no escuro". */
+  notes?: string[];
+}
+
+/** Something that happened to an entity, for the scene to animate. Text lines tell the same story in words. */
+export interface FxMsg {
+  t: 'fx';
+  fx: 'hit' | 'miss' | 'die' | 'heal' | 'level';
+  /** Entity it happened to. */
+  id: string;
+  /** Entity that caused it, when there is one. */
+  by?: string;
 }
 
 /** The rooms of the current area the character has already visited, on a grid. */
@@ -268,6 +296,7 @@ export type ServerMsg =
   | EntitiesMsg
   | EntityMsg
   | VitalsMsg
+  | FxMsg
   | MapMsg
   | WhoMsg
   | PongMsg
@@ -351,6 +380,10 @@ export type MiniHat = (typeof MINI_HATS)[number];
 
 export const MINI_HELD = ['none', 'sword', 'dagger', 'mace', 'staff', 'spear', 'hammer', 'shield', 'book', 'broom', 'ladle'] as const;
 export type MiniHeld = (typeof MINI_HELD)[number];
+
+/** Shapes for objects lying on the floor of a room. */
+export const ITEM_ICONS = ['sack', 'weapon', 'armor', 'food', 'drink', 'potion', 'scroll', 'light', 'key', 'gem', 'coins', 'chest', 'corpse'] as const;
+export type ItemIcon = (typeof ITEM_ICONS)[number];
 
 /** Floor of every diorama, in scene units. Props must stay inside it. */
 export const FLOOR = { halfWidth: 5, halfDepth: 4 } as const;

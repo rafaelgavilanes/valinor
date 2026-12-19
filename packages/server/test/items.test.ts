@@ -1,0 +1,337 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { PULSES } from '../src/engine/loop';
+import { upgradeCharData } from '../src/store/migrate';
+import type { CharData } from '../src/store/types';
+import { clock, makeGame, TestClient } from './helpers';
+
+beforeEach(() => clock.install());
+
+/** One character in the temple of the city, on the real data. */
+async function hero(cls = 'warrior', name = 'Davi') {
+  const made = makeGame();
+  const c = new TestClient(made.gateway, made.game);
+  await c.create(`${name.toLowerCase()}@example.com`, name, 'human', cls);
+  const p = [...made.game.world.players.values()][0]!;
+  c.clear();
+  return { ...made, c, p };
+}
+
+/** Sends commands one after the other. */
+async function run(c: TestClient, ...cmds: string[]): Promise<void> {
+  for (const cmd of cmds) await c.cmd(cmd);
+}
+
+describe('what a character carries', () => {
+  it('starts with the kit of its class in the bag', async () => {
+    const { c, p } = await hero();
+    await c.cmd('inventario');
+    const text = c.text();
+    expect(text[0]).toMatch(/^Você carrega \(peso 7\.5 de \d+\)$/);
+    expect(text).toEqual(expect.arrayContaining(['  um pão dormido', '  um odre de couro', '  uma tocha', '  uma túnica de aprendiz', '  uma espada de treino']));
+    expect(p.inventory.map((i) => i.key)).toContain('school:training-sword');
+    // Lines of the bag carry what a tap offers.
+    const sword = c.last('text')!.lines.find((l) => l.s.includes('espada'))!;
+    expect(sword.a?.map((a) => a.cmd)).toEqual(['vestir espada', 'olhar espada', 'largar espada']);
+  });
+
+  it('gives each class its own weapon', async () => {
+    const { p } = await hero('mage', 'Lia');
+    expect(p.inventory.map((i) => i.key)).toContain('school:training-staff');
+    expect(p.inventory.map((i) => i.key)).not.toContain('school:training-sword');
+  });
+
+  it('wears, wields and removes, and the numbers follow', async () => {
+    const { c, p, game } = await hero();
+    await run(c, 'ficha');
+    expect(c.text().find((l) => l.startsWith('Ataque'))).toMatch(/Defesa 1 /);
+    c.clear();
+    await run(c, 'vestir tunica', 'empunhar espada', 'equipamento');
+    expect(c.text()).toEqual(expect.arrayContaining(['Você veste uma túnica de aprendiz.', 'Você empunha uma espada de treino.']));
+    expect(c.text().some((l) => l.includes('<no tronco>') && l.includes('túnica'))).toBe(true);
+    expect(c.text().some((l) => l.includes('<empunhando>') && l.includes('espada'))).toBe(true);
+    expect(p.equipment.wield?.key).toBe('school:training-sword');
+    expect(p.inventory.some((i) => i.key === 'school:training-sword')).toBe(false);
+    // The miniature shows the weapon in the hand.
+    expect(game.world.entityView(p, p).mini.held).toBe('sword');
+    c.clear();
+    await run(c, 'ficha');
+    expect(c.text().find((l) => l.startsWith('Ataque'))).toMatch(/Defesa 2 /);
+    await run(c, 'remover tudo');
+    expect(p.equipment).toEqual({});
+    expect(game.world.entityView(p, p).mini.held).toBe('none');
+    c.clear();
+    await run(c, 'vestir tudo');
+    expect(Object.keys(p.equipment).sort()).toEqual(['body', 'light', 'wield']);
+  });
+
+  it('swaps what is already in the place', async () => {
+    const { c, p, game } = await hero();
+    p.inventory.push(game.world.makeItem('school:training-dagger')!);
+    await run(c, 'empunhar espada', 'empunhar adaga');
+    expect(p.equipment.wield?.key).toBe('school:training-dagger');
+    expect(p.inventory.map((i) => i.key)).toContain('school:training-sword');
+  });
+
+  it('refuses a piece above the level or wrong for the class', async () => {
+    const { c, p, game } = await hero('mage', 'Lia');
+    p.inventory.push(game.world.makeItem('valdoren:iron-helm')!, game.world.makeItem('valdoren:wooden-shield')!);
+    await run(c, 'vestir elmo', 'vestir escudo');
+    expect(c.text()).toEqual(['Um elmo de ferro pede nível 3. Você está no 1.', 'Gente da sua classe não sabe usar um escudo de madeira.']);
+  });
+
+  it('drops, sees on the floor and takes back', async () => {
+    const { c, p, game } = await hero();
+    await run(c, 'largar pao');
+    expect(p.room.items.map((i) => i.key)).toEqual(['school:bread']);
+    const pile = c.last('entities')!.list.find((e) => e.kind === 'item')!;
+    expect(pile).toMatchObject({ name: 'Pão dormido', icon: 'food', actions: [{ cmd: 'pegar pao' }, { cmd: 'olhar pao' }] });
+    c.clear();
+    await run(c, 'olhar');
+    expect(c.text()).toContain('Um pão dormido espera por alguém com fome.');
+    await run(c, 'pegar pao');
+    expect(p.room.items).toEqual([]);
+    expect(c.last('entities')!.list.some((e) => e.kind === 'item')).toBe(false);
+    c.clear();
+    await run(c, 'pegar pao', 'largar nada', 'pegar tudo');
+    expect(c.text()).toEqual(['Você não vê isso aqui.', 'Você não carrega isso.', 'Não há nada para pegar aqui.']);
+    void game;
+  });
+
+  it('sweeps away what was dropped, after a while', async () => {
+    const { c, p, game } = await hero();
+    await run(c, 'largar pao');
+    for (let i = 0; i < PULSES.tick * game.data.tables.litterTicks; i++) game.loop.step();
+    expect(p.room.items).toEqual([]);
+  });
+
+  it('does not let anyone carry more than the strength allows', async () => {
+    const { c, p, game } = await hero();
+    const anvil = game.world.makeItem('valdoren:leather-jerkin')!;
+    Object.defineProperty(anvil, 'weight', { get: () => 500 });
+    p.room.items.push(anvil);
+    await run(c, 'pegar gibao');
+    expect(c.text()).toEqual(['Um gibão de couro é peso demais para você agora.']);
+  });
+
+  it('keeps things in a bag and takes them out', async () => {
+    const { c, p, game } = await hero();
+    p.inventory.push(game.world.makeItem('school:backpack')!);
+    await run(c, 'colocar pao mochila', 'colocar tocha mochila', 'olhar mochila');
+    expect(c.text()).toEqual(expect.arrayContaining(['Você guarda um pão dormido em uma mochila de lona.', 'Dentro:', '  um pão dormido', '  uma tocha']));
+    expect(p.inventory.some((i) => i.key === 'school:bread')).toBe(false);
+    c.clear();
+    await run(c, 'pegar pao mochila', 'colocar mochila mochila');
+    expect(c.text()).toEqual(['Você pega um pão dormido de uma mochila de lona.', 'Você não carrega isso.']);
+    expect(p.inventory.some((i) => i.key === 'school:bread')).toBe(true);
+  });
+
+  it('hands objects and gold to another player', async () => {
+    const { c, p, game, gateway } = await hero();
+    const other = new TestClient(gateway, game, '10.0.0.2');
+    await other.create('lia@example.com', 'Lia', 'elf', 'mage', 'ela');
+    const lia = game.world.findPlayer('Lia')!;
+    c.clear();
+    other.clear();
+    await run(c, 'dar pao lia', 'dar 5 ouro lia', 'dar 500 ouro lia');
+    expect(c.text()).toEqual(['Você entrega um pão dormido a Lia.', 'Você entrega 5 de ouro a Lia.', 'Você tem 10 de ouro na bolsa.']);
+    expect(other.text()).toEqual(['Davi entrega um pão dormido a você.', 'Davi entrega 5 de ouro a você.']);
+    expect(lia.inventory.filter((i) => i.key === 'school:bread')).toHaveLength(2);
+    expect([p.data.gold, lia.data.gold]).toEqual([10, 20]);
+  });
+
+  it('survives leaving and coming back', async () => {
+    const { c, game, gateway } = await hero();
+    await run(c, 'vestir tunica', 'largar pao', 'sair');
+    const again = new TestClient(gateway, game);
+    await again.hello('davi@example.com');
+    await again.cmd('1');
+    const p = game.world.findPlayer('Davi')!;
+    expect(p.equipment.body?.key).toBe('school:apprentice-tunic');
+    expect(p.inventory.map((i) => i.key).sort()).toEqual(['school:torch', 'school:training-sword', 'school:waterskin']);
+  });
+
+  it('brings a character saved before objects existed up to date', () => {
+    const { game } = makeGame();
+    const old = { schemaVersion: 1, gold: 15 } as unknown as CharData;
+    const data = upgradeCharData(old, game.data.tables, 'thief');
+    expect(data.schemaVersion).toBe(2);
+    expect(data.inventory.map((i) => i.key)).toContain('school:training-dagger');
+    expect(data).toMatchObject({ equipment: {}, hunger: 40, thirst: 40, wimpy: 0, corpses: [], kills: 0, deaths: 0 });
+  });
+});
+
+describe('hunger, thirst and light', () => {
+  it('gets hungry and thirsty with time, and eats and drinks', async () => {
+    const { c, p, game } = await hero();
+    await run(c, 'comer pao', 'beber');
+    expect(c.text()).toEqual(['Você está de barriga cheia.', 'Você não está com sede.']);
+    p.data.hunger = 1;
+    p.data.thirst = 1;
+    c.clear();
+    for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    expect(c.text()).toEqual(expect.arrayContaining(['Você está com fome. COMER alguma coisa resolve.', 'Você está com sede. BEBER de um odre ou de uma fonte resolve.']));
+    expect(c.last('vitals')!.notes).toEqual(['com fome', 'com sede']);
+    c.clear();
+    await run(c, 'comer pao', 'beber');
+    expect(c.text()).toEqual(['Você come um pão dormido.', 'Você bebe um gole de um odre de couro.']);
+    expect([p.data.hunger, p.data.thirst]).toEqual([14, 10]);
+    expect(p.inventory.find((i) => i.key === 'school:waterskin')!.charge).toBe(5);
+    expect(c.last('vitals')!.notes).toBeUndefined();
+  });
+
+  it('drinks from a fountain and fills the waterskin there', async () => {
+    const { c, p } = await hero();
+    const skin = p.inventory.find((i) => i.key === 'school:waterskin')!;
+    skin.charge = 0;
+    p.data.thirst = 3;
+    await run(c, 'beber odre', 'beber fonte', 'encher odre', 'encher odre');
+    expect(c.text()).toEqual([
+      'Um odre de couro está vazio. ENCHER ODRE numa fonte resolve.',
+      'Você bebe até matar a sede. A água é fresca e boa.',
+      'Você enche um odre de couro.',
+      'Um odre de couro já está cheio.',
+    ]);
+    expect(p.data.thirst).toBe(40);
+    expect(skin.charge).toBe(6);
+    await run(c, 'sul', 'leste');
+    c.clear();
+    await run(c, 'beber fonte', 'encher');
+    expect(c.text()).toEqual(['Não há água para beber aqui.', 'Não há água aqui para encher nada.']);
+  });
+
+  it('recovers faster lying down and slower on an empty stomach', async () => {
+    const { p, game, c } = await hero();
+    const tick = (): void => {
+      for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    };
+    p.data.hp = 1;
+    tick();
+    const standing = p.data.hp - 1;
+    p.data.hp = 1;
+    await run(c, 'dormir');
+    tick();
+    const sleeping = p.data.hp - 1;
+    p.data.hp = 1;
+    p.data.hunger = 0;
+    tick();
+    const starving = p.data.hp - 1;
+    expect(standing).toBeGreaterThan(0);
+    expect(sleeping).toBeGreaterThan(standing * 2);
+    expect(starving).toBeLessThan(sleeping);
+  });
+
+  it('burns a torch down to nothing', async () => {
+    const { c, p, game } = await hero();
+    await run(c, 'segurar tocha');
+    const torch = p.equipment.light!;
+    torch.charge = 4;
+    c.clear();
+    for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    expect(c.text()).toContain('Uma tocha tremula, quase no fim.');
+    for (let i = 0; i < PULSES.tick * 3; i++) game.loop.step();
+    expect(c.text()).toContain('Uma tocha se apaga de vez.');
+    expect(p.equipment.light).toBeUndefined();
+    expect(p.hasLight).toBe(false);
+  });
+
+  it('drinks a potion and recites a scroll home', async () => {
+    const { c, p, game } = await hero();
+    p.inventory.push(game.world.makeItem('school:lume-vial')!, game.world.makeItem('school:recall-scroll')!);
+    p.data.hp = 2;
+    await run(c, 'sul', 'tomar frasco');
+    expect(p.data.hp).toBe(17);
+    expect(c.msgs.some((m) => m.t === 'fx' && m.fx === 'heal')).toBe(true);
+    c.clear();
+    await run(c, 'recitar pergaminho', 'tomar pao');
+    expect(p.room.id).toBe('valdoren:temple');
+    expect(c.text()).toEqual(expect.arrayContaining(['O mundo dobra, e você está no templo.', 'Um pão dormido não é de tomar.']));
+    expect(p.inventory.some((i) => i.key === 'school:recall-scroll')).toBe(false);
+  });
+});
+
+describe('shops, the bank and the inn', () => {
+  it('lists, sells and buys back for less', async () => {
+    const { c, p } = await hero();
+    await run(c, 'lista');
+    expect(c.text()).toEqual(['Não há loja aqui.']);
+    await run(c, 'sul', 'leste');
+    c.clear();
+    await run(c, 'lista');
+    expect(c.text()[0]).toBe('Odran tem à venda');
+    const line = c.last('text')!.lines.find((l) => l.s.includes('escudo de madeira'))!;
+    expect(line.s).toBe('    35 ouro  um escudo de madeira');
+    expect(line.a).toEqual([{ cmd: 'comprar escudo', label: 'Comprar por 35' }]);
+    expect(c.text().some((l) => l.includes('elmo de ferro') && l.endsWith('(pede nível 3)'))).toBe(true);
+    c.clear();
+    await run(c, 'comprar escudo', 'comprar dragao');
+    expect(c.text()).toEqual(["Odran diz: 'São 35 de ouro, e você tem 15.'", "Odran diz: 'Isso eu não tenho, freguês. Peça a LISTA.'"]);
+    p.data.gold = 100;
+    c.clear();
+    await run(c, 'comprar escudo', 'avaliar escudo', 'vender escudo', 'vender pao');
+    expect(c.text()).toEqual([
+      'Você compra um escudo de madeira por 35 de ouro.',
+      "Odran diz: 'Por um escudo de madeira eu pago 14 de ouro.'",
+      'Você vende um escudo de madeira por 14 de ouro.',
+      "Odran diz: 'Isso não me serve, freguês.'",
+    ]);
+    expect(p.data.gold).toBe(79);
+    expect(c.last('vitals')!.gold).toBe(79);
+  });
+
+  it('buys several at once and offers the shop on a tap', async () => {
+    const { gateway, game } = makeGame({}, 'school:shop');
+    const c = new TestClient(gateway, game);
+    await c.create('davi@example.com', 'Davi');
+    const p = game.world.findPlayer('Davi')!;
+    const vessa = c.last('entities')!.list.find((e) => e.name === 'Vessa')!;
+    expect(vessa.actions.map((a) => a.cmd)).toEqual(['lista', 'falar vessa', 'olhar vessa']);
+    c.clear();
+    await run(c, 'comprar 3 pao');
+    expect(c.text()).toEqual(['Você compra 3 × um pão dormido por 9 de ouro.']);
+    expect(p.inventory.filter((i) => i.key === 'school:bread')).toHaveLength(4);
+    c.clear();
+    await run(c, 'inventario');
+    expect(c.text()).toContain('  (4) um pão dormido');
+  });
+
+  it('keeps gold in the bank', async () => {
+    const { c, p } = await hero();
+    await run(c, 'depositar 5');
+    expect(c.text()).toEqual(['Não há banco aqui.']);
+    await run(c, 'sul', 'leste', 'norte');
+    c.clear();
+    await run(c, 'depositar 10', 'depositar 10', 'sacar 4', 'sacar tudo', 'sacar 1', 'depositar x', 'saldo');
+    expect(c.text()).toEqual([
+      'Corvin conta as moedas duas vezes e anota no livro. Depositado: 10. Saldo: 10.',
+      'Você tem 5 de ouro na bolsa.',
+      'Corvin conta as moedas na sua mão. Sacado: 4. Saldo: 6.',
+      'Corvin conta as moedas na sua mão. Sacado: 6. Saldo: 0.',
+      'Seu saldo é de 0 de ouro.',
+      'Use DEPOSITAR <quantia> ou DEPOSITAR TUDO.',
+      'Corvin confere o livro: você tem 0 de ouro guardado e 15 na bolsa.',
+    ]);
+    expect([p.data.gold, p.data.bank]).toEqual([15, 0]);
+  });
+
+  it('rents a room: only who paid goes up, and rest counts double there', async () => {
+    const { c, p, game } = await hero();
+    await run(c, 'sul', 'oeste');
+    c.clear();
+    await run(c, 'cima');
+    expect(c.text()).toEqual(['Os quartos são de quem pagou. Para pagar o seu, ALUGAR.']);
+    c.clear();
+    await run(c, 'alugar', 'alugar', 'cima');
+    expect(c.text()[0]).toMatch(/^Brenna guarda as 5 moedas/);
+    expect(c.text()[1]).toBe("Brenna diz: 'Seu quarto está pago por mais 30 minutos. É só subir.'");
+    expect(p.room.id).toBe('valdoren:tavern-rooms');
+    expect(p.data.gold).toBe(10);
+    p.data.hp = 1;
+    for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    const inRoom = p.data.hp - 1;
+    await run(c, 'baixo');
+    p.data.hp = 1;
+    for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    expect(inRoom).toBeGreaterThan(p.data.hp - 1);
+    expect(p.data.inn).toBe(28);
+  });
+});

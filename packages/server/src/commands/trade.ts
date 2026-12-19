@@ -1,0 +1,175 @@
+import { carryLimit } from '../engine/rules';
+import type { Game } from '../game';
+import type { ObjectDef } from '../data/schema';
+import type { Mob } from '../world/mob';
+import type { Player } from '../world/player';
+import type { Shop } from '../world/world';
+import { matchesKeywords, parseTarget } from './parser';
+import { pickOne } from './describe';
+import type { CommandDef } from './registry';
+
+function shopHere(game: Game, p: Player): { shop: Shop; keeper: Mob } | null {
+  const found = game.world.findShop(p.room);
+  if (!found) p.line('plain', 'Não há loja aqui.');
+  return found;
+}
+
+function stockOf(game: Game, shop: Shop): Array<{ key: string; def: ObjectDef }> {
+  return shop.stock.map((key) => ({ key, def: game.world.objects.get(key)! })).filter((x) => x.def);
+}
+
+function offer(game: Game, shop: Shop, def: ObjectDef): number {
+  const types = shop.def.buys ?? [...new Set(stockOf(game, shop).map((x) => x.def.type))];
+  return types.includes(def.type) ? Math.floor(def.value * game.data.tables.shop.buyRate) : 0;
+}
+
+function amount(p: Player, word: string | undefined, have: number): number | null {
+  if (word === 'tudo' || word === 'todo') return have;
+  const n = Number(word);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+function service(game: Game, p: Player, flag: 'banker' | 'innkeeper', missing: string): Mob | null {
+  const mob = game.world.findService(p.room, flag);
+  if (!mob) p.line('plain', missing);
+  return mob;
+}
+
+export const tradeCommands: CommandDef[] = [
+  {
+    name: 'lista',
+    aliases: ['list', 'loja'],
+    run({ game, player: p }) {
+      const here = shopHere(game, p);
+      if (!here) return;
+      p.line('title', `${here.keeper.Name} tem à venda`);
+      for (const { def } of stockOf(game, here.shop)) {
+        const need = def.level > p.level ? `  (pede nível ${def.level})` : '';
+        p.line('item', `  ${String(def.value).padStart(4)} ouro  ${def.name}${need}`, [{ cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${def.value}` }]);
+      }
+      p.line('plain', `Você tem ${p.data.gold} de ouro. COMPRAR <objeto> leva; VENDER <objeto> passa adiante o que sobrou.`);
+    },
+  },
+  {
+    name: 'comprar',
+    aliases: ['buy'],
+    run({ game, player: p, args }) {
+      const here = shopHere(game, p);
+      if (!here) return;
+      // "comprar pao" or "comprar 3 pao"
+      const many = /^\d+$/.test(args[0] ?? '') && args.length > 1;
+      const count = many ? Math.max(1, Math.min(20, Number(args[0]))) : 1;
+      const word = args[many ? 1 : 0];
+      if (!word) return p.line('plain', 'Comprar o quê? LISTA mostra o que há.');
+      const target = parseTarget(word);
+      const matches = stockOf(game, here.shop).filter((x) => matchesKeywords(x.def.keywords, [target.keyword]));
+      const pick = matches[target.index - 1];
+      if (!pick) return p.line('npc', `${here.keeper.Name} diz: 'Isso eu não tenho, freguês. Peça a LISTA.'`);
+      const price = pick.def.value * count;
+      if (price > p.data.gold) return p.line('npc', `${here.keeper.Name} diz: 'São ${price} de ouro, e você tem ${p.data.gold}.'`);
+      if (p.load + pick.def.weight * count > carryLimit(game.data.tables, p.attr('str'))) return p.line('plain', 'É peso demais para você carregar agora.');
+      for (let i = 0; i < count; i++) p.inventory.push(game.world.makeItem(pick.key)!);
+      p.data.gold -= price;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('item', `Você compra ${count > 1 ? `${count} × ` : ''}${pick.def.name} por ${price} de ouro.`);
+      game.world.toRoom(p.room, 'plain', `${p.name} compra ${pick.def.name}.`, [p]);
+      void game.save(p);
+    },
+  },
+  {
+    name: 'vender',
+    aliases: ['sell'],
+    run({ game, player: p, args }) {
+      const here = shopHere(game, p);
+      if (!here) return;
+      if (!args.length) return p.line('plain', 'Vender o quê?');
+      const item = pickOne(p.inventory, args[0]!);
+      if (!item) return p.line('plain', 'Você não carrega isso. O que está em uso precisa ser removido antes.');
+      const price = offer(game, here.shop, item.def);
+      if (price <= 0) return p.line('npc', `${here.keeper.Name} diz: 'Isso não me serve, freguês.'`);
+      if (item.contents.length) return p.line('plain', `Esvazie ${item.name} antes de vender.`);
+      p.inventory.splice(p.inventory.indexOf(item), 1);
+      p.data.gold += price;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('item', `Você vende ${item.name} por ${price} de ouro.`);
+      game.world.toRoom(p.room, 'plain', `${p.name} vende ${item.name}.`, [p]);
+      void game.save(p);
+    },
+  },
+  {
+    name: 'avaliar',
+    aliases: ['value'],
+    run({ game, player: p, args }) {
+      const here = shopHere(game, p);
+      if (!here) return;
+      if (!args.length) return p.line('plain', 'Avaliar o quê?');
+      const item = pickOne(p.inventory, args[0]!);
+      if (!item) return p.line('plain', 'Você não carrega isso.');
+      const price = offer(game, here.shop, item.def);
+      p.line('npc', price > 0 ? `${here.keeper.Name} diz: 'Por ${item.name} eu pago ${price} de ouro.'` : `${here.keeper.Name} diz: 'Isso não me serve, freguês.'`);
+    },
+  },
+  {
+    name: 'depositar',
+    aliases: ['deposit'],
+    run({ game, player: p, args }) {
+      const banker = service(game, p, 'banker', 'Não há banco aqui.');
+      if (!banker) return;
+      const n = amount(p, args[0], p.data.gold);
+      if (n === null) return p.line('plain', 'Use DEPOSITAR <quantia> ou DEPOSITAR TUDO.');
+      if (n > p.data.gold || n === 0) return p.line('plain', `Você tem ${p.data.gold} de ouro na bolsa.`);
+      p.data.gold -= n;
+      p.data.bank += n;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('npc', `${banker.Name} conta as moedas duas vezes e anota no livro. Depositado: ${n}. Saldo: ${p.data.bank}.`);
+      void game.save(p);
+    },
+  },
+  {
+    name: 'sacar',
+    aliases: ['retirar', 'withdraw'],
+    run({ game, player: p, args }) {
+      const banker = service(game, p, 'banker', 'Não há banco aqui.');
+      if (!banker) return;
+      const n = amount(p, args[0], p.data.bank);
+      if (n === null) return p.line('plain', 'Use SACAR <quantia> ou SACAR TUDO.');
+      if (n > p.data.bank || n === 0) return p.line('plain', `Seu saldo é de ${p.data.bank} de ouro.`);
+      p.data.bank -= n;
+      p.data.gold += n;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('npc', `${banker.Name} conta as moedas na sua mão. Sacado: ${n}. Saldo: ${p.data.bank}.`);
+      void game.save(p);
+    },
+  },
+  {
+    name: 'saldo',
+    aliases: ['balance'],
+    whileAsleep: true,
+    run({ game, player: p }) {
+      const banker = game.world.findService(p.room, 'banker');
+      p.line(banker ? 'npc' : 'plain', banker ? `${banker.Name} confere o livro: você tem ${p.data.bank} de ouro guardado e ${p.data.gold} na bolsa.` : `Pelas suas contas: ${p.data.bank} de ouro no banco e ${p.data.gold} na bolsa.`);
+    },
+  },
+  {
+    name: 'alugar',
+    aliases: ['hospedar', 'rent'],
+    run({ game, player: p }) {
+      const keeper = service(game, p, 'innkeeper', 'Não há estalagem aqui.');
+      if (!keeper) return;
+      const t = game.data.tables.inn;
+      if (p.data.inn > 0) return p.line('npc', `${keeper.Name} diz: 'Seu quarto está pago por mais ${p.data.inn} minutos. É só subir.'`);
+      const price = Math.max(t.minCost, Math.round(t.costPerLevel * p.level));
+      if (price > p.data.gold) return p.line('npc', `${keeper.Name} diz: 'O quarto sai por ${price} de ouro, e você tem ${p.data.gold}.'`);
+      p.data.gold -= price;
+      p.data.inn = t.ticks;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('npc', `${keeper.Name} guarda as ${price} moedas e aponta a escada: 'O quarto é seu por ${t.ticks} minutos. Lá em cima o sono rende o dobro.'`);
+      void game.save(p);
+    },
+  },
+];

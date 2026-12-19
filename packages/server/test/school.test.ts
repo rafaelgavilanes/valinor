@@ -71,15 +71,41 @@ describe('the school', () => {
     expect(c.text()).toEqual(['Você não vê isso aqui.']);
   });
 
-  it('shows a creature without lines as something to look at only', async () => {
+  it('hides a dark room until the character holds a light', async () => {
     const { c } = await newcomer();
     for (const step of ['n', 'o', 'o', 'b']) await c.cmd(step);
     expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: true });
-    const cat = c.last('entities')!.list.find((e) => e.kind === 'mob')!;
-    expect(cat).toMatchObject({ name: 'Gato', mini: { body: 'quadruped' }, actions: [{ cmd: 'olhar gato', label: 'Olhar' }] });
+    expect(c.last('entities')!.list.map((e) => e.kind)).toEqual(['player']);
+    expect(c.text()).toContain('Escuridão');
+    expect(c.last('vitals')!.notes).toContain('no escuro');
+    c.clear();
+    await c.cmd('olhar gato');
+    expect(c.text()).toEqual(['Está escuro demais para ver qualquer coisa.']);
+
+    c.clear();
+    await c.cmd('segurar tocha');
+    expect(c.text()).toContain('Você acende e ergue uma tocha.');
+    expect(c.text()).toContain('Porão da Despensa');
+    expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: false });
+    const cat = c.last('entities')!.list.find((e) => e.name === 'Gato')!;
+    expect(cat).toMatchObject({ kind: 'npc', mini: { body: 'quadruped' }, actions: [{ cmd: 'olhar gato', label: 'Olhar' }] });
+    expect(c.last('entities')!.list.filter((e) => e.kind === 'mob').map((e) => e.name)).toEqual(['Ratazana', 'Ratazana']);
     c.clear();
     await c.cmd('falar gato');
     expect(c.text()).toEqual(['Um gato preto não tem nada a dizer.']);
+
+    c.clear();
+    await c.cmd('remover tocha');
+    expect(c.last('room')).toMatchObject({ dark: true });
+  });
+
+  it('lets a dwarf see in the dark', async () => {
+    const { gateway, game } = makeGame({}, null);
+    const c = new TestClient(gateway, game);
+    await c.create('durin@test', 'Borin', 'dwarf');
+    for (const step of ['n', 'o', 'o', 'b']) await c.cmd(step);
+    expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: false });
+    expect(c.text()).toContain('Porão da Despensa');
   });
 });
 

@@ -1,5 +1,6 @@
 import { ATTRS, type Attr } from '../data/schema';
-import { xpToNext } from '../engine/rules';
+import { attackOf, defenseOf } from '../engine/combat';
+import { carryLimit, xpToNext } from '../engine/rules';
 import { kindName, normalize } from '../text/pt';
 import type { CommandDef } from './registry';
 
@@ -27,12 +28,15 @@ export const infoCommands: CommandDef[] = [
       const race = kindName(game.data.races[p.rec.race], p.gender, p.rec.race);
       const cls = kindName(game.data.classes[p.rec.cls], p.gender, p.rec.cls);
       p.line('title', `${p.name}, ${race} ${cls} — nível ${p.rec.level}`);
-      p.line('plain', `Vida ${d.hp}/${d.maxHp}   Mana ${d.mana}/${d.maxMana}   Movimento ${d.move}/${d.maxMove}`);
-      p.line('plain', ATTRS.map((a) => `${ATTR_NAME[a]} ${d.attrs[a]}`).join('   '));
+      p.line('plain', `Vida ${d.hp}/${p.maxHp}   Mana ${d.mana}/${p.maxMana}   Movimento ${d.move}/${p.maxMove}`);
+      p.line('plain', ATTRS.map((a) => `${ATTR_NAME[a]} ${p.attr(a)}`).join('   '));
+      p.line('plain', `Ataque ${attackOf(game, p)}   Defesa ${defenseOf(game, p)}   Carga ${p.load} de ${carryLimit(game.data.tables, p.attr('str'))}`);
       const capped = p.rec.level >= game.data.tables.levelCap;
       const need = xpToNext(game.data.tables, p.rec.level);
       p.line('plain', capped ? `Experiência ${d.xp} (nível máximo desta fase)` : `Experiência ${d.xp} (faltam ${Math.max(0, need - d.xp)} para o nível ${p.rec.level + 1})`);
       p.line('plain', `Ouro ${d.gold} (banco ${d.bank})   Práticas ${d.practices}   Alinhamento ${alignText(d.align)}`);
+      const state = [d.hunger <= 0 ? 'com fome' : '', d.thirst <= 0 ? 'com sede' : '', d.wimpy > 0 ? `covardia em ${d.wimpy}` : ''].filter(Boolean);
+      p.line('plain', `Abates ${d.kills}   Mortes ${d.deaths}${state.length ? `   (${state.join(', ')})` : ''}`);
     },
   },
   {

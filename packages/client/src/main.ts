@@ -1,4 +1,4 @@
-import type { ByeMsg, ClientConfig, Direction, EntityView, MapMsg, MenuMsg, RoomMsg, ServerMsg, TextLine, VitalsMsg } from '@aurinor/shared';
+import type { ByeMsg, ClientConfig, Direction, EntityView, MapMsg, MenuMsg, RoomMsg, ServerMsg, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
 import { drawMinimap } from './minimap';
 import type { Stage } from './scene/stage';
@@ -39,6 +39,14 @@ function print(line: TextLine): void {
   const div = document.createElement('div');
   div.className = line.c;
   div.textContent = line.s; // Always text, never HTML: lines carry what other players typed.
+  const actions = line.a;
+  if (actions?.length) {
+    // An entry of the bag or of a shop: a tap shows what can be done with it.
+    div.classList.add('tap');
+    div.tabIndex = 0;
+    div.setAttribute('role', 'button');
+    div.addEventListener('click', (event) => offerActions(line.s.trim(), actions, { x: event.clientX, y: event.clientY }, $('view-game'), true));
+  }
   log.appendChild(div);
   while (log.childElementCount > MAX_LOG_LINES) log.firstElementChild!.remove();
   if (stick) log.scrollTop = log.scrollHeight;
@@ -71,7 +79,7 @@ function startStage(): void {
     .then(({ Stage }) => {
       stage = new Stage($('stage'), $<HTMLCanvasElement>('scene'), $('labels'), {
         command: (cmd) => command(cmd),
-        entity: (entity, at) => offerActions(entity, at),
+        entity: (entity, at) => offerActions(entity.name, entity.actions, at, $('stage')),
       });
       stageState = 'ready';
       $('stage').classList.add('live');
@@ -85,19 +93,19 @@ function startStage(): void {
     });
 }
 
-/** A tap on someone: run the only action, or let the player pick one. */
-function offerActions(entity: EntityView, at: { x: number; y: number }): void {
+/** A tap on someone or something: run the only action, or let the player pick one. */
+function offerActions(name: string, actions: TapAction[], at: { x: number; y: number }, within: HTMLElement, always = false): void {
   const box = $('actions');
-  if (entity.actions.length <= 1) {
+  if (actions.length <= 1 && !always) {
     box.hidden = true;
-    if (entity.actions[0]) command(entity.actions[0].cmd);
+    if (actions[0]) command(actions[0].cmd);
     return;
   }
   const title = document.createElement('span');
-  title.textContent = entity.name;
+  title.textContent = name;
   box.replaceChildren(
     title,
-    ...entity.actions.map((action) => {
+    ...actions.map((action) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = action.label;
@@ -109,9 +117,11 @@ function offerActions(entity: EntityView, at: { x: number; y: number }): void {
     }),
   );
   box.hidden = false;
-  const host = $('stage').getBoundingClientRect();
-  const x = Math.max(8, Math.min(host.width - box.offsetWidth - 8, at.x - host.left - box.offsetWidth / 2));
-  const y = Math.max(8, Math.min(host.height - box.offsetHeight - 8, at.y - host.top - box.offsetHeight - 14));
+  // The menu lives in the game view, so that it can open over the scene or over the text.
+  const host = $('view-game').getBoundingClientRect();
+  const area = within.getBoundingClientRect();
+  const x = Math.max(area.left + 8, Math.min(area.right - box.offsetWidth - 8, at.x - box.offsetWidth / 2)) - host.left;
+  const y = Math.max(area.top + 8, Math.min(area.bottom - box.offsetHeight - 8, at.y - box.offsetHeight - 14)) - host.top;
   box.style.transform = `translate(${x}px, ${y}px)`;
 }
 
@@ -168,6 +178,15 @@ function renderVitals(v: VitalsMsg): void {
   bar('mana', v.mana, v.maxMana);
   bar('move', v.move, v.maxMove);
   $('hud-gold').textContent = `${v.gold} ouro`;
+  const fight = $('fight');
+  fight.hidden = !v.target;
+  if (v.target) {
+    $('fight-name').textContent = v.target.name;
+    $('bar-target').style.width = `${v.target.hp}%`;
+  }
+  const notes = $('hud-notes');
+  notes.hidden = !v.notes?.length;
+  notes.textContent = v.notes?.join(' · ') ?? '';
 }
 
 // ---------------------------------------------------------------- menus
@@ -257,6 +276,9 @@ function onMessage(msg: ServerMsg): void {
         else stage?.update(msg.entity);
       }
       renderEntities();
+      break;
+    case 'fx':
+      stage?.fx(msg);
       break;
     case 'map':
       map = msg;
@@ -386,8 +408,9 @@ function setupInput(): void {
   });
   // A tap anywhere else puts the action menu away.
   document.addEventListener('pointerdown', (event) => {
-    if (!(event.target as HTMLElement).closest('#actions')) $('actions').hidden = true;
+    if (!(event.target as HTMLElement).closest('#actions, #log .tap')) $('actions').hidden = true;
   });
+  $('flee').addEventListener('click', () => command('fugir'));
   $('menu-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const field = $<HTMLInputElement>('menu-input');

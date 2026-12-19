@@ -1,0 +1,360 @@
+import type { FxMsg } from '@aurinor/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { gainXp } from '../src/engine/advance';
+import { die } from '../src/engine/combat';
+import { PULSES } from '../src/engine/loop';
+import { blowTier, hitChance, killXp, mobDamage, mobHp, mobXp } from '../src/engine/rules';
+import { clock, makeGame, TestClient } from './helpers';
+
+beforeEach(() => clock.install());
+
+/** A warrior at a room of the school, with dice that always roll the middle: every blow at 60% lands. */
+async function fighter(room: string, name = 'Davi') {
+  const made = makeGame({}, room);
+  made.game.rng = () => 0.5;
+  const c = new TestClient(made.gateway, made.game);
+  await c.create(`${name.toLowerCase()}@example.com`, name);
+  const p = made.game.world.findPlayer(name)!;
+  const rounds = (n: number): void => {
+    for (let i = 0; i < PULSES.round * n; i++) made.game.loop.step();
+  };
+  const ticks = (n: number): void => {
+    for (let i = 0; i < PULSES.tick * n; i++) made.game.loop.step();
+  };
+  c.clear();
+  return { ...made, c, p, rounds, ticks };
+}
+
+const fx = (c: TestClient): string[] => c.msgs.filter((m): m is FxMsg => m.t === 'fx').map((m) => m.fx);
+
+describe('the rules', () => {
+  const { game } = makeGame();
+  const t = game.data.tables;
+
+  it('follows the tables of the design', () => {
+    expect([1, 2, 3, 4, 5, 10, 15, 20, 50].map((l) => mobHp(t, l))).toEqual([15, 22, 31, 40, 51, 118, 211, 328, 1558]);
+    expect([1, 5, 15].map((l) => mobXp(t, l))).toEqual([50, 250, 1450]);
+    expect(mobDamage(t, 1)).toEqual([1, 4, 0]);
+    expect(mobDamage(t, 10)).toEqual([1, 13, 5]);
+  });
+
+  it('keeps the chance to hit between 5% and 95%', () => {
+    expect(hitChance(t, 3, 3)).toBe(60);
+    expect(hitChance(t, 5, 3)).toBe(66);
+    expect(hitChance(t, 0, 40)).toBe(5);
+    expect(hitChance(t, 40, 0)).toBe(95);
+  });
+
+  it('pays more for a stronger creature and nothing for a much weaker one', () => {
+    expect(killXp(100, 5, 5)).toBe(100);
+    expect(killXp(100, 5, 7)).toBe(120);
+    expect(killXp(100, 5, 15)).toBe(150);
+    expect(killXp(100, 5, 3)).toBe(70);
+    expect(killXp(100, 10, 2)).toBe(0);
+  });
+
+  it('names a blow by the share of health it takes', () => {
+    expect([1, 3, 6, 10].map((d) => blowTier(d, 20))).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('a fight', () => {
+  it('goes by itself, round after round, until the scarecrow falls', async () => {
+    const { c, p, game, rounds } = await fighter('school:yard');
+    await c.cmd('empunhar espada');
+    c.clear();
+    await c.cmd('matar espantalho');
+    // The first blow lands with the command: 1d6 at the middle is 4, plus 3 of strength.
+    expect(c.text()).toEqual(['Você parte para cima de um espantalho de treino!', 'Você golpeia um espantalho de treino com força.']);
+    expect(p.data.position).toBe('fighting');
+    expect(c.last('vitals')).toMatchObject({ position: 'lutando', target: { name: 'um espantalho de treino', hp: 61 } });
+    const target = c.last('entity')!.entity!;
+    expect(target).toMatchObject({ name: 'Espantalho', hp: 61 });
+    await c.cmd('norte');
+    await c.cmd('oeste');
+    expect(c.text()).toContain('Você está no meio de uma luta! Para sair dela, FUGIR.');
+    expect(p.room.id).toBe('school:yard');
+
+    c.clear();
+    rounds(2);
+    expect(c.text()).toEqual([
+      'Você golpeia um espantalho de treino com força.',
+      'Você golpeia um espantalho de treino com força.',
+      'O espantalho se desmancha num monte de palha. Alguém vai ter de remontar.',
+      'Você ganha 20 pontos de experiência.',
+    ]);
+    expect(fx(c)).toEqual(['hit', 'hit', 'die']);
+    expect(p.fighting).toBeNull();
+    expect(p.data.position).toBe('standing');
+    expect(p.data.xp).toBe(20);
+    expect(p.data.kills).toBe(1);
+    expect(c.last('vitals')!.target).toBeUndefined();
+    expect([...p.room.mobs].filter((m) => m.key === 'school:scarecrow')).toHaveLength(1);
+    // A dummy never hits back.
+    expect(p.data.hp).toBe(p.maxHp);
+    void game;
+  });
+
+  it('puts the scarecrow back at the next reset', async () => {
+    const { c, p, rounds, ticks } = await fighter('school:yard');
+    await c.cmd('matar espantalho');
+    rounds(12);
+    expect([...p.room.mobs].filter((m) => m.key === 'school:scarecrow')).toHaveLength(1);
+    c.clear();
+    ticks(3);
+    expect([...p.room.mobs].filter((m) => m.key === 'school:scarecrow')).toHaveLength(2);
+    expect(c.text()).toContain('Um espantalho de treino chega.');
+  });
+
+  it('refuses a fight with townspeople, with players and where nobody fights', async () => {
+    const { c, game, gateway } = await fighter('school:yard');
+    const other = new TestClient(gateway, game, '10.0.0.2');
+    await other.create('lia@example.com', 'Lia');
+    c.clear();
+    await c.cmd('matar kelda');
+    await c.cmd('matar lia');
+    await c.cmd('matar davi');
+    await c.cmd('matar dragao');
+    await c.cmd('fugir');
+    expect(c.text()).toEqual([
+      'A sargento Kelda não é de briga, e a guarda não ia gostar.',
+      'Nesta fase, aventureiros não lutam entre si.',
+      'Bater em você mesmo não ajuda ninguém.',
+      'Não há ninguém assim aqui.',
+      'Você não está lutando.',
+    ]);
+  });
+
+  it('measures a creature before the fight', async () => {
+    const { c } = await fighter('school:yard');
+    await c.cmd('considerar espantalho');
+    await c.cmd('considerar kelda');
+    expect(c.text()).toEqual(['Um espantalho de treino: Parece uma luta justa.', 'Um espantalho de treino está em plena forma.', 'A sargento Kelda não é de briga.']);
+  });
+
+  it('is fought back by a real creature, with a body and its spoils at the end', async () => {
+    const { c, p, game, rounds } = await fighter('school:cellar');
+    await c.cmd('vestir tudo');
+    c.clear();
+    await c.cmd('matar ratazana');
+    const rat = p.fighting!;
+    expect(rat.fighting).toBe(p);
+    // Sturdier than usual, so that it lives to bite.
+    rat.hp = 24;
+    rounds(1);
+    // The rat bites at 57%: the middle of the dice lands. 1d4 at the middle is 3.
+    expect(c.text()).toContain('Uma ratazana acerta você.');
+    expect(p.data.hp).toBe(p.maxHp - 3);
+    expect(c.last('vitals')!.hp).toBe(p.maxHp - 3);
+    rounds(3);
+    expect(c.text()).toContain('Uma ratazana tomba sem vida.');
+    expect(c.text()).toContain('Você ganha 50 pontos de experiência.');
+    const corpse = p.room.items.find((i) => i.corpse)!;
+    expect(corpse.name).toBe('o corpo de uma ratazana');
+    const view = c.last('entities')!.list.find((e) => e.kind === 'corpse')!;
+    expect(view).toMatchObject({ icon: 'corpse', actions: [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo' }, { cmd: 'olhar corpo' }] });
+    // Coins at the middle of [0, 2] is 1; the tail drops at 60%.
+    c.clear();
+    await c.cmd('olhar corpo');
+    expect(c.text()).toEqual(expect.arrayContaining(['Com ele:', '  1 de ouro', '  um rabo de ratazana']));
+    c.clear();
+    await c.cmd('pegar tudo corpo');
+    expect(c.text()).toEqual(['Você pega 1 de ouro de o corpo de uma ratazana.', 'Você pega um rabo de ratazana de o corpo de uma ratazana.']);
+    expect(p.data.gold).toBe(16);
+    void game;
+  });
+
+  it('lets the corpse of a creature fall apart', async () => {
+    const { c, p, rounds, ticks, game } = await fighter('school:cellar');
+    await c.cmd('vestir tudo');
+    await c.cmd('matar ratazana');
+    rounds(3);
+    expect(p.room.items.some((i) => i.corpse)).toBe(true);
+    c.clear();
+    ticks(game.data.tables.death.mobCorpseTicks);
+    expect(p.room.items.some((i) => i.corpse)).toBe(false);
+    expect(c.text()).toContain('O corpo de uma ratazana se desfaz.');
+  });
+
+  it('runs away, sometimes', async () => {
+    const { c, p, game } = await fighter('school:cellar');
+    await c.cmd('vestir tudo');
+    await c.cmd('matar ratazana');
+    const rat = p.fighting!;
+    game.rng = () => 0.99;
+    c.clear();
+    await c.cmd('fugir');
+    expect(c.text()).toEqual(['Você tenta fugir, mas não acha por onde!']);
+    expect(p.fighting).toBe(rat);
+    game.rng = () => 0;
+    c.clear();
+    await c.cmd('fugir');
+    expect(c.text()[0]).toBe('Você foge para cima!');
+    expect(p.room.id).toBe('school:storeroom');
+    expect(p.fighting).toBeNull();
+    expect(rat.fighting).toBeNull();
+    expect(p.data.position).toBe('standing');
+  });
+
+  it('runs by itself when cowardice says so', async () => {
+    const { c, p, game, rounds } = await fighter('school:cellar');
+    await c.cmd('covardia 500');
+    expect(c.text()[0]).toMatch(/^Certo\. Abaixo de 6 de vida, você foge por conta própria\. \(O limite é um terço da sua vida: 6\.\)$/);
+    await c.cmd('vestir tudo');
+    p.data.hp = 8;
+    await c.cmd('matar ratazana');
+    p.fighting!.hp = 100;
+    // Every die at zero: the character misses nothing, the rat bites for 1, and the flight works.
+    game.rng = () => 0;
+    rounds(3);
+    expect(c.text()).toContain('A covardia fala mais alto!');
+    expect(p.room.id).toBe('school:storeroom');
+    expect(p.data.hp).toBeGreaterThan(0);
+  });
+
+  it('attacks on sight when the creature is aggressive, and its kind joins in', async () => {
+    const { c, p, game, rounds } = await fighter('school:storeroom');
+    game.data.areas.find((a) => a.id === 'school')!.mobs['cellar-rat']!.flags.push('aggressive', 'assist');
+    game.rng = () => 0.3;
+    await c.cmd('baixo');
+    c.clear();
+    rounds(2);
+    expect(c.text().some((l) => l === 'Uma ratazana avança sobre você!')).toBe(true);
+    expect(p.fighting).not.toBeNull();
+    const rats = [...p.room.mobs].filter((m) => m.key === 'school:cellar-rat');
+    expect(rats.every((m) => m.fighting === p)).toBe(true);
+  });
+
+  it('keeps the fight going while the connection is down', async () => {
+    const { c, p, game, gateway, rounds } = await fighter('school:cellar');
+    await c.cmd('vestir tudo');
+    await c.cmd('matar ratazana');
+    c.drop();
+    rounds(3);
+    expect(p.data.kills).toBe(1);
+    const again = new TestClient(gateway, game);
+    await again.hello('davi@example.com');
+    await again.cmd('1');
+    expect(again.text()).toContain('Uma ratazana tomba sem vida.');
+  });
+});
+
+describe('levels', () => {
+  it('raises the level when experience pays for it', async () => {
+    const { c, p, game } = await fighter('school:yard');
+    const before = { hp: p.data.maxHp, mana: p.data.maxMana, move: p.data.maxMove };
+    p.data.hp = 3;
+    gainXp(game, p, 350);
+    game.loop.step();
+    expect(p.level).toBe(2);
+    expect(p.data.xp).toBe(50);
+    expect(c.text()).toEqual(expect.arrayContaining(['Você ganha 350 pontos de experiência.', '*** Você alcançou o nível 2! ***']));
+    // Warrior: 10 to 14 of health at the middle, plus constitution.
+    expect(p.data.maxHp).toBe(before.hp + 12 + 1);
+    expect(p.data.maxMana).toBeGreaterThan(before.mana);
+    expect(p.data.maxMove).toBeGreaterThan(before.move);
+    expect(p.data.hp).toBe(p.data.maxHp);
+    expect(p.data.practices).toBe(2);
+    expect(fx(c)).toContain('level');
+    expect(c.last('vitals')).toMatchObject({ level: 2, xp: 50, xpNext: 1020 });
+  });
+
+  it('stops at the cap of this phase', async () => {
+    const { p, game } = await fighter('school:yard');
+    gainXp(game, p, 60_000_000);
+    expect(p.level).toBe(game.data.tables.levelCap);
+  });
+});
+
+describe('death', () => {
+  it('sends the character to the temple and leaves everything in the body', async () => {
+    const { c, p, game, rounds } = await fighter('school:cellar');
+    await c.cmd('vestir tudo');
+    p.data.hp = 2;
+    p.data.xp = 100;
+    await c.cmd('matar ratazana');
+    p.fighting!.hp = 100;
+    c.clear();
+    rounds(1);
+    expect(c.text()).toEqual(expect.arrayContaining(['Uma ratazana acaba com você. Você morreu!', 'Você acorda em Templo da Fonte.', 'Na escola, morrer não custa experiência.']));
+    expect(fx(c)).toContain('die');
+    expect(p.room.id).toBe('valdoren:temple');
+    expect(p.data).toMatchObject({ hp: 1, gold: 0, xp: 100, deaths: 1, position: 'standing' });
+    expect(p.inventory).toEqual([]);
+    expect(p.equipment).toEqual({});
+    expect(p.fighting).toBeNull();
+    expect(p.data.corpses).toHaveLength(1);
+    expect(p.data.corpses[0]).toMatchObject({ roomId: 'school:cellar', gold: 15 });
+    const cellar = game.world.rooms.get('school:cellar')!;
+    expect([...cellar.mobs].every((m) => m.fighting === null)).toBe(true);
+    expect(cellar.items.find((i) => i.corpse)!.contents).toHaveLength(5);
+
+    // Back to the cellar, in the dark, to fetch it by touch.
+    for (const step of ['oeste', 'sul', 'sul', 'oeste', 'oeste', 'baixo']) await c.cmd(step);
+    expect(p.room.id).toBe('school:cellar');
+    c.clear();
+    await c.cmd('pegar tudo corpo');
+    expect(c.text()[0]).toBe('Você tateia no escuro até achar o seu corpo.');
+    expect(c.text()).toContain('O corpo vazio se desfaz em pó.');
+    expect(p.inventory).toHaveLength(5);
+    expect(p.data.gold).toBe(15);
+    expect(p.data.corpses).toEqual([]);
+    expect(cellar.items.some((i) => i.corpse)).toBe(false);
+  });
+
+  it('keeps the body for its owner only', async () => {
+    const { c, p, game, gateway, rounds } = await fighter('school:yard');
+    void rounds;
+    die(game, p, null);
+    const other = new TestClient(gateway, game, '10.0.0.2');
+    await other.create('lia@example.com', 'Lia');
+    other.clear();
+    await other.cmd('pegar tudo corpo');
+    await other.cmd('pegar corpo');
+    expect(other.text()).toEqual(['Esse corpo não é seu. Só quem o deixou pode mexer nele.', 'Um corpo não se leva embora. Para pegar o que está nele: PEGAR TUDO CORPO.']);
+    void c;
+  });
+
+  it('takes the body out of the world with its owner and brings it back', async () => {
+    const { c, p, game, gateway } = await fighter('school:yard');
+    die(game, p, null);
+    const yard = game.world.rooms.get('school:yard')!;
+    expect(yard.items.some((i) => i.corpse)).toBe(true);
+    await c.cmd('sair');
+    expect(yard.items.some((i) => i.corpse)).toBe(false);
+    const again = new TestClient(gateway, game);
+    await again.hello('davi@example.com');
+    await again.cmd('1');
+    const corpse = yard.items.find((i) => i.corpse)!;
+    expect(corpse.contents).toHaveLength(5);
+    expect(corpse.gold).toBe(15);
+  });
+
+  it('hands everything back when the body falls apart', async () => {
+    const { c, p, game, ticks } = await fighter('school:yard');
+    die(game, p, null);
+    clock.advance(31 * 60_000);
+    c.clear();
+    ticks(1);
+    expect(c.text()).toContain('Seu corpo se desfez. Um acólito do templo traz, sem dizer palavra, o que você carregava.');
+    expect(p.inventory).toHaveLength(5);
+    expect(p.data.gold).toBe(15);
+    expect(p.data.corpses).toEqual([]);
+    expect(game.world.rooms.get('school:yard')!.items.some((i) => i.corpse)).toBe(false);
+  });
+
+  it('costs experience outside the school, from level 4 on', async () => {
+    const { p, game, c } = await fighter('valdoren:temple');
+    p.rec.level = 5;
+    p.data.xp = 1000;
+    die(game, p, null);
+    game.loop.step();
+    // Ten per cent of the 7,500 that level 5 asks for.
+    expect(p.data.xp).toBe(250);
+    expect(c.text()).toContain('Você perdeu 750 pontos de experiência.');
+    p.rec.level = 3;
+    p.data.xp = 1000;
+    die(game, p, null);
+    expect(p.data.xp).toBe(1000);
+  });
+});

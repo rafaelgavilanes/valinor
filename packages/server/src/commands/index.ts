@@ -1,16 +1,31 @@
 import { adminCommands } from './admin';
 import { commCommands } from './comm';
+import { fightCommands } from './fight';
 import { infoCommands } from './info';
+import { itemCommands } from './items';
 import { lookCommands } from './look';
 import { movementCommands } from './movement';
 import { npcCommands } from './npc';
 import { positionCommands } from './position';
 import { CommandRegistry } from './registry';
 import { systemCommands } from './system';
+import { tradeCommands } from './trade';
 
 /** Builds the command table. The order below is the abbreviation priority. */
 export function buildCommands(): CommandRegistry {
   const registry = new CommandRegistry();
-  registry.add(...movementCommands, ...lookCommands, ...infoCommands, ...npcCommands, ...commCommands, ...positionCommands, ...systemCommands, ...adminCommands);
+  registry.add(
+    ...movementCommands,
+    ...lookCommands,
+    ...infoCommands,
+    ...fightCommands,
+    ...itemCommands,
+    ...tradeCommands,
+    ...npcCommands,
+    ...commCommands,
+    ...positionCommands,
+    ...systemCommands,
+    ...adminCommands,
+  );
   return registry;
 }

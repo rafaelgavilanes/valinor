@@ -1,4 +1,5 @@
 import type { MenuMsg, MenuOption } from '@aurinor/shared';
+import { starterKit } from '../store/migrate';
 import { ATTR_NAME } from '../commands/info';
 import { ATTRS, type Attr, type Attrs, type GameData } from '../data/schema';
 import type { CharData } from '../store/types';
@@ -290,7 +291,7 @@ export async function creationInput(
           race: c.race,
           cls: c.cls,
           data: {
-            schemaVersion: 1,
+            schemaVersion: 2,
             gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
@@ -312,6 +313,15 @@ export async function creationInput(
             visited: [],
             createdAt: new Date().toISOString(),
             playedSeconds: 0,
+            inventory: starterKit(data.tables, c.cls),
+            equipment: {},
+            hunger: data.tables.needs.max,
+            thirst: data.tables.needs.max,
+            wimpy: 0,
+            inn: 0,
+            corpses: [],
+            kills: 0,
+            deaths: 0,
           },
         },
       };

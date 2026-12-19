@@ -63,10 +63,10 @@ class Bot {
   }
 
   /** Waits until a message satisfying `match` arrives and returns it, consuming everything before it. */
-  async expect<T extends ServerMsg>(what: string, match: (m: ServerMsg) => m is T): Promise<T>;
-  async expect(what: string, match: (m: ServerMsg) => boolean): Promise<ServerMsg>;
-  async expect(what: string, match: (m: ServerMsg) => boolean): Promise<ServerMsg> {
-    const deadline = Date.now() + TIMEOUT_MS;
+  async expect<T extends ServerMsg>(what: string, match: (m: ServerMsg) => m is T, timeout?: number): Promise<T>;
+  async expect(what: string, match: (m: ServerMsg) => boolean, timeout?: number): Promise<ServerMsg>;
+  async expect(what: string, match: (m: ServerMsg) => boolean, timeout = TIMEOUT_MS): Promise<ServerMsg> {
+    const deadline = Date.now() + timeout;
     for (;;) {
       const i = this.inbox.findIndex(match);
       if (i >= 0) {
@@ -86,8 +86,8 @@ class Bot {
     }
   }
 
-  text(what: string, fragment: string): Promise<ServerMsg> {
-    return this.expect(what, (m) => m.t === 'text' && m.lines.some((l) => l.s.includes(fragment)));
+  text(what: string, fragment: string, timeout?: number): Promise<ServerMsg> {
+    return this.expect(what, (m) => m.t === 'text' && m.lines.some((l) => l.s.includes(fragment)), timeout);
   }
 
   menu(id: string): Promise<ServerMsg> {
@@ -156,6 +156,52 @@ async function run(): Promise<void> {
     await ana.expect('encontra o sineiro na torre', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.name.includes('Orlen')));
     await ana.cmd('baixo');
     await ana.room('school:courtyard');
+
+    console.log('\nEquipamento, luta e loja');
+    await ana.cmd('inventario');
+    await ana.expect('tem o enxoval na bolsa, com toque', (m) => m.t === 'text' && m.lines.some((l) => l.s.includes('espada de treino') && (l.a?.length ?? 0) > 0));
+    await ana.cmd('empunhar espada');
+    await ana.text('empunha a espada', 'Você empunha uma espada de treino');
+    await beto.expect('vê o boneco de Ana armado', (m) => m.t === 'entity' && m.op === 'update' && m.entity?.name === 'Ana' && m.entity.mini.held === 'sword');
+    await ana.cmd('vestir tunica');
+    await ana.text('veste a túnica', 'uma túnica de aprendiz');
+    await ana.cmd('beber');
+    await ana.text('o chafariz responde ao BEBER', 'sede');
+    await ana.cmd('leste');
+    await ana.expect('vê espantalhos que dá para atacar', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'mob' && e.actions.some((a) => a.cmd.startsWith('matar'))));
+    await beto.cmd('leste');
+    await beto.room('school:yard');
+    await ana.cmd('considerar espantalho');
+    await ana.text('mede forças', 'espantalho');
+    await ana.cmd('matar espantalho');
+    await ana.expect('vê o golpe na cena', (m) => m.t === 'fx' && (m.fx === 'hit' || m.fx === 'miss'));
+    await ana.expect('recebe a vida do alvo', (m) => m.t === 'vitals' && m.target !== undefined);
+    await beto.expect('assiste à luta', (m) => m.t === 'fx' && (m.fx === 'hit' || m.fx === 'miss'), 8000);
+    await ana.cmd('leste');
+    await ana.text('não sai andando no meio da luta', 'luta');
+    await ana.text('derruba o espantalho e ganha experiência', 'pontos de experiência', 60000);
+    await beto.expect('vê o espantalho cair', (m) => m.t === 'fx' && m.fx === 'die', 60000);
+    await ana.expect('fica sem alvo', (m) => m.t === 'vitals' && m.target === undefined);
+    await ana.cmd('leste');
+    await ana.room('school:shop');
+    await ana.cmd('lista');
+    await ana.expect('vê a lista da loja, com toque para comprar', (m) => m.t === 'text' && m.lines.some((l) => l.s.includes('gorro de couro') && l.a?.some((a) => a.cmd.startsWith('comprar')) === true));
+    await ana.cmd('comprar gorro');
+    await ana.text('compra o gorro', 'Você compra um gorro de couro');
+    await ana.cmd('vestir gorro');
+    await ana.text('veste o gorro', 'gorro de couro');
+    await ana.cmd('vender pao');
+    await ana.text('vende o pão', 'Você vende');
+    await ana.cmd('largar tocha');
+    await ana.expect('vê a tocha no chão da cena', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'item' && e.icon === 'light'));
+    await ana.cmd('pegar tocha');
+    await ana.text('pega de volta', 'Você pega uma tocha');
+    await ana.cmd('oeste');
+    await ana.room('school:yard');
+    for (const bot of [ana, beto]) {
+      await bot.cmd('oeste');
+      await bot.room('school:courtyard');
+    }
 
     console.log('\nCaminho de veterano até a cidade');
     for (const bot of [ana, beto]) {

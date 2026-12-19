@@ -1,9 +1,11 @@
-import { DIRECTIONS, type Direction, type EntityView, type MapMsg, type Pose, type RoomMsg, type TextClass, type VitalsMsg } from '@aurinor/shared';
+import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type RoomMsg, type TextClass, type VitalsMsg } from '@aurinor/shared';
 import { exitTarget, roomRef } from '../data/loader';
-import type { GameData, RoomDef } from '../data/schema';
+import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
 import { g, normalize, type Gender } from '../text/pt';
+import { entityId, hpPercent, type Being } from './being';
+import { CORPSE_KEY, corpseDef, Item, type SavedItem } from './item';
 import { layoutArea, type Cell } from './layout';
 import { Mob } from './mob';
 import type { Player } from './player';
@@ -16,6 +18,8 @@ export interface Exit {
 export class Room {
   readonly players = new Set<Player>();
   readonly mobs = new Set<Mob>();
+  /** Objects on the floor, oldest first. */
+  items: Item[] = [];
 
   constructor(
     readonly id: string,
@@ -34,6 +38,13 @@ export class Room {
   exitDirs(): Direction[] {
     return DIRECTIONS.filter((d) => this.exits[d]);
   }
+}
+
+/** A shop as the game runs it: who tends it, what it stocks, what it takes. */
+export interface Shop {
+  def: ShopDef;
+  /** Global keys of the objects always in stock. */
+  stock: string[];
 }
 
 const POSE: Record<string, Pose> = { sitting: 'sit', resting: 'rest', sleeping: 'sleep' };
@@ -56,11 +67,26 @@ export function positionText(position: string, gender: Gender): string {
   }
 }
 
-/** The live state of the game: rooms and who is in them. Rules live in the commands and the engine. */
+/** Picks from a list by a target word: "pao", "2.pao", "tudo", "tudo.pao". */
+export function pickItems(list: readonly Item[], word: string): Item[] {
+  const target = parseTarget(word);
+  if (target.all) return target.keyword ? list.filter((i) => matchesKeywords(i.def.keywords, [target.keyword])) : [...list];
+  let n = 0;
+  for (const item of list) {
+    if (matchesKeywords(item.def.keywords, [target.keyword]) && ++n === target.index) return [item];
+  }
+  return [];
+}
+
+/** The live state of the game: rooms and who and what is in them. Rules live in the commands and the engine. */
 export class World {
   readonly rooms = new Map<string, Room>();
   /** Characters in the world, by character id. */
   readonly players = new Map<string, Player>();
+  /** Object definitions, by global key ("area:object"). */
+  readonly objects = new Map<string, ObjectDef>();
+  /** Shops, by the global key of the keeper. */
+  readonly shops = new Map<string, Shop>();
 
   constructor(public data: GameData) {
     this.build(data);
@@ -70,8 +96,14 @@ export class World {
   build(data: GameData): void {
     const old = new Map(this.rooms);
     this.rooms.clear();
+    this.objects.clear();
+    this.shops.clear();
     this.data = data;
     for (const area of data.areas) {
+      for (const [local, def] of Object.entries(area.objects)) this.objects.set(`${area.id}:${local}`, def);
+      for (const shop of area.shops) {
+        this.shops.set(`${area.id}:${shop.keeper}`, { def: shop, stock: shop.sells.map((ref) => roomRef(area.id, ref)) });
+      }
       const layout = layoutArea(area);
       for (const [local, def] of Object.entries(area.rooms)) {
         const id = `${area.id}:${local}`;
@@ -82,29 +114,47 @@ export class World {
           if (target) exits[dir] = { to: roomRef(area.id, target), door: typeof raw === 'object' && raw.door === true };
         }
         const room = new Room(id, area.id, area.name, def, exits, layout.cells.get(local)!);
-        for (const p of old.get(id)?.players ?? []) {
+        const before = old.get(id);
+        for (const p of before?.players ?? []) {
           room.players.add(p);
           p.room = room;
         }
+        // What lies on the floor stays through a reload, as long as its definition does.
+        room.items = (before?.items ?? []).filter((i) => i.corpse || this.objects.has(i.key));
         this.rooms.set(id, room);
       }
     }
-    // Anyone whose room vanished goes back to the start.
+    // Anyone whose room vanished goes back to the start, and nobody keeps fighting a creature that is gone.
     for (const p of this.players.values()) {
+      p.fighting = null;
+      if (p.data.position === 'fighting') p.data.position = 'standing';
       if (this.rooms.get(p.room.id) !== p.room) this.place(p, this.startRoom());
     }
     for (const area of data.areas) this.resetArea(area.id);
   }
 
-  /** Brings an area back to what its resets describe: every missing creature returns. */
-  resetArea(areaId: string): Mob[] {
+  /** Brings an area back to what its resets describe: every missing creature and object returns. */
+  resetArea(areaId: string): { mobs: Mob[]; rooms: Set<Room> } {
     const area = this.data.areas.find((a) => a.id === areaId);
-    if (!area) return [];
     const born: Mob[] = [];
+    const touched = new Set<Room>();
+    if (!area) return { mobs: born, rooms: touched };
     area.resets.forEach((reset, index) => {
       const room = this.rooms.get(`${areaId}:${reset.room}`);
+      if (!room) return;
+      if ('object' in reset) {
+        const key = `${areaId}:${reset.object}`;
+        let there = room.items.filter((i) => i.key === key).length;
+        for (; there < reset.max; there++) {
+          const item = this.makeItem(key);
+          if (!item) return;
+          room.items.push(item);
+          touched.add(room);
+        }
+        return;
+      }
       const def = area.mobs[reset.mob];
-      if (!room || !def) return;
+      if (!def) return;
       const key = `${areaId}:${reset.mob}`;
       let alive = 0;
       for (const r of this.rooms.values()) {
@@ -112,12 +162,12 @@ export class World {
         for (const m of r.mobs) if (m.key === key && m.resetIndex === index) alive++;
       }
       for (; alive < reset.max; alive++) {
-        const mob = new Mob(key, def, room, index);
+        const mob = new Mob(key, def, room, index, this.data.tables);
         room.mobs.add(mob);
         born.push(mob);
       }
     });
-    return born;
+    return { mobs: born, rooms: touched };
   }
 
   startRoom(): Room {
@@ -144,6 +194,31 @@ export class World {
     player.gone = true;
   }
 
+  // ------------------------------------------------------------ objects
+
+  /** A new object from its definition, or null when the definition is gone. */
+  makeItem(key: string): Item | null {
+    const def = this.objects.get(key);
+    return def ? new Item(key, def) : null;
+  }
+
+  /** Rebuilds an object from a save. Whatever lost its definition is dropped. */
+  loadItem(saved: SavedItem): Item | null {
+    const item = this.makeItem(saved.key);
+    if (!item) return null;
+    if (saved.charge !== undefined) item.charge = saved.charge;
+    item.contents = (saved.contents ?? []).map((s) => this.loadItem(s)).filter((i): i is Item => i !== null);
+    return item;
+  }
+
+  makeCorpse(ofName: string, keywords: string[]): Item {
+    const item = new Item(CORPSE_KEY, corpseDef(ofName, keywords));
+    item.corpse = {};
+    return item;
+  }
+
+  // ------------------------------------------------------------ finding
+
   /** Finds a player in the world by name: exact match first, then by the start of the name. */
   findPlayer(query: string, among: Iterable<Player> = this.players.values()): Player | null {
     const q = normalize(query);
@@ -169,8 +244,38 @@ export class World {
     return null;
   }
 
+  /** The first creature in the room with a given service: a banker, an innkeeper. */
+  findService(room: Room, flag: 'banker' | 'innkeeper'): Mob | null {
+    for (const mob of room.mobs) if (mob.has(flag)) return mob;
+    return null;
+  }
+
+  /** The shop tended by somebody in this room, with its keeper. */
+  findShop(room: Room): { shop: Shop; keeper: Mob } | null {
+    for (const mob of room.mobs) {
+      const shop = this.shops.get(mob.key);
+      if (shop) return { shop, keeper: mob };
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------ light
+
+  /** True when the room has light of its own or somebody in it carries one. */
+  isLit(room: Room): boolean {
+    if (!room.def.dark) return true;
+    for (const p of room.players) if (p.hasLight) return true;
+    return false;
+  }
+
+  canSee(p: Player, room: Room = p.room): boolean {
+    return this.isLit(room) || this.data.races[p.rec.race]?.traits.darkvision === true;
+  }
+
+  // ------------------------------------------------------------ telling
+
   /** What happens in a room. Whoever is asleep does not notice. */
-  toRoom(room: Room, c: TextClass, s: string, except: Player[] = []): void {
+  toRoom(room: Room, c: TextClass, s: string, except: Array<Being | null> = []): void {
     for (const p of room.players) if (!except.includes(p) && p.data.position !== 'sleeping') p.line(c, s);
   }
 
@@ -182,13 +287,26 @@ export class World {
     for (const p of this.players.values()) if (!except.includes(p)) p.line(c, s);
   }
 
+  /** Text and status bars written during the pulse go out together. */
   flushAll(): void {
-    for (const p of this.players.values()) p.flush();
+    for (const p of this.players.values()) {
+      p.flush();
+      if (p.vitalsDirty) {
+        p.vitalsDirty = false;
+        p.send(this.vitalsView(p));
+      }
+    }
+  }
+
+  /** Something for the scene to animate, for everyone in the room who can see. */
+  fx(room: Room, fx: FxMsg['fx'], subject: Being, by?: Being): void {
+    const msg: FxMsg = { t: 'fx', fx, id: entityId(subject), ...(by ? { by: entityId(by) } : {}) };
+    for (const p of room.players) if (this.canSee(p)) p.send(msg);
   }
 
   // ------------------------------------------------------------ views sent to clients
 
-  roomView(room: Room): RoomMsg {
+  roomView(room: Room, viewer: Player): RoomMsg {
     return {
       t: 'room',
       id: room.id,
@@ -196,17 +314,25 @@ export class World {
       area: room.areaName,
       exits: room.exitDirs().map((dir) => ({ dir })),
       scene: room.def.scene ?? { kind: 'street' },
-      dark: room.def.dark,
+      dark: !this.canSee(viewer, room),
     };
   }
 
   entityView(subject: Player, viewer: Player): EntityView {
     const self = subject === viewer;
+    const weapon = subject.equipment.wield;
+    const hurt = subject.fighting !== null || subject.hp < subject.maxHp;
     return {
       id: `p:${subject.id}`,
       kind: 'player',
       name: subject.name,
-      mini: { body: 'humanoid', race: subject.rec.race, cls: subject.rec.cls },
+      mini: {
+        body: 'humanoid',
+        race: subject.rec.race,
+        cls: subject.rec.cls,
+        // Bare hands show as bare hands: the class no longer lends its usual weapon.
+        held: weapon ? (weapon.def.held ?? 'sword') : 'none',
+      },
       ...(self ? { self: true } : {}),
       ...(POSE[subject.data.position] ? { pose: POSE[subject.data.position] } : {}),
       ...(subject.linkDeadAt
@@ -214,19 +340,60 @@ export class World {
         : POSE[subject.data.position]
           ? { state: positionText(subject.data.position, subject.gender) }
           : {}),
-      actions: self ? [{ cmd: 'ficha', label: 'Ficha' }] : [{ cmd: `olhar ${subject.name}`, label: 'Olhar' }],
+      ...(hurt ? { hp: hpPercent(subject) } : {}),
+      ...(subject.fighting ? { fighting: true } : {}),
+      actions: self ? [{ cmd: 'ficha', label: 'Ficha' }, { cmd: 'inventario', label: 'Inventário' }, { cmd: 'equipamento', label: 'Equipamento' }] : [{ cmd: `olhar ${subject.name}`, label: 'Olhar' }],
     };
   }
 
   mobView(mob: Mob): EntityView {
     const look = { cmd: `olhar ${mob.handle}`, label: 'Olhar' };
+    const actions = [];
+    if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
+    if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' });
+    if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });
+    if (mob.def.talk.length) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });
+    if (!mob.isNpc) actions.push({ cmd: `matar ${mob.handle}`, label: 'Atacar' }, { cmd: `considerar ${mob.handle}`, label: 'Medir forças' });
+    const hurt = mob.fighting !== null || mob.hp < mob.maxHp;
     return {
       id: `m:${mob.id}`,
       kind: mob.isNpc ? 'npc' : 'mob',
       name: mob.label,
       mini: mob.def.mini,
-      actions: mob.def.talk.length ? [{ cmd: `falar ${mob.handle}`, label: 'Falar' }, look] : [look],
+      ...(hurt ? { hp: hpPercent(mob) } : {}),
+      ...(mob.fighting ? { fighting: true } : {}),
+      actions: [...actions, look],
     };
+  }
+
+  /** Objects on a floor, with equal ones gathered in one pile. */
+  floorPiles(room: Room): Array<{ item: Item; count: number }> {
+    const piles: Array<{ item: Item; count: number }> = [];
+    for (const item of room.items) {
+      const pile = item.corpse || item.contents.length ? undefined : piles.find((p) => p.item.key === item.key && !p.item.corpse && !p.item.contents.length);
+      if (pile) pile.count++;
+      else piles.push({ item, count: 1 });
+    }
+    return piles;
+  }
+
+  private itemViews(room: Room): EntityView[] {
+    return this.floorPiles(room).map(({ item, count }) => {
+      const look = { cmd: `olhar ${item.handle}`, label: 'Olhar' };
+      const actions = item.corpse
+        ? [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo' }, look]
+        : item.def.flags.includes('notake')
+          ? [look]
+          : [{ cmd: `pegar ${count > 1 ? 'tudo.' : ''}${item.handle}`, label: count > 1 ? 'Pegar todos' : 'Pegar' }, look];
+      return {
+        id: `i:${item.id}`,
+        kind: item.corpse ? ('corpse' as const) : ('item' as const),
+        name: count > 1 ? `${item.label} ×${count}` : item.label,
+        mini: { body: 'humanoid' as const },
+        icon: item.icon,
+        actions,
+      };
+    });
   }
 
   /** The visited rooms of the area the player is in, for the minimap. */
@@ -242,43 +409,79 @@ export class World {
 
   vitalsView(p: Player): VitalsMsg {
     const d = p.data;
+    const notes: string[] = [];
+    if (d.hunger <= 0) notes.push('com fome');
+    if (d.thirst <= 0) notes.push('com sede');
+    if (!this.canSee(p)) notes.push('no escuro');
     return {
       t: 'vitals',
       name: p.name,
       level: p.rec.level,
       hp: d.hp,
-      maxHp: d.maxHp,
+      maxHp: p.maxHp,
       mana: d.mana,
-      maxMana: d.maxMana,
+      maxMana: p.maxMana,
       move: d.move,
-      maxMove: d.maxMove,
+      maxMove: p.maxMove,
       xp: d.xp,
       xpNext: xpToNext(this.data.tables, p.rec.level),
       gold: d.gold,
       position: positionText(d.position, p.gender),
+      ...(p.fighting ? { target: { name: p.fighting.name, hp: hpPercent(p.fighting) } } : {}),
+      ...(notes.length ? { notes } : {}),
     };
+  }
+
+  /** Who and what the viewer can see in the room. In the dark, only themselves. */
+  private entityList(room: Room, viewer: Player): EntityView[] {
+    if (!this.canSee(viewer, room)) return [this.entityView(viewer, viewer)];
+    return [...[...room.mobs].map((m) => this.mobView(m)), ...this.itemViews(room), ...[...room.players].map((o) => this.entityView(o, viewer))];
   }
 
   /** Sends the structured picture of the room: what the client draws. */
   sendScene(p: Player): void {
-    p.send(this.roomView(p.room));
-    p.send({
-      t: 'entities',
-      list: [...[...p.room.mobs].map((m) => this.mobView(m)), ...[...p.room.players].map((o) => this.entityView(o, p))],
-    });
+    p.send(this.roomView(p.room, p));
+    p.send({ t: 'entities', list: this.entityList(p.room, p) });
     p.send(this.mapView(p));
+  }
+
+  /** Sends everyone in the room the list of who and what is there: something on the floor or somebody's look changed. */
+  refreshRoom(room: Room): void {
+    for (const viewer of room.players) viewer.send({ t: 'entities', list: this.entityList(room, viewer) });
+  }
+
+  /** Light came or went: everyone in the room gets the whole picture again. */
+  relight(room: Room): void {
+    for (const viewer of room.players) {
+      this.sendScene(viewer);
+      viewer.vitalsDirty = true;
+    }
   }
 
   /** Redraws a player for everyone in the room, the player included: a new pose, a new weapon. */
   refreshEntity(subject: Player): void {
     for (const viewer of subject.room.players) {
+      if (viewer !== subject && !this.canSee(viewer)) continue;
       viewer.send({ t: 'entity', op: 'update', id: `p:${subject.id}`, entity: this.entityView(subject, viewer) });
     }
   }
 
-  /** Tells everyone in the room that a creature appeared or left. */
-  announceMob(mob: Mob, op: 'enter' | 'leave', dir?: Direction): void {
+  /** Redraws a creature for everyone in the room: its health bar moved. */
+  refreshMob(mob: Mob): void {
     for (const viewer of mob.room.players) {
+      if (this.canSee(viewer)) viewer.send({ t: 'entity', op: 'update', id: `m:${mob.id}`, entity: this.mobView(mob) });
+    }
+  }
+
+  refreshBeing(b: Being): void {
+    if (b instanceof Mob) this.refreshMob(b);
+    else this.refreshEntity(b);
+  }
+
+  /** Tells everyone in the room that a creature appeared or left. */
+  announceMob(mob: Mob, op: 'enter' | 'leave', dir?: Direction, room: Room = mob.room): void {
+    for (const viewer of room.players) {
+      if (!this.canSee(viewer, room)) continue;
       viewer.send({ t: 'entity', op, id: `m:${mob.id}`, ...(op === 'enter' ? { entity: this.mobView(mob) } : {}), ...(dir ? { dir } : {}) });
     }
   }
@@ -286,7 +489,7 @@ export class World {
   /** Tells everyone else in the room that an entity appeared, left or changed. */
   announceEntity(subject: Player, op: 'enter' | 'leave' | 'update', dir?: Direction, room: Room = subject.room): void {
     for (const viewer of room.players) {
-      if (viewer === subject) continue;
+      if (viewer === subject || !this.canSee(viewer, room)) continue;
       viewer.send({
         t: 'entity',
         op,
@@ -297,3 +500,5 @@ export class World {
     }
   }
 }
+
+
