@@ -7,14 +7,6 @@ import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import type { CommandDef } from './registry';
 
-const KIND: Record<SkillDef['kind'], string> = { skill: 'perícia', spell: 'magia', passive: 'passiva' };
-
-function costText(def: SkillDef): string {
-  const parts: string[] = [];
-  if (def.cost.mana) parts.push(`${def.cost.mana} de mana`);
-  if (def.cost.move) parts.push(`${def.cost.move} de movimento`);
-  return parts.join(', ');
-}
 
 /** How a skill is typed, for the examples the game gives. */
 export function usage(def: SkillDef): string {
@@ -37,8 +29,9 @@ function showSkills(game: Game, p: Player, upTo?: number): void {
     if (upTo !== undefined && level > upTo) continue;
     const known = learned(p, id);
     const state = level > p.level ? `nível ${level}` : known <= 0 ? 'não aprendida' : `${known}%`;
-    const cost = costText(def);
-    const text = `  ${String(level).padStart(2)}  ${capitalize(def.name).padEnd(20)} ${KIND[def.kind].padEnd(8)} ${state.padEnd(14)}${cost}`;
+    // Short enough for one line of a phone: level, name, how well it is known, what it costs.
+    const cost = def.kind === 'passive' ? 'passiva' : def.cost.mana ? `${def.cost.mana} mana` : def.cost.move ? `${def.cost.move} mov` : '';
+    const text = `${String(level).padStart(2)} ${capitalize(def.name).padEnd(18)} ${state.padEnd(13)} ${cost}`;
     const canUse = level <= p.level && known > 0 && def.kind !== 'passive';
     const canLearn = level <= p.level && known < t.masterCap;
     p.line(

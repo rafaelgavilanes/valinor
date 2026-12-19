@@ -12,7 +12,9 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **M3 entregue:** combate em rodadas de 2 segundos (`matar`, `fugir`, `covardia`, `considerar`), criaturas que atacam, ajudam, fogem e vagam, experiência e níveis até 15, morte com corpo que guarda tudo e volta ao templo, objetos e equipamento em 15 posições, peso, recipientes, comida e bebida, fome e sede, poção, pergaminho, tocha que acaba e salas escuras, lojas, banco e estalagem. Na cena: objetos e corpos no chão, golpes animados, barra de vida do adversário com botão de fuga, e toda linha da bolsa ou da loja responde ao toque. Na escola: espantalhos no terreiro, ratazanas no porão, a lojinha de Vessa; na cidade: a forja de Odran, o Cofre do Vale e os quartos do Javali Dourado.
 
-Ainda sem perícias e magias (M4), cidade completa, grupo e missões (M5), áreas de caça e chefe (M6). Até o M4, Mago e Clérigo lutam só com a arma, e por isso apanham mais que deveriam.
+**M4 entregue:** 58 perícias e magias para as 8 classes, aprendidas com o mestre da guilda (`praticar`) e melhoradas com o uso; cada perícia se usa pelo nome e cada magia com `conjurar`; custo em mana ou movimento, recarga, efeitos temporários (`efeitos`), veneno, sono, esconder e esgueirar, segundo ataque, esquiva e aparo; portas com fechadura, chave e gazua; `prompt` configurável. Em Valdoren, as oito guildas com seus mestres e um alçapão trancado no Beco do Gato. Na tela: barra de botões com o que o personagem sabe, efeitos em vigor, magias no menu de toque do alvo e portas marcadas na cena.
+
+Ainda sem cidade completa, grupo e missões (M5), áreas de caça e chefe (M6).
 
 ## Rodar no computador
 
@@ -48,7 +50,7 @@ Para testar de fora de casa, o jogo precisa estar publicado (seção abaixo).
 | `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, peça desconhecida ou em cima de uma saída, criatura sem reset, sala inalcançável, ajuda duplicada |
 | `npm test` | Testes do interpretador, da criação de personagem, dos dados e do jogo |
 | `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, vestem, lutam, compram, andam, conversam, caem, voltam e saem |
-| `npm run sim:combat` | Milhares de lutas de cada classe contra criaturas do seu nível, com as fórmulas do jogo: vitórias, rodadas, vida que sobra e abates por nível |
+| `npm run sim:combat [lutas] [classe]` | Centenas de lutas de cada classe contra criaturas do seu nível, no motor do jogo e usando as perícias e magias de cada nível: vitórias, rodadas, vida e mana que sobram e abates por nível |
 | `npm run build` | Gera o cliente e o servidor para produção |
 
 ## Como o projeto se divide

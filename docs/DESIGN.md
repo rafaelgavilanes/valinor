@@ -92,8 +92,35 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 
 ### Perícias e magias (níveis 1 a 15)
 
-| Nv | Guerreiro | Ladrão | Mago | Clérigo |
-|---|---|---|---|---|
+58 ao todo, em `data/skills.yaml`. O número é o nível em que a classe aprende.
+
+| Classe | O que aprende |
+|---|---|
+| **Guerreiro** | 1 `chutar` · 3 `resgatar` · 5 `derrubar` · 7 `segundo ataque` (passiva) · 9 `desarmar` · 10 `aparar` (passiva) · 12 `fúria` · 14 `provocar` |
+| **Mago** | 1 `centelha` · 2 `lume` · 3 `casca de pedra` · 5 `labareda` · 7 `torpor` · 9 `corisco` · 11 `quebranto` · 13 `chuva de pedras` |
+| **Clérigo** | 1 `alívio` · 2 `castigo` · 3 `fartura` · 4 `bênção` · 5 `purificar` · 7 `cura` · 9 `ira da fonte` · 10 `palavra de retorno` · 12 `amparo` · 13 `roda de cura` |
+| **Ladrão** | 1 `apunhalar` · 2 `esgueirar` · 3 `estocada` · 4 `esconder` · 5 `gazua` · 7 `esquivar` (passiva) · 9 `rasteira` · 10 `furtar` · 10 `segundo ataque` (passiva) · 14 `envenenar` |
+| **Paladino** | 1 `imposição` · 2 `chutar` · 3 `resgatar` · 5 `castigo` · 6 `bênção` · 8 `golpe de fé` · 10 `segundo ataque` (passiva) · 12 `vigília` · 14 `amparo` |
+| **Patrulheiro** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 6 `esquivar` (passiva) · 8 `segundo ataque` (passiva) · 9 `laço` · 11 `marca do caçador` · 13 `golpe duplo` |
+| **Druida** | 1 `espinhos` · 2 `seiva` · 3 `frutos do bosque` · 4 `casca de carvalho` · 5 `purificar` · 6 `raízes` · 8 `enxame` · 10 `renovo` · 12 `relâmpago` · 14 `tempestade` |
+| **Bárbaro** | 1 `cabeçada` · 2 `brado` · 4 `derrubar` · 5 `fúria` · 8 `segundo ataque` (passiva) · 9 `couro grosso` · 11 `ceifar` · 13 `urro` |
+
+Como se aprende, no padrão Diku:
+
+- O personagem nasce com 3 **práticas** e ganha, a cada nível, 2 + bônus de SAB (o Humano ganha uma a mais de tempos em tempos).
+- `praticar` diante de um mestre mostra a lista. `praticar <nome>` gasta uma prática e sobe a perícia em 25% + 3% por ponto de bônus de INT, até 75%.
+- Mestre Aldric, na escola, ensina o que é dos níveis 1 e 2 de todas as classes. O resto fica com o mestre da guilda de cada classe, em Valdoren. O mestre é uma criatura com `teaches: { classes: [...], upTo? }` no arquivo da área.
+- De 75% a 100% a perícia sobe sozinha, com o uso (12% de chance a cada uso que dá certo).
+- A chance de dar certo é o quanto se sabe. Magia que falha gasta metade da mana. Perícia marcada com `contest` também depende da diferença de nível para o alvo.
+- Perícia se usa pelo nome (`chutar rato`); magia, com `conjurar` (`conjurar centelha rato`, ou `cj cent rato`). Nome de mais de uma palavra não precisa de aspas.
+- Depois de usar uma perícia ou magia, o personagem só age de novo na rodada seguinte. Algumas ainda têm recarga própria, em rodadas.
+- Efeitos temporários duram em ticks e aparecem em `efeitos` e na barra do celular: bênção, casca de pedra, amparo, veneno, torpor, quebranto, fúria.
+
+**Formato de uma perícia** em `data/skills.yaml`: `name`, `aliases`, `kind` (`skill`, `spell` ou `passive`), `classes` (classe → nível), `cost` (`mana` ou `move`), `cooldown` em rodadas, `target` (`enemy`, `self`, `friend`, `room`, `group`, `door`), `opener` (só abre a luta), `needs` (`weapon` ou `pierce`), `contest`, `desc`, `msg` (`you`, `victim`, `room`, `fail`, com `$n` para quem faz e `$N` para o alvo) e a lista de `effects`. O motor conhece estes efeitos: `damage`, `heal`, `affect` (modificadores, absorção de dano, dano por tick e as marcas `sleep`, `poison`, `light`, `sneak`, `hidden`, `venom`), `daze`, `create`, `cure`, `recall`, `rescue`, `taunt`, `steal`, `unlock`; e as passivas `second-attack`, `dodge`, `parry`. Perícia nova que combina efeitos existentes não exige código. O validador recusa perícia cujo nome começa com a palavra de um comando.
+
+**Esconder e esgueirar.** Quem está escondido não aparece na sala, na lista nem na cena dos outros, e criatura agressiva não o ataca; andar, falar, atacar ou usar outra perícia revela. Quem se esgueira é notado por criatura agressiva só uma vez em quatro.
+
+---|---|---|---|---|
 | 1 | `chutar` | `apunhalar` (abre a luta com dano multiplicado) | `centelha` (dano) | `alívio` (cura leve) |
 | 2 | | `esgueirar` (anda sem ser notado) | `lume` (cria luz) | |
 | 3 | `resgatar` (toma para si o inimigo do amigo) | | `casca de pedra` (armadura mágica) | `fartura` (cria pão e água) |
@@ -166,11 +193,11 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Patrulheiro 0,85 · Ladrão 0,75 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: nível + 1.
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Patrulheiro e Ladrão 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: nível + 1.
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
-- **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo ou derrubado leva o dobro.
-- Ataques por rodada: 1, mais os de `segundo ataque`.
+- **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
+- Ataques por rodada: 1, mais o de `segundo ataque` (60% de chance com a perícia em 100%). `esquivar` e `aparar` tiram 20% dos golpes cada; aparar exige arma na mão.
 - As mensagens mudam com o tamanho do golpe, como no protótipo: arranha, acerta, golpeia com força, DILACERA.
 - `condição` e a barra do alvo mostram o estado do inimigo em faixas (em plena forma, arranhado, ferido, sangrando muito, quase morto).
 
@@ -205,7 +232,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 - Tipos: arma, armadura, recipiente, comida, bebida (com odre que se enche na fonte), poção, pergaminho, luz, chave, tesouro, item de missão.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
-- Portas com fechadura e chave entram no M4, junto com o Ladrão, que precisa delas.
+- **Portas:** a saída de uma sala pode ter `door: true`, `locked: true` e `key: <objeto>`. Começam fechadas, os dois lados andam juntos e o reset da área fecha e tranca de novo quando não há ninguém por perto. `abrir`, `fechar`, `trancar`, `destrancar`; quem carrega a chave abre direto, e o Ladrão tem a `gazua`. Porta fechada segura jogador, criatura que vaga e quem foge.
 - Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que o arquivo da área lista. O dono da loja é um NPC. No M3 o estoque não acaba.
 - **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
 - **Estalagem** (Javali Dourado): `alugar` um quarto recupera tudo em poucos ticks, por um preço que sobe com o nível.
@@ -251,7 +278,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Luta | `matar`, `fugir`, `covardia`, `condicao`, `conjurar`, e cada perícia pelo nome |
 | Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |
 | Comércio | `lista`, `comprar`, `vender`, `avaliar`, `depositar`, `sacar`, `saldo`, `alugar` |
-| Guilda | `praticar`, `treinar` |
+| Guilda | `praticar` (`treinar`, `aprender`), `pericias` (`magias`) |
 | Gente | `dizer` (`'`), `gritar`, `sussurrar <jogador>`, `responder`, `conversa` (global, `.`), `gconversa` (grupo, `;`), `emote`, 30 ou mais sociais (`sorrir`, `acenar`, `abraçar`…) |
 | Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `resgatar` |
 | Conta | `alias`, `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
@@ -259,7 +286,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 
 Sinônimos e apelidos em inglês (`k`, `get`, `flee`, `who`) entram como no protótipo. Todo comando tem `ajuda`; um teste automático falha se algum comando ficar sem texto de ajuda.
 
-**Prompt:** `prompt <%h/%Hv %m/%Mm %v/%Vmv>`, com `%h %H %m %M %v %V %x %g`. No celular as barras já mostram isso, então o prompt em texto vem desligado.
+**Prompt:** `prompt ligar` usa `<%h/%Hpv %m/%Mmn %v/%Vmv>`; `prompt <texto>` aceita `%h %H %m %M %v %V %x %g`; `prompt desligar` tira. No celular as barras já mostram isso, então o prompt em texto vem desligado.
 
 ---
 
@@ -399,8 +426,9 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 | `room` | sala atual: id, nome, área, cena, saídas (com estado das portas), claridade |
 | `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado e os comandos de toque |
 | `entity` | mudança de um só: entrou, saiu (com direção), mudou de posição, de arma ou de faixa de vida |
-| `vitals` | vida, mana, movimento, experiência, ouro, posição, alvo e a faixa de vida dele, efeitos ativos |
-| `fx` | animação: `{ fx: 'hit' \| 'miss' \| 'die' \| 'heal' \| 'level', id, by? }`. `id` é quem sofre, `by` é quem causa |
+| `vitals` | vida, mana, movimento, experiência, ouro, posição, alvo e a faixa de vida dele, efeitos ativos com os minutos que faltam |
+| `skills` | o que o personagem já sabe usar: nome, comando, tipo, custo, alvo e rodadas até ficar pronta de novo. É a barra de botões do celular |
+| `fx` | animação: `{ fx: 'hit' \| 'miss' \| 'die' \| 'heal' \| 'level' \| 'cast', id, by? }`. `id` é quem sofre, `by` é quem causa |
 | `map` | salas visitadas da área e a sala atual |
 | `who` | contagem de jogadores on-line |
 | `pong` | resposta ao `ping` |
@@ -410,7 +438,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção 
 
 **Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
 
-Versão atual do protocolo: **3** (M3). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `fx`, `map`, `who`, `pong` e `bye`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
+Versão atual do protocolo: **4** (M4). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `fx`, `map`, `who`, `pong` e `bye`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
 
 ---
 
@@ -475,7 +503,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 | **M1** ✔ | Monorepo, servidor com os laços de tempo, protocolo, login por e-mail, criação de personagem, interpretador com abreviações, 6 salas de teste, `dizer`, `gritar`, `quem`, salvamento, reconexão, publicação automática preparada | Dois celulares entram, criam personagem, andam e conversam |
 | **M2** ✔ | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate (15 salas, 13 moradores, `falar`, posições) | Percorrer a escola vendo e tocando cada sala |
 | **M3** ✔ | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
-| **M4** | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
+| **M4** ✔ | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
 | **M5** | Valdoren inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |
 | **M6** | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, comandos de administrador, testes, script dos dois jogadores, ajuste de equilíbrio, publicação final | O critério de pronto: quatro amigos da escola até Grukk |
 
