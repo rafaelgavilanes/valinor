@@ -121,7 +121,7 @@ class Bot {
 
 async function run(): Promise<void> {
   const dir = mkdtempSync(path.join(tmpdir(), 'aurinor-sim-'));
-  const config = loadConfig({ AUTH_MODE: 'dev', PORT: '8080', HOST: '127.0.0.1', DEV_STORE_FILE: path.join(dir, 'store.json') });
+  const config = loadConfig({ AUTH_MODE: 'dev', PORT: '8080', HOST: '127.0.0.1', DEV_STORE_FILE: path.join(dir, 'store.json'), ADMIN_EMAILS: 'mestre@example.com' });
   const app = await startApp({ ...config, port: 0 });
   const url = `ws://127.0.0.1:${(app.server.http.address() as AddressInfo).port}/ws`;
   console.log(`Servidor de teste em ${url}`);
@@ -327,6 +327,47 @@ async function run(): Promise<void> {
     await ana.expect('recebe o que perdeu', (m) => m.t === 'text' && m.replay === true && m.lines.some((l) => l.s.includes('Ana, cadê você?')));
     await ana.room('valdoren:square');
     await beto.text('vê Ana voltar', 'Ana recuperou a conexão.');
+
+    console.log('\nAlém dos portões, com o administrador');
+    const mestre = new Bot('Caio', url, 'mestre@example.com');
+    await mestre.connect();
+    await mestre.create('ele', 'anão', 'clérigo');
+    await ana.cmd('ir valdoren:temple');
+    await ana.text('não tem os comandos de administrador', 'Hã? Digite AJUDA');
+    await ana.cmd('sul');
+    await ana.room('valdoren:gate-street');
+    await ana.cmd('sul');
+    await ana.room('valdoren:south-gate');
+    await ana.cmd('sul');
+    await ana.expect('atravessa o Portão Sul e recebe a cena da estrada', (m) => m.t === 'room' && m.id === 'oldwood:south-road' && m.scene.kind === 'clearing');
+    await ana.cmd('sul');
+    await ana.expect('entra no Bosque Velho', (m) => m.t === 'room' && m.id === 'oldwood:wood-edge' && m.scene.kind === 'forest');
+    await mestre.cmd('ir ana');
+    await mestre.room('oldwood:wood-edge');
+    await ana.text('vê o administrador chegar', 'Caio surge num clarão.');
+    await mestre.cmd('criar objeto valdoren:healing-potion');
+    await mestre.text('cria um objeto', 'aparece nas suas mãos.');
+    await mestre.cmd('criar criatura furnas:cave-bat');
+    await ana.text('vê a criatura criada', 'surge do nada.');
+    await ana.cmd('matar morcego');
+    await mestre.text('vê Ana cair diante da criatura das Furnas', 'Ana cai morta.', 60_000);
+    await ana.expect('acorda no Templo da Fonte', (m) => m.t === 'room' && m.id === 'valdoren:temple');
+    await ana.cmd('olhar');
+    await ana.text('está no templo', 'Templo da Fonte');
+    await mestre.cmd('avisar teste de aviso');
+    await beto.text('lê o aviso do administrador', '*** Aviso: teste de aviso ***');
+    await mestre.cmd('recarregar');
+    await mestre.text('recarrega as áreas', 'Áreas recarregadas: ');
+    await beto.text('sente o mundo recarregar', 'As áreas foram recarregadas.');
+    await mestre.cmd('desligar 5');
+    await ana.text('é avisada do reinício', 'O servidor reinicia em 5 minutos.');
+    await mestre.cmd('desligar cancelar');
+    await beto.text('é avisado do cancelamento', 'O reinício do servidor foi cancelado.');
+    await mestre.cmd('ir valdoren:temple');
+    await mestre.room('valdoren:temple');
+    await ana.text('vê o administrador no templo', 'Caio surge num clarão.');
+    await ana.cmd('sul');
+    await ana.room('valdoren:square');
 
     console.log('\nSair e voltar');
     await ana.cmd('oeste');

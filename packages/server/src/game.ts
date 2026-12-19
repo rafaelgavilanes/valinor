@@ -5,10 +5,11 @@ import { argWords, expandAlias, splitCommand } from './commands/parser';
 import type { CommandRegistry } from './commands/registry';
 import { doSocial, findSocial } from './commands/social';
 import type { Config } from './config';
+import { DataError, loadGameData, type Problem } from './data/loader';
 import type { GameData } from './data/schema';
 import { combatRound, stopFighting } from './engine/combat';
 import { restoreCorpses, stowCorpses } from './engine/corpses';
-import { GameLoop, PULSES } from './engine/loop';
+import { GameLoop, PULSE_MS, PULSES } from './engine/loop';
 import { assistRound, leaveWorld } from './engine/group';
 import { aggression, wander } from './engine/mobs';
 import { onEnter, questMark, questsView } from './engine/quests';
@@ -35,6 +36,10 @@ export class Game {
   /** Every die the game rolls comes from here. Tests swap it for a fixed sequence. */
   rng: Rng = Math.random;
   private ticks = 0;
+  /** Set by whoever runs the process: what a shutdown asked from inside the game does. */
+  onShutdown: ((reason: string) => void) | null = null;
+  /** Pulses left until the shutdown an administrator asked for. */
+  private shutdownIn: number | null = null;
 
   constructor(
     public data: GameData,
@@ -52,6 +57,56 @@ export class Game {
     this.loop.every(1, () => this.pulse());
   }
 
+  // ------------------------------------------------------------ administration
+
+  /**
+   * Reads every data file again and swaps the world for the new one, with everybody inside.
+   * With errors in the files nothing changes, and the errors come back.
+   */
+  reload(): { problems: Problem[] } | { rooms: number; warnings: Problem[] } {
+    let loaded: ReturnType<typeof loadGameData>;
+    try {
+      loaded = loadGameData(this.config.dataDir);
+    } catch (err) {
+      if (err instanceof DataError) return { problems: err.problems };
+      throw err;
+    }
+    this.data = loaded.data;
+    this.world.build(loaded.data);
+    for (const p of this.world.players.values()) {
+      p.offered = null;
+      p.questsDirty = true;
+      p.skillsDirty = true;
+      p.vitalsDirty = true;
+      this.world.sendScene(p);
+    }
+    return { rooms: this.world.rooms.size, warnings: loaded.warnings };
+  }
+
+  /** Starts the countdown to a shutdown, or calls it off with null. */
+  scheduleShutdown(minutes: number | null): void {
+    this.shutdownIn = minutes === null ? null : Math.max(1, Math.round((minutes * 60_000) / PULSE_MS));
+  }
+
+  get shutdownPending(): boolean {
+    return this.shutdownIn !== null;
+  }
+
+  private countdown(): void {
+    if (this.shutdownIn === null) return;
+    const left = --this.shutdownIn;
+    const seconds = Math.round((left * PULSE_MS) / 1000);
+    const perSecond = 1000 / PULSE_MS;
+    if (left <= 0) {
+      this.shutdownIn = null;
+      this.onShutdown?.('O servidor está sendo reiniciado. Volte em um minuto.');
+      return;
+    }
+    if (left % perSecond !== 0) return;
+    if (seconds % 60 === 0) this.world.toAll('title', `*** O servidor reinicia em ${seconds / 60} minuto${seconds === 60 ? '' : 's'}. Procure um lugar seguro. ***`);
+    else if (seconds === 30 || seconds === 10) this.world.toAll('title', `*** O servidor reinicia em ${seconds} segundos. ***`);
+  }
+
   // ------------------------------------------------------------ time
 
   /** One command per player per pulse, then everything said during the pulse goes out. */
@@ -66,6 +121,7 @@ export class Game {
       if (input !== undefined) this.execute(p, input);
     }
     this.dropLinkDead();
+    this.countdown();
     this.world.flushAll();
   }
 

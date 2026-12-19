@@ -1,3 +1,4 @@
+import { tickSpecials } from './specials';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS } from '../world/item';
 import type { Player } from '../world/player';
@@ -84,6 +85,7 @@ export function worldTick(game: Game): void {
       game.world.refreshMob(mob);
     }
   }
+  tickSpecials(game);
   ageCorpses(game);
   sweepFloors(game);
 }

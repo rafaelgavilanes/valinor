@@ -1,0 +1,1467 @@
+# Furnas de Grukk: a terceira área de caça, para grupos dos níveis 10 a 15.
+# Três trechos: a caverna (9 salas), a masmorra tomada pelos goblins (9) e a cripta (7), com o Trono de Grukk no fim.
+# A entrada liga-se por cima à Boca da Caverna, no fundo do Bosque Velho.
+id: furnas
+name: Furnas de Grukk
+levels: [10, 15]
+reset: { everyTicks: 6 }
+
+rooms:
+  # ---------------------------------------------------------------- Caverna
+
+  entrance:
+    name: Garganta das Furnas
+    desc: >
+      O buraco por onde você desceu fica logo acima, um retalho de claridade entre raízes
+      do Bosque Velho. Daqui para baixo a luz é a que você trouxer. A rocha está riscada
+      de marcas de garra e de desenhos feitos a carvão, todos com a mesma figura gorda de
+      coroa na cabeça. Uma rampa de pedra solta desce para o sul.
+    exits:
+      up: oldwood:cave-mouth
+      south: drip-gallery
+    dark: true
+    extras:
+      - keywords: [desenhos, desenho, carvao, figura, marcas]
+        text: Rabiscos de mão pequena. Uma figura gorda, de coroa e malho, pisa em figuras menores. Embaixo, três riscos que talvez sejam uma palavra. Quem desenhou tinha medo e tinha orgulho.
+    scene:
+      kind: cave
+      seed: 101
+      props:
+        - { piece: rock, at: [-3.2, -2.2], scale: 1.2 }
+        - { piece: stalagmite, at: [-2.6, 2.2] }
+        - { piece: bones, at: [2.4, 1.8] }
+        - { piece: rock, at: [2.6, -1.2], scale: 0.8 }
+
+  drip-gallery:
+    name: Galeria do Gotejo
+    desc: >
+      Um corredor natural, comprido e torto, onde a água pinga do teto num compasso que
+      não muda. O chão foi alisado por muitos pés descalços. Alguém pendurou nas paredes
+      chocalhos de osso e lata, e é difícil passar sem esbarrar em um. A rampa sobe para
+      o norte, a galeria continua para o sul, e do leste vem cheiro de bicho preso.
+    exits:
+      north: entrance
+      south: fork
+      east: wolf-pens
+    dark: true
+    extras:
+      - keywords: [chocalhos, chocalho, osso, lata]
+        text: Ossinhos, tampas e pregos amarrados em tripa seca. Não enfeitam nada. São o sino de quem mora mais adiante.
+    scene:
+      kind: cave
+      seed: 102
+      props:
+        - { piece: stalagmite, at: [-3.0, -2.0], scale: 1.2 }
+        - { piece: stalagmite, at: [-2.4, 2.4] }
+        - { piece: pond, at: [2.2, 2.2], scale: 0.8 }
+        - { piece: rock, at: [2.8, -2.2] }
+
+  wolf-pens:
+    name: Canil dos Lobos
+    desc: >
+      Uma gruta baixa, fechada com estacas e correntes, onde os goblins criam lobos no
+      escuro. O chão é um tapete de ossos roídos, e o fedor fecha a garganta. As estacas
+      da frente estão partidas de dentro para fora, o que diz bastante sobre o humor dos
+      bichos. A única saída é a oeste.
+    exits:
+      west: drip-gallery
+    dark: true
+    scene:
+      kind: cave
+      seed: 103
+      props:
+        - { piece: bars, at: [1.8, -2.6] }
+        - { piece: bars, at: [3.2, 1.6], rot: 90 }
+        - { piece: bones, at: [-2.2, -2.2] }
+        - { piece: bones, at: [1.6, 2.4] }
+        - { piece: log, at: [-2.6, 2.2] }
+
+  fork:
+    name: Encruzilhada das Estalactites
+    desc: >
+      A galeria se abre num salão alto, de onde pendem estalactites grossas como troncos.
+      Quatro caminhos se cruzam aqui, e cada um foi marcado com um trapo de cor diferente
+      amarrado numa pedra. Do oeste vem um brilho fraco, alaranjado. Do leste, barulho de
+      sucata. Ao sul, fumaça de fogueira. O gotejo fica ao norte.
+    exits:
+      north: drip-gallery
+      west: fungus-cave
+      east: scrap-heap
+      south: goblin-camp
+    dark: true
+    scene:
+      kind: cave
+      seed: 104
+      props:
+        - { piece: stalagmite, at: [-2.8, -2.4], scale: 1.4 }
+        - { piece: stalagmite, at: [2.8, -2.2], scale: 1.2 }
+        - { piece: stalagmite, at: [-2.6, 2.4] }
+        - { piece: rock, at: [2.6, 2.2] }
+        - { piece: banner, at: [-1.6, -3.4], color: '#8a2a2a' }
+
+  fungus-cave:
+    name: Gruta dos Cogumelos
+    desc: >
+      O chão some debaixo de cogumelos largos, que soltam uma luz de brasa quase apagada.
+      Não basta para enxergar, só para ver que alguma coisa se mexe entre eles. O ar é
+      morno e doce, e dá vontade de tossir. A encruzilhada fica a leste. Para o sul a
+      gruta desce até uma água parada.
+    exits:
+      east: fork
+      south: blind-lake
+    dark: true
+    extras:
+      - keywords: [cogumelos, cogumelo, brasa]
+        text: Chapéus cor de ferrugem, do tamanho de um escudo, com veios que pulsam devagar. Os goblins colhem os pequenos. Os grandes, ninguém colhe.
+    scene:
+      kind: cave
+      seed: 105
+      props:
+        - { piece: bush, at: [-3.0, -2.2], color: '#b8562a' }
+        - { piece: bush, at: [-2.4, 2.2], color: '#c9702a', scale: 0.8 }
+        - { piece: bush, at: [2.4, -2.4], color: '#a8482a', scale: 1.2 }
+        - { piece: rock, at: [2.6, 2.2] }
+        - { piece: stalagmite, at: [-1.4, -2.8], scale: 0.8 }
+
+  blind-lake:
+    name: Lago Cego
+    desc: >
+      Um lago negro, sem margem do outro lado que a luz alcance. A água é fria e boa de
+      beber, e não devolve reflexo nenhum. Na beira há potes quebrados e uma canoa de
+      casca, furada. De vez em quando alguma coisa sobe, olha e afunda de novo. A gruta
+      dos cogumelos fica ao norte.
+    exits:
+      north: fungus-cave
+    dark: true
+    water: true
+    scene:
+      kind: cave
+      seed: 106
+      props:
+        - { piece: pond, at: [0.6, 2.0], scale: 2.2 }
+        - { piece: rock, at: [-3.2, -1.8] }
+        - { piece: log, at: [2.8, -1.6], rot: 30 }
+        - { piece: reeds, at: [-2.8, 1.8] }
+        - { piece: stalagmite, at: [3.0, -2.6], scale: 0.9 }
+
+  scrap-heap:
+    name: Monturo
+    desc: >
+      Tudo o que os goblins arrastam do bosque e não sabem usar vem parar aqui. Rodas de
+      carroça, panelas, um arado, metade de um sino e pilhas de ferro torto até o teto.
+      Os catadores passam o dia revirando o monte atrás de alguma coisa que corte. A
+      encruzilhada fica a oeste.
+    exits:
+      west: fork
+    dark: true
+    extras:
+      - keywords: [sino, metade]
+        text: Bronze grosso, partido de alto a baixo. Na borda ainda se lê um pedaço de inscrição, com letras de Valdoren. Vai saber de que torre isto caiu.
+    scene:
+      kind: cave
+      seed: 107
+      props:
+        - { piece: crate, at: [2.6, -2.4], scale: 1.2 }
+        - { piece: barrel, at: [3.2, 1.8] }
+        - { piece: bell, at: [1.2, -2.8], scale: 0.8 }
+        - { piece: crate, at: [-2.4, -2.4] }
+        - { piece: anvil, at: [-2.2, 2.4] }
+        - { piece: barrel, at: [1.8, 2.6], scale: 0.8 }
+
+  goblin-camp:
+    name: Acampamento dos Lanceiros
+    desc: >
+      Uma fogueira de esterco e osso arde no meio de um círculo de peles estendidas. É o
+      primeiro lugar das furnas com luz própria, e ela mostra mais do que você queria ver.
+      Espetos, um caldeirão amassado e lanças fincadas no chão, ao alcance da mão de quem
+      dorme. A encruzilhada fica ao norte. Ao sul, a rocha vira parede de pedra lavrada.
+    exits:
+      north: fork
+      south: broken-gate
+    scene:
+      kind: cave
+      seed: 108
+      props:
+        - { piece: campfire, at: [-1.6, -0.6] }
+        - { piece: tent, at: [-3.0, 2.0], scale: 0.9 }
+        - { piece: tent, at: [2.8, -2.0], scale: 0.9 }
+        - { piece: weapon-rack, at: [3.0, 2.0] }
+        - { piece: log, at: [-2.6, -2.4] }
+
+  broken-gate:
+    name: Portão Arrombado
+    desc: >
+      Aqui a caverna acaba e começa obra de gente. Um portão de carvalho chapeado, da
+      altura de três homens, foi arrancado das dobradiças e hoje serve de ponte sobre um
+      fosso seco. Por cima da verga, um brasão raspado a picareta. Os goblins não gostam
+      de lembrar que a casa teve outro dono. O acampamento fica ao norte, e um corredor
+      de pedra lavrada segue para o sul.
+    exits:
+      north: goblin-camp
+      south: guard-post
+    dark: true
+    extras:
+      - keywords: [brasao, verga]
+        text: Sobrou o contorno de uma torre sobre três ondas. O resto foi raspado com raiva e sem método.
+    scene:
+      kind: dungeon
+      seed: 109
+      props:
+        - { piece: bars, at: [-2.8, -2.6] }
+        - { piece: bars, at: [2.8, -2.6] }
+        - { piece: rock, at: [-3.0, 2.2] }
+        - { piece: banner, at: [1.8, -3.4], color: '#5a6a2a' }
+        - { piece: crate, at: [2.8, 2.2] }
+
+  # ---------------------------------------------------------------- Masmorra tomada
+
+  guard-post:
+    name: Posto da Guarda Esquecido
+    desc: >
+      Uma saleta de sentinela, estreita, com a porta emperrada de um jeito que só deixa
+      passar gente de lado. Os goblins não cabem com as lanças e desistiram dela faz
+      tempo. Um cristal de lume ainda brilha firme num nicho da parede, e há um banco, um
+      catre e um barril de água de chuva. É o único lugar das furnas onde dá para sentar
+      de costas para a porta. O portão fica ao norte, e o salão das colunas ao sul.
+    exits:
+      north: broken-gate
+      south: pillared-hall
+    safe: true
+    water: true
+    extras:
+      - keywords: [cristal, lume, nicho]
+        text: Um cristal de lume do tamanho de um punho, claro e quieto, do jeito que o lume deve ser. Lá embaixo há um veio inteiro que já não é assim.
+      - keywords: [parede, riscos, nomes]
+        text: 'Alguém riscou a parede com a ponta de uma faca. Uma fileira de nomes, todos cortados, e por último uma frase só. "O rei não desce do trono. Quem desce são os guardas."'
+    scene:
+      kind: dungeon
+      seed: 110
+      props:
+        - { piece: torch, at: [-2.0, -3.4] }
+        - { piece: bed, at: [-3.0, 1.8] }
+        - { piece: bench, at: [2.6, -2.2] }
+        - { piece: barrel, at: [3.0, 2.0], tap: beber }
+        - { piece: weapon-rack, at: [-3.2, -1.8] }
+
+  pillared-hall:
+    name: Salão das Colunas
+    desc: >
+      O antigo salão de armas da fortaleza, largo e fundo, sustentado por duas fileiras
+      de colunas. Os goblins penduraram nelas o que acharam bonito, e o gosto deles é
+      escudo rachado, crânio e pano vermelho. Tochas de sebo ardem aqui e ali. Portas se
+      abrem para o oeste e para o leste, o posto da guarda fica ao norte e uma escadaria
+      desce ao sul.
+    exits:
+      north: guard-post
+      west: goblin-barracks
+      east: cell-block
+      south: broken-stair
+    scene:
+      kind: dungeon
+      seed: 111
+      props:
+        - { piece: torch, at: [-2.4, -3.4] }
+        - { piece: torch, at: [2.4, -3.4] }
+        - { piece: banner, at: [-3.4, -3.2], color: '#8a2a2a' }
+        - { piece: banner, at: [3.4, -3.2], color: '#8a2a2a' }
+        - { piece: rock, at: [-2.6, 2.4], scale: 0.9 }
+        - { piece: bones, at: [2.6, 2.2] }
+
+  goblin-barracks:
+    name: Alojamento dos Goblins
+    desc: >
+      Beliches de soldado, serrados pela metade para servir a donos menores, e por cima
+      de tudo uma camada de trapos, cascas e ossos de galinha. Cada guerreiro marcou o
+      seu canto com dentes fincados na madeira. Dorme-se aqui em turnos, e nunca todos de
+      uma vez. O salão fica a leste, e a cozinha ao sul.
+    exits:
+      east: pillared-hall
+      south: kitchen
+    dark: true
+    scene:
+      kind: dungeon
+      seed: 112
+      props:
+        - { piece: bed, at: [-3.0, -2.2] }
+        - { piece: bed, at: [-1.2, -2.6] }
+        - { piece: bed, at: [2.6, -2.4] }
+        - { piece: crate, at: [-3.0, 2.2] }
+        - { piece: weapon-rack, at: [2.8, 2.0] }
+
+  kitchen:
+    name: Cozinha do Caldeirão
+    desc: >
+      Um caldeirão onde caberia um boi ferve sobre brasas que ninguém deixa apagar. O que
+      ferve dentro dele é melhor não perguntar. Ganchos pendem do teto, e a bancada de
+      pedra tem a cor de tudo o que já foi cortado nela. O calor é de forja, e o cheiro
+      chega antes da porta. O alojamento fica ao norte.
+    exits:
+      north: goblin-barracks
+    scene:
+      kind: dungeon
+      seed: 113
+      props:
+        - { piece: fireplace, at: [-2.6, -2.6] }
+        - { piece: table, at: [2.4, -1.8] }
+        - { piece: barrel, at: [3.0, 2.2] }
+        - { piece: barrel, at: [-3.0, 2.2], scale: 0.8 }
+        - { piece: bones, at: [1.8, 2.6] }
+
+  cell-block:
+    name: Corredor das Celas
+    desc: >
+      Seis celas de grade grossa, três de cada lado. A fortaleza guardava aqui os seus
+      presos, e os goblins guardam os lobos de guerra, que valem mais. Numa das celas há
+      um esqueleto sentado, de costas para a parede, que ninguém se deu ao trabalho de
+      tirar. O salão fica a oeste. A leste, uma cortina de couro e ossinhos tapa uma
+      porta. Ao sul fica o arsenal.
+    exits:
+      west: pillared-hall
+      east: shaman-den
+      south: armory
+    dark: true
+    extras:
+      - keywords: [esqueleto, preso, cela]
+        text: Os ossos de alguém que morreu esperando. Na parede atrás dele, riscos de contar dias, em grupos de cinco. São muitos grupos.
+    scene:
+      kind: dungeon
+      seed: 114
+      props:
+        - { piece: bars, at: [-2.6, -2.8] }
+        - { piece: bars, at: [2.2, -2.8] }
+        - { piece: bars, at: [-2.6, 2.8] }
+        - { piece: bones, at: [-3.2, -1.6] }
+        - { piece: barrel, at: [2.8, 2.2] }
+
+  shaman-den:
+    name: Toca do Xamã
+    desc: >
+      Uma antiga capela de guarnição, virada do avesso. O altar foi coberto de peles e
+      de tigelas com coisas secas, e as paredes estão pintadas de cima a baixo com
+      espirais verdes que parecem girar quando você não olha direto. Um fogo pequeno, de
+      chama esverdeada, arde sem lenha. A única saída é a oeste.
+    exits:
+      west: cell-block
+    extras:
+      - keywords: [espirais, espiral, paredes, pintura]
+        text: Tinta verde, grossa, que brilha de leve. É pó de lume azedo misturado com sebo. Os xamãs sabem onde fica o veio, e é dele que tiram o que sabem fazer.
+    scene:
+      kind: dungeon
+      seed: 115
+      props:
+        - { piece: altar, at: [0.2, -2.4] }
+        - { piece: campfire, at: [-2.4, 0.2], color: '#5aa84a', scale: 0.7 }
+        - { piece: bookshelf, at: [3.0, -2.4] }
+        - { piece: bones, at: [-2.8, 2.4] }
+        - { piece: rug, at: [0.4, 1.0], color: '#3a5a2a' }
+        - { piece: chest, at: [2.8, 2.2] }
+
+  armory:
+    name: Arsenal Saqueado
+    desc: >
+      Os cabides estão quase vazios. O que era bom os goblins levaram, o que era grande
+      demais para eles ficou no chão, enferrujando. Sobram alabardas partidas ao meio
+      para caber em mãos pequenas, e uma bigorna onde alguém anda remendando cotas de
+      escama. O corredor das celas fica ao norte.
+    exits:
+      north: cell-block
+    dark: true
+    scene:
+      kind: dungeon
+      seed: 116
+      props:
+        - { piece: weapon-rack, at: [-3.0, -2.2] }
+        - { piece: weapon-rack, at: [2.8, -2.4] }
+        - { piece: anvil, at: [-2.4, 2.2] }
+        - { piece: crate, at: [2.8, 2.0] }
+        - { piece: chest, at: [1.2, 2.6] }
+
+  broken-stair:
+    name: Escadaria Partida
+    desc: >
+      Uma escadaria larga desce em três lances, e o do meio desabou. Os goblins
+      atravessaram o vão com tábuas que rangem. Daqui para baixo não há mais tocha nem
+      trapo vermelho, e o frio sobe dos degraus como água. Eles só descem em bando e
+      com pressa. O salão das colunas fica ao norte. Lá embaixo, ao sul, uma porta de
+      bronze.
+    exits:
+      north: pillared-hall
+      south: dead-door
+    dark: true
+    scene:
+      kind: dungeon
+      seed: 117
+      props:
+        - { piece: rock, at: [-2.8, -2.2], scale: 1.2 }
+        - { piece: rock, at: [2.8, 2.0] }
+        - { piece: log, at: [-2.2, 2.2], rot: 20 }
+        - { piece: bones, at: [2.6, -2.2] }
+
+  # ---------------------------------------------------------------- Cripta
+
+  dead-door:
+    name: Porta dos Mortos
+    desc: >
+      Um vestíbulo de pedra escura, diante de uma porta de bronze de duas folhas. Nela,
+      em relevo, uma fila de figuras encapuzadas desce uma escada igual à que você
+      acabou de descer. Os goblins escoraram a porta por fora com vigas, e alguma coisa,
+      por dentro, já rachou duas delas. A escadaria fica ao norte. A porta abre para o
+      sul.
+    exits:
+      north: broken-stair
+      south: { to: ossuary, door: true }
+    dark: true
+    extras:
+      - keywords: [porta, bronze, relevo, figuras]
+        text: 'As figuras levam nas mãos uma chama cada uma. Por baixo, uma linha em letra antiga, que ainda se lê. "Aqui a Casa de Pedra-Funda guarda os seus, à luz do veio."'
+    scene:
+      kind: crypt
+      seed: 118
+      props:
+        - { piece: log, at: [-2.4, 2.4], rot: 70 }
+        - { piece: log, at: [2.4, 2.4], rot: -70 }
+        - { piece: sarcophagus, at: [-3.0, -1.8] }
+        - { piece: bones, at: [2.8, -2.0] }
+
+  ossuary:
+    name: Ossário
+    desc: >
+      Paredes inteiras feitas de ossos empilhados com capricho, fêmures de um lado,
+      crânios do outro, em fileiras que sobem até a abóbada. Parte de uma parede veio
+      abaixo, e o que caiu não ficou no chão. Uma claridade esverdeada, doente, vem do
+      leste. Há jazigos a oeste, a porta de bronze ao norte e um arco alto ao sul.
+    exits:
+      north: { to: dead-door, door: true }
+      west: tomb-row
+      east: lume-vein
+      south: antechamber
+    dark: true
+    scene:
+      kind: crypt
+      seed: 119
+      props:
+        - { piece: bones, at: [-3.0, -2.4], scale: 1.3 }
+        - { piece: bones, at: [3.0, -2.4], scale: 1.3 }
+        - { piece: bones, at: [-2.8, 2.4] }
+        - { piece: sarcophagus, at: [2.6, 2.4], rot: 90 }
+
+  tomb-row:
+    name: Fileira dos Jazigos
+    desc: >
+      Um corredor de jazigos de pedra, um ao lado do outro, cada um com um nome e um
+      ofício gravados na tampa. Ferreiro, copeira, mestre de armas. Era a gente da
+      fortaleza. Metade das tampas está no chão, e não foram os goblins que tiraram. O
+      ossário fica a leste. Ao sul, uma porta mais alta que as outras está entreaberta.
+    exits:
+      east: ossuary
+      south: sealed-tomb
+    dark: true
+    extras:
+      - keywords: [tampas, tampa, nomes, jazigos, jazigo]
+        text: Letra funda e bem cortada. "Odrana, ferreira." "Hesko, mestre de armas." "Lume, cão de guarda." A fortaleza enterrava todo mundo junto.
+    scene:
+      kind: crypt
+      seed: 120
+      props:
+        - { piece: sarcophagus, at: [-2.8, -2.6] }
+        - { piece: sarcophagus, at: [-0.6, -2.8] }
+        - { piece: sarcophagus, at: [2.2, -2.6] }
+        - { piece: sarcophagus, at: [-2.8, 2.4] }
+        - { piece: bones, at: [2.6, 2.2] }
+
+  sealed-tomb:
+    name: Jazigo do Castelão
+    desc: >
+      Uma câmara redonda, com um só túmulo no centro, alto como uma mesa de banquete. A
+      tampa foi posta de lado com cuidado, e não derrubada. Em volta, nas paredes, as
+      armas e os estandartes do último senhor da fortaleza, que não deixou a casa nem
+      depois de morto. A única saída é ao norte.
+    exits:
+      north: tomb-row
+    dark: true
+    extras:
+      - keywords: [tumulo, tampa, estandartes, estandarte]
+        text: A torre sobre três ondas, a mesma do portão, bordada em fio de prata que não escureceu. Na tampa do túmulo, uma linha. "Guardei a casa em vida. Guardo ainda."
+    scene:
+      kind: crypt
+      seed: 121
+      props:
+        - { piece: sarcophagus, at: [0.2, -1.6], scale: 1.4 }
+        - { piece: banner, at: [-2.6, -3.4], color: '#3a4a7a' }
+        - { piece: banner, at: [2.6, -3.4], color: '#3a4a7a' }
+        - { piece: weapon-rack, at: [-3.2, 1.4] }
+        - { piece: chest, at: [3.0, 2.0] }
+
+  lume-vein:
+    name: Veio Azedo
+    desc: >
+      A cripta foi cavada em volta disto. Um veio de lume atravessa a parede do fundo,
+      de alto a baixo, largo como um portão. Devia ser dourado e quieto, como o da Fonte.
+      Está verde, turvo, e pulsa. A luz que solta não aquece e deixa um gosto de moeda na
+      boca. Os mortos da casa descansavam à claridade dele. Agora é ela que não os deixa
+      descansar. A única saída é a oeste.
+    exits:
+      west: ossuary
+    extras:
+      - keywords: [veio, lume, parede]
+        text: De perto dá para ver o que houve. Alguém cravou cunhas de ferro no veio, para arrancar lascas, e em volta de cada cunha o lume escureceu e azedou. A ferrugem escorre pela pedra como sangue velho.
+      - keywords: [cunhas, cunha, ferro]
+        text: Ferro goblin, grosseiro, batido a malho. Estão fundas demais para sair na mão.
+    scene:
+      kind: crypt
+      seed: 122
+      props:
+        - { piece: stalagmite, at: [-2.0, -3.0], color: '#5aa84a', scale: 1.4 }
+        - { piece: stalagmite, at: [1.6, -3.0], color: '#6ab85a', scale: 1.6 }
+        - { piece: rock, at: [3.2, -2.0], color: '#4a8a3a' }
+        - { piece: altar, at: [0.2, -1.6] }
+        - { piece: bones, at: [-2.8, 2.2] }
+        - { piece: bones, at: [2.8, 2.2] }
+
+  antechamber:
+    name: Antecâmara do Trono
+    desc: >
+      O salão onde a casa velava os seus mortos virou sala de espera de rei. Os goblins
+      varreram os ossos para os cantos, estenderam peles de lobo e acenderam braseiros
+      dos dois lados de um arco. É o único trecho da cripta em que eles pisam sem medo,
+      porque o medo que mora depois do arco é maior. O ossário fica ao norte. A leste há
+      uma sala atulhada, e ao sul, o trono.
+    exits:
+      north: ossuary
+      east: trophy-room
+      south: throne
+    scene:
+      kind: crypt
+      seed: 123
+      props:
+        - { piece: campfire, at: [-2.2, 2.6], scale: 0.8 }
+        - { piece: campfire, at: [2.2, 2.6], scale: 0.8 }
+        - { piece: rug, at: [0.2, 0.6], color: '#5a4a3e' }
+        - { piece: bones, at: [-3.2, -2.4] }
+        - { piece: banner, at: [-1.8, -3.4], color: '#5a6a2a' }
+
+  trophy-room:
+    name: Sala dos Troféus
+    desc: >
+      Tudo o que Grukk tomou e não cabe no trono está empilhado aqui. Escudos de três
+      feitios, uma carroça inteira desmontada, tonéis, estandartes e o letreiro de uma
+      estalagem de beira de estrada. Os guarda-costas dormem em cima do monte, que é para
+      ninguém mexer. A única saída é a oeste.
+    exits:
+      west: antechamber
+    dark: true
+    extras:
+      - keywords: [letreiro, estalagem]
+        text: Uma tábua pintada, com um javali amarelo meio apagado. Não é o da taverna de Valdoren, mas alguém em Valdoren ia reconhecer o traço.
+    scene:
+      kind: crypt
+      seed: 124
+      props:
+        - { piece: chest, at: [-2.8, -2.4] }
+        - { piece: chest, at: [2.6, -2.4], scale: 1.2 }
+        - { piece: barrel, at: [3.0, 2.0] }
+        - { piece: crate, at: [-2.8, 2.2], scale: 1.2 }
+        - { piece: sign, at: [1.2, -2.8] }
+        - { piece: weapon-rack, at: [-1.2, -2.8] }
+
+  throne:
+    name: Trono de Grukk
+    desc: >
+      A grande nave da cripta, com teto que a luz não alcança. No fundo, sobre o túmulo
+      dos fundadores, os goblins ergueram um trono de escudos pregados uns nos outros.
+      Braseiros ardem em volta, e atrás deles as sombras são fundas o bastante para
+      esconder uma guarda inteira. Sobre o braço do trono, entre ossos roídos, brilha
+      uma caneca de prata que não foi feita por mão goblin. O arco de saída fica ao
+      norte, e é mais estreito do que parecia quando você entrou.
+    exits:
+      north: antechamber
+    scene:
+      kind: crypt
+      seed: 125
+      props:
+        - { piece: throne, at: [0.2, 2.6], scale: 1.4 }
+        - { piece: campfire, at: [-2.6, 1.6], scale: 0.8 }
+        - { piece: campfire, at: [2.8, 1.6], scale: 0.8 }
+        - { piece: sarcophagus, at: [-3.0, -2.0] }
+        - { piece: sarcophagus, at: [3.0, -2.0] }
+        - { piece: banner, at: [-2.0, 3.6], color: '#8a2a2a' }
+        - { piece: banner, at: [2.4, 3.6], color: '#8a2a2a' }
+
+mobs:
+  # ---------------------------------------------------------------- Caverna (níveis 10 e 11)
+
+  cave-bat:
+    name: um morcego-das-furnas
+    label: Morcego
+    keywords: [morcego, furnas]
+    room: Um morcego-das-furnas, do tamanho de um gato, pende do teto e acompanha a sua luz.
+    desc: Asas de couro de um braço de envergadura e uma cara que é quase toda orelha. Vive do que voa, e você não voa. Se ninguém mexe com ele, fica onde está.
+    level: 10
+    flags: [wander]
+    loot: [{ item: bat-wing, chance: 45 }]
+    death: O morcego-das-furnas cai girando e fica quieto no chão.
+    mini: { body: wisp, color: '#3a3038', accent: '#6a4a5a', scale: 0.8 }
+
+  cave-wolf:
+    name: um lobo-das-furnas
+    label: Lobo
+    keywords: [lobo, furnas]
+    room: Um lobo-das-furnas, de pelo quase branco, mostra os dentes sem fazer barulho.
+    desc: Criado no escuro por três gerações, tem o pelo desbotado e os olhos leitosos. Não precisa deles. Já sabe onde você está, quanto pesa e de que lado manca.
+    level: 10
+    flags: [aggressive, assist]
+    loot:
+      - { item: pale-wolf-pelt, chance: 40 }
+      - { item: wolfhide-cloak, chance: 8 }
+    attacks:
+      - name: bote na garganta
+        chance: 15
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [2, 6], perLevel: 0.4 }
+        msg:
+          room: "$n salta e fecha os dentes no pescoço de $N."
+          victim: "$n salta e fecha os dentes no seu pescoço!"
+    mini: { body: quadruped, color: '#c8c4bc', accent: '#8a3a3a' }
+
+  goblin-scavenger:
+    name: um goblin catador
+    label: Catador
+    keywords: [goblin, catador]
+    room: Um goblin catador revira um monte de sucata e resmunga sozinho.
+    desc: Magro, corcunda, com um saco nas costas maior do que ele. É o mais baixo na ordem das furnas e desconta em quem aparecer. Leva na mão uma foice de podar, torta e muito bem afiada.
+    level: 10
+    flags: [aggressive, assist, wimpy]
+    align: -300
+    gold: [6, 18]
+    loot:
+      - { item: bone-earring, chance: 35 }
+      - { item: iron-pot-helm, chance: 6 }
+    mini: { body: goblin, color: '#5a5a3a', accent: '#8a8f98', skin: '#7a9a4a', held: dagger, scale: 0.9 }
+
+  goblin-spearman:
+    name: um lanceiro goblin
+    label: Lanceiro
+    keywords: [goblin, lanceiro]
+    room: Um lanceiro goblin aponta para você uma lança de gancho, sem tirar os olhos.
+    desc: Um goblin de peito largo, com cicatrizes pintadas de vermelho para ninguém deixar de ver. A lança dele tem um gancho abaixo da ponta, que serve para puxar o escudo de quem se defende bem.
+    level: 11
+    flags: [aggressive, assist]
+    align: -350
+    gold: [8, 22]
+    loot:
+      - { item: bone-earring, chance: 35 }
+      - { item: hooked-spear, chance: 8 }
+      - { item: iron-pot-helm, chance: 6 }
+    mini: { body: goblin, color: '#6a3a2a', accent: '#8a8f98', skin: '#7a9a4a', held: spear }
+
+  fungus-crawler:
+    name: um rastejador-de-fungo
+    label: Rastejador
+    keywords: [rastejador, fungo, centopeia]
+    room: Um rastejador-de-fungo ergue metade do corpo entre os cogumelos e abre as pinças.
+    desc: Uma centopeia da grossura de uma coxa, com o dorso coberto dos mesmos cogumelos em que se esconde. As pinças da frente pingam um líquido cor de ferrugem.
+    level: 11
+    flags: [sentinel, aggressive]
+    loot:
+      - { item: ember-cap, chance: 50 }
+    attacks:
+      - name: veneno de fungo
+        chance: 25
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [1, 6] }
+          - type: affect
+            name: veneno de fungo
+            ticks: 3
+            dot: 5
+            mods: { str: -1 }
+            flags: [poison]
+            wearOff: O veneno de fungo sai do seu sangue.
+        msg:
+          room: "$n crava as pinças em $N, e a ferida escurece."
+          victim: "$n crava as pinças em você. A ferida arde e escurece!"
+    death: O rastejador-de-fungo se enrola sobre si mesmo e solta uma nuvem de esporos.
+    mini: { body: serpent, color: '#8a4a2a', accent: '#c9702a', scale: 1.2 }
+
+  # ---------------------------------------------------------------- Masmorra (níveis 12 e 13)
+
+  goblin-warrior:
+    name: um guerreiro goblin
+    label: Guerreiro goblin
+    keywords: [goblin, guerreiro]
+    room: Um guerreiro goblin, de cota de escamas, bate o cutelo no escudo ao ver você.
+    desc: A tropa de Grukk. Cota de escamas remendada, escudo roubado e cortado para o tamanho dele, e um cutelo largo que já foi de açougueiro. Luta em fila e não recua enquanto houver outro do lado.
+    level: 12
+    flags: [aggressive, assist]
+    align: -400
+    gold: [10, 28]
+    loot:
+      - { item: goblin-cleaver, chance: 8 }
+      - { item: goblin-scale-mail, chance: 6 }
+      - { item: spiked-club, chance: 5 }
+      - { item: bone-earring, chance: 30 }
+    mini: { body: goblin, color: '#5a6a2a', accent: '#8a8f98', skin: '#7a9a4a', hat: helm, held: sword }
+
+  war-wolf:
+    name: um lobo de guerra
+    label: Lobo de guerra
+    keywords: [lobo, guerra]
+    room: Um lobo de guerra, com placas de couro amarradas ao lombo, rosna baixo.
+    desc: O melhor do canil, escolhido pelo tamanho e criado a pancada. Leva placas de couro fervido no lombo e no pescoço, e foi ensinado a derrubar antes de morder.
+    level: 12
+    flags: [sentinel, aggressive]
+    defense: 16
+    loot:
+      - { item: pale-wolf-pelt, chance: 50 }
+      - { item: wolfhide-cloak, chance: 10 }
+    attacks:
+      - name: encontrão
+        chance: 15
+        cooldown: 6
+        effects:
+          - { type: damage, dice: [1, 8] }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: "$n se joga contra as pernas de $N e o derruba."
+          victim: "$n se joga contra as suas pernas e derruba você!"
+    mini: { body: quadruped, color: '#8a8478', accent: '#5a3a2a', scale: 1.25 }
+
+  goblin-cook:
+    name: o cozinheiro do caldeirão
+    label: Cozinheiro
+    keywords: [goblin, cozinheiro, caldeirao]
+    room: O cozinheiro do caldeirão, um goblin gordo de avental de couro, mexe a sopa com um osso.
+    desc: O único goblin gordo das furnas, o que diz tudo sobre quem prova a comida primeiro. Tem um cutelo no cinto, uma concha do tamanho de um elmo e nenhuma paciência com quem entra na cozinha dele.
+    level: 13
+    flags: [sentinel, aggressive]
+    hp: 230
+    align: -350
+    gold: [20, 45]
+    loot:
+      - { item: goblin-cleaver, chance: 15 }
+      - { item: ember-cap, chance: 60 }
+    attacks:
+      - name: concha de sopa fervendo
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [3, 6], perLevel: 0.4 }
+        msg:
+          room: "$n enche a concha no caldeirão e despeja em cima de $N."
+          victim: "$n despeja uma concha de sopa fervendo em cima de você!"
+    death: O cozinheiro do caldeirão cai de costas, e o caldeirão continua fervendo sem ele.
+    mini: { body: goblin, color: '#6a5a4a', accent: '#c9a24a', skin: '#7a9a4a', held: ladle, scale: 1.2 }
+
+  goblin-shaman:
+    name: um xamã goblin
+    label: Xamã
+    keywords: [goblin, xama]
+    room: Um xamã goblin, coberto de espirais verdes, sacode um cajado cheio de ossinhos.
+    desc: Velho para um goblin, pintado de espirais da cabeça aos pés com tinta que brilha de leve. Mastiga lascas de lume azedo, e os dentes dele têm a cor do veio. Enquanto ele resmunga, os outros lutam melhor do que sabem.
+    level: 13
+    flags: [aggressive, assist]
+    align: -500
+    gold: [15, 40]
+    loot:
+      - { item: shaman-fetish, chance: 40 }
+      - { item: shaman-staff, chance: 10 }
+      - { item: shaman-hood, chance: 8 }
+    attacks:
+      - name: faísca verde
+        chance: 30
+        cooldown: 2
+        effects:
+          - { type: damage, dice: [3, 6], perLevel: 0.5 }
+        msg:
+          room: "$n aponta o cajado, e uma faísca verde estala em $N."
+          victim: "$n aponta o cajado, e uma faísca verde queima você!"
+      - name: mau-olhado
+        chance: 15
+        cooldown: 6
+        effects:
+          - type: affect
+            name: mau-olhado
+            ticks: 3
+            mods: { hit: -2, dam: -2 }
+            wearOff: O mau-olhado do xamã larga de você.
+        msg:
+          room: "$n crava os olhos em $N e cospe três palavras no chão."
+          victim: "$n crava os olhos em você e cospe três palavras. Seus braços pesam."
+      - name: reza de osso
+        chance: 50
+        target: self
+        below: 40
+        cooldown: 5
+        effects:
+          - { type: heal, dice: [4, 8], perLevel: 2 }
+        msg:
+          room: "$n chacoalha um colar de ossos, resmunga, e as feridas dele se fecham."
+    mini: { body: goblin, color: '#3a5a2a', accent: '#6ab85a', skin: '#7a9a4a', hat: hood, held: staff }
+
+  goblin-overseer:
+    name: Brugo, o Capataz
+    label: Brugo
+    keywords: [brugo, capataz, goblin]
+    room: Brugo, o Capataz, está sentado no portão caído, com um chicote enrolado no braço.
+    desc: Meio palmo mais alto que qualquer outro goblin das furnas, e faz questão de que todos saibam. É ele quem decide quem desce para a cripta e quem fica no portão. Usa um cinturão de ferro largo demais e um chicote com pregos na ponta.
+    level: 14
+    flags: [sentinel, aggressive, boss]
+    hp: 520
+    xp: 4000
+    align: -600
+    gold: [60, 110]
+    loot:
+      - { item: overseer-belt, chance: 60 }
+      - { item: spiked-club, chance: 35 }
+      - { item: goblin-scale-mail, chance: 25 }
+    attacks:
+      - name: chicotada
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [2, 8], perLevel: 0.3 }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: "$n estala o chicote nas pernas de $N, que vai ao chão."
+          victim: "$n estala o chicote nas suas pernas, e você vai ao chão!"
+      - name: sangue quente
+        chance: 30
+        target: self
+        below: 60
+        cooldown: 8
+        effects:
+          - type: affect
+            name: sangue quente
+            ticks: 2
+            mods: { hit: 2, dam: 3 }
+        msg:
+          room: "$n lambe o próprio sangue, ri e bate com mais vontade."
+    boss:
+      summon:
+        mob: goblin-warrior
+        count: 2
+        at: [50]
+        text: Brugo enfia dois dedos na boca e assobia. Dois guerreiros goblins saltam do fosso!
+    death: Brugo, o Capataz, larga o chicote e tomba para dentro do fosso seco.
+    mini: { body: goblin, color: '#6a3a2a', accent: '#c9a24a', skin: '#6a8a3a', hat: helm, held: mace, scale: 1.25 }
+
+  # ---------------------------------------------------------------- Cripta (níveis 13 a 15)
+
+  skeleton-guard:
+    name: um esqueleto de guarda
+    label: Esqueleto
+    keywords: [esqueleto, guarda]
+    room: Um esqueleto de guarda, de elmo e escudo, vira a cabeça para você com um estalo.
+    desc: Um soldado da fortaleza, de pé outra vez. Sobraram o elmo, o escudo com a torre e as ondas, e a obrigação. Não fala, não se cansa e não distingue goblin de gente.
+    level: 13
+    flags: [aggressive, assist, undead]
+    align: -200
+    loot:
+      - { item: bone-dust, chance: 45 }
+      - { item: bone-bracers, chance: 6 }
+      - { item: tomb-shield, chance: 5 }
+    death: O esqueleto de guarda se desfaz num monte de ossos, e o elmo rola pelo chão.
+    mini: { body: skeleton, color: '#d8d2c0', accent: '#3a4a7a', hat: helm, held: sword }
+
+  crypt-ghoul:
+    name: um carniçal
+    label: Carniçal
+    keywords: [carnical]
+    room: Um carniçal, agachado sobre uma tampa de jazigo, fareja na sua direção.
+    desc: Pele cinzenta esticada sobre ossos compridos, unhas pretas e uma boca larga demais. Não é da casa. Veio atrás do cheiro quando o veio azedou e os mortos deixaram de ficar quietos.
+    level: 14
+    flags: [sentinel, aggressive, undead]
+    align: -700
+    loot:
+      - { item: bone-dust, chance: 50 }
+      - { item: bone-stiletto, chance: 10 }
+      - { item: gravedigger-boots, chance: 10 }
+    attacks:
+      - name: garra que gela
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [2, 6] }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: "$n rasga $N com as unhas, e $N fica duro de frio."
+          victim: "$n rasga você com as unhas. O frio trava as suas pernas!"
+    death: O carniçal solta um guincho fino e murcha como couro no fogo.
+    mini: { body: skeleton, color: '#8a9088', accent: '#3a3a44', scale: 1.1 }
+
+  lume-wraith:
+    name: um vulto do lume
+    label: Vulto
+    keywords: [vulto, lume]
+    room: Um vulto do lume flutua diante do veio, feito de claridade verde e de mais nada.
+    desc: Não tem corpo, só o contorno de alguém, desenhado na luz azeda do veio. Talvez tenha sido um dos que descansavam aqui. O que sobrou dele quer que você fique.
+    level: 14
+    flags: [sentinel, aggressive, assist, undead, nocorpse]
+    align: -400
+    loot:
+      - { item: sour-lume-shard, chance: 60 }
+      - { item: sour-lume-amulet, chance: 12 }
+    attacks:
+      - name: sopro azedo
+        chance: 25
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [3, 6], perLevel: 0.4 }
+          - type: affect
+            name: azedume
+            ticks: 3
+            dot: 4
+            mods: { str: -2, hit: -1 }
+            flags: [poison]
+            wearOff: O gosto de moeda some da sua boca.
+        msg:
+          room: "$n atravessa $N de lado a lado, e a pele de $N fica esverdeada."
+          victim: "$n atravessa você de lado a lado. Um gosto de moeda enche a sua boca!"
+    death: O vulto do lume se apaga como uma vela, e uma lasca verde cai no chão.
+    mini: { body: wisp, color: '#6ab85a', accent: '#c8f0a0', scale: 1.2 }
+
+  castellan:
+    name: o Castelão Sem Descanso
+    label: Castelão
+    keywords: [castelao, senhor, morto]
+    room: O Castelão Sem Descanso está de pé ao lado do próprio túmulo, com a espada apoiada no chão.
+    desc: O último senhor da fortaleza, de armadura completa e sem carne nenhuma por baixo. Guarda a casa como guardou em vida, e para ele tanto faz quem a invade. Há uma luz verde, bem pequena, no fundo de cada órbita.
+    level: 15
+    flags: [sentinel, aggressive, boss, undead]
+    hp: 620
+    xp: 5000
+    align: -300
+    gold: [80, 140]
+    loot:
+      - { item: castellan-blade, chance: 50 }
+      - { item: castellan-signet, chance: 40 }
+      - { item: old-keep-coin, chance: 100 }
+    attacks:
+      - name: toque do jazigo
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [3, 8], perLevel: 0.3 }
+          - type: affect
+            name: frio do jazigo
+            ticks: 4
+            mods: { str: -2, dex: -2 }
+            wearOff: O frio do jazigo sai dos seus ossos.
+        msg:
+          room: "$n encosta a mão de ferro no peito de $N."
+          victim: "$n encosta a mão de ferro no seu peito. O frio entra até os ossos!"
+      - name: ordem de guarda
+        chance: 20
+        target: all
+        cooldown: 7
+        effects:
+          - { type: damage, dice: [2, 8], perLevel: 0.3 }
+        msg:
+          room: "$n ergue a espada, e uma lufada de ar de túmulo varre a câmara."
+          victim: "A lufada de ar de túmulo de $n atravessa você!"
+    boss:
+      summon:
+        mob: skeleton-guard
+        count: 2
+        at: [50]
+        text: O Castelão bate a espada no chão. Dois jazigos se abrem, e a guarda atende!
+    death: O Castelão Sem Descanso cai de joelhos, depois de lado. A luz verde das órbitas se apaga, e a armadura fica vazia.
+    mini: { body: skeleton, color: '#8a94a4', accent: '#3a4a7a', hat: helm, held: sword, scale: 1.35 }
+
+  grukk-guard:
+    name: um guarda-costas de Grukk
+    label: Guarda-costas
+    keywords: [goblin, guarda-costas, guarda, costas]
+    room: Um guarda-costas de Grukk, de escudo alto e manoplas negras, barra o caminho.
+    desc: Os maiores goblins das furnas, escolhidos a dedo pelo rei e alimentados da mesa dele. Escudo de torre, manoplas de ferro negro e a certeza de que a única coisa pior do que morrer aqui é decepcionar Grukk.
+    level: 13
+    flags: [sentinel, aggressive, assist]
+    defense: 17
+    align: -500
+    gold: [18, 45]
+    loot:
+      - { item: black-iron-gauntlets, chance: 8 }
+      - { item: goblin-scale-mail, chance: 8 }
+      - { item: goblin-cleaver, chance: 8 }
+    attacks:
+      - name: golpe de escudo
+        chance: 12
+        cooldown: 6
+        effects:
+          - { type: damage, dice: [1, 8] }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: "$n acerta $N com a borda do escudo e o joga no chão."
+          victim: "$n acerta você com a borda do escudo e joga você no chão!"
+    mini: { body: goblin, color: '#3a3a44', accent: '#8a2a2a', skin: '#6a8a3a', hat: helm, held: shield, scale: 1.15 }
+
+  grukk:
+    name: Grukk, o Rei Goblin
+    label: Grukk
+    keywords: [grukk, rei, goblin]
+    room: Grukk, o Rei Goblin, enche o trono de escudos e bebe de uma caneca de prata.
+    desc: Um goblin do tamanho de um urso, largo, barrigudo, com uma coroa de ferro afundada na testa e uma loriga feita de três cotas emendadas. O malho ao lado do trono tem cabo de viga de telhado. Ele não se levanta por qualquer um. Quando se levanta, a sala fica pequena.
+    level: 17
+    flags: [sentinel, aggressive, boss]
+    hp: 1600
+    xp: 12000
+    align: -900
+    gold: [450, 700]
+    loot:
+      - { item: silver-mug }
+      - { item: grukk-maul, chance: 70 }
+      - { item: goblin-king-crown, chance: 60 }
+      - { item: goblin-king-hauberk, chance: 50 }
+    attacks:
+      - name: berro do rei
+        chance: 25
+        target: all
+        cooldown: 6
+        effects:
+          - { type: damage, dice: [3, 8], perLevel: 0.5 }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: "$n enche o peito e solta um berro que faz tremer os túmulos!"
+          victim: "O berro de $n acerta você como uma parede e joga você no chão!"
+      - name: golpe de malho
+        chance: 25
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [5, 10], perLevel: 1 }
+        msg:
+          room: "$n gira o malho por cima da cabeça e o desce em $N."
+          victim: "$n gira o malho por cima da cabeça e o desce em você!"
+    boss:
+      noFlee: 3
+      summon:
+        mob: grukk-guard
+        count: 2
+        at: [75, 50, 25]
+        text: Grukk bate o malho no trono. Dois guarda-costas saem das sombras atrás dos braseiros!
+      enrage:
+        below: 25
+        damage: 1.5
+        text: Grukk arranca a coroa, joga-a longe e urra. Agora ele bate para acabar!
+    death: Grukk, o Rei Goblin, dá dois passos para trás, senta no trono pela última vez e não se mexe mais. A caneca de prata rola pelos degraus.
+    mini: { body: goblin, color: '#4a5a2a', accent: '#c9a24a', skin: '#6a8a3a', hat: crown, held: hammer, scale: 1.8 }
+
+objects:
+  # ---------------------------------------------------------------- Espólio de troca
+
+  bat-wing:
+    name: uma asa de morcego-das-furnas
+    keywords: [asa, morcego]
+    room: Uma asa de morcego, de couro fino, ficou largada aqui.
+    desc: Couro fino como papel e resistente como lona. A botica usa em emplastro, e ninguém pergunta mais nada.
+    type: treasure
+    weight: 0.2
+    value: 14
+
+  pale-wolf-pelt:
+    name: uma pele de lobo-das-furnas
+    keywords: [pele, lobo]
+    room: Uma pele de lobo quase branca ficou largada aqui.
+    desc: Pelo grosso e desbotado, de bicho que nunca viu sol. Rara em Valdoren, e paga de acordo.
+    type: treasure
+    weight: 3
+    value: 34
+
+  bone-earring:
+    name: um brinco de osso goblin
+    keywords: [brinco, osso]
+    room: Um brinco de osso entalhado ficou largado aqui.
+    desc: Um osso de dedo, furado e entalhado com riscos. Cada risco é uma briga ganha. Este tem bastante risco.
+    type: treasure
+    weight: 0.1
+    value: 22
+
+  ember-cap:
+    name: um cogumelo-de-brasa
+    keywords: [cogumelo, brasa]
+    room: Um cogumelo cor de ferrugem, que brilha de leve, ficou largado aqui.
+    desc: Um chapéu largo, morno ao toque, com veios que ainda pulsam. A boticária jura que seco não faz mal. Fresco, é melhor não provar.
+    type: treasure
+    weight: 0.5
+    value: 26
+
+  shaman-fetish:
+    name: um fetiche de xamã
+    keywords: [fetiche, xama]
+    room: Um boneco de osso, pena e trapo ficou largado aqui.
+    desc: Um boneco de osso amarrado com tripa, pintado com a tinta verde dos xamãs. Dá uma coceira na nuca de quem o segura. Há quem pague bem para estudá-lo, e quem pague melhor para queimá-lo.
+    type: treasure
+    weight: 0.5
+    value: 60
+
+  bone-dust:
+    name: um punhado de pó de osso
+    keywords: [po, osso, punhado]
+    room: Um punhado de pó de osso, cinzento e fino, ficou no chão.
+    desc: O que sobra de um morto que andou depois da hora. Frio mesmo dentro da bolsa. Os escribas fazem tinta com isto.
+    type: treasure
+    weight: 0.3
+    value: 38
+
+  sour-lume-shard:
+    name: uma lasca de lume azedo
+    keywords: [lasca, lume, azedo]
+    room: Uma lasca de pedra que solta uma luz verde e doente ficou largada aqui.
+    desc: Um caco do veio, do tamanho de um dedo. A luz dele não aquece e incomoda a vista. O templo paga por cada lasca que sai de circulação.
+    type: treasure
+    weight: 0.3
+    value: 85
+
+  old-keep-coin:
+    name: uma moeda da Casa de Pedra-Funda
+    keywords: [moeda, pedra-funda, casa]
+    room: Uma moeda grossa, de ouro velho, ficou largada aqui.
+    desc: Ouro pesado, com a torre sobre três ondas de um lado e, do outro, um rosto que o tempo apagou. Não corre mais em lugar nenhum, mas ouro é ouro.
+    type: treasure
+    weight: 0.2
+    value: 180
+
+  # ---------------------------------------------------------------- Armas (níveis 10 a 14)
+
+  hooked-spear:
+    name: uma lança de gancho
+    keywords: [lanca, gancho]
+    room: Uma lança curta, com um gancho abaixo da ponta, ficou largada aqui.
+    desc: Lança goblin, curta para mão de gente, mas bem equilibrada. O gancho abaixo da ponta puxa o escudo do adversário e abre caminho para o golpe seguinte.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: pierce }
+    mods: { hit: 1 }
+    held: spear
+    notFor: [mage]
+    weight: 4
+    value: 210
+    level: 10
+
+  goblin-cleaver:
+    name: um cutelo goblin
+    keywords: [cutelo, goblin]
+    room: Um cutelo largo, de fio serrilhado, ficou largado aqui.
+    desc: Meio facão, meio machado de açougue, com um fio serrilhado que nunca foi amolado direito e corta do mesmo jeito. Pesado na ponta, como quem o fez gosta.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: slash }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 5
+    value: 240
+    level: 10
+
+  spiked-club:
+    name: uma clava de pregos
+    keywords: [clava, pregos]
+    room: Uma clava de carvalho, cravejada de pregos, ficou largada aqui.
+    desc: Uma perna de mesa de carvalho, atravessada por duas dúzias de pregos de ferradura. Não tem sutileza nenhuma e não precisa.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: blunt }
+    mods: { dam: 1 }
+    held: mace
+    notFor: [mage, thief]
+    weight: 7
+    value: 280
+    level: 11
+
+  shaman-staff:
+    name: um cajado de xamã
+    keywords: [cajado, xama]
+    room: Um cajado torto, com ossinhos pendurados, ficou largado aqui.
+    desc: Raiz retorcida, com uma lasca de lume presa na ponta por arame e uma fieira de ossinhos que chocalha a cada passo. A lasca é pequena e ainda é das boas, dourada. Quem conjura sente a diferença.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: blunt }
+    mods: { mana: 20, int: 1 }
+    held: staff
+    weight: 3
+    value: 320
+    level: 12
+
+  bone-stiletto:
+    name: um estilete de osso
+    keywords: [estilete, osso]
+    room: Um estilete comprido, de osso amarelado, ficou largado aqui.
+    desc: Um osso comprido, afiado em três gumes até virar agulha. É leve como uma pena e entra onde a cota termina.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: pierce }
+    mods: { hit: 2, dex: 1 }
+    held: dagger
+    weight: 1
+    value: 380
+    level: 13
+
+  castellan-blade:
+    name: a espada do Castelão
+    keywords: [espada, castelao]
+    room: Uma espada longa, de guarda larga e lâmina sem ferrugem, está caída aqui.
+    desc: Aço da fortaleza, com a torre e as três ondas gravadas junto à guarda. Passou mais tempo na mão de um morto do que na de um vivo, e não perdeu o fio nem o equilíbrio.
+    type: weapon
+    wear: wield
+    weapon: { dice: [3, 5], kind: slash }
+    mods: { hit: 1, dam: 1 }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 6
+    value: 650
+    level: 14
+
+  # ---------------------------------------------------------------- Armaduras (níveis 10 a 14)
+
+  wolfhide-cloak:
+    name: um manto de pele de lobo
+    keywords: [manto, pele, lobo]
+    room: Um manto de pele de lobo, quase branco, ficou largado aqui.
+    desc: Duas peles de lobo-das-furnas costuradas pelo lombo, com as patas da frente servindo de fecho. Quente, pesado e com um resto de cheiro de canil.
+    type: armor
+    wear: back
+    armor: 2
+    mods: { hp: 8 }
+    weight: 4
+    value: 190
+    level: 10
+
+  iron-pot-helm:
+    name: um capacete de ferro batido
+    keywords: [capacete, ferro, batido]
+    room: Um capacete de ferro, com cara de panela, ficou largado aqui.
+    desc: Foi uma panela, e quem a bateu no formato de uma cabeça não escondeu isso. Aguenta pancada melhor do que muito elmo de ferreiro.
+    type: armor
+    wear: head
+    armor: 3
+    notFor: [mage]
+    weight: 3
+    value: 160
+    level: 10
+
+  goblin-scale-mail:
+    name: uma cota de escamas goblin
+    keywords: [cota, escamas, goblin]
+    room: Uma cota de escamas de ferro, remendada com arame, ficou largada aqui.
+    desc: Escamas de ferro de todos os tamanhos, costuradas sobre couro e remendadas com arame. Feita para alguém mais baixo e mais largo, mas as correias dão jeito.
+    type: armor
+    wear: body
+    armor: 6
+    notFor: [mage, druid]
+    weight: 12
+    value: 420
+    level: 11
+
+  shaman-hood:
+    name: um capuz de xamã
+    keywords: [capuz, xama]
+    room: Um capuz de couro pintado de espirais verdes ficou largado aqui.
+    desc: Couro fino, pintado por dentro e por fora com as espirais dos xamãs. Com ele na cabeça, as palavras de uma magia vêm mais fáceis, e os sonhos, mais estranhos.
+    type: armor
+    wear: head
+    armor: 1
+    mods: { mana: 12, int: 1 }
+    weight: 0.5
+    value: 300
+    level: 12
+
+  overseer-belt:
+    name: o cinturão do capataz
+    keywords: [cinturao, capataz]
+    room: Um cinturão largo, de placas de ferro, ficou largado aqui.
+    desc: Couro de três dedos de grossura, com placas de ferro rebitadas e uma fivela do tamanho de um pires. Brugo o usava folgado. Em gente, fecha no último furo e firma a espinha.
+    type: armor
+    wear: waist
+    armor: 2
+    mods: { str: 1 }
+    weight: 3
+    value: 380
+    level: 12
+
+  bone-bracers:
+    name: um par de braçadeiras de osso
+    keywords: [bracadeiras, bracadeira, osso, par]
+    room: Um par de braçadeiras feitas de talas de osso ficou largado aqui.
+    desc: Talas de osso polido, presas com correias que o tempo não comeu. Frias no braço, e mais duras do que parecem.
+    type: armor
+    wear: arms
+    armor: 3
+    weight: 2
+    value: 260
+    level: 12
+
+  gravedigger-boots:
+    name: um par de botas de coveiro
+    keywords: [botas, bota, coveiro, par]
+    room: Um par de botas altas, de couro encerado, ficou largado aqui.
+    desc: Botas de cano alto, enceradas, de sola grossa, feitas para quem passava o dia de pé em terra molhada. O carniçal as guardava como quem guarda um osso.
+    type: armor
+    wear: feet
+    armor: 2
+    mods: { move: 15 }
+    weight: 2
+    value: 280
+    level: 12
+
+  tomb-shield:
+    name: um escudo da guarda da casa
+    keywords: [escudo, guarda, casa]
+    room: Um escudo de ferro, com uma torre e três ondas pintadas, ficou largado aqui.
+    desc: Ferro sobre carvalho, com a torre e as três ondas ainda visíveis sob o pó. Pesa o que um escudo honesto deve pesar.
+    type: armor
+    wear: shield
+    armor: 4
+    notFor: [mage, thief, druid]
+    weight: 7
+    value: 340
+    level: 13
+
+  black-iron-gauntlets:
+    name: um par de manoplas de ferro negro
+    keywords: [manoplas, manopla, ferro, negro, par]
+    room: Um par de manoplas de ferro negro ficou largado aqui.
+    desc: Ferro escurecido no fogo e no sebo, com os nós dos dedos reforçados. Foram alargadas a martelo para mão de guarda-costas, e servem em mão de gente.
+    type: armor
+    wear: hands
+    armor: 3
+    mods: { dam: 1 }
+    notFor: [mage]
+    weight: 3
+    value: 400
+    level: 13
+
+  sour-lume-amulet:
+    name: um amuleto de lume velado
+    keywords: [amuleto, lume, velado]
+    room: Um amuleto com uma pedra de luz fraca e dourada ficou largado aqui.
+    desc: Uma lasca de lume ainda são, engastada em prata e coberta por uma tela fina. Alguém da casa foi enterrado com ele ao pescoço. A luz é pouca, mas é da boa.
+    type: armor
+    wear: neck
+    mods: { mana: 15, wis: 1 }
+    weight: 0.2
+    value: 450
+    level: 13
+
+  castellan-signet:
+    name: o sinete do Castelão
+    keywords: [sinete, anel, castelao]
+    room: Um anel de sinete, de prata escura, ficou largado aqui.
+    desc: Prata escura, com a torre sobre três ondas. Quem o usa fica com a mão mais firme e com a impressão de dever alguma coisa a alguém.
+    type: armor
+    wear: finger
+    mods: { hit: 1, hp: 10 }
+    weight: 0.1
+    value: 520
+    level: 14
+
+  # ---------------------------------------------------------------- O que Grukk carrega
+
+  silver-mug:
+    name: a Caneca de Prata do Javali Dourado
+    keywords: [caneca, prata, javali]
+    room: Uma caneca de prata, com um javali em relevo, está caída aqui.
+    desc: Prata maciça, amassada num canto, com um javali em relevo na frente e o nome da taverna gravado no fundo. Passou anos na mão de um rei goblin e continua sendo a coisa mais bonita destas furnas. Em Valdoren há um prego vazio na parede esperando por ela.
+    type: quest
+    weight: 1
+
+  grukk-maul:
+    name: o Malho de Grukk
+    keywords: [malho, grukk]
+    room: Um malho de guerra, com cabeça de ferro do tamanho de uma bigorna pequena, está caído aqui.
+    desc: A cabeça é um bloco de ferro arrancado de alguma máquina da fortaleza, e o cabo já foi viga. Grukk o girava com uma mão. Você vai precisar das duas e de boa vontade.
+    type: weapon
+    wear: wield
+    weapon: { dice: [3, 6], kind: blunt }
+    mods: { dam: 2, str: 1 }
+    held: hammer
+    notFor: [mage, thief, druid]
+    weight: 12
+    value: 1200
+    level: 15
+
+  goblin-king-crown:
+    name: a coroa de ferro do Rei Goblin
+    keywords: [coroa, ferro, rei]
+    room: Uma coroa de ferro, amassada de um lado, está caída aqui.
+    desc: Um aro de ferro grosso, com sete pontas e nenhuma pedra. Grukk a usava afundada na testa. Limpa e forrada, é um elmo que ninguém esquece de ter visto.
+    type: armor
+    wear: head
+    armor: 4
+    mods: { hp: 20, hit: 1 }
+    weight: 3
+    value: 1000
+    level: 14
+
+  goblin-king-hauberk:
+    name: a loriga do Rei Goblin
+    keywords: [loriga, rei, goblin]
+    room: Uma loriga enorme, feita de três cotas emendadas, está caída aqui.
+    desc: Três cotas de malha da fortaleza, abertas e emendadas para dar a volta num rei gordo. Um bom armeiro tira daqui uma loriga para gente, e sobra malha. É o melhor ferro que saiu destas furnas.
+    type: armor
+    wear: body
+    armor: 9
+    mods: { hp: 15, con: 1 }
+    notFor: [mage, thief, druid]
+    weight: 16
+    value: 1500
+    level: 15
+
+resets:
+  # Caverna
+  - { mob: cave-bat, room: entrance }
+  - { mob: goblin-scavenger, room: drip-gallery }
+  - { mob: cave-wolf, room: wolf-pens, max: 3 }
+  - { mob: goblin-spearman, room: fork }
+  - { mob: goblin-scavenger, room: fork }
+  - { mob: cave-bat, room: fungus-cave, max: 2 }
+  - { mob: fungus-crawler, room: fungus-cave }
+  - { mob: fungus-crawler, room: blind-lake, max: 2 }
+  - { mob: goblin-scavenger, room: scrap-heap, max: 2 }
+  - { mob: goblin-spearman, room: goblin-camp, max: 3 }
+  - { mob: goblin-overseer, room: broken-gate }
+  - { mob: goblin-warrior, room: broken-gate, max: 2 }
+  # Masmorra
+  - { mob: goblin-warrior, room: pillared-hall, max: 2 }
+  - { mob: goblin-shaman, room: pillared-hall }
+  - { mob: goblin-warrior, room: goblin-barracks, max: 2 }
+  - { mob: goblin-cook, room: kitchen }
+  - { mob: war-wolf, room: kitchen }
+  - { mob: war-wolf, room: cell-block, max: 2 }
+  - { mob: goblin-shaman, room: shaman-den, max: 2 }
+  - { mob: goblin-warrior, room: armory }
+  - { mob: skeleton-guard, room: broken-stair }
+  # Cripta
+  - { mob: skeleton-guard, room: ossuary, max: 2 }
+  - { mob: skeleton-guard, room: tomb-row, max: 2 }
+  - { mob: crypt-ghoul, room: tomb-row }
+  - { mob: castellan, room: sealed-tomb }
+  - { mob: crypt-ghoul, room: sealed-tomb }
+  - { mob: lume-wraith, room: lume-vein, max: 2 }
+  - { mob: grukk-guard, room: antechamber, max: 2 }
+  - { mob: goblin-shaman, room: antechamber }
+  - { mob: grukk-guard, room: trophy-room, max: 2 }
+  - { mob: grukk, room: throne }
+
+# ---------------------------------------------------------------- Missões
+
+quests:
+  silver-mug:
+    name: A Caneca de Prata
+    giver: valdoren:innkeeper
+    level: 12
+    intro: >-
+      Está vendo aquele prego vazio em cima da lareira? Ali ficava a Caneca de Prata do Javali Dourado, a primeira
+      que esta casa serviu. Um bando de goblins levou numa noite de feira, e dizem que hoje é dela que bebe Grukk, o
+      rei deles, no fundo das furnas do Bosque Velho. Ninguém tira nada de Grukk enquanto ele respirar. Junte gente
+      boa, uns quatro, com alguém que cure e alguém que aguente pancada, e acabe com ele. Depois venha me contar, que
+      a casa paga.
+    steps:
+      - text: Derrube Grukk, o Rei Goblin, no trono dele, no fundo das Furnas de Grukk. A entrada fica na Boca da Caverna, no Bosque Velho. Vá em grupo.
+        goal: { kill: grukk }
+        done: Grukk não se levanta mais. A Caneca de Prata rola pelos degraus do trono, e as furnas inteiras ficam em silêncio.
+      - text: Volte à Taverna do Javali Dourado, em Valdoren, e conte à Brenna.
+        goal: { talk: valdoren:innkeeper }
+        done: >-
+          Grukk? Morto? Então hoje ninguém paga nesta casa. Quem estiver com a caneca que fique com ela, e que
+          beba nela onde todo mundo veja. Eu fico com o prego e com a história, que já enchem a taverna. Isto aqui
+          é de vocês.
+    reward: { xp: 9000, gold: 500, practices: 2 }

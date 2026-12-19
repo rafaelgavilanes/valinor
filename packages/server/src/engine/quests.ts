@@ -77,7 +77,8 @@ export function offers(game: Game, p: Player, mobKey: string): Quest[] {
     if (quest.after && !p.data.quests[quest.after]?.done) continue;
     out.push(quest);
   }
-  return out;
+  // The easiest first, whatever the file it was written in.
+  return out.sort((a, b) => a.def.level - b.def.level);
 }
 
 function carried(p: Player, objectKey: string): number {

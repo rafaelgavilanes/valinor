@@ -20,6 +20,11 @@ rooms:
       north: cloister
     safe: true
     water: true
+    extras:
+      - keywords: [sino, torre, racha]
+        text: >-
+          Pelo vão da torre dá para ver o sino do templo, de bronze escuro, grande como um barril. Uma racha fina
+          desce da boca ao ombro dele. Dizem que tocava sozinho quando o vale corria perigo. Faz tempo que está mudo.
     scene:
       kind: temple
       props:
@@ -48,7 +53,9 @@ rooms:
           Pela ferraria, a leste: Rua dos Ofícios, botica, pergaminhos, Casa do Conselho.
           Ao sul: guildas dos guerreiros e dos magos, e o portão.
           Atrás do templo: clérigos, paladinos e druidas.
-          POR ORDEM DO CONSELHO: os portões Sul, Leste e Norte ficam fechados até segunda ordem.
+          POR ORDEM DO CONSELHO: os portões Sul e Leste estão abertos a quem sai por conta própria.
+          Bosque Velho pelo sul, para quem começa. Brejo da Garoa pelo leste, do nível 5 em diante.
+          O Portão Norte continua fechado.
           PROCURA-SE gente de coragem e de tocha na mão. Há ratos demais nas galerias debaixo
           da cidade, e eles andam se organizando. Tratar com Jorren, na Travessa da Grade.
           (Num canto, a carvão: "não desça sozinho".)
@@ -135,11 +142,12 @@ rooms:
     name: Portão Sul
     desc: >
       Duas torres de pedra guardam a saída da cidade. Além do portão, uma trilha de terra
-      some entre as árvores do Bosque Velho. O portão está fechado por ordem da guarda,
-      até segunda ordem. Encostada à muralha, a oeste, fica a casa dos batedores; a leste,
-      num terreiro de chão batido, alguém armou uma tenda de peles.
+      some entre as árvores do Bosque Velho. O portão está aberto, e a guarda olha bem para
+      quem sai. Encostada à muralha, a oeste, fica a casa dos batedores; a leste, num
+      terreiro de chão batido, alguém armou uma tenda de peles. A estrada segue ao sul.
     exits:
       north: gate-street
+      south: oldwood:south-road
       west: scouts-house
       east: bear-tent
     safe: true
@@ -527,12 +535,13 @@ rooms:
     name: Portão Leste
     desc: >
       O portão mais baixo da cidade, virado para onde o chão desce e a manhã chega
-      embrulhada em névoa. Além dele, a estrada de pedra some no Brejo da Garoa. As
-      folhas de carvalho estão fechadas e travadas por ordem da guarda, até segunda ordem.
-      Uma escada de pedra sobe para o adarve da muralha. A estrebaria fica ao sul, e a Rua
-      dos Ofícios, a oeste.
+      embrulhada em névoa. Além dele, a leste, a estrada de pedra some no Brejo da Garoa.
+      As folhas de carvalho estão abertas, e um aviso pregado nelas pede que ninguém passe
+      sozinho. Uma escada de pedra sobe para o adarve da muralha. A estrebaria fica ao sul,
+      e a Rua dos Ofícios, a oeste.
     exits:
       west: crafts-street
+      east: marsh:causeway
       south: stables
       up: wall-walk
     safe: true
@@ -1006,15 +1015,15 @@ mobs:
     name: o sargento Raddock
     label: Sargento Raddock
     keywords: [raddock, sargento, guarda]
-    room: O sargento Raddock monta guarda diante do portão fechado, de lança na mão.
+    room: O sargento Raddock monta guarda ao lado do portão aberto, de lança na mão.
     desc: Um homem largo, de bigode ruivo e cota de malha remendada. Tem a paciência de quem responde à mesma pergunta quarenta vezes por dia.
     level: 16
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
     talk:
-      - O portão está fechado, e não fui eu que mandei. Ordem do Conselho, até segunda ordem. Tem coisa demais andando no Bosque Velho.
-      - Quer ser útil enquanto espera? Procure o caça-ratos, na travessa atrás do mercado. O que mora debaixo desta cidade também é problema da guarda, e a guarda não cabe no buraco.
-      - Quando este portão abrir, ninguém sai sozinho. Arranje companhia desde já.
+      - O portão está aberto, e não fui eu que mandei. Ordem do Conselho. Tem coisa demais andando no Bosque Velho, e alguém precisa ir ver o que é.
+      - Ainda está verde para o bosque? Procure o caça-ratos, na travessa atrás do mercado. O que mora debaixo desta cidade também é problema da guarda, e a guarda não cabe no buraco.
+      - Raposa e cervo ficam perto da estrada. Lobo, javali e aranha, mais para dentro. No fundo, depois das Pedras de Pé, há goblins. Ninguém deveria ir tão longe sozinho, e SEGUIR e AGRUPAR existem para isso.
 
   storekeeper:
     name: Torben
@@ -1039,7 +1048,7 @@ mobs:
     mini: { body: humanoid, color: '#3a6a4a', accent: '#f1ead8', skin: '#e8dcc8', hat: hair, held: ladle }
     talk:
       - Frasco pequeno para arranhão, poção de cura para o resto. TOMAR é o verbo. LISTA mostra o que eu tenho.
-      - Contra veneno não tenho nada pronto. Falta erva, e a erva que falta cresce onde o portão não deixa ir.
+      - Contra veneno não tenho nada pronto. Falta erva-da-lua, e ela só cresce no Brejo da Garoa, onde cobra é mato.
       - Pele, carapaça, rabo de bicho. Traga, que eu compro. Só não pergunte o que eu faço com isso.
 
   scribe:
@@ -1098,13 +1107,13 @@ mobs:
     name: o guarda Hesk
     label: Guarda Hesk
     keywords: [hesk, guarda]
-    room: O guarda Hesk boceja encostado na tranca do portão.
+    room: O guarda Hesk boceja encostado numa das folhas do portão.
     desc: Um rapaz comprido, de elmo grande demais e lança maior ainda. Entrou para a guarda pelo soldo e ficou pela sopa.
     level: 9
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
     talk:
-      - Fechado. Leste, sul e norte, tudo fechado. Dizem que o brejo anda cuspindo bandoleiro, e o Conselho não quer saber de surpresa.
+      - Aberto, mas eu não iria. O brejo anda cuspindo bandoleiro, a cobra de lá tem veneno, e a névoa esconde os dois. Abaixo do nível cinco, é enterro certo.
       - Lá de cima do adarve dá para ver a névoa. É só subir a escada. A vigia Irsa não gosta de visita, mas não morde.
 
   stablehand:
@@ -1142,7 +1151,7 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#2e4a6a', accent: '#c9a24a', hat: bun, held: book }
     talk:
-      - Os portões abrem quando o Conselho souber o que há do outro lado. Para saber, alguém precisa ir ver. Para ir ver, os portões precisam abrir. Estamos nisso há um mês.
+      - O Conselho levou um mês para abrir dois portões. Para saber o que há do outro lado, alguém precisava ir ver, e para ir ver os portões precisavam abrir. O do norte fica para a próxima reunião.
       - Quer provar que sabe se cuidar lá fora? Comece pelo que há aqui dentro. O caça-ratos da Travessa da Grade pede ajuda toda semana, e eu só tenho carimbo para oferecer.
 
   north-guard:
@@ -1641,6 +1650,27 @@ objects:
     value: 22
     level: 3
 
+  sealed-letter:
+    name: uma carta lacrada do templo
+    keywords: [carta, lacre, recado]
+    room: Uma carta lacrada com cera azul ficou caída aqui.
+    desc: Papel grosso, dobrado em três e fechado com o lacre azul do Templo da Fonte. Por fora, na letra miúda do sacerdote-mor, está escrito apenas "Olmar, onde a estrada acaba".
+    type: quest
+    weight: 0.1
+
+  fountain-medal:
+    name: uma medalha da Fonte
+    keywords: [medalha, fonte, bronze]
+    room: Uma medalha de bronze com uma fonte gravada ficou largada aqui.
+    desc: Um disco de bronze do tamanho de uma moeda grande, fundido de uma lasca do sino do templo. De um lado, a fonte. Do outro, uma data e nenhum nome. Fica morna junto ao peito, e quem a usa cansa menos.
+    type: armor
+    wear: neck
+    armor: 1
+    mods: { hp: 15, mana: 15 }
+    weight: 0.5
+    value: 400
+    level: 12
+
   salve-jar:
     name: um pote de unguento
     keywords: [pote, unguento]
@@ -1772,7 +1802,7 @@ quests:
     steps:
       - text: Vá até o Portão Leste. Da Praça do Poço, siga para leste pela ferraria e pela Rua dos Ofícios.
         goal: { visit: east-gate }
-        done: O Portão Leste está fechado, com a tranca no lugar. O guarda Hesk acena com a cabeça.
+        done: O Portão Leste está aberto, e a névoa do brejo entra por ele rente ao chão. O guarda Hesk acena com a cabeça.
       - text: Suba ao adarve pela escada do Portão Leste e siga ao norte até a Torre de Vigia.
         goal: { visit: watchtower }
         done: Lá de cima se vê a névoa parada sobre o brejo e a linha escura do Bosque Velho. Nada se mexe. Por enquanto.
@@ -1783,7 +1813,7 @@ quests:
         goal: { talk: gate-sergeant }
         done: >-
           Tudo no lugar? Ótimo. Agora você conhece a cidade melhor do que metade dos meus recrutas. Tome, pelo
-          serviço. E arranje companhia antes de este portão abrir.
+          serviço. E arranje companhia antes de passar por este portão.
     reward: { xp: 150, gold: 25 }
 
   salve:
@@ -1891,3 +1921,78 @@ quests:
           Limo. Então era isso. A bacia já corre mais clara, eu vi antes de você chegar. A Fonte agradece do jeito
           dela, e eu do meu. Leve estes pergaminhos. Leia quando a luta estiver feia.
     reward: { xp: 800, gold: 30, items: [mending-scroll, mending-scroll] }
+
+  # O sino rachado: três missões encadeadas, do brejo às furnas.
+
+  bell-message:
+    name: O Sino Rachado — o recado
+    giver: high-priest
+    level: 5
+    intro: >-
+      Você olhou para a torre ao entrar? O sino do templo rachou sozinho, numa noite sem vento, e na manhã seguinte
+      o badalo tinha sumido. Só um homem neste vale entende de sino. Chama-se Olmar, foi sineiro aqui antes de mim e
+      hoje mora numa cabana no Brejo da Garoa, depois do Portão Leste. Leve esta carta a ele e me traga a resposta.
+      O brejo morde. Não vá sozinho.
+    steps:
+      - text: Leve a carta lacrada a Olmar, o eremita. Saia pelo Portão Leste, siga duas vezes a leste pela calçada do brejo e suba ao norte na encruzilhada.
+        goal: { deliver: sealed-letter, to: marsh:hermit }
+        gives: [sealed-letter]
+        done: >-
+          Olmar quebra o lacre com a unha e lê duas vezes. Rachou sozinho? Sino não racha sozinho, menino. Aquele
+          bronze foi fundido com lume, e canta com o veio que passa debaixo do templo. Se o sino rachou, é porque um
+          veio azedou em algum lugar do vale. E o badalo eu sei onde está. Vi os bandoleiros passarem com ele
+          embrulhado num cobertor. Diga isso ao Caldren.
+      - text: Volte ao Claustro da Fonte, ao norte do templo, e leve a resposta de Olmar ao sacerdote-mor Caldren.
+        goal: { talk: high-priest }
+        done: >-
+          Um veio azedo. Eu temia ouvir isso. E o badalo na mão de bandoleiro, para ser vendido a peso. Uma coisa de
+          cada vez. Você fez bem a sua parte, e a Fonte não esquece.
+    reward: { xp: 1500, gold: 60 }
+
+  bell-clapper:
+    name: O Sino Rachado — o badalo
+    giver: high-priest
+    level: 7
+    after: bell-message
+    intro: >-
+      Sem badalo, o sino não avisa ninguém, rachado ou inteiro. Os bandoleiros levantaram uma paliçada no fundo do
+      brejo, a leste do bosque afogado. O chefe deles é um tal Rasco Meia-Orelha, e é ele quem guarda o que o bando
+      rouba. Dizem que não deixa ninguém sair da tenda depois que a briga começa. Isto é serviço para um grupo
+      inteiro, com alguém que cure e alguém que aguente pancada. Traga o badalo de volta.
+    steps:
+      - text: Derrube Rasco Meia-Orelha na Tenda do Chefe, no acampamento dos bandoleiros, no extremo leste do Brejo da Garoa. Vá em grupo.
+        goal: { kill: marsh:bandit-chief }
+        done: Rasco cai sobre a própria esteira. Entre as coisas dele, embrulhado num cobertor, está o badalo de bronze do sino.
+      - text: Volte ao Claustro da Fonte e conte ao sacerdote-mor Caldren.
+        goal: { talk: high-priest }
+        done: >-
+          Então o bronze volta para casa. Os sacristãos sobem com ele à torre ainda hoje. Mas você viu a racha, e
+          eu também. Enquanto o veio estiver azedo, este sino não canta. Descanse, que a parte funda ainda está por
+          vir.
+    reward: { xp: 6000, gold: 300, practices: 1 }
+
+  bell-vein:
+    name: O Sino Rachado — o veio
+    giver: high-priest
+    level: 11
+    after: bell-clapper
+    intro: >-
+      Os batedores acharam o lugar. No fundo do Bosque Velho há uma caverna, e debaixo dela, as furnas onde os
+      goblins de Grukk se meteram. Lá embaixo, atrás de uma cripta mais velha do que esta cidade, corre um veio de
+      lume que alguém feriu a ferro. Os mortos da cripta não descansam mais por causa dele, e dois deles não saem
+      de perto. Desça até o veio e dê descanso a esses dois. É o que a Fonte pode pedir, e é muito. Ninguém desce
+      às furnas sozinho.
+    steps:
+      - text: Chegue ao Veio Azedo, nas Furnas de Grukk. A entrada é pela Boca da Caverna, no fundo do Bosque Velho. Lá dentro, siga sempre ao sul, abra a porta da cripta e procure o veio a leste do ossuário.
+        goal: { visit: furnas:lume-vein }
+        done: O veio pulsa verde na parede do fundo, com cunhas de ferro cravadas nele. Dois vultos se soltam da claridade e vêm na sua direção.
+      - text: Dê descanso aos dois espectros que guardam o Veio Azedo.
+        goal: { kill: furnas:lume-wraith, count: 2 }
+        done: O segundo espectro se desfaz como fumaça. A luz do veio treme, clareia um tom e fica quieta. Longe, muito acima, alguma coisa de bronze responde.
+      - text: Volte ao Claustro da Fonte e conte ao sacerdote-mor Caldren.
+        goal: { talk: high-priest }
+        done: >-
+          Não precisa contar. Ele tocou. Uma badalada só, rachado e tudo, na hora em que ninguém estava na torre. O
+          vale inteiro ouviu. Fundimos isto de uma lasca que caiu dele. Use, e que o sino nunca precise tocar por
+          sua causa.
+    reward: { xp: 12000, gold: 600, practices: 2, items: [fountain-medal] }

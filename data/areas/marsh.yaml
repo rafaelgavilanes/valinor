@@ -1,0 +1,1202 @@
+# Brejo da Garoa: a área de caça dos níveis 5 a 10, a leste de Valdoren.
+# 22 salas: a calçada e as passarelas (5 a 6), o miolo do brejo (6 a 8), o fundo (8 a 9)
+# e o acampamento dos bandoleiros (7 a 10), com o chefe para um grupo de dois ou três.
+id: marsh
+name: Brejo da Garoa
+levels: [5, 10]
+reset: { everyTicks: 5 }
+
+rooms:
+  # ---------------------------------------------------------------- A entrada
+
+  causeway:
+    name: Calçada do Brejo
+    desc: >
+      A estrada que sai do Portão Leste vira aqui uma calçada de pedras largas, erguida um
+      palmo acima da água. De um lado e de outro, juncos, lama e uma garoa fina que não cai
+      nem para. Uma PLACA torta foi pregada num mourão. A muralha de Valdoren fica a oeste.
+      A leste a calçada acaba, e começam as tábuas.
+    exits:
+      west: valdoren:east-gate
+      east: plank-walk
+    extras:
+      - keywords: [placa, mourao, aviso]
+        text: |
+          BREJO DA GAROA
+          Quem entra, entra por conta própria.
+          Não saia das tábuas. Não beba da água parada. Não siga luz nenhuma.
+          O eremita mora ao norte do Mourão, duas passarelas adiante. Ele vende e ele compra.
+          (Embaixo, riscado a faca: "os bandoleiros ficam no fim do leste. melhor não achar.")
+    scene:
+      kind: marsh
+      seed: 101
+      paths: [west, east]
+      props:
+        - { piece: sign, at: [1.8, 1.6], rot: -15, tap: olhar placa }
+        - { piece: reeds, at: [-3.2, -2.6] }
+        - { piece: reeds, at: [3.2, -2.4] }
+        - { piece: rock, at: [-2.8, 2.6], scale: 0.8 }
+        - { piece: pond, at: [2.6, -1.4], scale: 0.9 }
+
+  plank-walk:
+    name: Passarela de Tábuas
+    desc: >
+      Tábuas pretas de umidade, pregadas sobre estacas, seguem por cima do charco. Algumas
+      cedem debaixo do pé, outras já não estão mais lá. Os sapos-boi daqui têm o tamanho
+      de um leitão e o ronco de um bezerro. A calçada de pedra fica a oeste. A passarela
+      continua a leste, e um ramal desce ao sul, para uma lagoa.
+    exits:
+      west: causeway
+      east: fork
+      south: frog-pond
+    scene:
+      kind: marsh
+      seed: 102
+      paths: [west, east, south]
+      props:
+        - { piece: log, at: [-2.6, -2.2], rot: 20 }
+        - { piece: reeds, at: [3.0, -2.6] }
+        - { piece: reeds, at: [-3.2, 2.4] }
+        - { piece: pond, at: [2.8, 2.0] }
+
+  frog-pond:
+    name: Lagoa dos Sapos
+    desc: >
+      Uma lagoa rasa, verde de lentilha-d'água, cercada de taboa. O coro dos sapos-boi
+      para quando você chega e recomeça um instante depois, mais perto. Nuvens de mutuca
+      zunem rente à água. A passarela fica ao norte. A leste, uma língua de terra firme
+      acompanha os juncos.
+    exits:
+      north: plank-walk
+      east: reed-bank
+    scene:
+      kind: marsh
+      seed: 103
+      props:
+        - { piece: pond, at: [-1.6, -1.6], scale: 1.6 }
+        - { piece: reeds, at: [-3.4, 1.8] }
+        - { piece: reeds, at: [2.6, -2.6] }
+        - { piece: log, at: [2.6, 2.4], rot: -30 }
+        - { piece: rock, at: [-3.2, -2.8], scale: 0.7 }
+
+  fork:
+    name: Encruzilhada do Mourão
+    desc: >
+      Quatro passarelas se encontram em volta de um mourão grosso, fincado fundo na lama.
+      Alguém amarrou nele trapos de cor, um para cada caminho: branco para o norte, onde
+      sobe uma fumaça fina; verde para o sul; cinza para o leste, onde a névoa engrossa.
+      O caminho de volta, a oeste, não tem trapo nenhum.
+    exits:
+      west: plank-walk
+      east: mist-flats
+      north: hermit-hut
+      south: reed-bank
+    extras:
+      - keywords: [mourao, trapos, trapo, panos]
+        text: Um tronco de aroeira da grossura de um homem. Os trapos estão desbotados, mas alguém os troca de tempos em tempos. No pé do mourão, riscos de faca contam as cheias, uma por ano. São muitos riscos.
+    scene:
+      kind: marsh
+      seed: 104
+      paths: [west, east, north, south]
+      props:
+        - { piece: lamp-post, at: [1.6, -1.4] }
+        - { piece: reeds, at: [-3.2, -2.6] }
+        - { piece: reeds, at: [3.2, 2.6] }
+        - { piece: rock, at: [-3.0, 2.4] }
+
+  hermit-hut:
+    name: Cabana do Eremita
+    desc: >
+      Uma cabana de pau a pique erguida sobre estacas, com teto de taboa e uma varanda onde
+      secam enguias, ervas e meias. Dentro cabem um catre, um fogão de barro, uma mesa e
+      mais prateleiras do que as paredes aguentam. Um barril junta a água da chuva, que é
+      a única do brejo que se pode beber. Aqui ninguém levanta a mão contra ninguém. A
+      escada desce ao sul, para a encruzilhada.
+    exits:
+      south: fork
+    safe: true
+    water: true
+    scene:
+      kind: house
+      props:
+        - { piece: fireplace, at: [-3.4, -3.2] }
+        - { piece: bed, at: [3.2, -2.6] }
+        - { piece: table, at: [-2.4, 1.6] }
+        - { piece: bookshelf, at: [1.6, -3.5] }
+        - { piece: barrel, at: [3.6, 2.2] }
+        - { piece: rug, at: [0.4, 0.2] }
+
+  # ---------------------------------------------------------------- O miolo do brejo
+
+  reed-bank:
+    name: Margem dos Juncos
+    desc: >
+      Uma faixa de terra que quase merece o nome, coberta de juncos mais altos que um
+      homem. O chão balança, mas aguenta. Entre as hastes, sapos-boi esperam mosca, e
+      alguma coisa maior espera sapo. A encruzilhada fica ao norte e a lagoa a oeste. Ao
+      sul, raízes saem da água como dedos. A leste o chão some num poço escuro.
+    exits:
+      north: fork
+      west: frog-pond
+      south: snake-roots
+      east: leech-pool
+    scene:
+      kind: marsh
+      seed: 105
+      props:
+        - { piece: reeds, at: [-3.0, -2.6], scale: 1.3 }
+        - { piece: reeds, at: [3.0, -2.6], scale: 1.2 }
+        - { piece: reeds, at: [-3.2, 2.6], scale: 1.3 }
+        - { piece: reeds, at: [2.8, 2.4] }
+        - { piece: log, at: [-1.8, -1.8], rot: 40 }
+
+  snake-roots:
+    name: Raízes Afogadas
+    desc: >
+      Árvores de mangue velho se equilibram em raízes arqueadas, e a água parada por baixo
+      delas é morna e cor de chá. O que parece raiz às vezes se desenrola e muda de lugar.
+      Num toco seco, fora do alcance da água, cresce uma erva de folha prateada. A margem
+      dos juncos fica ao norte. A leste a água escurece.
+    exits:
+      north: reed-bank
+      east: black-water
+    scene:
+      kind: marsh
+      seed: 106
+      props:
+        - { piece: tree, at: [-3.0, -2.4], scale: 1.1 }
+        - { piece: tree, at: [3.0, -2.6] }
+        - { piece: log, at: [-2.6, 2.2], rot: 15 }
+        - { piece: pond, at: [2.2, 1.8], scale: 1.2 }
+        - { piece: bush, at: [-1.8, -2.8], scale: 0.7 }
+
+  leech-pool:
+    name: Poço das Sanguessugas
+    desc: >
+      A passarela atravessa um poço largo de água parda, e metade das tábuas ficou debaixo
+      dela. Não há outro caminho: é andar com água pelo joelho e não parar. Coisas moles e
+      compridas se soltam do fundo quando sentem calor. Os juncos ficam a oeste, o baixio
+      da névoa ao norte e um bosque alagado a leste. Ao sul a água fica preta.
+    exits:
+      west: reed-bank
+      north: mist-flats
+      east: drowned-grove
+      south: black-water
+    scene:
+      kind: marsh
+      seed: 107
+      props:
+        - { piece: pond, at: [-1.8, -1.4], scale: 1.7 }
+        - { piece: pond, at: [2.4, 1.8], scale: 1.2 }
+        - { piece: reeds, at: [-3.4, 2.6] }
+        - { piece: reeds, at: [3.2, -2.6] }
+        - { piece: log, at: [-2.4, 2.0], rot: 70 }
+
+  black-water:
+    name: Água Preta
+    desc: >
+      Um remanso onde a água não reflete nada. O fundo é de folha podre, funda de um braço,
+      e cada passo solta bolhas que cheiram a ovo. Às vezes a lama se levanta sozinha, do
+      tamanho de um homem, e fica olhando sem olho nenhum. As raízes afogadas ficam a
+      oeste, o poço das sanguessugas ao norte e, a leste, uma ilhota redonda.
+    exits:
+      west: snake-roots
+      north: leech-pool
+      east: toad-mound
+    scene:
+      kind: marsh
+      seed: 108
+      props:
+        - { piece: pond, at: [-2.0, -1.6], scale: 1.8, color: '#1a1e22' }
+        - { piece: pond, at: [2.2, 2.0], scale: 1.3, color: '#1a1e22' }
+        - { piece: bones, at: [-3.0, 2.4] }
+        - { piece: log, at: [2.8, -2.4], rot: -25 }
+        - { piece: reeds, at: [-3.4, -2.8] }
+
+  mist-flats:
+    name: Baixio da Névoa
+    desc: >
+      Um lamaçal raso e aberto, onde a garoa engrossa e vira névoa. Enxerga-se até a ponta
+      do braço e, mais longe, só vultos: um toco, uma garça, uma coisa de casco que anda de
+      lado. As passarelas se cruzam aqui. A encruzilhada do mourão fica a oeste, um poço de
+      água parda ao sul e, ao norte, o contorno de uma construção afundada. A leste, luzes
+      pequenas piscam na névoa.
+    exits:
+      west: fork
+      south: leech-pool
+      north: old-shrine
+      east: wisp-hollow
+    scene:
+      kind: marsh
+      seed: 109
+      paths: [west, east]
+      props:
+        - { piece: rock, at: [-3.0, -2.4] }
+        - { piece: rock, at: [2.8, 2.4], scale: 0.8 }
+        - { piece: log, at: [2.6, -2.2], rot: 35 }
+        - { piece: reeds, at: [-3.2, 2.6] }
+        - { piece: pond, at: [-1.8, 1.9], scale: 0.9 }
+
+  old-shrine:
+    name: Oratório Afundado
+    desc: >
+      Um oratório de pedra, de antes do brejo, afundou até a cintura das colunas. O teto
+      caiu para dentro, e no altar torto, onde a luz ainda entra, a erva de folha prateada
+      tomou conta. As jararacas gostam da pedra morna e não gostam de visita. A única
+      saída seca é ao sul.
+    exits:
+      south: mist-flats
+    extras:
+      - keywords: [altar, oratorio, inscricao, colunas]
+        text: 'A pedra do altar tem um sulco redondo, onde algum dia correu água de fonte. A inscrição quase sumiu: "...que a água lembre o caminho de volta". O resto o limo comeu.'
+    scene:
+      kind: marsh
+      seed: 110
+      props:
+        - { piece: altar, at: [-1.6, -2.4], rot: 8 }
+        - { piece: rock, at: [-3.4, -1.4], scale: 1.3 }
+        - { piece: rock, at: [3.2, -2.4], scale: 1.4 }
+        - { piece: rock, at: [3.0, 1.8] }
+        - { piece: bush, at: [1.4, -2.8], scale: 0.7, color: '#b8c8c0' }
+        - { piece: pond, at: [-2.6, 2.0] }
+
+  wisp-hollow:
+    name: Covão das Luzes
+    desc: >
+      O chão desce para um covão onde a névoa fica parada como água num prato. Dentro dela,
+      luzes azuladas acendem, apagam e acendem mais adiante, sempre um pouco fora da
+      passarela. Quem olha demais esquece para que lado ia. O baixio fica a oeste. A leste
+      se erguem troncos mortos, e ao sul há copas de árvore saindo da água.
+    exits:
+      west: mist-flats
+      east: dead-trees
+      south: drowned-grove
+    scene:
+      kind: marsh
+      seed: 111
+      props:
+        - { piece: pond, at: [-2.2, -1.6], scale: 1.4 }
+        - { piece: rock, at: [3.0, -2.6], scale: 0.7 }
+        - { piece: reeds, at: [-3.2, 2.6] }
+        - { piece: reeds, at: [3.0, 2.4] }
+        - { piece: bones, at: [-3.0, -2.8] }
+
+  drowned-grove:
+    name: Bosque Afogado
+    desc: >
+      Um bosque que o brejo engoliu. Os troncos saem direto da água, cobertos de barba-de-
+      velho, e as copas fecham o céu. As passarelas aqui são mais novas e mais bem feitas
+      que as outras, e há marca de bota na lama. O covão das luzes fica ao norte e o poço
+      das sanguessugas a oeste. Ao sul há uma ilhota. A leste, uma trilha batida segue por
+      terra firme.
+    exits:
+      north: wisp-hollow
+      west: leech-pool
+      south: toad-mound
+      east: bandit-trail
+    scene:
+      kind: forest
+      seed: 112
+      paths: [west, east]
+      props:
+        - { piece: tree, at: [-3.2, -2.6], scale: 1.2 }
+        - { piece: tree, at: [3.0, -2.6], scale: 1.1 }
+        - { piece: tree, at: [-3.0, 2.4] }
+        - { piece: pond, at: [2.4, 2.0], scale: 1.2 }
+        - { piece: log, at: [-1.8, -1.8], rot: 60 }
+
+  toad-mound:
+    name: Ilhota do Sapo Velho
+    desc: >
+      Um monte de terra preta no meio da água, redondo como as costas de um bicho. No alto
+      dele mora um sapo-boi tão velho que tem musgo no lombo, e ele não divide a ilhota. A
+      erva de folha prateada cresce na beira, onde ele não pisa. A água preta fica a oeste
+      e o bosque afogado ao norte.
+    exits:
+      west: black-water
+      north: drowned-grove
+    scene:
+      kind: clearing
+      seed: 113
+      props:
+        - { piece: rock, at: [-2.8, -2.4], scale: 1.3 }
+        - { piece: reeds, at: [3.2, -2.6] }
+        - { piece: reeds, at: [-3.2, 2.6] }
+        - { piece: bush, at: [2.6, 2.2], scale: 0.7, color: '#b8c8c0' }
+        - { piece: bones, at: [2.2, -1.6] }
+
+  # ---------------------------------------------------------------- O fundo do brejo
+
+  dead-trees:
+    name: Paliteiro
+    desc: >
+      Um trecho onde a água subiu depressa e matou tudo de pé. Sobraram os troncos, brancos
+      e sem casca, espetados na lama como palitos num prato. Não há sombra, não há folha e
+      não há passarela inteira. O covão das luzes fica a oeste. Ao norte, um amontoado de
+      galhos secos fervilha. A leste, o chão afunda num buraco.
+    exits:
+      west: wisp-hollow
+      north: viper-nest
+      east: sinkhole
+    scene:
+      kind: marsh
+      seed: 114
+      props:
+        - { piece: log, at: [-3.0, -2.4], rot: 80 }
+        - { piece: log, at: [2.8, 2.4], rot: 10 }
+        - { piece: tree, at: [-3.2, 2.4], scale: 0.9, color: '#c8c4b8' }
+        - { piece: tree, at: [2.6, -2.6], scale: 1.0, color: '#c8c4b8' }
+        - { piece: bones, at: [-1.8, -2.6] }
+
+  viper-nest:
+    name: Ninho das Jararacas
+    desc: >
+      Galhos secos, trazidos pela cheia, juntaram-se aqui numa ilha de gravetos do tamanho
+      de uma casa. Está morna de sol e cheia de frestas, e de cada fresta sai uma cabeça
+      chata. No meio dos gravetos, a erva de folha prateada cresce farta, como se soubesse
+      que ninguém vem buscar. A única saída é ao sul.
+    exits:
+      south: dead-trees
+    scene:
+      kind: marsh
+      seed: 115
+      props:
+        - { piece: log, at: [-2.6, -2.4], rot: 30 }
+        - { piece: log, at: [2.4, -2.6], rot: -40 }
+        - { piece: log, at: [-3.0, 1.8], rot: 100 }
+        - { piece: bush, at: [1.8, -1.4], scale: 0.7, color: '#b8c8c0' }
+        - { piece: bush, at: [-1.6, -1.6], scale: 0.6, color: '#b8c8c0' }
+        - { piece: bones, at: [3.2, 2.2] }
+
+  sinkhole:
+    name: Sumidouro
+    desc: >
+      A água de meio brejo escorre para cá e desce, girando devagar, por um buraco que
+      ninguém mediu. Em volta dele a lama é funda, lisa e viva. O que cai aqui não volta, a
+      não ser as botas, que a lama cospe de vez em quando. O paliteiro fica a oeste. Ao
+      sul, por trás de uns arbustos, vê-se uma paliçada.
+    exits:
+      west: dead-trees
+      south: camp-gate
+    scene:
+      kind: marsh
+      seed: 116
+      props:
+        - { piece: pond, at: [-1.4, -1.6], scale: 2.0, color: '#2a2a26' }
+        - { piece: rock, at: [3.2, -2.6] }
+        - { piece: bones, at: [-3.2, 2.2] }
+        - { piece: bush, at: [2.8, 2.4] }
+        - { piece: bush, at: [-2.6, 2.8], scale: 0.8 }
+
+  # ---------------------------------------------------------------- O acampamento dos bandoleiros
+
+  bandit-trail:
+    name: Trilha Batida
+    desc: >
+      O chão firma, e uma trilha larga, pisada por muita bota e por alguma carroça, corta o
+      mato alto. Tocos de árvore recém-cortada, um laço de arame que alguém esqueceu de
+      armar, um resto de fogueira. Quem mora adiante não está se escondendo. O bosque
+      afogado fica a oeste. A leste, a trilha chega a uma paliçada.
+    exits:
+      west: drowned-grove
+      east: camp-gate
+    scene:
+      kind: forest
+      seed: 117
+      paths: [west, east]
+      props:
+        - { piece: log, at: [-2.6, -2.4], rot: 15 }
+        - { piece: campfire, at: [2.2, 2.0], scale: 0.8 }
+        - { piece: bush, at: [3.0, -2.6] }
+        - { piece: tree, at: [-3.2, 2.4] }
+        - { piece: rock, at: [1.6, -2.6], scale: 0.7 }
+
+  camp-gate:
+    name: Paliçada dos Bandoleiros
+    desc: >
+      Troncos afiados, fincados lado a lado, fecham uma ilha de terra seca. O portão é uma
+      carroça virada, e por cima dela alguém sempre está olhando. Penduraram nas estacas o
+      que sobrou de quem veio cobrar alguma coisa. A trilha batida fica a oeste. Ao norte,
+      um caminho de fuga leva ao sumidouro. O acampamento fica a leste.
+    exits:
+      west: bandit-trail
+      north: sinkhole
+      east: camp-yard
+    scene:
+      kind: gate
+      props:
+        - { piece: bars, at: [-2.6, -3.2] }
+        - { piece: bars, at: [2.6, -3.2] }
+        - { piece: crate, at: [-3.2, 2.2] }
+        - { piece: barrel, at: [3.2, 2.4] }
+        - { piece: bones, at: [-2.2, -1.8] }
+        - { piece: torch, at: [4.9, -2.0], rot: -90 }
+
+  camp-yard:
+    name: Acampamento dos Bandoleiros
+    desc: >
+      Um terreiro de chão batido, com tendas remendadas em volta de uma fogueira que nunca
+      apaga. Há um alvo de palha crivado de flechas, um varal de roupa que foi de outra
+      gente e panelas maiores do que um bando pequeno precisaria. A paliçada fica a oeste.
+      Um barracão de tábuas fecha o lado norte, e a tenda maior, a leste, tem um guarda na
+      porta.
+    exits:
+      west: camp-gate
+      north: camp-stores
+      east: chief-tent
+    scene:
+      kind: clearing
+      seed: 119
+      props:
+        - { piece: campfire, at: [-1.6, -1.2] }
+        - { piece: tent, at: [-3.2, -2.6] }
+        - { piece: tent, at: [3.0, -2.8], rot: 180 }
+        - { piece: target, at: [3.2, 2.4], rot: -60 }
+        - { piece: bench, at: [-2.8, 2.0], rot: 30 }
+        - { piece: weapon-rack, at: [-3.8, 2.9], rot: 90 }
+
+  camp-stores:
+    name: Barracão do Saque
+    desc: >
+      Um barracão baixo, de tábua roubada de passarela, abarrotado do que o bando tirou da
+      estrada: fardos de lã, barris com a marca de taverna alheia, selas, um relógio de
+      parede parado. Tudo empilhado sem ordem e vigiado com ciúme. A porta dá para o
+      terreiro, ao sul.
+    exits:
+      south: camp-yard
+    scene:
+      kind: shop
+      props:
+        - { piece: crate, at: [-3.2, -2.6], scale: 1.2 }
+        - { piece: crate, at: [-2.2, -3.0] }
+        - { piece: barrel, at: [3.0, -2.6] }
+        - { piece: barrel, at: [3.6, -1.6], scale: 0.9 }
+        - { piece: chest, at: [-3.4, 2.0] }
+        - { piece: weapon-rack, at: [2.6, 2.6], rot: 180 }
+
+  chief-tent:
+    name: Tenda do Chefe
+    desc: >
+      Uma tenda de lona grossa, grande o bastante para um homem ficar de pé e andar de um
+      lado para o outro, que é o que o dono dela faz. Tapetes roubados cobrem a lama. Há
+      uma mesa com um mapa do vale preso por facas, um baú de ferragem pesada e, num canto,
+      embrulhado num cobertor, um volume comprido de bronze que não combina com o resto. A
+      única saída é a oeste.
+    exits:
+      west: camp-yard
+    extras:
+      - keywords: [mapa, mesa, facas]
+        text: Um mapa do vale, desenhado por quem conhece a estrada. Há cruzes nos trechos onde ela passa rente ao brejo e um círculo em volta do templo de Valdoren, com uma anotação. "Sem sino, sem aviso."
+      - keywords: [volume, bronze, cobertor, embrulho]
+        text: Por uma ponta do cobertor aparece bronze velho, bem polido. É comprido como um braço e grosso numa das pontas. O chefe não deixa ninguém chegar perto dele.
+    scene:
+      kind: house
+      props:
+        - { piece: rug, at: [0.2, 0.2], color: '#7a2e2e' }
+        - { piece: table, at: [-2.6, -2.4] }
+        - { piece: chest, at: [3.2, -2.6] }
+        - { piece: bed, at: [2.8, 2.2], rot: 90 }
+        - { piece: banner, at: [-0.2, -3.9], color: '#3a3a30' }
+        - { piece: torch, at: [-4.9, -2.2], rot: 90 }
+
+mobs:
+  # ---------------------------------------------------------------- Quem mora
+
+  hermit:
+    name: Olmar
+    label: Olmar
+    keywords: [olmar, eremita, velho]
+    room: Olmar, o eremita, remenda uma rede de pesca sentado junto ao fogão.
+    desc: Um velho seco e queimado de sol, de barba amarrada com barbante e pés descalços que já não sentem a lama. Fala pouco, como quem perdeu o costume, e olha para a porta antes de responder qualquer coisa.
+    level: 14
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#6a6a4a', accent: '#8a7a5a', skin: '#b08a6a', hat: cap, held: staff }
+    talk:
+      - Gente de Valdoren? Faz tempo que não sobe ninguém por essa escada sem ser para pedir remédio ou para fugir de alguma coisa. Sente. Não mexa nas enguias.
+      - O brejo tem regra. Fique nas tábuas. Não beba da água parada, só da chuva, que eu junto naquele barril. E não siga luz. Luz aqui não é lamparina de ninguém.
+      - A erva de folha prateada? Erva-da-lua. Cresce no seco, onde bate sol. No toco das raízes afogadas, no altar do oratório, na ilhota do sapo velho e no ninho, lá no paliteiro. Onde tem erva tem jararaca. As duas gostam do mesmo lugar.
+      - Jararaca daqui morde e deixa lembrança. A ferida arde por um bom tempo, e quem está envenenado descansa mal. Sanguessuga é pior de outro jeito. Ela bebe de você e fica mais forte com isso.
+      - Os bandoleiros fizeram paliçada no fim do leste, depois do bosque afogado. Compravam enguia de mim, no começo. Depois passaram a levar sem pagar. Não suba lá sozinho. O chefe deles não deixa ninguém sair da tenda depois que a briga começa.
+      - Outro dia passaram quatro deles pela passarela, de noite, carregando uma coisa comprida embrulhada em cobertor. Um tropeçou, e a coisa bateu na estaca. Aquilo tinha som de bronze. Bronze bom, de sino.
+      - LISTA mostra o que eu tenho. Não é muito. E eu compro pele, presa e o que mais o brejo der, que a boticária da cidade me paga por isso.
+
+  # ---------------------------------------------------------------- Bichos do brejo
+
+  bullfrog:
+    name: um sapo-boi
+    label: Sapo-boi
+    keywords: [sapo-boi, sapo, boi]
+    room: Um sapo-boi do tamanho de um leitão infla o papo e ronca.
+    desc: Verde-escuro, largo e mole, com olhos de ouro velho e uma boca que dá a volta na cabeça. Come o que couber nela. Se ninguém o incomoda, ele continua esperando mosca.
+    level: 5
+    flags: [wander, assist]
+    loot:
+      - { item: frog-legs, chance: 55 }
+    death: O sapo-boi dá um último ronco, vira de barriga para cima e fica.
+    mini: { body: blob, color: '#3e5a2e', accent: '#c9a24a', scale: 0.8 }
+
+  gnat-cloud:
+    name: uma nuvem de mutucas
+    label: Mutucas
+    keywords: [mutucas, mutuca, nuvem, moscas]
+    room: Uma nuvem de mutucas zune em círculos, rente à água.
+    desc: Milhares de moscas gordas, que voam juntas como se fossem um bicho só. Cada uma tira um pedacinho. É difícil acertar um golpe com os olhos fechados.
+    level: 5
+    flags: [wander, aggressive, nocorpse]
+    hp: 36
+    defense: 9
+    damage: [1, 5, 1]
+    death: A nuvem de mutucas se desfaz, e o zumbido vai embora com o vento.
+    attacks:
+      - name: picadas de mutuca
+        chance: 30
+        cooldown: 4
+        effects:
+          - { type: affect, name: picadas de mutuca, ticks: 1, mods: { hit: -1 }, wearOff: As picadas param de coçar. }
+        msg:
+          room: A nuvem de mutucas cobre o rosto de $N.
+          victim: As mutucas cobrem o seu rosto. Você mal consegue abrir os olhos.
+    mini: { body: wisp, color: '#3a3a34', accent: '#6a6a5a', scale: 0.8 }
+
+  marsh-leech:
+    name: uma sanguessuga-do-brejo
+    label: Sanguessuga
+    keywords: [sanguessuga, bicha, lesma]
+    room: Uma sanguessuga-do-brejo, grossa como um braço, se solta do fundo e vem na sua direção.
+    desc: Preta, lisa e sem olhos, com uma boca redonda cheia de dentes miúdos. Sente calor de longe. Quando gruda, bebe, e o que ela bebe fecha as feridas dela.
+    level: 6
+    flags: [aggressive]
+    loot:
+      - { item: fat-leech, chance: 45 }
+    death: A sanguessuga se contorce, murcha e afunda.
+    attacks:
+      - name: sugar
+        chance: 30
+        target: self
+        below: 70
+        cooldown: 3
+        effects:
+          - { type: heal, dice: [2, 6], perLevel: 1 }
+        msg:
+          room: $n gruda, bebe e incha. As feridas dela se fecham.
+    mini: { body: serpent, color: '#1e1e22', accent: '#8a2a2a', scale: 0.9 }
+
+  mud-crab:
+    name: um caranguejo-do-lodo
+    label: Caranguejo
+    keywords: [caranguejo, lodo, casco]
+    room: Um caranguejo-do-lodo anda de lado pela lama, de pinças erguidas.
+    desc: Do tamanho de uma roda de carroça, com um casco cor de barro onde cresce capim. Uma pinça é de cortar e a outra é de esmagar. O casco aguenta mais do que parece justo.
+    level: 6
+    flags: [sentinel, aggressive]
+    defense: 11
+    loot:
+      - { item: crab-claw, chance: 50 }
+      - { item: shell-buckler, chance: 10 }
+    death: O caranguejo-do-lodo dobra as patas e afunda devagar na lama.
+    attacks:
+      - name: pinça de esmagar
+        chance: 20
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [2, 4], perLevel: 0.3 }
+          - { type: affect, name: braço amassado, ticks: 1, mods: { dam: -1 }, wearOff: Seu braço volta a obedecer. }
+        msg:
+          room: $n fecha a pinça grossa no braço de $N.
+          victim: $n fecha a pinça grossa no seu braço. Alguma coisa estala.
+    mini: { body: spider, color: '#6a5a3e', accent: '#8a8a5a', scale: 1.0 }
+
+  bog-viper:
+    name: uma jararaca-do-brejo
+    label: Jararaca
+    keywords: [jararaca, cobra, vibora]
+    room: Uma jararaca-do-brejo, enrodilhada no seco, ergue a cabeça chata.
+    desc: Curta, grossa e da cor exata da folha podre, com um desenho de losangos no lombo. Não foge e não avisa. O veneno dela não mata depressa, mas não deixa ninguém descansar.
+    level: 7
+    flags: [sentinel, aggressive]
+    loot:
+      - { item: viper-fang, chance: 40 }
+      - { item: viper-skin, chance: 35 }
+      - { item: fang-dagger, chance: 6 }
+      - { item: viper-belt, chance: 6 }
+    death: A jararaca dá um bote no ar, o último, e fica estendida.
+    attacks:
+      - name: mordida venenosa
+        chance: 25
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [1, 6], perLevel: 0.3 }
+          - { type: affect, name: veneno de jararaca, ticks: 3, dot: 4, mods: { hit: -1 }, flags: [poison], wearOff: O veneno da jararaca enfim sai do seu sangue. }
+        msg:
+          room: $n crava as presas em $N.
+          victim: $n crava as presas em você. A ferida arde e começa a inchar.
+    mini: { body: serpent, color: '#5a4a2e', accent: '#c9a24a' }
+
+  marsh-wisp:
+    name: um fogo-fátuo
+    label: Fogo-fátuo
+    keywords: [fogo-fatuo, fogo, fatuo, luz]
+    room: Um fogo-fátuo paira sobre a água, azul e sem calor.
+    desc: Uma chama do tamanho de um punho, que não queima nada e não ilumina nada. Parece estar sempre um passo mais longe do que está. Olhar muito para ela dá sono e uma vontade estranha de sair da passarela.
+    level: 8
+    flags: [wander, nocorpse]
+    hp: 70
+    defense: 13
+    loot:
+      - { item: cold-ember, chance: 40 }
+      - { item: wisp-staff, chance: 8 }
+    death: O fogo-fátuo encolhe até virar um ponto, e o ponto se apaga.
+    attacks:
+      - name: clarão
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: daze, rounds: 1 }
+        msg:
+          room: $n estoura num clarão diante de $N.
+          victim: $n estoura num clarão diante dos seus olhos. Você perde o chão por um instante.
+      - name: luz fria
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: affect, name: luz fria, ticks: 2, mods: { hit: -2, armor: -2 }, wearOff: O frio da luz do brejo sai dos seus ossos. }
+        msg:
+          room: A luz de $n atravessa $N, que estremece.
+          victim: A luz de $n atravessa você. Um frio de fundo de poço entra nos seus ossos.
+    mini: { body: wisp, color: '#7ac8e8', accent: '#e8f4ff', scale: 0.9 }
+
+  old-toad:
+    name: o sapo velho
+    label: Sapo velho
+    keywords: [sapo, velho, anciao]
+    room: O sapo velho ocupa o alto da ilhota, imóvel, com musgo no lombo.
+    desc: Um sapo-boi do tamanho de uma vaca deitada, cinzento de idade, com um olho cego e o outro atento. A língua dele alcança a beira da ilhota. Tudo o que pisa aqui é dele, ou é comida.
+    level: 8
+    flags: [sentinel, aggressive]
+    hp: 150
+    xp: 780
+    loot:
+      - { item: frog-legs }
+      - { item: toad-cloak, chance: 30 }
+    death: O sapo velho solta o ar todo de uma vez, com um som de fole, e a ilhota parece ficar menor.
+    attacks:
+      - name: linguada
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [2, 6], perLevel: 0.3 }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: A língua de $n estala como um chicote e derruba $N.
+          victim: A língua de $n acerta você como um chicote e o chão some dos seus pés.
+    mini: { body: blob, color: '#5a6a5a', accent: '#3e5a2e', scale: 1.5 }
+
+  mire-lurker:
+    name: um vulto de lama
+    label: Vulto de lama
+    keywords: [vulto, lama, lodo]
+    room: Um vulto de lama se ergue da água, do tamanho de um homem, e fica voltado para você.
+    desc: Lama, raiz e folha podre, juntas numa forma que lembra ombros e braços. Não tem rosto. O brejo às vezes faz isso com o que afundou nele, e o que ele faz não gosta de quem ainda anda.
+    level: 9
+    flags: [sentinel, aggressive]
+    hp: 140
+    loot:
+      - { item: mire-boots, chance: 20 }
+      - { item: bog-club, chance: 12 }
+    gold: [6, 18]
+    death: O vulto de lama perde a forma e escorre de volta para a água, largando o que tinha dentro.
+    attacks:
+      - name: abraço de lama
+        chance: 25
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [2, 5], perLevel: 0.4 }
+          - { type: affect, name: atolado, ticks: 1, mods: { dex: -2, hit: -2 }, wearOff: Você consegue soltar as pernas da lama. }
+        msg:
+          room: $n fecha os braços de lama em volta de $N.
+          victim: $n fecha os braços em volta de você. A lama pesa e não solta.
+    mini: { body: blob, color: '#4a3e30', accent: '#2a2a26', scale: 1.3 }
+
+  # ---------------------------------------------------------------- Os bandoleiros
+
+  bandit:
+    name: um bandoleiro
+    label: Bandoleiro
+    keywords: [bandoleiro, bandido, ladrao]
+    room: Um bandoleiro de lenço no rosto afia um alfanje e levanta os olhos.
+    desc: Um sujeito magro, de roupa boa demais para ser dele e botas de dois pares diferentes. Vive do que passa pela estrada. Sabe brigar em bando e não vê motivo para brigar de outro jeito.
+    level: 7
+    flags: [sentinel, aggressive, assist]
+    align: -300
+    gold: [8, 20]
+    loot:
+      - { item: bandit-cutlass, chance: 10 }
+      - { item: bandit-jerkin, chance: 8 }
+      - { item: stolen-brooch, chance: 12 }
+    mini: { body: humanoid, color: '#4a4a3a', accent: '#7a2e2e', hat: hood, held: sword }
+
+  bandit-archer:
+    name: uma arqueira do bando
+    label: Arqueira
+    keywords: [arqueira, bandoleira, bandida, arco]
+    room: Uma arqueira do bando acompanha você com a flecha já no arco.
+    desc: Uma mulher de cabelo curto e antebraços marcados de corda. Não fala, não ameaça e não erra de perto. O arco é de teixo bom, e ela certamente não pagou por ele.
+    level: 8
+    flags: [sentinel, aggressive, assist]
+    align: -300
+    gold: [10, 24]
+    loot:
+      - { item: archer-bracers, chance: 12 }
+      - { item: stolen-brooch, chance: 15 }
+    attacks:
+      - name: flecha certeira
+        chance: 25
+        cooldown: 3
+        effects:
+          - { type: damage, dice: [2, 6], perLevel: 0.5 }
+        msg:
+          room: $n solta uma flecha à queima-roupa em $N.
+          victim: $n solta uma flecha à queima-roupa, e ela entra fundo no seu ombro.
+    mini: { body: humanoid, color: '#3e4a3a', accent: '#8a7a5a', hat: hair, held: staff }
+
+  bandit-brute:
+    name: um capanga do chefe
+    label: Capanga
+    keywords: [capanga, brutamontes, guarda]
+    room: Um capanga do chefe, largo como a porta, cruza os braços e espera um motivo.
+    desc: Dois homens de largura e um de altura, com nariz quebrado em mais de um lugar e uma clava de carvalho que ele trata pelo nome. É pago para ficar entre o chefe e o resto do mundo.
+    level: 9
+    flags: [sentinel, aggressive, assist]
+    align: -350
+    gold: [14, 30]
+    loot:
+      - { item: iron-greaves, chance: 15 }
+      - { item: bog-club, chance: 12 }
+    attacks:
+      - name: encontrão
+        chance: 15
+        cooldown: 5
+        effects:
+          - { type: damage, dice: [1, 6], perLevel: 0.3 }
+          - { type: daze, rounds: 1 }
+        msg:
+          room: $n joga o ombro em $N, que vai ao chão.
+          victim: $n joga o ombro em você, e você vai ao chão.
+    mini: { body: humanoid, color: '#5a4a3a', accent: '#3a3a30', hat: helm, held: mace, scale: 1.2 }
+
+  bandit-chief:
+    name: Rasco Meia-Orelha, o chefe dos bandoleiros
+    label: Rasco
+    keywords: [rasco, meia-orelha, orelha, bandoleiro]
+    room: Rasco Meia-Orelha, o chefe dos bandoleiros, anda de um lado para o outro com a mão no cabo do sabre.
+    desc: Um homem comprido, de casaco de oficial com os botões trocados e meia orelha a menos do lado esquerdo. Sorri muito e com poucos dentes. Tem a calma de quem já resolveu o que vai fazer com você e só está escolhendo a ordem.
+    level: 10
+    flags: [sentinel, aggressive, boss]
+    hp: 380
+    damage: [2, 7, 5]
+    xp: 2400
+    align: -600
+    gold: [120, 220]
+    death: Rasco Meia-Orelha cai de joelhos, ainda sorrindo, e tomba sobre o tapete roubado. No canto da tenda, o cobertor escorrega e o bronze aparece.
+    loot:
+      - { item: bell-clapper }
+      - { item: chief-saber, chance: 50 }
+      - { item: scale-coat, chance: 35 }
+      - { item: fog-ring, chance: 35 }
+    attacks:
+      - name: areia nos olhos
+        chance: 20
+        cooldown: 5
+        effects:
+          - { type: affect, name: areia nos olhos, ticks: 1, mods: { hit: -4 }, wearOff: Seus olhos param de arder. }
+        msg:
+          room: $n chuta um punhado de areia no rosto de $N.
+          victim: $n chuta um punhado de areia no seu rosto. Você luta quase às cegas.
+      - name: varrida de sabre
+        chance: 20
+        target: all
+        cooldown: 4
+        effects:
+          - { type: damage, dice: [2, 5], perLevel: 0.4 }
+        msg:
+          room: $n gira o sabre num arco largo, e a lâmina passa por todo mundo.
+          victim: $n gira o sabre num arco largo, e a lâmina passa por você.
+    boss:
+      noFlee: 2
+      enrage:
+        below: 30
+        damage: 1.4
+        text: Rasco Meia-Orelha cospe sangue, para de sorrir e passa a bater para matar.
+    mini: { body: humanoid, color: '#3a3a44', accent: '#c9a24a', hat: cap, held: sword, scale: 1.25 }
+
+objects:
+  # ---------------------------------------------------------------- Missões
+
+  moon-herb:
+    name: um ramo de erva-da-lua
+    keywords: [erva-da-lua, erva, lua, ramo]
+    room: Um ramo de erva-da-lua, de folha prateada, cresce aqui no seco.
+    desc: Folhas miúdas, prateadas por baixo, que cheiram a hortelã e a metal. Cresce só onde o brejo deixa um palmo de chão seco ao sol. A boticária de Valdoren faz antídoto com ela.
+    type: other
+    weight: 0.1
+
+  bell-clapper:
+    name: o badalo de bronze do sino do templo
+    keywords: [badalo, bronze, sino]
+    room: Um badalo de bronze, comprido como um braço, está caído aqui.
+    desc: Bronze velho, polido por gerações de sacristãos, com uma argola numa ponta e a outra grossa como um punho. Tem gravado, bem pequeno, o desenho de uma fonte. É do sino do Templo da Fonte, e sem ele o sino não fala.
+    type: quest
+    weight: 6
+
+  # ---------------------------------------------------------------- Do eremita
+
+  smoked-eel:
+    name: uma enguia defumada
+    keywords: [enguia, defumada]
+    room: Uma enguia defumada ficou esquecida aqui.
+    desc: Um palmo e meio de enguia, defumada na varanda do eremita até ficar da cor de couro. Salgada, dura e boa. Dura semanas na bolsa.
+    type: food
+    fill: 16
+    weight: 0.4
+    value: 6
+
+  bitter-tea:
+    name: um frasco de chá de casca amarga
+    keywords: [cha, frasco, casca, amarga]
+    desc: Um frasco de barro com um chá escuro e grosso, que o eremita ferve da casca de uma árvore do brejo. O gosto é de castigo. Fecha corte e baixa febre.
+    type: potion
+    use: { heal: 28 }
+    weight: 0.4
+    value: 34
+
+  # ---------------------------------------------------------------- O que o brejo dá
+
+  frog-legs:
+    name: um par de coxas de sapo-boi
+    keywords: [coxas, coxa, sapo, sapo-boi]
+    room: Um par de coxas de sapo-boi ficou largado aqui.
+    desc: Carne branca e firme, do tamanho de uma coxa de galinha gorda. Assada, lembra frango. Crua, mata a fome de quem não tem escolha.
+    type: food
+    fill: 12
+    weight: 0.6
+    value: 7
+
+  fat-leech:
+    name: uma sanguessuga gorda
+    keywords: [sanguessuga, gorda]
+    room: Uma sanguessuga gorda, do tamanho de uma mão, ficou largada aqui.
+    desc: Mole, preta e ainda morna. As boticas pagam por elas, e é melhor não perguntar a que doente se destinam.
+    type: other
+    weight: 0.3
+    value: 10
+
+  crab-claw:
+    name: uma pinça de caranguejo-do-lodo
+    keywords: [pinca, caranguejo]
+    room: Uma pinça de caranguejo, grossa como um antebraço, ficou largada aqui.
+    desc: A pinça de esmagar, a maior das duas. A casca serve de cabo de faca, e a carne de dentro rende uma panela.
+    type: treasure
+    weight: 1
+    value: 12
+
+  viper-fang:
+    name: uma presa de jararaca
+    keywords: [presa, jararaca, dente]
+    room: Uma presa de jararaca, curva e oca, ficou largada aqui.
+    desc: Um dente curvo, do comprimento de um dedo, com um canal fino por dentro. Ainda guarda um resto de veneno na ponta. Quem faz antídoto paga por ele.
+    type: treasure
+    weight: 0.1
+    value: 14
+
+  viper-skin:
+    name: uma pele de jararaca
+    keywords: [pele, jararaca, couro]
+    room: Uma pele de jararaca, com o desenho de losangos, ficou largada aqui.
+    desc: Fina, forte e bonita, com o desenho de losangos inteiro. Dá cinto, dá bainha, dá forro de bota de gente rica.
+    type: treasure
+    weight: 0.3
+    value: 18
+
+  cold-ember:
+    name: uma brasa fria
+    keywords: [brasa, fria, luz]
+    room: Uma brasa azulada, que não queima nem ilumina, ficou largada aqui.
+    desc: O que sobra de um fogo-fátuo. Uma pedrinha leve, azulada, fria como água de poço, que nunca esquenta na mão. Os escribas moem isto para fazer tinta de pergaminho.
+    type: treasure
+    icon: gem
+    weight: 0.1
+    value: 35
+
+  stolen-brooch:
+    name: um broche de prata roubado
+    keywords: [broche, prata]
+    room: Um broche de prata ficou largado aqui.
+    desc: Um broche de prata lavrada, com o alfinete torto e um fiapo de lã ainda preso. Era de alguém que passou pela estrada na hora errada.
+    type: treasure
+    icon: gem
+    weight: 0.1
+    value: 55
+
+  # ---------------------------------------------------------------- Armas
+
+  fang-dagger:
+    name: um punhal de presa
+    keywords: [punhal, presa]
+    room: Um punhal com lâmina de presa de cobra ficou largado aqui.
+    desc: Alguém encabou a presa de uma jararaca das grandes em osso e couro, e morreu no brejo antes de usar. A ponta entra fácil e a mão acerta sozinha.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: pierce }
+    mods: { hit: 1, dam: 1 }
+    held: dagger
+    weight: 1
+    value: 150
+    level: 7
+
+  bog-club:
+    name: uma clava de carvalho-do-brejo
+    keywords: [clava, carvalho, porrete]
+    room: Uma clava de madeira preta ficou largada aqui.
+    desc: Carvalho que passou cem anos debaixo da lama e saiu preto e duro como ferro. Pesa mais do que parece, e bate de acordo.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: blunt }
+    mods: { dam: 1 }
+    held: mace
+    notFor: [mage, thief]
+    weight: 6
+    value: 130
+    level: 6
+
+  bandit-cutlass:
+    name: um alfanje de bandoleiro
+    keywords: [alfanje, bandoleiro, sabre]
+    room: Um alfanje de lâmina larga ficou largado aqui.
+    desc: Lâmina curva e larga, de um gume só, com o cabo enrolado em corda. Não é arma de duelo. Foi feita para resolver depressa.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: slash }
+    mods: { hit: 1 }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 4
+    value: 140
+    level: 7
+
+  wisp-staff:
+    name: um cajado de luz fria
+    keywords: [cajado, luz, fria]
+    room: Um cajado claro, com uma luz azulada presa na ponta, ficou largado aqui.
+    desc: Um galho branco, sem casca, com um fogo-fátuo pequeno preso numa forquilha da ponta. A luz não aquece e não clareia, mas quem conjura sente a mana vir mais fácil.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 8], kind: blunt }
+    mods: { mana: 15, int: 1 }
+    held: staff
+    weight: 3
+    value: 200
+    level: 8
+
+  chief-saber:
+    name: o sabre de Meia-Orelha
+    keywords: [sabre, meia-orelha, rasco]
+    room: Um sabre de oficial, de guarda dourada, ficou largado aqui.
+    desc: Um sabre de cavalaria, de aço bom e guarda dourada, com o brasão raspado a faca. Rasco dizia que tinha ganhado num jogo de dados. Equilibrado, rápido e muito bem afiado.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: slash }
+    mods: { hit: 1, dam: 1 }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 4
+    value: 320
+    level: 10
+
+  # ---------------------------------------------------------------- Armaduras
+
+  shell-buckler:
+    name: um broquel de carapaça
+    keywords: [broquel, carapaca, escudo]
+    room: Um escudo pequeno, feito de casco de caranguejo, ficou largado aqui.
+    desc: A carapaça de um caranguejo-do-lodo, com duas alças de couro por dentro. Leve, dura e ainda com um resto de capim nascendo em cima.
+    type: armor
+    wear: shield
+    armor: 3
+    notFor: [mage, thief]
+    weight: 3
+    value: 110
+    level: 6
+
+  toad-cloak:
+    name: uma capa de couro de sapo
+    keywords: [capa, couro, sapo]
+    room: Uma capa de couro verde e grosso ficou largada aqui.
+    desc: O couro do lombo do sapo velho, curtido de qualquer jeito, com o musgo ainda grudado. A água escorre por ela sem molhar, e quem a veste aguenta mais pancada.
+    type: armor
+    wear: back
+    armor: 2
+    mods: { hp: 8 }
+    weight: 3
+    value: 160
+    level: 6
+
+  viper-belt:
+    name: um cinto de pele de jararaca
+    keywords: [cinto, pele, jararaca]
+    room: Um cinto de pele de cobra ficou largado aqui.
+    desc: Pele de jararaca trançada em três voltas, com fivela de osso. Aperta bem e não pesa. Quem o usa anda mais leve e desvia mais fácil.
+    type: armor
+    wear: waist
+    armor: 1
+    mods: { dex: 1 }
+    weight: 0.4
+    value: 140
+    level: 7
+
+  bandit-jerkin:
+    name: um gibão de bandoleiro
+    keywords: [gibao, bandoleiro]
+    room: Um gibão de couro escuro, com placas de ferro costuradas, ficou largado aqui.
+    desc: Couro grosso, escurecido a óleo, com placas de ferro costuradas por dentro, no peito e nas costas. Não faz barulho e aguenta faca.
+    type: armor
+    wear: body
+    armor: 5
+    notFor: [mage]
+    weight: 6
+    value: 170
+    level: 7
+
+  archer-bracers:
+    name: um par de braçais de arqueira
+    keywords: [bracais, bracal, arqueira]
+    room: Um par de braçais de couro liso ficou largado aqui.
+    desc: Couro liso e duro, amarrado com cadarço, gasto do lado de dentro pela corda do arco. O braço fica firme dentro deles.
+    type: armor
+    wear: arms
+    armor: 2
+    mods: { hit: 1 }
+    weight: 0.8
+    value: 150
+    level: 8
+
+  mire-boots:
+    name: um par de botas de lodo seco
+    keywords: [botas, bota, lodo]
+    room: Um par de botas cobertas de lama seca ficou largado aqui.
+    desc: Botas de cano alto que o brejo engoliu com o dono e devolveu sozinhas. A lama secou nelas como uma casca, e essa casca não racha. Não afundam em lugar nenhum.
+    type: armor
+    wear: feet
+    armor: 2
+    mods: { move: 20 }
+    weight: 2
+    value: 160
+    level: 8
+
+  iron-greaves:
+    name: um par de grevas de ferro batido
+    keywords: [grevas, greva, ferro]
+    room: Um par de grevas de ferro ficou largado aqui.
+    desc: Duas placas de ferro batido a martelo, sem enfeite, com correias largas. Feitas para um homem grande que não pretendia correr de ninguém.
+    type: armor
+    wear: legs
+    armor: 3
+    notFor: [mage]
+    weight: 5
+    value: 180
+    level: 9
+
+  fog-ring:
+    name: um anel de névoa
+    keywords: [anel, nevoa]
+    room: Um anel de prata fosca ficou largado aqui.
+    desc: Prata fosca, com uma pedra leitosa onde alguma coisa parece se mexer devagar. Rasco o tirou de um peregrino e nunca soube para que servia. Quem conjura sabe na hora.
+    type: armor
+    wear: finger
+    mods: { mana: 12, wis: 1 }
+    weight: 0.1
+    value: 240
+    level: 9
+
+  scale-coat:
+    name: uma cota de escamas
+    keywords: [cota, escamas]
+    room: Uma cota de escamas de ferro ficou largada aqui.
+    desc: Escamas de ferro do tamanho de uma moeda, costuradas uma sobre a outra num forro de couro. Era de um oficial da estrada. Rasco a usava por baixo do casaco.
+    type: armor
+    wear: body
+    armor: 7
+    mods: { hp: 10 }
+    notFor: [mage, thief, druid]
+    weight: 9
+    value: 340
+    level: 10
+
+shops:
+  - keeper: hermit
+    sells: [smoked-eel, bitter-tea, school:torch]
+    buys: [treasure, other, food]
+
+resets:
+  - { mob: hermit, room: hermit-hut }
+
+  # A entrada: níveis 5 e 6
+  - { mob: bullfrog, room: plank-walk }
+  - { mob: bullfrog, room: frog-pond, max: 2 }
+  - { mob: bullfrog, room: reed-bank, max: 2 }
+  - { mob: gnat-cloud, room: frog-pond }
+  - { mob: gnat-cloud, room: fork }
+
+  # O miolo: níveis 6 a 8
+  - { mob: marsh-leech, room: leech-pool, max: 3 }
+  - { mob: marsh-leech, room: black-water, max: 2 }
+  - { mob: mud-crab, room: mist-flats }
+  - { mob: mud-crab, room: drowned-grove }
+  - { mob: mud-crab, room: dead-trees }
+  - { mob: bog-viper, room: snake-roots, max: 2 }
+  - { mob: bog-viper, room: old-shrine, max: 2 }
+  - { mob: bog-viper, room: viper-nest, max: 2 }
+  - { mob: bog-viper, room: toad-mound }
+  - { mob: marsh-wisp, room: wisp-hollow, max: 2 }
+  - { mob: marsh-wisp, room: dead-trees }
+  - { mob: old-toad, room: toad-mound }
+
+  # O fundo: nível 9
+  - { mob: mire-lurker, room: black-water }
+  - { mob: mire-lurker, room: sinkhole }
+
+  # A erva-da-lua, sempre onde tem jararaca
+  - { object: moon-herb, room: snake-roots }
+  - { object: moon-herb, room: old-shrine, max: 2 }
+  - { object: moon-herb, room: viper-nest, max: 2 }
+  - { object: moon-herb, room: toad-mound }
+
+  # O acampamento: níveis 7 a 10
+  - { mob: bandit, room: bandit-trail }
+  - { mob: bandit, room: camp-gate, max: 2 }
+  - { mob: bandit, room: camp-yard, max: 2 }
+  - { mob: bandit-archer, room: camp-gate }
+  - { mob: bandit-archer, room: camp-yard }
+  - { mob: bandit-archer, room: camp-stores }
+  - { mob: bandit-brute, room: camp-stores }
+  - { mob: bandit-brute, room: chief-tent }
+  - { mob: bandit-chief, room: chief-tent }
+
+# ---------------------------------------------------------------- Missões
+
+quests:
+  moon-herb:
+    name: Erva-da-lua
+    giver: valdoren:herbalist
+    level: 5
+    intro: >-
+      Lembra que eu disse que contra veneno não tinha nada pronto? A erva que falta é a erva-da-lua, de folha
+      prateada, e ela só cresce no Brejo da Garoa, depois do Portão Leste. Preciso de quatro ramos. Vou avisando:
+      ela nasce no seco, onde bate sol, e é bem ali que as jararacas gostam de ficar. Se uma morder você, não
+      espere passar sozinho. E não vá só.
+    steps:
+      - text: Traga quatro ramos de erva-da-lua para a Maevra, na botica. A erva cresce no Brejo da Garoa, a leste do Portão Leste, nos lugares secos onde as jararacas fazem ninho. O eremita, ao norte da Encruzilhada do Mourão, sabe onde.
+        goal: { deliver: moon-herb, count: 4, to: valdoren:herbalist }
+        done: >-
+          Quatro ramos, e com a raiz. Você sabe colher. Com isto eu faço antídoto para a guarda inteira e ainda
+          sobra. Tome o que é seu, e leve estas duas, que quem anda no brejo sempre volta precisando.
+    reward: { xp: 2500, gold: 150, items: [valdoren:healing-potion, valdoren:healing-potion] }

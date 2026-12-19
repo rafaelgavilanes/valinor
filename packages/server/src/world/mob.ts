@@ -22,6 +22,16 @@ export class Mob {
   dazed = 0;
   /** A thief has already been through its pockets. */
   robbed = false;
+  /** Rounds of the fight it is in. */
+  fightRounds = 0;
+  /** Rounds left before each of its own blows is ready again, by the blow's name. */
+  readonly cooldowns = new Map<string, number>();
+  /** A chief: the health marks at which it has already called for help. */
+  readonly called = new Set<number>();
+  /** A chief in its last stretch, hitting harder. */
+  enraged = false;
+  /** The chief that called this guard into the fight. */
+  calledBy: Mob | null = null;
 
   constructor(
     /** Global id of the definition: "area:mob". */
@@ -49,6 +59,10 @@ export class Mob {
   get damage(): [number, number, number] {
     const [n, sides, bonus] = this.baseDamage;
     return [n, sides, bonus + affectMod(this, 'dam')];
+  }
+  /** What its blows are multiplied by: a chief in a rage hits harder. */
+  get rage(): number {
+    return this.enraged ? (this.def.boss?.enrage?.damage ?? 1) : 1;
   }
 
   /** Put to sleep by a spell: it neither acts nor defends until something hurts it. */

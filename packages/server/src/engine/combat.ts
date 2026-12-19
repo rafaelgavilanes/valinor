@@ -12,6 +12,7 @@ import { shareGold, shareKillXp } from './group';
 import { onKill } from './quests';
 import { addAffect, reveal, wake } from './affects';
 import { passive } from './skills';
+import { barsTheWay, bossRound, special } from './specials';
 import { attrBonus, between, blowTier, chance, hitChance, playerAttack, roll, xpToNext } from './rules';
 
 // ------------------------------------------------------------ numbers
@@ -29,7 +30,7 @@ export function defenseOf(game: Game, b: Being): number {
 }
 
 export function rollDamage(game: Game, b: Being): number {
-  if (!isPlayer(b)) return Math.max(1, roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]);
+  if (!isPlayer(b)) return Math.max(1, Math.round((roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]) * b.rage));
   const weapon = b.equipment.wield?.def.weapon;
   const dice = weapon?.dice ?? game.data.tables.combat.bareHands;
   // A point finds its way by skill, not by weight: piercing weapons take dexterity, like their attack does.
@@ -302,6 +303,11 @@ export function flee(game: Game, p: Player, auto = false): boolean {
     p.line('bad', 'Você está no chão: primeiro levantar, depois correr!');
     return false;
   }
+  const guard = barsTheWay(p.room);
+  if (guard) {
+    p.line('bad', `${guard.Name} barra a saída! Não dá para fugir agora.`);
+    return false;
+  }
   const dir = wayOut(game, p);
   const percent = Math.max(20, Math.min(95, data.tables.combat.fleeChance + 5 * attrBonus(p.attr('dex'))));
   if (!dir || !chance(game.rng, percent)) {
@@ -376,7 +382,13 @@ export function combatRound(game: Game): void {
       else world.toRoom(a.room, 'plain', a.dazed > 0 ? `${a.Name} tenta se levantar.` : `${a.Name} se põe de pé.`);
       continue;
     }
-    if (a instanceof Mob && a.asleep) continue;
+    if (a instanceof Mob) {
+      if (a.asleep) continue;
+      a.fightRounds++;
+      bossRound(game, a);
+      // One of its own blows takes the place of the plain one.
+      if (a.def.attacks.length && special(game, a, v)) continue;
+    }
     oneAttack(game, a, v);
     if (isPlayer(a) && a.fighting === v && v.hp > 0 && inRoom(v) && a.hp > 0 && passive(game, a, 'second-attack')) oneAttack(game, a, v);
   }

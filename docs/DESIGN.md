@@ -239,21 +239,23 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 ---
 
-## 6. O mundo da fase 1 (cerca de 122 salas)
+## 6. O mundo da fase 1 (122 salas)
 
 | Área | Salas | Níveis | O que tem |
 |---|---|---|---|
 | **Pátio dos Aprendizes** | 15 | 1 a 2 | Escola. Cada sala ensina uma coisa: andar e olhar, pegar e vestir, lutar com o espantalho, comer e beber, descansar, comprar, praticar, falar e agrupar. Termina com a formatura e a porta para a praça. Quem já conhece pode pular |
 | **Valdoren** | 40 | 2 a 6 nas galerias | Templo da Fonte e claustro, Praça do Poço com o mural, Taverna do Javali Dourado, Ferraria do Odran, Cofre do Vale, as 8 guildas, Armazém do Torben, Botica da Maevra, Pena e Pergaminho, Padaria da Fenna, Rua do Mercado, Rua dos Ofícios, Rua da Balança, Largo e Casa do Conselho, portões Sul, Leste e Norte, adarve e Torre de Vigia, estrebaria, jardim, cemitério e, por uma grade na Travessa, as **Galerias do Poço**: 6 salas escuras com ratazanas, besouros, cobra, limos e, no fundo, Dente-Torto, o Rei dos Ratos (nível 6, com dois guardas, para grupo) |
-| **Bosque Velho** | 20 | 1 a 5 | Sai do Portão Sul. Lobos, javalis, aranhas, batedores goblins na Boca da Caverna. Clareira das Ervas |
-| **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, cobras (veneno), sanguessugas, bandoleiros num acampamento, fogo-fátuo, a cabana do eremita |
-| **Furnas de Grukk** | 25 | 10 a 15 | Entrada pelo fundo do Bosque Velho. Caverna, masmorra tomada e cripta. Goblins, xamãs, esqueletos. No fim, o Trono de Grukk |
+| **Bosque Velho** | 20 | 1 a 5 | Sai do Portão Sul. Raposas, cervos, lobos, javalis, aranhas que envenenam, caçadores furtivos e batedores goblins na Boca da Caverna. Cabana do lenhador Edrun (loja, sala segura), Clareira das Ervas, e a Loba Velha na Toca da Alcateia (nível 6, para dois) |
+| **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, mutucas, jararacas (veneno), sanguessugas que se curam, caranguejos, fogo-fátuo, vultos de lama. A cabana do eremita Olmar (loja, sala segura), erva-da-lua no chão de quatro salas, e o acampamento dos bandoleiros com Rasco Meia-Orelha (nível 10, para dois ou mais) |
+| **Furnas de Grukk** | 25 | 10 a 15 | Entrada pela Boca da Caverna, no fundo do Bosque Velho. Caverna, masmorra tomada e cripta, quase tudo no escuro. Morcegos, lobos de guerra, goblins, xamãs, esqueletos, carniçais. Um posto de guarda abandonado serve de sala segura. Dois chefes menores (Brugo, o Capataz, nível 14; o Castelão Sem Descanso, nível 15), o Veio Azedo e, no fim, o Trono de Grukk |
 
 **O chefe.** Grukk, o Rei Goblin, nível 17, cerca de 1.600 de vida, sala própria que não deixa fugir nos primeiros instantes. Chama dois guardas a cada quarto da vida, dá um berro que derruba quem está na frente e bate mais forte no fim. Foi feito para quatro jogadores de nível 13 a 15, com alguém resgatando e alguém curando. Sozinho no nível 15 não passa.
 
+No simulador (`npm run sim:areas`), com personagens bem equipados e jogando certo: sozinho ou em dupla no nível 15, Grukk vence sempre; quatro no nível 13 vencem metade das vezes; quatro no nível 15 vencem sempre, com folga. Uma criatura comum do mesmo nível quase não tira vida de quem está bem equipado, mas uma sala com três delas derruba um em cada quatro que entram sozinhos. Caçando só, do nível 1 ao 15 são cerca de 9 a 10 horas de luta e caminhada; com missões, compras, mortes e conversa, a conta fecha nas 12 a 15 horas planejadas.
+
 ### Missões
 
-No jogo desde o M5 (7):
+São 14 no jogo:
 
 | Quem dá | Missão | Nível | Passos |
 |---|---|---|---|
@@ -264,16 +266,15 @@ No jogo desde o M5 (7):
 | Jorren, caça-ratos | **Limpeza das Galerias** | 2 | matar 6 ratazanas-do-poço, matar 3 besouros, voltar |
 | Jorren | **O Rei dos Ratos** (depois da limpeza), em grupo | 4 | derrubar os 2 guardas, derrubar Dente-Torto, contar ao sargento |
 | Sacerdote-mor Caldren | **Água Inquieta** | 3 | chegar ao Fundo do Poço, matar 2 limos, voltar |
+| Mestre Odran, ferreiro | **Presas e peles** | 2 | entregar 4 presas de lobo, depois 3 peles de javali (Bosque Velho) |
+| Sargento Raddock | **Olhos na trilha** | 3 | chegar à Boca da Caverna, abater 5 batedores goblins, voltar |
+| Maevra | **Erva-da-lua** | 5 | colher 4 ramos no Brejo da Garoa, onde as jararacas moram, e entregar |
+| Sacerdote-mor Caldren | **O Sino Rachado — o recado** | 5 | levar a carta do templo ao eremita Olmar, no brejo, e trazer a resposta |
+| Caldren | **O Sino Rachado — o badalo** (depois do recado), em grupo | 7 | derrubar Rasco Meia-Orelha, o chefe dos bandoleiros, e voltar |
+| Caldren | **O Sino Rachado — o veio** (depois do badalo), em grupo | 11 | descer ao Veio Azedo, nas Furnas, dar descanso aos 2 vultos do lume, e voltar. Paga a medalha da Fonte |
+| A taverneira do Javali Dourado | **A Caneca de Prata**, em grupo | 12 | derrubar Grukk e contar na taverna |
 
-Entram com as áreas de caça, no M6:
-
-| Quem dá | Missão | Tipo |
-|---|---|---|
-| Mestre Odran | **Presas e peles:** trazer presas de lobo e peles de javali | coleta |
-| Sargento Raddock | **Olhos na trilha:** abater os batedores goblins do bosque | caça |
-| Maevra | **Erva-da-lua:** colher a erva no brejo sem ser envenenado | coleta |
-| Brenna | **A Caneca de Prata:** derrotar Grukk e trazer a caneca | chefe, em grupo |
-| Sacerdote-mor Caldren | **O sino rachado**, em três passos: (a) levar o recado ao eremita do brejo; (b) recuperar o badalo que os bandoleiros roubaram; (c) descer às Furnas e benzer o veio de lume que azedou | cadeia |
+Quando um morador tem mais de uma missão para o personagem, oferece a de nível mais baixo primeiro.
 
 Missão é dado, não código (formato na seção 8.1). Objetivos: falar com alguém, matar N criaturas, entregar N objetos, pisar numa sala. Recompensas: experiência, ouro, práticas, objetos.
 
@@ -317,7 +318,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `ajudar`, `autoajuda`, `resgatar` |
 | Missões | `falar`, `aceitar`, `missoes` (`diario`), `abandonar` |
 | Conta | `alias`, `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
-| Admin | `ir <sala>`, `criar criatura\|objeto <id>`, `recarregar [área]`, `avisar <texto>`, `desligar [minutos]`, `convidar <e-mail>` |
+| Admin | `ir <sala ou jogador>`, `criar criatura\|objeto <id>`, `recarregar`, `avisar <texto>`, `desligar <minutos>\|agora\|cancelar`, `convidar <e-mail>` |
 
 Sinônimos e apelidos em inglês (`k`, `get`, `flee`, `who`) entram como no protótipo. Todo comando tem `ajuda`; um teste automático falha se algum comando ficar sem texto de ajuda.
 
@@ -407,6 +408,22 @@ objects:
     held: dagger               # o que a miniatura mostra na mão
     icon: weapon               # como aparece no chão da cena
 
+  # Dentro de uma criatura (em mobs:), golpes próprios e comportamento de chefe:
+  #   attacks:                 # um golpe próprio toma o lugar do golpe comum naquela rodada
+  #     - name: mordida venenosa
+  #       chance: 25           # por rodada (padrão 20)
+  #       cooldown: 4          # rodadas até poder repetir (padrão 3)
+  #       target: enemy        # enemy, all (todos os que lutam com ela) ou self
+  #       below: 50            # só quando a vida dela está abaixo deste percentual (opcional)
+  #       effects:             # damage (dice, perLevel), heal, affect, daze: os mesmos das perícias
+  #         - { type: damage, dice: [1, 6] }
+  #         - { type: affect, name: veneno de jararaca, ticks: 3, dot: 4, mods: { hit: -1 }, flags: [poison] }
+  #       msg: { room: "$n crava as presas em $N.", victim: "$n crava as presas em você!" }
+  #   boss:
+  #     noFlee: 3              # rodadas em que ninguém foge nem usa retorno
+  #     summon: { mob: guard, count: 2, at: [75, 50, 25], text: "$n chama a guarda!" }
+  #     enrage: { below: 25, damage: 1.5, text: "$n urra de raiva!" }
+
 resets:
   - { mob: grey-wolf, room: trail, max: 2 }
   - { object: wolf-fang, room: trail, max: 1 }   # objeto que reaparece no chão
@@ -431,7 +448,8 @@ quests:                        # missões: quem dá, o que pede em cada passo e 
 ```
 
 - Vida, dano, defesa e experiência da criatura saem do nível, pelas tabelas. O arquivo só escreve o que foge do padrão.
-- `recarregar` lê os arquivos de novo, valida e troca a área em memória sem derrubar ninguém. Se o arquivo novo tiver erro, a área antiga continua valendo e o erro aparece para o administrador.
+- `recarregar` lê todos os arquivos de novo, valida e troca o mundo em memória sem derrubar ninguém: os jogadores ficam onde estão, e as criaturas e os objetos do chão voltam aos seus lugares. Se algum arquivo tiver erro, nada muda e os erros aparecem para o administrador.
+- Os guardas que um chefe chama não fazem parte de nenhum reset: vão embora no tick seguinte ao fim da luta, e um chefe que voltou à vida cheia pode chamá-los de novo.
 - **Validador** (`npm run validate`): roda na carga do servidor, nos testes e antes de cada publicação.
   - Erros (impedem a carga): saída para sala inexistente, sala sem cena, peça ou cenário desconhecido, peça fora do chão, reset com criatura, objeto ou sala inexistente, sala inicial inexistente, comando sem ajuda, arma sem dado, armadura ou luz sem posição, recipiente sem capacidade, comida, bebida, poção ou pergaminho sem efeito, saque ou loja com objeto inexistente, item de loja sem preço.
   - Avisos: saída sem volta, sala inalcançável, criatura que nenhum reset coloca no mundo, duas salas no mesmo ponto do minimapa, peça em cima da seta de uma saída ou do lugar do jogador.
@@ -556,7 +574,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 | **M3** ✔ | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** ✔ | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
 | **M5** ✔ | Valdoren inteira com as Galerias do Poço, canais, 36 gestos, grupo com divisão de experiência e ouro, resgate, missões como dado, diário e marcas na cena | Dois ou mais jogadores agrupados fazendo as missões da cidade e derrubando o Rei dos Ratos |
-| **M6** | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, comandos de administrador, testes, script dos dois jogadores, ajuste de equilíbrio, publicação final | O critério de pronto: quatro amigos da escola até Grukk |
+| **M6** ✔ (falta publicar) | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, golpes próprios de criatura, comandos de administrador, testes, script dos dois jogadores, simulador de equilíbrio das áreas. A publicação espera as contas e chaves do dono do jogo | O critério de pronto: quatro amigos da escola até Grukk |
 
 Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo numerado), fórmulas (acerto, dano, experiência, divisão de grupo), validador e, no M6, o script que conecta dois jogadores e percorre criação, escola, compra, grupo, luta, morte e missão.
 

@@ -237,9 +237,15 @@
 - id: admin
   title: Administração
   admin: true
-  commands: [convidar, avisar, ir]
+  commands: [convidar, avisar, ir, criar, recarregar, desligar]
   text: |
     CONVIDAR <e-mail> libera a entrada de um novo jogador.
     AVISAR <texto> manda um aviso a todos os jogadores.
     IR <sala> leva você a uma sala: id (valdoren:square), parte do nome ou nome de um jogador.
+    CRIAR CRIATURA <id> põe uma criatura na sala. CRIAR OBJETO <id> põe um objeto na sua bolsa.
+    O id é o do arquivo de área (valdoren:gallery-rat). Sem a área na frente, vale a área onde você está.
+    RECARREGAR lê de novo os arquivos de dados e troca o mundo sem derrubar ninguém.
+    Se algum arquivo tiver erro, nada muda e os erros aparecem para você.
+    DESLIGAR <minutos> avisa a todos, salva e reinicia o servidor. DESLIGAR AGORA não espera.
+    DESLIGAR CANCELAR desfaz.
     Todo comando de administrador fica registrado.
