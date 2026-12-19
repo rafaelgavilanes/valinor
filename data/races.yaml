@@ -4,7 +4,7 @@ human:
   name: Humano
   nameF: Humana
   plural: humanos
-  desc: Gente de toda parte, a maioria em Valdoren. Aprende de tudo um pouco.
+  desc: O povo mais numeroso de Valdoren. Não nasce com dom nenhum e aprende de tudo um pouco.
   mods: {}
   extraPoints: 2
   perk: Dois pontos de atributo a mais na criação e uma prática extra a cada 3 níveis.
@@ -13,23 +13,48 @@ dwarf:
   name: Anão
   nameF: Anã
   plural: anões
-  desc: Povo baixo e largo das pedreiras, teimoso como a rocha que escava.
+  desc: Povo baixo e largo das minas e pedreiras, teimoso como a rocha que escava.
   mods: { str: 1, con: 2, dex: -1, int: -1 }
-  perk: Enxerga no escuro e resiste a veneno.
+  perk: Enxerga no escuro, sem precisar de tocha.
   traits: { darkvision: true }
 elf:
   name: Elfo
   nameF: Elfa
   plural: elfos
-  desc: Povo esguio das matas antigas, de olhos claros e memória comprida.
+  desc: Povo esguio das matas antigas, de olhos claros, ouvido fino e memória comprida.
   mods: { int: 2, wis: 1, con: -2 }
-  perk: Dez por cento a mais de mana e olho bom para criaturas escondidas.
+  perk: Dez por cento a mais de mana a cada nível.
   traits: { manaFactor: 1.1 }
 halfling:
-  name: Pequenino
-  nameF: Pequenina
-  plural: pequeninos
-  desc: Povo miúdo e ligeiro, de passo silencioso e apetite famoso.
+  name: Halfling
+  nameF: Halfling
+  plural: halflings
+  desc: Gente pequena e ligeira das colinas, de passo silencioso e apetite famoso.
   mods: { dex: 2, wis: 1, str: -2 }
-  perk: Mais difícil de acertar e gasta menos movimento.
+  perk: Mais difícil de acertar e gasta menos movimento ao andar.
   traits: { defense: 1, lightStep: 1 }
+half-elf:
+  name: Meio-Elfo
+  nameF: Meia-Elfa
+  plural: meio-elfos
+  desc: Filhos de dois povos, à vontade na cidade e na mata. Têm um pouco do jeito de cada um.
+  mods: { dex: 1, int: 1, con: -1 }
+  extraPoints: 1
+  perk: Um ponto de atributo a mais na criação e cinco por cento a mais de mana.
+  traits: { manaFactor: 1.05 }
+gnome:
+  name: Gnomo
+  nameF: Gnoma
+  plural: gnomos
+  desc: Povo miúdo das tocas e oficinas, curioso, falante e de cabeça rápida.
+  mods: { int: 1, wis: 2, str: -2 }
+  perk: Enxerga no escuro e aprende depressa, com uma prática extra a cada 4 níveis.
+  traits: { darkvision: true, practiceEvery: 4 }
+half-orc:
+  name: Meio-Orc
+  nameF: Meia-Orc
+  plural: meio-orcs
+  desc: Grandes, de pele esverdeada e poucas palavras. Aguentam o que derrubaria dois homens.
+  mods: { str: 2, con: 1, int: -2 }
+  perk: Enxerga no escuro e ganha um ponto de vida a mais a cada nível.
+  traits: { darkvision: true, hpPerLevel: 1 }

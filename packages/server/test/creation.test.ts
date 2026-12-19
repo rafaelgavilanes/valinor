@@ -56,7 +56,7 @@ describe('creation flow', () => {
 
   it('enforces the point budget and the attribute limits', async () => {
     const c = startCreation();
-    await answer(c, 'Brena', 'ele', 'pequenino', 'ladrao');
+    await answer(c, 'Brena', 'ele', 'halfling', 'ladrao');
     expect(c.step).toBe('attrs');
     await answer(c, 'pronto');
     expect(c.step).toBe('attrs');
@@ -71,10 +71,26 @@ describe('creation flow', () => {
     expect(c.step).toBe('confirm');
   });
 
+  it('offers every race and class, and takes a two-word name with or without the hyphen', async () => {
+    for (const [race, cls, title] of [
+      ['meio-elfo', 'paladino', 'Brena, Meio-Elfo Paladino'],
+      ['meio elfo', 'patrulheiro', 'Brena, Meio-Elfo Patrulheiro'],
+      ['gnomo', 'druida', 'Brena, Gnomo Druida'],
+      ['meio-orc', 'barbaro', 'Brena, Meio-Orc Bárbaro'],
+    ] as const) {
+      const c = startCreation();
+      await answer(c, 'Brena', 'ele', race, cls, 'recomendado', 'pronto');
+      expect(creationMenu(c, data).title).toBe(title);
+      const done = await answer(c, 'criar');
+      expect(done.kind).toBe('done');
+      if (done.kind === 'done') expect(done.character.data.inventory.some((i) => i.key.startsWith('school:training-'))).toBe(true);
+    }
+  });
+
   it('uses the feminine names for a character addressed as "ela"', async () => {
     const c = startCreation();
     await answer(c, 'Brena', 'ela');
-    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humana', 'Anã', 'Elfa', 'Pequenina', 'Voltar']);
+    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humana', 'Anã', 'Elfa', 'Halfling', 'Meia-Elfa', 'Gnoma', 'Meia-Orc', 'Voltar']);
     await answer(c, 'elfa', 'maga', 'recomendado', 'pronto');
     expect(creationMenu(c, data).title).toBe('Brena, Elfa Maga');
     const done = await answer(c, 'criar');

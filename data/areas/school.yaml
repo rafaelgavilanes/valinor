@@ -460,7 +460,7 @@ mobs:
     name: Vessa
     keywords: [vessa, vendedora]
     room: Vessa, a vendedora, empilha moedas em torrinhas iguais atrás do balcão.
-    desc: Uma pequenina, de dedos rápidos e olhos mais rápidos ainda. Sorri para você e para a sua bolsa, nessa ordem.
+    desc: Uma halfling, de dedos rápidos e olhos mais rápidos ainda. Sorri para você e para a sua bolsa, nessa ordem.
     level: 4
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a8a6a', accent: '#e8c170', hat: hair, scale: 0.8 }
@@ -518,7 +518,7 @@ mobs:
     talk:
       - Cada nível que você ganha traz algumas práticas. Práticas se gastam com o mestre da sua guilda, para aprender uma perícia nova ou afiar uma velha.
       - O mestre leva você até certo ponto. Dali em diante, só o uso melhora a mão. Perícia mal praticada falha na hora errada.
-      - Em Valdoren, procure a guilda da sua classe. Quartel da Muralha, Torre do Lume, Claustro da Fonte ou Beco do Gato. Você vai saber qual é a sua.
+      - Em Valdoren, procure a guilda da sua classe. Cada classe tem a sua casa e o seu mestre, e você vai saber qual é a sua.
 
   headmistress:
     name: Mestra Ilvara
@@ -632,7 +632,7 @@ objects:
     wear: wield
     weapon: { dice: [1, 6], kind: slash }
     held: sword
-    notFor: [mage, cleric]
+    notFor: [mage, cleric, druid]
     weight: 3
     value: 10
 
@@ -646,6 +646,18 @@ objects:
     held: mace
     notFor: [mage, thief]
     weight: 3
+    value: 10
+
+  training-club:
+    name: uma clava de treino
+    keywords: [clava, treino]
+    desc: Um toco de carvalho com cabo enrolado em couro. Não tem ciência nenhuma, e é esse o encanto.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 6], kind: blunt }
+    held: mace
+    notFor: [mage, thief]
+    weight: 4
     value: 10
 
   training-dagger:

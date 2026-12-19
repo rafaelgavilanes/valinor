@@ -177,10 +177,12 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
 }
 
 function pick<T>(table: Record<string, T & { name: string; nameF: string }>, input: string): string | null {
-  const q = normalize(input);
+  // "meio elfo", "meio-elfo" and "meioelfo" are the same answer.
+  const plain = (s: string): string => normalize(s).replace(/[\s-]+/g, '');
+  const q = plain(input);
   if (!q) return null;
-  const names = (id: string): string[] => [normalize(table[id]!.name), normalize(table[id]!.nameF)];
-  return Object.keys(table).find((id) => id === q || names(id).includes(q)) ?? Object.keys(table).find((id) => names(id).some((n) => n.startsWith(q))) ?? null;
+  const names = (id: string): string[] => [plain(table[id]!.name), plain(table[id]!.nameF)];
+  return Object.keys(table).find((id) => plain(id) === q || names(id).includes(q)) ?? Object.keys(table).find((id) => names(id).some((n) => n.startsWith(q))) ?? null;
 }
 
 const PREVIOUS: Record<Step, Step | null> = { name: null, gender: 'name', race: 'gender', class: 'race', attrs: 'class', confirm: 'attrs' };
