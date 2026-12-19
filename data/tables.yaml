@@ -20,6 +20,10 @@ creation:
       mage: [school:training-staff]
       cleric: [school:training-mace]
       thief: [school:training-dagger]
+      paladin: [school:training-sword]
+      ranger: [school:training-sword]
+      druid: [school:training-staff]
+      barbarian: [school:training-club]
 charactersPerAccount: 3
 # Experiência para passar do nível n ao n+1: cubic*n^3 + square*n^2 + linear*n
 xpToNext: { cubic: 30, square: 120, linear: 150 }

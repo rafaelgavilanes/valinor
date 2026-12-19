@@ -356,6 +356,8 @@ const raceSchema = z
         lightStep: z.number().int().optional(),
         /** One extra practice every this many levels. */
         practiceEvery: z.number().int().positive().optional(),
+        /** Added to the health gained at each level. */
+        hpPerLevel: z.number().int().optional(),
       })
       .strict()
       .default({}),

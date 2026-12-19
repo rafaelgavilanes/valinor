@@ -18,7 +18,7 @@ Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou ass
 | 2 | Supabase | Projeto novo só do jogo, em `sa-east-1`, cerca de US$ 10 por mês. Nunca dentro do projeto do Gestudo | Migração escrita. O projeto ainda não existe: a criação foi recusada na tela de confirmação de custo |
 | 3 | E-mail do login | Mesmo provedor de SMTP do Gestudo. O e-mail leva o link e um código de 6 dígitos | Depende do projeto (item 2) |
 | 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
-| 5 | Nomes | Cidade Valdoren. Raças clássicas do gênero: Humano, Anão, Elfo, Pequenino (pedido de 19/12/2026, no lugar das inventadas). Classes Guerreiro, Mago, Clérigo, Ladrão. Moradores com nomes de alta fantasia | Em uso |
+| 5 | Nomes | Cidade Valdoren. Raças clássicas do gênero: Humano, Anão, Elfo, Halfling, Meio-Elfo, Gnomo, Meio-Orc (pedidos de 19/12/2026, no lugar das inventadas). Classes Guerreiro, Mago, Clérigo, Ladrão. Moradores com nomes de alta fantasia | Em uso |
 | 6 | Repositório | Privado, `aurinor`, na conta do Rafael | Ainda não criado. Os commits estão só neste ambiente, que é descartável |
 
 Custo mensal previsto: cerca de US$ 14 (servidor + projeto Supabase). Nada foi contratado até agora.
@@ -63,10 +63,15 @@ Na criação, depois do nome, o jogo pergunta se deve falar do personagem como *
 
 | Raça | Quem são | Atributos | Dom |
 |---|---|---|---|
-| **Humano** | Gente de toda parte, a maioria em Valdoren. Aprende de tudo um pouco | 2 pontos a mais para distribuir na criação | Uma prática a mais a cada 3 níveis |
-| **Anão** | Povo baixo e largo das pedreiras, teimoso como a rocha que escava | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
-| **Elfo** | Povo esguio das matas antigas, de olhos claros e memória comprida | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
-| **Pequenino** | Povo miúdo e ligeiro, de passo silencioso e apetite famoso | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
+| **Humano** | O povo mais numeroso de Valdoren. Aprende de tudo um pouco | 2 pontos a mais para distribuir na criação | Uma prática a mais a cada 3 níveis |
+| **Anão** | Povo baixo e largo das minas e pedreiras | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro |
+| **Elfo** | Povo esguio das matas antigas | INT +2, SAB +1, CON −2 | 10% a mais de mana |
+| **Halfling** | Gente pequena e ligeira das colinas | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
+| **Meio-Elfo** | Filhos de dois povos, à vontade na cidade e na mata | DES +1, INT +1, CON −1; 1 ponto a mais na criação | 5% a mais de mana |
+| **Gnomo** | Povo miúdo das tocas e oficinas, de cabeça rápida | INT +1, SAB +2, FOR −2 | Enxerga no escuro; uma prática a mais a cada 4 níveis |
+| **Meio-Orc** | Grandes, de pele esverdeada e poucas palavras | FOR +2, CON +1, INT −2 | Enxerga no escuro; 1 de vida a mais por nível |
+
+As três últimas raças e as classes Paladino, Patrulheiro, Druida e Bárbaro entraram a pedido do Rafael em 19/12/2026, seguindo o conjunto clássico do gênero.
 
 ---
 
@@ -78,6 +83,10 @@ Na criação, depois do nome, o jogo pergunta se deve falar do personagem como *
 | **Mago** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
 | **Clérigo** | curandeiro | SAB | 6 a 9 | 5 a 8 | Claustro da Fonte |
 | **Ladrão** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
+| **Paladino** | defensor | FOR | 9 a 12 | 3 a 5 | Capela da Vigília |
+| **Patrulheiro** | batedor | DES | 8 a 12 | 2 a 4 | Casa dos Batedores |
+| **Druida** | guardião | SAB | 6 a 8 | 5 a 9 | Bosque do Carvalho |
+| **Bárbaro** | bruto | FOR | 12 a 16 | 0 a 1 | Tenda do Urso |
 
 A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
 
@@ -157,7 +166,7 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro 1,0 · Ladrão 0,75 · Clérigo 0,66 · Mago 0,5. Criatura: nível + 1.
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Patrulheiro 0,85 · Ladrão 0,75 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: nível + 1.
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo ou derrubado leva o dobro.

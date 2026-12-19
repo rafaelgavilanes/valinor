@@ -1,4 +1,4 @@
-# Classes de base. `hp` e `mana` são o ganho por nível, antes dos bônus de atributo.
+# Classes. `hp` e `mana` são o ganho por nível, antes dos bônus de atributo.
 warrior:
   name: Guerreiro
   nameF: Guerreira
@@ -43,3 +43,47 @@ thief:
   attackFactor: 0.75
   guild: Beco do Gato
   suggested: { dex: 5, str: 2, con: 2, int: 1 }
+paladin:
+  name: Paladino
+  nameF: Paladina
+  role: defensor
+  desc: Luta na linha de frente em nome da Fonte, e ainda traz um pouco de cura e de proteção.
+  primary: str
+  hp: [9, 12]
+  mana: [3, 5]
+  attackFactor: 0.9
+  guild: Capela da Vigília
+  suggested: { str: 4, wis: 3, con: 2, dex: 1 }
+ranger:
+  name: Patrulheiro
+  nameF: Patrulheira
+  role: batedor
+  desc: Conhece a mata e o rastro. Luta bem, anda leve e sabe um pouco da magia do mato.
+  primary: dex
+  hp: [8, 12]
+  mana: [2, 4]
+  attackFactor: 0.85
+  guild: Casa dos Batedores
+  suggested: { dex: 4, str: 3, con: 2, wis: 1 }
+druid:
+  name: Druida
+  nameF: Druida
+  role: guardião
+  desc: Pede à terra o que o clérigo pede à Fonte. Cura, prende com raízes, fere com espinhos e veneno.
+  primary: wis
+  hp: [6, 8]
+  mana: [5, 9]
+  attackFactor: 0.6
+  guild: Bosque do Carvalho
+  suggested: { wis: 5, int: 2, con: 2, dex: 1 }
+barbarian:
+  name: Bárbaro
+  nameF: Bárbara
+  role: bruto
+  desc: Vida de sobra e braço pesado. Dispensa armadura fina e não quer saber de magia.
+  primary: str
+  hp: [12, 16]
+  mana: [0, 1]
+  attackFactor: 1.0
+  guild: Tenda do Urso
+  suggested: { str: 5, con: 4, dex: 1 }

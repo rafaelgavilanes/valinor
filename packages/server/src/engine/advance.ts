@@ -22,7 +22,7 @@ export function levelUp(game: Game, p: Player): void {
   const traits = races[p.rec.race]?.traits ?? {};
   const d = p.data;
   p.rec.level++;
-  const hp = Math.max(1, between(game.rng, cls?.hp[0] ?? 6, cls?.hp[1] ?? 9) + attrBonus(d.attrs.con));
+  const hp = Math.max(1, between(game.rng, cls?.hp[0] ?? 6, cls?.hp[1] ?? 9) + attrBonus(d.attrs.con) + (traits.hpPerLevel ?? 0));
   const mental = cls?.primary === 'wis' ? d.attrs.wis : d.attrs.int;
   const mana = Math.max(0, Math.round((between(game.rng, cls?.mana[0] ?? 2, cls?.mana[1] ?? 4) + Math.max(0, attrBonus(mental))) * (traits.manaFactor ?? 1)));
   const move = between(game.rng, tables.levelUp.move[0], tables.levelUp.move[1]) + Math.max(0, attrBonus(d.attrs.dex));
