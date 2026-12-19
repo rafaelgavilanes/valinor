@@ -1,5 +1,6 @@
 import { LIMITS, type ServerMsg, type TapAction, type TextClass, type TextLine } from '@aurinor/shared';
 import type { Attr, ItemMod } from '../data/schema';
+import type { Group } from '../engine/group';
 import type { CharData, CharRecord, Role } from '../store/types';
 import type { Gender } from '../text/pt';
 import { affectMod, hasFlag, type Affect } from './affects';
@@ -39,6 +40,20 @@ export class Player {
   readonly cooldowns = new Map<string, number>();
   /** Set when what the character can use changed: a skill learned, a cooldown started or ended. */
   skillsDirty = true;
+  /** Whom this character walks behind. */
+  following: Player | null = null;
+  /** The group this character is in, if any. */
+  group: Group | null = null;
+  /** Set when the group or the health of somebody in it changed: the group panel goes out when the pulse ends. */
+  groupDirty = false;
+  /** Ids of the characters this one called into its group and who have not followed yet. */
+  readonly invited = new Set<string>();
+  /** Key of the quest a resident last offered, waiting for ACEITAR. */
+  offered: string | null = null;
+  /** The quest list as last sent, to tell when it changed. */
+  questsSent = '';
+  /** Set when a quest was taken, moved on or ended. */
+  questsDirty = true;
   /** Set once the character has left the world, so that late async work can tell. */
   gone = false;
   readonly enteredAt = Date.now();
@@ -149,14 +164,15 @@ export class Player {
   }
 
   /** Sends what was written during the pulse. `prompt` is the status line that closes it, for whoever asked for one. */
-  flush(prompt?: string): void {
-    if (!this.out.length) return;
+  flush(prompt?: string): boolean {
+    if (!this.out.length) return false;
     const lines = this.out;
     this.out = [];
     if (prompt) this.send({ t: 'text', lines: [...lines, { c: 'prompt', s: prompt }] });
     else this.send({ t: 'text', lines });
     this.history.push(...lines);
     if (this.history.length > LIMITS.replayLines) this.history.splice(0, this.history.length - LIMITS.replayLines);
+    return true;
   }
 
   /** Lines to show again after a reconnection, including what happened while away. */

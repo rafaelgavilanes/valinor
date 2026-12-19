@@ -311,7 +311,7 @@ describe('death', () => {
     other.clear();
     await other.cmd('pegar tudo corpo');
     await other.cmd('pegar corpo');
-    expect(other.text()).toEqual(['Esse corpo não é seu. Só quem o deixou pode mexer nele.', 'Um corpo não se leva embora. Para pegar o que está nele: PEGAR TUDO CORPO.']);
+    expect(other.text()).toEqual(['Esse corpo não é seu. Só quem o deixou, ou alguém do grupo dele, pode mexer nele.', 'Um corpo não se leva embora. Para pegar o que está nele: PEGAR TUDO CORPO.']);
     void c;
   });
 

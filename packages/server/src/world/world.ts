@@ -1,9 +1,10 @@
-import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type RoomMsg, type SkillsMsg, type TapAction, type TextClass, type VitalsMsg } from '@aurinor/shared';
+import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type QuestsMsg, type RoomMsg, type SkillsMsg, type TapAction, type TextClass, type VitalsMsg } from '@aurinor/shared';
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
 import { OPPOSITE, capitalize, g, normalize, type Gender } from '../text/pt';
+import { groupView } from '../engine/group';
 import { hasFlag } from './affects';
 import { entityId, hpPercent, type Being } from './being';
 import { CORPSE_KEY, corpseDef, Item, type SavedItem } from './item';
@@ -93,6 +94,12 @@ export class World {
   readonly objects = new Map<string, ObjectDef>();
   /** Shops, by the global key of the keeper. */
   readonly shops = new Map<string, Shop>();
+  /** Called whenever a character is put in a room, however it got there. */
+  onPlace: ((player: Player, room: Room) => void) | null = null;
+  /** What a creature has for a character, as the quest engine sees it. */
+  questMark: ((viewer: Player, mobKey: string) => 'offer' | 'step' | undefined) | null = null;
+  /** The quest list of a character, for its screen. */
+  questsView: ((p: Player) => QuestsMsg) | null = null;
 
   constructor(public data: GameData) {
     this.build(data);
@@ -222,6 +229,8 @@ export class World {
     player.data.roomId = room.id;
     if (!player.data.visited.includes(room.id)) player.data.visited.push(room.id);
     player.dirty = true;
+    if (player.group) for (const m of player.group.members) m.groupDirty = true;
+    this.onPlace?.(player, room);
   }
 
   add(player: Player): void {
@@ -335,11 +344,27 @@ export class World {
 
   /** Text and status bars written during the pulse go out together. */
   flushAll(): void {
+    // The health of one is on the panel of all its companions.
+    for (const p of this.players.values()) if (p.vitalsDirty && p.group) for (const m of p.group.members) m.groupDirty = true;
     for (const p of this.players.values()) {
-      p.flush(p.data.prompt ? this.promptLine(p) : undefined);
+      const wrote = p.flush(p.data.prompt ? this.promptLine(p) : undefined);
       if (p.vitalsDirty) {
         p.vitalsDirty = false;
         p.send(this.vitalsView(p));
+      }
+      if (p.groupDirty) {
+        p.groupDirty = false;
+        p.send(groupView(p));
+      }
+      // Something happened to a character on a quest: the count of what it carries may have moved.
+      if (this.questsView && (p.questsDirty || (wrote && p.questsSent !== '[]'))) {
+        p.questsDirty = false;
+        const view = this.questsView(p);
+        const text = JSON.stringify(view.list);
+        if (text !== p.questsSent) {
+          p.questsSent = text;
+          p.send(view);
+        }
       }
       if (p.skillsDirty) {
         p.skillsDirty = false;
@@ -446,20 +471,37 @@ export class World {
             : {}),
       ...(hurt ? { hp: hpPercent(subject) } : {}),
       ...(subject.fighting ? { fighting: true } : {}),
+      ...(!self && viewer.group !== null && viewer.group === subject.group ? { grouped: true } : {}),
       actions: self
-        ? [{ cmd: 'ficha', label: 'Ficha' }, { cmd: 'pericias', label: 'Perícias' }, { cmd: 'inventario', label: 'Inventário' }, { cmd: 'equipamento', label: 'Equipamento' }]
-        : [...this.skillActions(viewer, 'friend', subject.name), { cmd: `olhar ${subject.name}`, label: 'Olhar' }],
+        ? [{ cmd: 'ficha', label: 'Ficha' }, { cmd: 'pericias', label: 'Perícias' }, { cmd: 'inventario', label: 'Inventário' }, { cmd: 'equipamento', label: 'Equipamento' }, ...(viewer.group ? [{ cmd: 'grupo', label: 'Grupo' }] : [])]
+        : [...this.skillActions(viewer, 'friend', subject.name), ...this.companyActions(viewer, subject), { cmd: `olhar ${subject.name}`, label: 'Olhar' }],
     };
+  }
+
+  /** What a tap on another character offers about walking and fighting together. */
+  private companyActions(viewer: Player, subject: Player): TapAction[] {
+    const actions: TapAction[] = [];
+    const together = viewer.group !== null && viewer.group === subject.group;
+    if (subject.fighting && !viewer.fighting && subject.fighting instanceof Mob) actions.push({ cmd: `ajudar ${subject.name}`, label: 'Ajudar na luta' });
+    if (!together && subject.following === viewer) actions.push({ cmd: `agrupar ${subject.name}`, label: 'Pôr no grupo' });
+    else if (!together && !viewer.following && (!viewer.group || viewer.group.leader === viewer)) actions.push({ cmd: `agrupar ${subject.name}`, label: 'Chamar para o grupo' });
+    if (viewer.following !== subject) actions.push({ cmd: `seguir ${subject.name}`, label: 'Seguir' });
+    else actions.push({ cmd: 'seguir eu', label: 'Parar de seguir' });
+    actions.push({ cmd: `acenar ${subject.name}`, label: 'Acenar' });
+    return actions;
   }
 
   mobView(mob: Mob, viewer?: Player): EntityView {
     const look = { cmd: `olhar ${mob.handle}`, label: 'Olhar' };
     const actions: TapAction[] = [];
+    const mark = viewer ? this.questMark?.(viewer, mob.key) : undefined;
+    // A resident with a quest for the viewer talks about it before anything else.
+    if (mark) actions.push({ cmd: `falar ${mob.handle}`, label: mark === 'offer' ? 'Missão' : 'Falar da missão' });
     if (mob.def.teaches && (!viewer || mob.def.teaches.classes.includes(viewer.rec.cls))) actions.push({ cmd: 'praticar', label: 'Praticar' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });
-    if (mob.def.talk.length) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });
+    if (mob.def.talk.length && !mark) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });
     if (!mob.isNpc) {
       actions.push({ cmd: `matar ${mob.handle}`, label: 'Atacar' });
       if (viewer) actions.push(...this.skillActions(viewer, 'enemy', mob.handle));
@@ -474,6 +516,7 @@ export class World {
       ...(mob.asleep ? { pose: 'sleep' as const, state: 'dormindo' } : {}),
       ...(hurt ? { hp: hpPercent(mob) } : {}),
       ...(mob.fighting ? { fighting: true } : {}),
+      ...(mark ? { quest: mark } : {}),
       actions: [...actions, look],
     };
   }
@@ -564,6 +607,11 @@ export class World {
   /** Sends everyone in the room the list of who and what is there: something on the floor or somebody's look changed. */
   refreshRoom(room: Room): void {
     for (const viewer of room.players) viewer.send({ t: 'entities', list: this.entityList(room, viewer) });
+  }
+
+  /** Sends one character the list of who and what is in its room: what the others have for it changed. */
+  refreshRoomFor(viewer: Player): void {
+    viewer.send({ t: 'entities', list: this.entityList(viewer.room, viewer) });
   }
 
   /** Light came or went: everyone in the room gets the whole picture again. */

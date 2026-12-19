@@ -33,8 +33,18 @@ try {
     }
   }
 
+  // A gesture is typed by its word: it cannot be a command, nor the first word of a skill.
+  const skillFirst = new Set(Object.values(data.skills).flatMap((s) => [s.name, ...s.aliases].map((w) => normalize(w).split(/\s+/)[0]!)));
+  for (const [id, social] of Object.entries(data.socials)) {
+    for (const word of [id, ...social.aliases].map(normalize)) {
+      if (commandWords.has(word)) problems.push({ level: 'error', where: `socials.yaml › ${id}`, message: `"${word}" já é um comando` });
+      else if (skillFirst.has(word)) problems.push({ level: 'error', where: `socials.yaml › ${id}`, message: `"${word}" já é o nome de uma perícia` });
+    }
+  }
+
+  const quests = data.areas.reduce((n, a) => n + Object.keys(a.quests).length, 0);
   const rooms = data.areas.reduce((n, a) => n + Object.keys(a.rooms).length, 0);
-  console.log(`${data.areas.length} área(s), ${rooms} sala(s), ${names.size} comando(s), ${Object.keys(data.skills).length} perícia(s) e magia(s), ${data.help.length} tema(s) de ajuda.`);
+  console.log(`${data.areas.length} área(s), ${rooms} sala(s), ${names.size} comando(s), ${Object.keys(data.skills).length} perícia(s) e magia(s), ${Object.keys(data.socials).length} gesto(s), ${quests} missão(ões), ${data.help.length} tema(s) de ajuda.`);
   problems.forEach(show);
   const errors = problems.filter((p) => p.level === 'error').length;
   console.log(errors ? `${errors} erro(s).` : problems.length ? `Sem erros, ${problems.length} aviso(s).` : 'Tudo certo.');

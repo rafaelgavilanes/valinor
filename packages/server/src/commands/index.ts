@@ -9,6 +9,8 @@ import { movementCommands } from './movement';
 import { npcCommands } from './npc';
 import { positionCommands } from './position';
 import { skillCommands } from './skills';
+import { groupCommands } from './group';
+import { socialCommands } from './social';
 import { CommandRegistry } from './registry';
 import { systemCommands } from './system';
 import { tradeCommands } from './trade';
@@ -27,6 +29,8 @@ export function buildCommands(): CommandRegistry {
     ...tradeCommands,
     ...npcCommands,
     ...commCommands,
+    ...groupCommands,
+    ...socialCommands,
     ...positionCommands,
     ...systemCommands,
     ...adminCommands,

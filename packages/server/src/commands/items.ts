@@ -7,6 +7,7 @@ import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../worl
 import type { Player } from '../world/player';
 import { pickItems, type Room } from '../world/world';
 import { carriedActions, pickOne, pileText, piles, showEquipment } from './describe';
+import { shareGold } from '../engine/group';
 import type { CommandDef } from './registry';
 
 const GOLD_WORDS = new Set(['ouro', 'moedas', 'moeda', 'dinheiro', 'gold', 'coins']);
@@ -43,8 +44,9 @@ function equipmentChanged(game: Game, p: Player, lightChanged: boolean): void {
 
 function mayOpen(p: Player, container: Item): string | null {
   const owner = container.corpse?.ownerId;
-  // In M5 the owner's group gets a hand in too.
-  return owner && owner !== p.id ? 'Esse corpo não é seu. Só quem o deixou pode mexer nele.' : null;
+  // The body of a fallen character opens for its owner and for the owner's group.
+  if (!owner || owner === p.id || p.group?.members.some((m) => m.id === owner)) return null;
+  return 'Esse corpo não é seu. Só quem o deixou, ou alguém do grupo dele, pode mexer nele.';
 }
 
 function takeFromContainer(game: Game, p: Player, room: Room, container: Item, word: string, onFloor: boolean): void {
@@ -55,8 +57,10 @@ function takeFromContainer(game: Game, p: Player, room: Room, container: Item, w
   const everything = word === 'tudo' || word === 'todos';
   let took = false;
   if ((wantsGold || everything) && container.gold > 0) {
-    p.data.gold += container.gold;
     p.line('item', `Você pega ${container.gold} de ouro de ${container.name}.`);
+    // What a creature carried is the group's; what a companion dropped by dying is the companion's, and goes into one hand.
+    if (container.corpse && !container.corpse.ownerId) shareGold(game, p, container.gold);
+    else p.data.gold += container.gold;
     container.gold = 0;
     took = true;
   } else if (wantsGold) return p.line('plain', 'Não há ouro ali.');

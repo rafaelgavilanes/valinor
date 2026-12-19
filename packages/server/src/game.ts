@@ -3,12 +3,15 @@ import { buildCommands } from './commands';
 import { look } from './commands/look';
 import { argWords, expandAlias, splitCommand } from './commands/parser';
 import type { CommandRegistry } from './commands/registry';
+import { doSocial, findSocial } from './commands/social';
 import type { Config } from './config';
 import type { GameData } from './data/schema';
 import { combatRound, stopFighting } from './engine/combat';
 import { restoreCorpses, stowCorpses } from './engine/corpses';
 import { GameLoop, PULSES } from './engine/loop';
+import { assistRound, leaveWorld } from './engine/group';
 import { aggression, wander } from './engine/mobs';
+import { onEnter, questMark, questsView } from './engine/quests';
 import { findSkill, useSkill } from './engine/skills';
 import type { Rng } from './engine/rules';
 import { worldTick } from './engine/tick';
@@ -39,6 +42,9 @@ export class Game {
     readonly config: Config,
   ) {
     this.world = new World(data);
+    this.world.onPlace = (p, room) => onEnter(this, p, room);
+    this.world.questMark = (viewer, mobKey) => questMark(this, viewer, mobKey);
+    this.world.questsView = (p) => questsView(this, p);
     this.loop.every(PULSES.round, () => this.round());
     this.loop.every(PULSES.mobile, () => wander(this));
     this.loop.every(PULSES.tick, () => this.tick());
@@ -66,6 +72,7 @@ export class Game {
   /** One round: blows are traded, creatures pick their prey, and every skill used is a round closer to ready. */
   round(): void {
     combatRound(this);
+    assistRound(this);
     aggression(this);
     for (const p of this.world.players.values()) {
       if (!p.fighting && p.dazed > 0) p.dazed--;
@@ -113,9 +120,13 @@ export class Game {
     const kinds: Array<'skill' | 'spell' | 'passive'> = ['skill', 'spell', 'passive'];
     let def = this.commands.whole(parsed.word, p.isAdmin);
     let skill = def ? null : findSkill(this, p, words, kinds, true, true);
-    if (!def && !skill) def = this.commands.resolve(parsed.word, p.isAdmin);
-    if (!def && !skill) skill = findSkill(this, p, words, kinds, false, true) ?? findSkill(this, p, words, kinds, true);
-    if (!def && !skill) {
+    // A gesture answers to its whole word before anything is guessed from a beginning, and to its beginning last of all.
+    let social = def || skill ? null : findSocial(this, parsed.word, true);
+    if (!def && !skill && !social) def = this.commands.resolve(parsed.word, p.isAdmin);
+    if (!def && !skill && !social) skill = findSkill(this, p, words, kinds, false, true);
+    if (!def && !skill && !social) social = findSocial(this, parsed.word);
+    if (!def && !skill && !social) skill = findSkill(this, p, words, kinds, true);
+    if (!def && !skill && !social) {
       p.line('plain', 'Hã? Digite AJUDA para ver os comandos.');
       return;
     }
@@ -130,6 +141,10 @@ export class Game {
         console.error(`[skill] ${skill.id} failed`, err);
         if (!p.gone) p.line('bad', 'Algo deu errado com essa perícia. O erro foi registrado.');
       }
+      return;
+    }
+    if (social) {
+      doSocial(this, p, social.def, argWords(parsed.rest));
       return;
     }
     if (!def) return;
@@ -184,6 +199,9 @@ export class Game {
     this.world.sendScene(p);
     p.send(this.world.vitalsView(p));
     p.send(this.world.skillsView(p));
+    p.groupDirty = true;
+    p.questsSent = '';
+    p.questsDirty = true;
     p.send({ t: 'who', online: this.world.players.size });
     if (wasAway) {
       this.world.toRoom(p.room, 'system', `${p.name} recuperou a conexão.`, [p]);
@@ -208,6 +226,7 @@ export class Game {
     const conn = p.conn as PlayerSink | null;
     p.flush();
     const room = p.room;
+    leaveWorld(this, p);
     // Whoever was fighting the character lowers the weapon.
     stopFighting(this, p);
     for (const mob of room.mobs) if (mob.fighting === p) stopFighting(this, mob);

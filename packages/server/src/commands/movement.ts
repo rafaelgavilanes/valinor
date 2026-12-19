@@ -1,5 +1,6 @@
 import type { Direction } from '@aurinor/shared';
 import { reveal } from '../engine/affects';
+import { followers } from '../engine/group';
 import type { Game } from '../game';
 import { DIR_TEXT, OPPOSITE, g } from '../text/pt';
 import type { Player } from '../world/player';
@@ -54,6 +55,12 @@ export function move(game: Game, p: Player, dir: Direction): void {
   world.announceEntity(p, 'enter', OPPOSITE[dir]);
   look(game, p);
   world.sendScene(p);
+  // Whoever walks behind goes along, if still standing in the room that was left.
+  for (const f of followers(game, p)) {
+    if (f.room !== from || f.gone) continue;
+    f.line('echo', `${p.name} parte ${DIR_TEXT[dir].toward}, e você vai atrás.`);
+    move(game, f, dir);
+  }
 }
 
 // Portuguese first; the English words are there for hands trained on older MUDs.

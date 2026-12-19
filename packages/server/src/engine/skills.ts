@@ -13,6 +13,7 @@ import { addAffect, dropAffects, reveal } from './affects';
 import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { PULSES } from './loop';
 import { attrBonus, between, chance, roll } from './rules';
+import { groupHere } from './group';
 
 export interface SkillRef {
   id: string;
@@ -158,8 +159,7 @@ function aim(game: Game, p: Player, def: SkillDef, args: string[]): Resolved | n
     case 'self':
       return { targets: [p] };
     case 'group':
-      // Until groups exist (M5), everyone in the room counts.
-      return { targets: [...p.room.players].filter((o) => o.hp > 0) };
+      return { targets: groupHere(p).filter((o) => o.hp > 0) };
     case 'friend': {
       if (!args.length || ['eu', 'mim', 'me', 'comigo'].includes(args[0]!)) return { targets: [p] };
       const who = world.findPlayer(args[0]!, world.visiblePlayers(p.room, p));
