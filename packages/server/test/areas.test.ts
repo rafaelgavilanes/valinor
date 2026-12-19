@@ -32,7 +32,7 @@ async function clear(made: Made, c: TestClient, p: Player, wanted?: string): Pro
   for (let i = 0; i < 30 && left().length; i++) {
     for (const mob of p.room.mobs) if (!mob.isNpc) mob.hp = 1;
     p.data.hp = p.data.maxHp;
-    p.daze = 0;
+    p.dazed = 0;
     if (!p.fighting) await c.cmd(`matar ${left()[0]!.def.keywords[0]}`);
     rounds(made.game, 1);
   }
@@ -221,7 +221,7 @@ describe('the valley beyond the gates', () => {
       for (const mob of throne.mobs) mob.hp = 1;
       for (const { p } of [davi, lia]) {
         p.data.hp = p.data.maxHp;
-        p.daze = 0;
+        p.dazed = 0;
       }
       if (!davi.p.fighting) await davi.c.cmd(`matar ${[...throne.mobs][0]!.def.keywords[0]}`);
       rounds(made.game, 1);

@@ -16,7 +16,9 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **M5 entregue:** Valdoren inteira, com 40 salas: armazém, botica, loja de pergaminhos, padaria, os portões Sul, Leste e Norte, a muralha e, debaixo da cidade, as **Galerias do Poço**, seis salas de caça para os níveis 2 a 6, com um chefe para grupo. **Grupo:** `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir`, `ajudar`, conversa de grupo (`gc` ou `;`), experiência e ouro divididos, quem segue anda junto e entra na luta do companheiro. **36 gestos** (`sorrir`, `acenar`, `abraçar`…, `sociais` mostra todos). **Missões** escritas nos arquivos de área: quem tem uma mostra "!" na cena, `falar` traz a oferta, `aceitar` pega, `missoes` abre o diário; são 7, uma na escola e seis na cidade, com entrega, caça, ronda e uma cadeia que termina no Rei dos Ratos. Na tela: painel do grupo com a vida de cada um, linha da missão sobre a cena e ações de grupo no toque em outro jogador.
 
-Ainda sem as três áreas de caça fora dos portões, o chefe final e os comandos de administrador (M6).
+**M6 entregue:** os portões Sul e Leste abriram, e o mundo passou a ter 122 salas em cinco áreas. **Bosque Velho** (20 salas, níveis 1 a 5: lobos, javalis, aranhas que envenenam, batedores goblins e a Loba Velha), **Brejo da Garoa** (22 salas, níveis 5 a 10: jararacas, sanguessugas, fogo-fátuo, o eremita Olmar e o acampamento de Rasco Meia-Orelha) e **Furnas de Grukk** (25 salas, níveis 10 a 15: caverna, masmorra tomada e cripta, com dois chefes menores e, no fim, **Grukk, o Rei Goblin**, feito para um grupo de quatro). **Criaturas com golpes próprios**, escritos no arquivo da área: mordida com veneno, teia, berro que derruba todo mundo, cura própria. **Chefes** que barram a fuga no começo da luta, chamam a guarda quando a vida cai e batem mais forte no fim. **14 missões**, com as cinco novas: Presas e peles, Olhos na trilha, Erva-da-lua, A Caneca de Prata e a cadeia em três partes **O Sino Rachado**, que passa pelas três áreas. **Comandos de administrador:** `ir`, `criar criatura|objeto`, `recarregar`, `avisar`, `desligar`, `convidar`.
+
+Com isso a fase 1 está completa no código. Falta só a publicação (seção Publicar), que depende de contas e chaves que são suas.
 
 ## Rodar no computador
 
@@ -32,7 +34,7 @@ npm run dev
 
 Abra `http://localhost:5173`. Sem arquivo `.env` o servidor sobe em **modo de desenvolvimento**: qualquer e-mail entra, sem senha e sem mensagem de confirmação, e os personagens ficam em `.data/dev-store.json`. Esse modo se recusa a ligar em produção.
 
-Para virar administrador no modo de desenvolvimento, crie um `.env` a partir do `.env.example` e ponha o seu e-mail em `ADMIN_EMAILS`.
+Para virar administrador no modo de desenvolvimento, crie um `.env` a partir do `.env.example` e ponha o seu e-mail em `ADMIN_EMAILS`. O administrador tem `ir <sala ou jogador>`, `criar criatura <id>`, `criar objeto <id>`, `recarregar` (lê os arquivos de área de novo, sem derrubar ninguém; se houver erro, nada muda), `avisar <texto>`, `desligar <minutos>` (ou `agora`, ou `cancelar`) e `convidar <e-mail>`. `ajuda admin` mostra tudo.
 
 ## Testar no celular (mesma rede Wi-Fi)
 
@@ -51,8 +53,9 @@ Para testar de fora de casa, o jogo precisa estar publicado (seção abaixo).
 | `npm run check` | Tipos, validador de áreas e testes automáticos |
 | `npm run validate` | Só o validador: saída para sala que não existe, sala sem cena, peça desconhecida ou em cima de uma saída, criatura sem reset, sala inalcançável, ajuda duplicada, missão que pede criatura que não nasce ou objeto que não vem de lugar nenhum |
 | `npm test` | Testes do interpretador, da criação de personagem, dos dados e do jogo |
-| `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores: criam personagem, pegam a missão da escola, vestem, lutam, compram, andam, conversam, formam grupo, trocam gestos, caem, voltam e saem |
+| `npm run sim` | Sobe um servidor de verdade e conecta dois jogadores e um administrador: criam personagem, pegam a missão da escola, vestem, lutam, compram, andam, conversam, formam grupo, trocam gestos, caem e voltam, atravessam o Portão Sul, um deles morre para uma criatura criada pelo administrador e acorda no templo, e o administrador avisa, recarrega as áreas e marca e cancela um reinício |
 | `npm run sim:combat [lutas] [classe]` | Centenas de lutas de cada classe contra criaturas do seu nível, no motor do jogo e usando as perícias e magias de cada nível: vitórias, rodadas, vida e mana que sobram e abates por nível |
+| `npm run sim:areas [lutas] [área]` | Equilíbrio das áreas de caça, com as criaturas como estão nos arquivos: cada criatura contra as 8 classes, cada chefe na sua sala contra um, dois e quatro personagens, as salas mais cheias de uma vez só, e uma conta das horas de caça do nível 1 ao 15 |
 | `npm run build` | Gera o cliente e o servidor para produção |
 
 ## Como o projeto se divide
