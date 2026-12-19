@@ -500,7 +500,7 @@ function setupInput(): void {
   });
   // A tap anywhere else puts the action menu away.
   document.addEventListener('pointerdown', (event) => {
-    if (!(event.target as HTMLElement).closest('#actions, #log .tap')) $('actions').hidden = true;
+    if (!(event.target as HTMLElement).closest('#actions, #log .tap, #group')) $('actions').hidden = true;
   });
   $('flee').addEventListener('click', () => command('fugir'));
   $('quest').addEventListener('click', () => command('missoes'));

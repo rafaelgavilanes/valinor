@@ -54,6 +54,8 @@ export function follow(game: Game, p: Player, target: Player): void {
   // Following is how an invitation is accepted.
   const leads = !target.following && (!target.group || target.group.leader === target);
   if (target.invited.delete(p.id) && leads && (target.group?.members.length ?? 1) < game.data.tables.group.maxSize) join(game, target, p);
+  // What a tap on each other offers has changed.
+  else game.world.refreshRoom(p.room);
 }
 
 /** Stops walking behind somebody. Whoever leaves the leader leaves the group too. */
@@ -66,6 +68,7 @@ export function stopFollowing(game: Game, p: Player, quiet = false): void {
     if (!target.gone) target.line('plain', `${p.name} deixa de seguir você.`);
   }
   if (p.group && p.group.leader === target) leaveGroup(game, p, quiet);
+  else if (!p.gone) game.world.refreshRoom(p.room);
 }
 
 /** The leader takes somebody who is following into the group. */
