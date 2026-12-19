@@ -1,3 +1,4 @@
+import { barsTheWay } from './specials';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
 import { argWords } from '../commands/parser';
@@ -132,6 +133,8 @@ export function recall(game: Game, p: Player): void {
   const { world } = game;
   const dest = world.rooms.get(game.data.tables.death.room) ?? world.startRoom();
   if (dest === p.room) return p.line('plain', 'Nada acontece. Você já está aqui.');
+  const guard = p.fighting ? barsTheWay(p.room) : null;
+  if (guard) return p.line('bad', `O clarão se desfaz: ${guard.name} não deixa você ir agora.`);
   const from = p.room;
   const light = p.hasLight;
   reveal(game, p, false);
