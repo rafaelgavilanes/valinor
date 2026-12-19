@@ -1,6 +1,8 @@
-# Pedravale — plano da fase 1
+# Aurinor — plano da fase 1
 
-Versão 0.1 · 19/12/2026 · aguardando resposta do Rafael. Nada foi programado ainda.
+Versão 0.2 · 19/12/2026 · aguardando resposta do Rafael. Nada foi programado ainda.
+
+Decidido em 19/12/2026: o jogo e o mundo se chamam **Aurinor** (o nome Pedravale saiu). Mundo, cidade e raças têm nome inventado; as classes usam os nomes clássicos do gênero; áreas e NPCs seguem em português.
 
 Este documento diz o que vou construir na fase 1 (cerca de 30% do jogo) e como. As decisões que dependem de você estão na seção 1. O resto são escolhas minhas, que você pode mudar; depois do M1 mudar fica mais caro.
 
@@ -11,11 +13,11 @@ Este documento diz o que vou construir na fase 1 (cerca de 30% do jogo) e como. 
 | # | Pergunta | Minha recomendação |
 |---|---|---|
 | 1 | **Onde o servidor roda?** (seção 12) | Fly.io em São Paulo, cerca de US$ 3,50 a 4 por mês |
-| 2 | **Supabase: projeto novo ou um que já existe?** Sua organização está no plano Pro, então um projeto novo soma cerca de US$ 10 por mês. A alternativa sem custo é um schema `pedravale` dentro do projeto Mada-Academy, com os logins misturados aos de lá. | Projeto novo, em `sa-east-1`. Nunca dentro do projeto do Gestudo |
+| 2 | **Supabase: projeto novo ou um que já existe?** Sua organização está no plano Pro, então um projeto novo soma cerca de US$ 10 por mês. A alternativa sem custo é um schema `aurinor` dentro do projeto Mada-Academy, com os logins misturados aos de lá. | Projeto novo, em `sa-east-1`. Nunca dentro do projeto do Gestudo |
 | 3 | **E-mail do login.** O envio embutido do Supabase só entrega para membros da sua organização e manda 2 e-mails por hora. Para os seus amigos receberem o link, o projeto precisa de um SMTP próprio. Você já tem um no Gestudo (Resend, Brevo, outro)? | Usar o mesmo provedor do Gestudo. O e-mail leva o link e também um código de 6 dígitos, para quem abrir o jogo como app no celular |
 | 4 | **Ritmo.** Quantas horas de jogo até o nível 15? | Cerca de 12 a 15 horas por personagem, jogando em grupo (seção 5.2) |
-| 5 | **Nomes das raças e classes** (seções 3 e 4). | Valeiro, Serrano, Brumeiro, Mirim · Baluarte, Lumeiro, Benzedor, Gatuno |
-| 6 | **Repositório.** Preciso de um repositório no GitHub para os commits. Este ambiente é descartável: o que não for enviado se perde. | Repositório privado `pedravale` na sua conta |
+| 5 | **Nomes da cidade e das raças** (seção 3). As classes já estão decididas: Guerreiro, Mago, Clérigo, Ladrão. | Cidade: Valdoren. Raças: Valdar, Kardun, Nevari, Sirel |
+| 6 | **Repositório.** Preciso de um repositório no GitHub para os commits. Este ambiente é descartável: o que não for enviado se perde. | Repositório privado `aurinor` na sua conta |
 
 Custo mensal da recomendação: cerca de US$ 14 (servidor + projeto Supabase). Com Mada-Academy no lugar do projeto novo, cerca de US$ 4. Não crio conta nem contrato nada sem o seu "pode".
 
@@ -33,7 +35,7 @@ Fica como está:
 - **Tela:** cena em cima (40% da altura), barra de estado, texto em fonte monoespaçada, 12 botões, campo de comando embaixo.
 - **Tom:** segunda pessoa, frases curtas, humor leve, comandos destacados em MAIÚSCULAS dentro da descrição.
 - **Vocabulário:** `norte/n`, `olhar/ol`, `matar/k`, `inventario/i`, `lista`, `comprar`, `falar`, com os apelidos em inglês da família Diku.
-- **Personagens e lugares:** Dona Berta e a Taverna do Javali Dourado, Mestre Odran e a ferraria, o guarda Tobias, o Bosque Velho, a Clareira das Ervas, Grukk e a Caneca de Prata. Viram parte oficial do mundo.
+- **Personagens e lugares:** Dona Berta e a Taverna do Javali Dourado, Mestre Odran e a ferraria, o guarda Tobias, o Bosque Velho, a Clareira das Ervas, Grukk e a Caneca de Prata. Viram parte oficial do mundo. O nome Pedravale não: a vila do protótipo passa a ser a cidade de Valdoren.
 
 Muda:
 
@@ -45,11 +47,13 @@ Muda:
 
 ## 3. Mundo
 
-**O Vale da Pedra.** Um vale fechado por serras de granito, cortado pelo Rio Lajeado. No meio fica **Pedravale**, vila murada erguida em volta de um poço que ninguém sabe quem cavou. A pedra do vale guarda uma luz antiga, o **lume**: aflora em veios, acende lampiões sem óleo e é a fonte de toda a magia. Quem aprende a puxar o lume da pedra é Lumeiro. Quem pede a ele cura e proteção é Benzedor.
+**Aurinor** é o reino antigo que dá nome ao jogo. Dele sobraram estradas, ruínas e um punhado de cidades livres. A fase 1 se passa numa delas e nos arredores.
 
-A vila vive de cantaria e de comércio com as fazendas ao redor. De uns anos para cá o lume das minas velhas ao norte "azedou": os mortos não sossegam e os goblins, que viviam fundo na serra, subiram. Grukk se coroou rei numa cripta que não é dele. Esse é o pano de fundo da fase 1. A razão de o lume ter azedado fica para as fases seguintes.
+**O Vale da Pedra.** Um vale fechado por serras de granito, cortado pelo Rio Lajeado. No meio fica **Valdoren**, cidade murada erguida em volta de um poço que ninguém sabe quem cavou. A pedra do vale guarda uma luz antiga, o **lume**: aflora em veios, acende lampiões sem óleo e é a fonte de toda a magia. Quem aprende a puxar o lume da pedra é Mago. Quem pede a ele cura e proteção é Clérigo.
 
-Regra de conteúdo: nomes em português, inventados para este mundo. Criaturas de folclore genérico (goblin, esqueleto, lobo) podem aparecer. Nada de nomes, lugares ou textos de Tolkien, do Valinor ou de outros jogos.
+A cidade vive de cantaria e de comércio com as fazendas ao redor. De uns anos para cá o lume das minas velhas ao norte "azedou": os mortos não sossegam e os goblins, que viviam fundo na serra, subiram. Grukk se coroou rei numa cripta que não é dele. Esse é o pano de fundo da fase 1. A razão de o lume ter azedado fica para as fases seguintes.
+
+Regra de conteúdo: todos os nomes são inventados para este mundo. Procurei Aurinor, Valdoren, Kardun e Nevari e não achei jogo publicado que os use. Criaturas de folclore genérico (goblin, esqueleto, lobo) podem aparecer. Nada de nomes, lugares ou textos de Tolkien, do Valinor ou de outros jogos.
 
 ### Raças
 
@@ -57,27 +61,27 @@ Base 10 em todos os atributos. Qualquer raça pode ser de qualquer classe.
 
 | Raça | Quem são | Atributos | Dom |
 |---|---|---|---|
-| **Valeiro** | Gente do vale, a maioria da vila. Aprende de tudo um pouco | +1 em dois atributos à escolha | Uma prática a mais a cada 3 níveis |
-| **Serrano** | Povo baixo e largo das pedreiras, pele cor de granito | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
-| **Brumeiro** | Povo esguio dos brejos enevoados, olhos grandes e claros | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
-| **Mirim** | Povo miúdo e ligeiro da mata | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
+| **Valdar** | Gente do vale, a maioria da cidade. Aprende de tudo um pouco | +1 em dois atributos à escolha | Uma prática a mais a cada 3 níveis |
+| **Kardun** | Povo baixo e largo das pedreiras, pele cor de granito | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
+| **Nevari** | Povo esguio dos brejos enevoados, olhos grandes e claros | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
+| **Sirel** | Povo miúdo e ligeiro da mata | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
 
 ---
 
 ## 4. Classes
 
-| Classe | Papel | Atributo | Vida por nível | Mana por nível | Guilda em Pedravale |
+| Classe | Papel | Atributo | Vida por nível | Mana por nível | Guilda em Valdoren |
 |---|---|---|---|---|---|
-| **Baluarte** | combatente | FOR | 10 a 14 | 1 a 2 | Quartel da Muralha |
-| **Lumeiro** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
-| **Benzedor** | curandeiro | SAB | 6 a 9 | 5 a 8 | Casa das Benzeduras |
-| **Gatuno** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
+| **Guerreiro** | combatente | FOR | 10 a 14 | 1 a 2 | Quartel da Muralha |
+| **Mago** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
+| **Clérigo** | curandeiro | SAB | 6 a 9 | 5 a 8 | Claustro da Fonte |
+| **Ladrão** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
 
 A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
 
 ### Perícias e magias (níveis 1 a 15)
 
-| Nv | Baluarte | Gatuno | Lumeiro | Benzedor |
+| Nv | Guerreiro | Ladrão | Mago | Clérigo |
 |---|---|---|---|---|
 | 1 | `chutar` | `apunhalar` (abre a luta com dano multiplicado) | `centelha` (dano) | `alívio` (cura leve) |
 | 2 | | `esgueirar` (anda sem ser notado) | `lume` (cria luz) | |
@@ -113,7 +117,7 @@ Os números abaixo são o ponto de partida. No M3 e no M6 um simulador roda milh
 - Cinco atributos: força, inteligência, sabedoria, destreza, constituição.
 - Criação: base 10, mais a raça, mais **10 pontos** para distribuir. Máximo 17 antes da raça.
 - Bônus = (atributo − 10) ÷ 2, arredondado para baixo.
-- FOR: dano e carga. DES: defesa e acerto com arma perfurante. CON: vida por nível e regeneração. INT: mana e velocidade de aprendizado. SAB: práticas por nível e mana do Benzedor.
+- FOR: dano e carga. DES: defesa e acerto com arma perfurante. CON: vida por nível e regeneração. INT: mana e velocidade de aprendizado. SAB: práticas por nível e mana do Clérigo.
 - Alinhamento de −1000 a +1000. Começa em 0 e muda com o que você mata. Na fase 1 aparece na ficha, restringe alguns itens e muda o dano do `castigo`.
 
 ### 5.2 Níveis e experiência
@@ -151,7 +155,7 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Baluarte 1,0 · Gatuno 0,75 · Benzedor 0,66 · Lumeiro 0,5. Criatura: nível + 1.
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro 1,0 · Ladrão 0,75 · Clérigo 0,66 · Mago 0,5. Criatura: nível + 1.
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo ou derrubado leva o dobro.
@@ -182,14 +186,14 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 - Regeneração por tick: depende de nível, CON e posição. Dormindo recupera 3 vezes mais que em pé; descansando, 2 vezes. Quarto de estalagem dobra.
 - **Fome e sede:** dois contadores que descem a cada tick. No zero aparece o aviso e a regeneração cai pela metade. Ninguém morre de fome.
-- **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de Serrano, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
+- **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de Kardun, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
 
 ### 5.6 Itens e economia
 
 - Tipos: arma, armadura, recipiente, comida, bebida (com odre que se enche na fonte), poção, pergaminho, luz, chave, tesouro, item de missão.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
-- Portas com fechadura e chave existem no motor (o Gatuno precisa delas).
+- Portas com fechadura e chave existem no motor (o Ladrão precisa delas).
 - Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que vende. O dono da loja é um NPC com estoque que se repõe no reset.
 - **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
 - **Estalagem** (Javali Dourado): `alugar` um quarto recupera tudo em poucos ticks, por um preço que sobe com o nível.
@@ -201,7 +205,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 | Área | Salas | Níveis | O que tem |
 |---|---|---|---|
 | **Pátio dos Aprendizes** | 15 | 1 a 2 | Escola. Cada sala ensina uma coisa: andar e olhar, pegar e vestir, lutar com o espantalho, comer e beber, descansar, comprar, praticar, falar e agrupar. Termina com a formatura e a porta para a praça. Quem já conhece pode pular |
-| **Pedravale** | 40 | — | Templo da Fonte, Praça do Poço, Taverna do Javali Dourado, Ferraria do Odran, armazém, botica, loja de pergaminhos, Cofre do Vale, as 4 guildas, mural de avisos, ruas, muralha, portões Sul, Leste e Norte |
+| **Valdoren** | 40 | — | Templo da Fonte, Praça do Poço, Taverna do Javali Dourado, Ferraria do Odran, armazém, botica, loja de pergaminhos, Cofre do Vale, as 4 guildas, mural de avisos, ruas, muralha, portões Sul, Leste e Norte |
 | **Bosque Velho** | 20 | 1 a 5 | Sai do Portão Sul. Lobos, javalis, aranhas, batedores goblins na Boca da Caverna. Clareira das Ervas |
 | **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, cobras (veneno), sanguessugas, bandoleiros num acampamento, fogo-fátuo, a cabana do eremita |
 | **Furnas de Grukk** | 25 | 10 a 15 | Entrada pelo fundo do Bosque Velho. Caverna, masmorra tomada e cripta. Goblins, xamãs, esqueletos. No fim, o Trono de Grukk |
@@ -217,7 +221,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 | 3 | Guarda Tobias | **Olhos na trilha:** abater os batedores goblins do bosque | caça |
 | 4 | Boticária | **Erva-da-lua:** colher a erva no brejo sem ser envenenado | coleta |
 | 5 | Dona Berta | **A Caneca de Prata:** derrotar Grukk e trazer a caneca | chefe, em grupo |
-| 6 | Benzedor-mor do templo | **O sino rachado**, em três passos: (a) levar o recado ao eremita do brejo; (b) recuperar o badalo que os bandoleiros roubaram; (c) descer às Furnas e benzer o veio de lume que azedou | cadeia |
+| 6 | Sacerdote-mor do templo | **O sino rachado**, em três passos: (a) levar o recado ao eremita do brejo; (b) recuperar o badalo que os bandoleiros roubaram; (c) descer às Furnas e benzer o veio de lume que azedou | cadeia |
 
 Missão é dado, não código. Objetivos disponíveis: falar com NPC, matar N criaturas, ter N itens, entregar item, visitar sala. Recompensas: experiência, ouro, item. `missoes` mostra o diário.
 
@@ -250,13 +254,13 @@ Sinônimos e apelidos em inglês (`k`, `get`, `flee`, `who`) entram como no prot
 ## 8. Arquitetura
 
 ```
-pedravale/
+aurinor/
   packages/
     shared/     tipos, protocolo, constantes (sem dependências)
     server/     Node 22, ws, zod, yaml, supabase-js
     client/     Vite, three, supabase-js
   data/
-    areas/      school.yaml  pedravale.yaml  old-woods.yaml  drizzle-marsh.yaml  grukk-caves.yaml
+    areas/      school.yaml  valdoren.yaml  old-woods.yaml  drizzle-marsh.yaml  grukk-caves.yaml
     races.yaml  classes.yaml  skills.yaml  socials.yaml  tables.yaml  help/*.md
   supabase/migrations/
   scripts/      validate-areas.ts  sim-two-players.ts  sim-combat.ts
@@ -286,7 +290,7 @@ rooms:
       Pinheiros altos fecham o céu. A trilha se divide: a leste a mata se abre
       numa clareira; ao sul, o chão vira pedra e sobe até uma boca escura.
     exits:
-      north: pedravale:south-gate
+      north: valdoren:south-gate
       east: clearing
       south: { to: cave-mouth, door: false }
     scene:
@@ -370,7 +374,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão e toque na cena mandam o 
 
 ## 10. Dados e login (Supabase)
 
-Schema `pedravale`. A chave de serviço fica só no servidor. O navegador usa o Supabase apenas para o login.
+Schema `aurinor`. A chave de serviço fica só no servidor. O navegador usa o Supabase apenas para o login.
 
 | Tabela | Colunas principais | Acesso pelo navegador (RLS) |
 |---|---|---|
@@ -430,7 +434,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 | **M2** | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate | Percorrer a escola vendo e tocando cada sala |
 | **M3** | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
-| **M5** | Pedravale inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |
+| **M5** | Valdoren inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |
 | **M6** | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, comandos de administrador, testes, script dos dois jogadores, ajuste de equilíbrio, publicação final | O critério de pronto: quatro amigos da escola até Grukk |
 
 Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo numerado), fórmulas (acerto, dano, experiência, divisão de grupo), validador e, no M6, o script que conecta dois jogadores e percorre criação, escola, compra, grupo, luta, morte e missão.
