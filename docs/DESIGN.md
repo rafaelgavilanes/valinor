@@ -1,0 +1,462 @@
+# Pedravale — plano da fase 1
+
+Versão 0.1 · 19/12/2026 · aguardando resposta do Rafael. Nada foi programado ainda.
+
+Este documento diz o que vou construir na fase 1 (cerca de 30% do jogo) e como. As decisões que dependem de você estão na seção 1. O resto são escolhas minhas, que você pode mudar; depois do M1 mudar fica mais caro.
+
+---
+
+## 1. Decisões que preciso de você
+
+| # | Pergunta | Minha recomendação |
+|---|---|---|
+| 1 | **Onde o servidor roda?** (seção 12) | Fly.io em São Paulo, cerca de US$ 3,50 a 4 por mês |
+| 2 | **Supabase: projeto novo ou um que já existe?** Sua organização está no plano Pro, então um projeto novo soma cerca de US$ 10 por mês. A alternativa sem custo é um schema `pedravale` dentro do projeto Mada-Academy, com os logins misturados aos de lá. | Projeto novo, em `sa-east-1`. Nunca dentro do projeto do Gestudo |
+| 3 | **E-mail do login.** O envio embutido do Supabase só entrega para membros da sua organização e manda 2 e-mails por hora. Para os seus amigos receberem o link, o projeto precisa de um SMTP próprio. Você já tem um no Gestudo (Resend, Brevo, outro)? | Usar o mesmo provedor do Gestudo. O e-mail leva o link e também um código de 6 dígitos, para quem abrir o jogo como app no celular |
+| 4 | **Ritmo.** Quantas horas de jogo até o nível 15? | Cerca de 12 a 15 horas por personagem, jogando em grupo (seção 5.2) |
+| 5 | **Nomes das raças e classes** (seções 3 e 4). | Valeiro, Serrano, Brumeiro, Mirim · Baluarte, Lumeiro, Benzedor, Gatuno |
+| 6 | **Repositório.** Preciso de um repositório no GitHub para os commits. Este ambiente é descartável: o que não for enviado se perde. | Repositório privado `pedravale` na sua conta |
+
+Custo mensal da recomendação: cerca de US$ 14 (servidor + projeto Supabase). Com Mada-Academy no lugar do projeto novo, cerca de US$ 4. Não crio conta nem contrato nada sem o seu "pode".
+
+O teste no celular a cada marco depende da hospedagem: o servidor precisa estar num endereço público já no fim do M1. Por isso as perguntas 1, 2 e 3 vêm antes de programar.
+
+---
+
+## 2. O que aproveitei do protótipo
+
+Li o protótipo no artefato "Pedravale — MUD ilustrado" (a pasta `prototipo/` não veio neste ambiente; copio o arquivo para o repositório no M1).
+
+Fica como está:
+
+- **Visual:** câmera ortográfica isométrica, peças de caixa, cilindro e cone com sombreamento chapado, chão de 10 × 8, duas paredes ao fundo, miniaturas sobre base redonda, rótulos em HTML por cima do canvas, setas douradas nas saídas, fogo e tochas tremulando, arrastar para girar a cena até 40 graus.
+- **Tela:** cena em cima (40% da altura), barra de estado, texto em fonte monoespaçada, 12 botões, campo de comando embaixo.
+- **Tom:** segunda pessoa, frases curtas, humor leve, comandos destacados em MAIÚSCULAS dentro da descrição.
+- **Vocabulário:** `norte/n`, `olhar/ol`, `matar/k`, `inventario/i`, `lista`, `comprar`, `falar`, com os apelidos em inglês da família Diku.
+- **Personagens e lugares:** Dona Berta e a Taverna do Javali Dourado, Mestre Odran e a ferraria, o guarda Tobias, o Bosque Velho, a Clareira das Ervas, Grukk e a Caneca de Prata. Viram parte oficial do mundo.
+
+Muda:
+
+- Toda a regra sai do navegador e vai para o servidor. No protótipo cada jogador tem o seu próprio mundo e só troca presença.
+- As 9 cenas escritas em código viram uma biblioteca de peças montada a partir do arquivo da área.
+- Sai o nível por `nível × 60` de experiência, o dano por um número só e a morte que leva metade do ouro. Entram as tabelas da seção 5.
+
+---
+
+## 3. Mundo
+
+**O Vale da Pedra.** Um vale fechado por serras de granito, cortado pelo Rio Lajeado. No meio fica **Pedravale**, vila murada erguida em volta de um poço que ninguém sabe quem cavou. A pedra do vale guarda uma luz antiga, o **lume**: aflora em veios, acende lampiões sem óleo e é a fonte de toda a magia. Quem aprende a puxar o lume da pedra é Lumeiro. Quem pede a ele cura e proteção é Benzedor.
+
+A vila vive de cantaria e de comércio com as fazendas ao redor. De uns anos para cá o lume das minas velhas ao norte "azedou": os mortos não sossegam e os goblins, que viviam fundo na serra, subiram. Grukk se coroou rei numa cripta que não é dele. Esse é o pano de fundo da fase 1. A razão de o lume ter azedado fica para as fases seguintes.
+
+Regra de conteúdo: nomes em português, inventados para este mundo. Criaturas de folclore genérico (goblin, esqueleto, lobo) podem aparecer. Nada de nomes, lugares ou textos de Tolkien, do Valinor ou de outros jogos.
+
+### Raças
+
+Base 10 em todos os atributos. Qualquer raça pode ser de qualquer classe.
+
+| Raça | Quem são | Atributos | Dom |
+|---|---|---|---|
+| **Valeiro** | Gente do vale, a maioria da vila. Aprende de tudo um pouco | +1 em dois atributos à escolha | Uma prática a mais a cada 3 níveis |
+| **Serrano** | Povo baixo e largo das pedreiras, pele cor de granito | FOR +1, CON +2, DES −1, INT −1 | Enxerga no escuro; resiste a veneno |
+| **Brumeiro** | Povo esguio dos brejos enevoados, olhos grandes e claros | INT +2, SAB +1, CON −2 | 10% a mais de mana; nota criaturas escondidas |
+| **Mirim** | Povo miúdo e ligeiro da mata | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
+
+---
+
+## 4. Classes
+
+| Classe | Papel | Atributo | Vida por nível | Mana por nível | Guilda em Pedravale |
+|---|---|---|---|---|---|
+| **Baluarte** | combatente | FOR | 10 a 14 | 1 a 2 | Quartel da Muralha |
+| **Lumeiro** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
+| **Benzedor** | curandeiro | SAB | 6 a 9 | 5 a 8 | Casa das Benzeduras |
+| **Gatuno** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
+
+A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
+
+### Perícias e magias (níveis 1 a 15)
+
+| Nv | Baluarte | Gatuno | Lumeiro | Benzedor |
+|---|---|---|---|---|
+| 1 | `chutar` | `apunhalar` (abre a luta com dano multiplicado) | `centelha` (dano) | `alívio` (cura leve) |
+| 2 | | `esgueirar` (anda sem ser notado) | `lume` (cria luz) | |
+| 3 | `resgatar` (toma para si o inimigo do amigo) | | `casca de pedra` (armadura mágica) | `fartura` (cria pão e água) |
+| 4 | | `esconder` | | `bênção` (acerto e resistência) |
+| 5 | `derrubar` (alvo perde a rodada) | `gazua` (abre fechadura) | `labareda` (dano) | `purificar` (tira veneno) |
+| 7 | `segundo ataque` (passiva) | `esquivar` (passiva) | `torpor` (adormece) | `cura` |
+| 9 | `desarmar` | `rasteira` | `corisco` (dano forte) | `castigo` (dano; dobra em morto-vivo) |
+| 10 | `aparar` (passiva) | `furtar` (só de criaturas) | | `palavra de retorno` (volta ao templo) |
+| 11 | | | `quebranto` (enfraquece) | |
+| 12 | `fúria` (mais dano, menos defesa) | `segundo ataque` (passiva) | | `amparo` (reduz o dano recebido) |
+| 13 | | | `chuva de pedras` (todos os inimigos da sala) | `roda de cura` (cura o grupo) |
+| 14 | `provocar` (a criatura passa a atacar você) | `envenenar` (lâmina com veneno) | | |
+
+Como se aprende, no padrão Diku:
+
+- Cada nível dá **práticas**: 2 + bônus de SAB, mínimo 1.
+- `praticar` na guilda mostra a lista. `praticar <perícia>` gasta uma prática e sobe a perícia em 15% + INT, até 75%.
+- De 75% a 100% a perícia sobe sozinha, com o uso.
+- Perícia ativa e magia têm custo (mana ou movimento) e recarga em rodadas. `conjurar 'casca de pedra' <alvo>` ou a forma curta `c casca`.
+- Efeitos temporários duram em ticks e aparecem em `efeitos`: bênção, casca de pedra, amparo, veneno, torpor, quebranto, fúria.
+
+As perícias ficam em `data/skills.yaml`. O motor conhece cerca de 15 tipos de efeito (dano, cura, modificador temporário, derrubar, invocar item…). Perícia nova que combina tipos existentes não exige código.
+
+---
+
+## 5. Regras e tabelas
+
+Os números abaixo são o ponto de partida. No M3 e no M6 um simulador roda milhares de lutas e eu ajusto antes de você jogar.
+
+### 5.1 Atributos
+
+- Cinco atributos: força, inteligência, sabedoria, destreza, constituição.
+- Criação: base 10, mais a raça, mais **10 pontos** para distribuir. Máximo 17 antes da raça.
+- Bônus = (atributo − 10) ÷ 2, arredondado para baixo.
+- FOR: dano e carga. DES: defesa e acerto com arma perfurante. CON: vida por nível e regeneração. INT: mana e velocidade de aprendizado. SAB: práticas por nível e mana do Benzedor.
+- Alinhamento de −1000 a +1000. Começa em 0 e muda com o que você mata. Na fase 1 aparece na ficha, restringe alguns itens e muda o dano do `castigo`.
+
+### 5.2 Níveis e experiência
+
+Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura de nível L vale **25 + 20L + 5L²**. A conta resulta em 6 × n criaturas do seu nível para subir sozinho.
+
+| Nível | Para o próximo | Acumulado | Criatura do nível vale | Vida da criatura | Abates para subir |
+|---|---|---|---|---|---|
+| 1 | 300 | 0 | 50 | 15 | 6 |
+| 2 | 1.020 | 300 | 85 | 22 | 12 |
+| 3 | 2.340 | 1.320 | 130 | 31 | 18 |
+| 4 | 4.440 | 3.660 | 185 | 40 | 24 |
+| 5 | 7.500 | 8.100 | 250 | 51 | 30 |
+| 6 | 11.700 | 15.600 | 325 | 62 | 36 |
+| 7 | 17.220 | 27.300 | 410 | 75 | 42 |
+| 8 | 24.240 | 44.520 | 505 | 88 | 48 |
+| 9 | 32.940 | 68.760 | 610 | 103 | 54 |
+| 10 | 43.500 | 101.700 | 725 | 118 | 60 |
+| 11 | 56.100 | 145.200 | 850 | 135 | 66 |
+| 12 | 70.920 | 201.300 | 985 | 152 | 72 |
+| 13 | 88.140 | 272.220 | 1.130 | 171 | 78 |
+| 14 | 107.940 | 360.360 | 1.285 | 190 | 84 |
+| 15 | 130.500 | 468.300 | 1.450 | 211 | 90 |
+| 20 | 291.000 | 1.407.900 | 2.425 | 328 | 120 |
+| 30 | 922.500 | 6.768.600 | 5.125 | 638 | 180 |
+| 40 | 2.118.000 | 20.833.800 | 8.825 | 1.048 | 240 |
+| 50 | — | 50.053.500 | 13.525 | 1.558 | — |
+
+- Do 1 ao 15 são 630 abates solo. A cerca de um minuto por abate (luta, descanso, caminho), dá umas 10 horas, mais escola e missões. As missões pagam entre um terço e meio nível cada.
+- Criatura mais forte que você vale 10% a mais por nível de diferença, até +50%. Mais fraca vale 15% a menos por nível. Oito níveis abaixo não vale nada.
+- **Grupo:** a experiência do abate ganha 15% por membro além do primeiro e é dividida em proporção ao nível de quem está na sala. Quatro jogadores recebem 36% cada, e matam bem mais rápido e mais alto.
+- O teto da fase 1 é o nível 15. A tabela e os dados já vão até o 50; liberar é mudar um número.
+
+### 5.3 Combate
+
+Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
+
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Baluarte 1,0 · Gatuno 0,75 · Benzedor 0,66 · Lumeiro 0,5. Criatura: nível + 1.
+- **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
+- **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
+- **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo ou derrubado leva o dobro.
+- Ataques por rodada: 1, mais os de `segundo ataque`.
+- As mensagens mudam com o tamanho do golpe, como no protótipo: arranha, acerta, golpeia com força, DILACERA.
+- `condição` e a barra do alvo mostram o estado do inimigo em faixas (em plena forma, arranhado, ferido, sangrando muito, quase morto).
+
+Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `assist` (ajuda as iguais), `wimpy` (foge com pouca vida), `wander` (anda entre salas da área), `sentinel` (não sai do lugar), `undead`, `boss`.
+
+**Fugir:** `fugir` tem 60% de chance, mais DES, e leva você para uma saída ao acaso. Custa uma fatia pequena de experiência. `covardia <vida>` faz você fugir sozinho abaixo daquele valor; o limite é um terço da vida máxima.
+
+### 5.4 Morte
+
+- O personagem volta ao **Templo da Fonte** com 1 de vida.
+- Fica um **corpo** na sala da morte, com tudo que você carregava e vestia. O ouro da bolsa fica no corpo; o do banco está seguro.
+- Só o dono e o grupo dele pegam o que está no corpo. O corpo dura 30 minutos e sobrevive a reinício do servidor. Se sumir, os itens aparecem no templo, para ninguém perder tudo por um servidor caído.
+- Perda: 10% da experiência do nível atual, sem descer de nível. Até o nível 3 e dentro da escola não se perde nada.
+
+### 5.5 Tempo do servidor
+
+| Laço | Intervalo | O que faz |
+|---|---|---|
+| Pulso | 100 ms | Lê a fila de comandos de cada jogador e conta as recargas |
+| Rodada | 2 s | Combate |
+| Movimento de criaturas | 8 s | Criaturas que vagam, caçam e fogem |
+| Tick | 60 s | Regeneração, fome e sede, duração dos efeitos e das luzes, salvamento |
+| Reset de área | 8 a 15 ticks | Repõe criaturas e objetos conforme os resets do arquivo. Uma área com jogadores espera mais |
+
+- Regeneração por tick: depende de nível, CON e posição. Dormindo recupera 3 vezes mais que em pé; descansando, 2 vezes. Quarto de estalagem dobra.
+- **Fome e sede:** dois contadores que descem a cada tick. No zero aparece o aviso e a regeneração cai pela metade. Ninguém morre de fome.
+- **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de Serrano, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
+
+### 5.6 Itens e economia
+
+- Tipos: arma, armadura, recipiente, comida, bebida (com odre que se enche na fonte), poção, pergaminho, luz, chave, tesouro, item de missão.
+- Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
+- Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
+- Portas com fechadura e chave existem no motor (o Gatuno precisa delas).
+- Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que vende. O dono da loja é um NPC com estoque que se repõe no reset.
+- **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
+- **Estalagem** (Javali Dourado): `alugar` um quarto recupera tudo em poucos ticks, por um preço que sobe com o nível.
+
+---
+
+## 6. O mundo da fase 1 (cerca de 122 salas)
+
+| Área | Salas | Níveis | O que tem |
+|---|---|---|---|
+| **Pátio dos Aprendizes** | 15 | 1 a 2 | Escola. Cada sala ensina uma coisa: andar e olhar, pegar e vestir, lutar com o espantalho, comer e beber, descansar, comprar, praticar, falar e agrupar. Termina com a formatura e a porta para a praça. Quem já conhece pode pular |
+| **Pedravale** | 40 | — | Templo da Fonte, Praça do Poço, Taverna do Javali Dourado, Ferraria do Odran, armazém, botica, loja de pergaminhos, Cofre do Vale, as 4 guildas, mural de avisos, ruas, muralha, portões Sul, Leste e Norte |
+| **Bosque Velho** | 20 | 1 a 5 | Sai do Portão Sul. Lobos, javalis, aranhas, batedores goblins na Boca da Caverna. Clareira das Ervas |
+| **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, cobras (veneno), sanguessugas, bandoleiros num acampamento, fogo-fátuo, a cabana do eremita |
+| **Furnas de Grukk** | 25 | 10 a 15 | Entrada pelo fundo do Bosque Velho. Caverna, masmorra tomada e cripta. Goblins, xamãs, esqueletos. No fim, o Trono de Grukk |
+
+**O chefe.** Grukk, o Rei Goblin, nível 17, cerca de 1.600 de vida, sala própria que não deixa fugir nos primeiros instantes. Chama dois guardas a cada quarto da vida, dá um berro que derruba quem está na frente e bate mais forte no fim. Foi feito para quatro jogadores de nível 13 a 15, com alguém resgatando e alguém curando. Sozinho no nível 15 não passa.
+
+### Missões
+
+| # | Quem dá | Missão | Tipo |
+|---|---|---|---|
+| 1 | Mestra da escola | **Formatura:** terminar o Pátio dos Aprendizes | tutorial |
+| 2 | Mestre Odran | **Presas e peles:** trazer presas de lobo e peles de javali | coleta |
+| 3 | Guarda Tobias | **Olhos na trilha:** abater os batedores goblins do bosque | caça |
+| 4 | Boticária | **Erva-da-lua:** colher a erva no brejo sem ser envenenado | coleta |
+| 5 | Dona Berta | **A Caneca de Prata:** derrotar Grukk e trazer a caneca | chefe, em grupo |
+| 6 | Benzedor-mor do templo | **O sino rachado**, em três passos: (a) levar o recado ao eremita do brejo; (b) recuperar o badalo que os bandoleiros roubaram; (c) descer às Furnas e benzer o veio de lume que azedou | cadeia |
+
+Missão é dado, não código. Objetivos disponíveis: falar com NPC, matar N criaturas, ter N itens, entregar item, visitar sala. Recompensas: experiência, ouro, item. `missoes` mostra o diário.
+
+---
+
+## 7. Comandos
+
+Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade fixa para os casos ambíguos (`n` é sempre norte). Acentos são opcionais. Artigos e preposições são ignorados (`pegar a espada do corpo`). `2.lobo` escolhe o segundo lobo; `tudo` e `tudo.pele` funcionam.
+
+| Grupo | Comandos |
+|---|---|
+| Andar | `norte sul leste oeste cima baixo` (`n s l o c b`), `saidas`, `abrir fechar trancar destrancar`, `seguir` |
+| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `missoes`, `mapa`, `hora` |
+| Posição | `sentar`, `descansar`, `dormir`, `acordar`, `levantar` |
+| Luta | `matar`, `fugir`, `covardia`, `condicao`, `conjurar`, e cada perícia pelo nome |
+| Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |
+| Comércio | `lista`, `comprar`, `vender`, `avaliar`, `depositar`, `sacar`, `saldo`, `alugar` |
+| Guilda | `praticar`, `treinar` |
+| Gente | `dizer` (`'`), `gritar`, `sussurrar <jogador>`, `responder`, `conversa` (global, `.`), `gconversa` (grupo, `;`), `emote`, 30 ou mais sociais (`sorrir`, `acenar`, `abraçar`…) |
+| Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `resgatar` |
+| Conta | `alias`, `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
+| Admin | `ir <sala>`, `criar criatura\|objeto <id>`, `recarregar [área]`, `avisar <texto>`, `desligar [minutos]`, `convidar <e-mail>` |
+
+Sinônimos e apelidos em inglês (`k`, `get`, `flee`, `who`) entram como no protótipo. Todo comando tem `ajuda`; um teste automático falha se algum comando ficar sem texto de ajuda.
+
+**Prompt:** `prompt <%h/%Hv %m/%Mm %v/%Vmv>`, com `%h %H %m %M %v %V %x %g`. No celular as barras já mostram isso, então o prompt em texto vem desligado.
+
+---
+
+## 8. Arquitetura
+
+```
+pedravale/
+  packages/
+    shared/     tipos, protocolo, constantes (sem dependências)
+    server/     Node 22, ws, zod, yaml, supabase-js
+    client/     Vite, three, supabase-js
+  data/
+    areas/      school.yaml  pedravale.yaml  old-woods.yaml  drizzle-marsh.yaml  grukk-caves.yaml
+    races.yaml  classes.yaml  skills.yaml  socials.yaml  tables.yaml  help/*.md
+  supabase/migrations/
+  scripts/      validate-areas.ts  sim-two-players.ts  sim-combat.ts
+  docs/  prototipo/
+```
+
+- TypeScript em modo estrito, workspaces do npm, Vitest.
+- O servidor é **um processo só**, com o mundo em memória. É o modelo Diku e basta para dezenas de jogadores. Um endereço serve o jogo (arquivos do cliente) e o WebSocket, com um deploy só.
+- O cliente **não contém regra nem dados do mundo**. Ele recebe a sala atual, com a cena, pelo protocolo. Assim não dá para ler o mapa no código do navegador, e recarregar uma área não exige publicar o cliente de novo.
+- Persistência atrás de uma interface com duas implementações: Supabase (produção) e arquivo local (desenvolvimento, testes e o script dos dois jogadores). O login tem um modo de desenvolvimento que só liga com variável de ambiente, nunca em produção.
+- Segredos em `.env` (com `.env.example` no repositório). A chave de serviço do Supabase existe só no servidor.
+
+### 8.1 Arquivo de área
+
+Um YAML por área, validado por schema na carga. Identificadores em inglês, texto em português.
+
+```yaml
+id: old-woods
+name: Bosque Velho
+levels: [1, 5]
+reset: { everyTicks: 10 }
+
+rooms:
+  trail:
+    name: Trilha do Bosque Velho
+    desc: >
+      Pinheiros altos fecham o céu. A trilha se divide: a leste a mata se abre
+      numa clareira; ao sul, o chão vira pedra e sobe até uma boca escura.
+    exits:
+      north: pedravale:south-gate
+      east: clearing
+      south: { to: cave-mouth, door: false }
+    scene:
+      kind: forest
+      seed: 977
+      paths: [north, east, south]
+      props:
+        - { piece: rock, at: [-1.9, 2.9], scale: 1.1 }
+
+mobs:
+  grey-wolf:
+    name: um lobo cinzento
+    keywords: [lobo, cinzento]
+    level: 2
+    flags: [wander]
+    mini: wolf
+    loot: [{ item: wolf-fang, chance: 70 }]
+
+objects:
+  wolf-fang: { name: uma presa de lobo, type: treasure, weight: 0.2, value: 10 }
+
+resets:
+  - { mob: grey-wolf, room: trail, max: 2 }
+
+shops: []
+quests: []
+```
+
+- Vida, dano, defesa e experiência da criatura saem do nível, pelas tabelas. O arquivo só escreve o que foge do padrão.
+- `recarregar` lê os arquivos de novo, valida e troca a área em memória sem derrubar ninguém. Se o arquivo novo tiver erro, a área antiga continua valendo e o erro aparece para o administrador.
+- **Validador** (`npm run validate`): saída para sala inexistente, saída sem volta (aviso), criatura, objeto ou miniatura inexistente em reset, loja ou missão, sala sem cena, peça de cena desconhecida, sala inalcançável, missão sem recompensa, comando sem ajuda. Roda na carga do servidor, nos testes e antes de cada publicação.
+
+### 8.2 Cena 3D
+
+- `scene.kind` escolhe o cenário base, que define chão, paredes, luz e fundo: `tavern`, `shop`, `temple`, `guild`, `house`, `street`, `square`, `gate`, `forest`, `clearing`, `marsh`, `cave`, `dungeon`, `crypt` (14).
+- `scene.props` acrescenta peças da biblioteca: `table`, `barrel`, `counter`, `fireplace`, `torch`, `forge`, `anvil`, `well`, `stall`, `tree`, `rock`, `pond`, `log`, `altar`, `fountain`, `bookshelf`, `bed`, `chest`, `bones`, `sarcophagus`, `throne`, `bars`, `stalagmite`, `lamp-post`, `banner`, `crate`, `sign`, `reeds`, `tent`, `campfire`. São cerca de 30, portadas e ampliadas do protótipo.
+- `seed` espalha árvores, pedras e flores sempre do mesmo jeito para a mesma sala.
+- Saídas, portas, corpos, objetos no chão e miniaturas não se escrevem na cena: o cliente desenha a partir do estado que o servidor manda.
+- **Miniaturas:** corpo por tipo (`humanoid`, `quadruped`, `goblin`, `skeleton`, `spider`, `serpent`, `blob`, `wisp`) com cores e acessórios vindos dos dados. A do jogador muda com a raça (altura e largura), a classe (roupa e chapéu) e a arma empunhada (espada, maça, adaga, cajado, escudo).
+- **Animações:** golpe (investida curta), dano (pulo e clarão vermelho), morte (tomba e some), magia (anel de partículas na cor da escola), entrada e saída pela borda da saída usada.
+- **Toque:** saída executa a direção; criatura abre `olhar` e `matar`; NPC abre `falar` e `lista`; jogador abre `olhar`, `seguir` e `agrupar`; objeto no chão executa `pegar`; baú e porta, `abrir`.
+- **Minimapa:** o servidor manda as salas já visitadas da área, com posição em grade calculada pelas saídas. O cliente desenha em 2D e marca onde você está.
+- Em aparelho sem WebGL o jogo continua funcionando só com texto.
+
+---
+
+## 9. Protocolo
+
+JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; o cliente escreve com `textContent` e nunca interpreta HTML.
+
+**Cliente → servidor**
+
+| Tipo | Campos | Uso |
+|---|---|---|
+| `hello` | `protocol`, `token`, `resume?` | Primeiro quadro. `token` é o JWT do Supabase |
+| `cmd` | `text` (até 300 caracteres) | Um comando digitado ou tocado |
+| `choose` | `id` | Resposta a um menu (criação de personagem) |
+| `ping` | `t` | Medir latência e manter a conexão |
+
+**Servidor → cliente**
+
+| Tipo | Conteúdo |
+|---|---|
+| `welcome` | versão, conta, lista de personagens, token de retomada |
+| `menu` | pergunta com opções (escolha de personagem, raça, classe, atributos) |
+| `text` | linhas com classe de estilo: `{ cls: 'room' \| 'desc' \| 'exits' \| 'mob' \| 'item' \| 'say' \| 'hit' \| 'damage' \| 'system'…, text }` |
+| `room` | sala atual: id, nome, área, cena, saídas (com estado das portas), claridade |
+| `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado e os comandos de toque |
+| `entity` | mudança de um só: entrou, saiu (com direção), mudou de posição, de arma ou de faixa de vida |
+| `vitals` | vida, mana, movimento, experiência, ouro, posição, alvo e a faixa de vida dele, efeitos ativos |
+| `fx` | animação: `{ kind: 'hit' \| 'miss' \| 'damage' \| 'death' \| 'cast' \| 'heal', from, to, amount? }` |
+| `map` | salas visitadas da área e a sala atual |
+| `who` | contagem de jogadores on-line |
+| `bye` | motivo do desligamento (expulso, servidor reiniciando, login em outro aparelho) |
+
+O `cmd` é o único caminho de entrada do jogo. Botão e toque na cena mandam o mesmo texto que o jogador digitaria. Isso mantém o cliente simples e permite jogar por qualquer cliente de texto no futuro.
+
+**Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar com o token de retomada, o servidor reenvia sala, estado e as últimas 50 linhas. Login em outro aparelho assume a sessão e derruba a antiga.
+
+---
+
+## 10. Dados e login (Supabase)
+
+Schema `pedravale`. A chave de serviço fica só no servidor. O navegador usa o Supabase apenas para o login.
+
+| Tabela | Colunas principais | Acesso pelo navegador (RLS) |
+|---|---|---|
+| `accounts` | `id` (igual a `auth.users.id`), `role` (`player`, `admin`), `created_at`, `last_seen_at`, `banned_at` | lê só a própria linha |
+| `characters` | `id`, `account_id`, `name` (único, sem diferenciar maiúsculas), `race`, `class`, `level`, `data` (jsonb), `schema_version`, `updated_at`, `deleted_at` | lê só os próprios; não escreve |
+| `invites` | `email`, `invited_by`, `created_at` | nenhum |
+| `world_state` | `key`, `data` (jsonb): corpos de jogadores, estado das missões do mundo | nenhum |
+| `admin_log` | `account_id`, `command`, `at` | nenhum |
+
+- `characters.data` guarda atributos, vida, mana, sala, perícias, efeitos, inventário e equipamento (instâncias de itens), missões, apelidos, prompt, saldo no banco e salas visitadas. `schema_version` permite migrar personagem antigo quando o formato mudar.
+- Até 3 personagens por conta. Nome com 3 a 12 letras, sem número nem espaço; nomes de NPCs ficam reservados.
+- **Salvamento:** a cada tick para quem mudou, e na hora em eventos importantes (nível, morte, compra, saída). Em caso de desligamento, salva todos antes de fechar.
+- **Login:** o jogador digita o e-mail e recebe o link e um código de 6 dígitos. A sessão fica guardada no aparelho, então o e-mail só é pedido de novo depois de semanas.
+- **Convites:** só entra quem está na tabela `invites`. Você convida de dentro do jogo com `convidar <e-mail>`. Isso evita desconhecido criando conta e gastando o limite de e-mails.
+
+---
+
+## 11. Segurança
+
+- O servidor confere o JWT do Supabase no `hello` e de novo quando ele expira.
+- Limite de 8 comandos por segundo por conexão, fila de 20; acima disso, descarta e avisa. Limite de conexões por IP e por conta.
+- Tamanho máximo de quadro de 2 KB. Mensagem malformada fecha a conexão.
+- Texto de jogador passa por limpeza de caracteres de controle e limite de tamanho. Nunca vira HTML nem entra em consulta montada à mão.
+- Comando de administrador confere o `role` no servidor a cada uso e fica registrado em `admin_log`.
+- O servidor só aceita WebSocket vindo do endereço do próprio jogo.
+
+---
+
+## 12. Hospedagem: duas opções
+
+O jogo precisa de um processo Node ligado o tempo todo, com WebSocket e HTTPS. Para quatro amigos, 256 MB de memória bastam.
+
+| | **A. Fly.io (São Paulo)** | **B. Railway** |
+|---|---|---|
+| Preço | Cerca de US$ 3,50 a 4 por mês pela máquina de 256 MB em São Paulo. Sem plano gratuito; cobra pelo uso | US$ 5 por mês no plano Hobby, que já inclui US$ 5 de uso. O jogo deve caber nisso |
+| Onde roda | São Paulo, a mesma região do seu Supabase | Estados Unidos ou Europa. Não tem Brasil |
+| Latência | Cerca de 20 ms | Cerca de 130 a 150 ms. Num jogo com rodada de 2 segundos, não se nota |
+| Publicação | Um `Dockerfile` e um fluxo no GitHub Actions que publica a cada envio para a `main` | Liga no repositório do GitHub e publica sozinho a cada envio |
+| Trabalho para você | Criar a conta, cadastrar o cartão e gerar um token, que você mesmo guarda como segredo no GitHub | Criar a conta, cadastrar o cartão e autorizar o repositório |
+| Risco | Configuração um pouco mais manual | Banco e servidor em continentes diferentes: cada salvamento cruza o oceano. Funciona, mas é mais lento e mais sujeito a falha |
+
+**Recomendo a A**: mais barata, no Brasil e ao lado do banco. A B ganha se você quiser o caminho com menos passos.
+
+Descartei: Render gratuito (dorme depois de 15 minutos parado e derruba o mundo), Oracle gratuito (custo zero, mas cadastro difícil e servidor para você manter) e VPS comum (mais barato por recurso, mas sem publicação automática).
+
+Os preços são de pesquisa feita hoje em páginas de terceiros, que divergem em centavos. Confirmo na calculadora oficial antes de você cadastrar o cartão.
+
+---
+
+## 13. Marcos
+
+Cada marco termina rodando de ponta a ponta, com commit, com instruções de teste no celular e com a lista do que ficou pendente.
+
+| Marco | Entrega | Como você confere |
+|---|---|---|
+| **M1** | Monorepo, servidor com os laços de tempo, protocolo, login por e-mail, criação de personagem, interpretador com abreviações, 5 salas de teste, `dizer`, `gritar`, `quem`, salvamento, reconexão, publicação automática | Dois celulares entram, criam personagem, andam e conversam |
+| **M2** | Formato de área, validador, biblioteca de peças, cenários, miniaturas, toque na cena, minimapa, Pátio dos Aprendizes sem combate | Percorrer a escola vendo e tocando cada sala |
+| **M3** | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
+| **M4** | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
+| **M5** | Pedravale inteira, canais, sociais, grupo com divisão, resgate, missões e diário | Quatro jogadores agrupados fazendo as missões da cidade |
+| **M6** | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, comandos de administrador, testes, script dos dois jogadores, ajuste de equilíbrio, publicação final | O critério de pronto: quatro amigos da escola até Grukk |
+
+Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo numerado), fórmulas (acerto, dano, experiência, divisão de grupo), validador e, no M6, o script que conecta dois jogadores e percorre criação, escola, compra, grupo, luta, morte e missão.
+
+---
+
+## 14. Fora da fase 1, com a porta aberta
+
+| Depois | O que já deixo pronto |
+|---|---|
+| Níveis 16 a 50 | Tabelas até o 50; o teto é um número em `tables.yaml` |
+| Novas áreas | Um arquivo por área, sem mexer no motor |
+| Clãs e combate entre jogadores | Sala com marca `safe`; o cálculo de dano não distingue jogador de criatura, só a permissão de atacar |
+| Ofícios | Itens são instâncias com dados próprios, então item fabricado cabe no modelo |
+| Casas | Recipientes e `world_state` persistente |
+| Montarias e mascotes | "Seguir" e "lutar ao lado" valem para qualquer criatura, não só jogador |
+| Editor de áreas no jogo | A área em memória tem a mesma forma do YAML, e a recarga é a quente |
+| Dia, noite e clima | Relógio do mundo no tick e `hora`; a cena recebe a claridade pelo protocolo |
+| Som | Os eventos `fx` já dizem o que aconteceu e quando |
+| Eventos | Resets e criaturas criados por comando de administrador |
+
+---
+
+## 15. O que ainda não sei
+
+- Se o Gestudo já tem SMTP próprio configurado no Supabase, e de qual provedor (pergunta 3).
+- Se o projeto Mada-Academy está em uso por gente real. Se estiver, misturar os logins pesa mais contra essa alternativa.
+- O preço exato do Fly.io em São Paulo depois do reajuste de outubro. As fontes dão US$ 3,54 para 256 MB, mas não achei o número na página oficial.
+- Os valores de equilíbrio. A seção 5 é ponto de partida, e só o simulador e vocês jogando dizem se o ritmo está bom.
