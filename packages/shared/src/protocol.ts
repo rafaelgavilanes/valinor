@@ -319,6 +319,8 @@ export interface MapMsg {
   here: string;
   rooms: Array<{
     id: string;
+    /** Shown when the map is opened large. */
+    name: string;
     x: number;
     y: number;
     /** Floor: rooms reached by going up or down sit on another level. */

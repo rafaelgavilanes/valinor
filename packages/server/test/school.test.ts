@@ -121,7 +121,7 @@ describe('the minimap', () => {
       t: 'map',
       area: 'Pátio dos Aprendizes',
       here: 'school:entrance',
-      rooms: [{ id: 'school:entrance', x: 0, y: 0, z: 0, exits: ['north'] }],
+      rooms: [{ id: 'school:entrance', name: 'Portão dos Aprendizes', x: 0, y: 0, z: 0, exits: ['north'] }],
     });
     await c.cmd('norte');
     await c.cmd('cima');

@@ -1,6 +1,8 @@
 import type { ByeMsg, ClientConfig, Direction, EntityView, GroupMember, MapMsg, MenuMsg, QuestView, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
+import { MapView } from './mapview';
 import { drawMinimap } from './minimap';
+import { loadPad, renderPad, renderPadEditor } from './pad';
 import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
 import { watchViewport } from './viewport';
@@ -10,12 +12,19 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getEl
 const DIR_LABEL: Record<Direction, string> = { north: 'norte', south: 'sul', east: 'leste', west: 'oeste', up: 'cima', down: 'baixo' };
 const MAX_LOG_LINES = 400;
 const PAD_KEY = 'aurinor.pad';
+const QUEST_KEY = 'aurinor.quest';
 
 type View = 'loading' | 'login' | 'menu' | 'game';
 
 function show(view: View): void {
   const wasHidden = $(`view-${view}`).hidden;
   for (const v of ['loading', 'login', 'menu', 'game'] as const) $(`view-${v}`).hidden = v !== view;
+  // The settings and the large map belong to the game screen.
+  $('open-settings').hidden = view !== 'game';
+  if (view !== 'game') {
+    $('settings').hidden = true;
+    $('map-panel').hidden = true;
+  }
   // A hidden log cannot scroll, so lines that arrived meanwhile left it at the top.
   if (view === 'game' && wasHidden) $('log').scrollTop = $('log').scrollHeight;
 }
@@ -128,12 +137,25 @@ function offerActions(name: string, actions: TapAction[], at: { x: number; y: nu
 }
 
 let map: MapMsg | null = null;
-let mapLarge = false;
+const mapView = new MapView($('map-panel'), $<HTMLCanvasElement>('map-canvas'), $('map-title'), $('map-hint'));
 
 function renderMap(): void {
   $('map').hidden = !map;
-  $('map').classList.toggle('large', mapLarge);
-  if (map) drawMinimap($<HTMLCanvasElement>('minimap'), map, mapLarge);
+  if (map) drawMinimap($<HTMLCanvasElement>('minimap'), map);
+  mapView.update(map);
+}
+
+const padConfig = loadPad();
+
+/** The direction buttons only light up for the ways out of the room. */
+function syncDirections(): void {
+  const open = new Set(room?.exits.map((e) => e.dir) ?? []);
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#pad [data-dir]')) b.disabled = !open.has(b.dataset.dir as Direction);
+}
+
+function renderPadButtons(): void {
+  renderPad($('pad'), padConfig);
+  syncDirections();
 }
 
 function renderRoom(): void {
@@ -151,8 +173,7 @@ function renderRoom(): void {
       return b;
     }),
   );
-  const open = new Set(room.exits.map((e) => e.dir));
-  for (const b of document.querySelectorAll<HTMLButtonElement>('#pad [data-dir]')) b.disabled = !open.has(b.dataset.dir as Direction);
+  syncDirections();
 }
 
 function renderEntities(): void {
@@ -230,17 +251,40 @@ function renderGroup(members: GroupMember[]): void {
   );
 }
 
-/** The quest being followed, in one line over the scene. A tap opens the diary. */
+let questStep = '';
+
+/** Opens or folds the quest note; the choice stays on this device. */
+function setQuestOpen(open: boolean): void {
+  const toggle = $('quest-toggle');
+  $('quest-body').hidden = !open;
+  $('quest').classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Recolher a missão' : 'Mostrar a missão');
+  toggle.title = open ? 'Recolher a missão' : 'Mostrar a missão';
+  if (open) toggle.classList.remove('fresh');
+}
+
+/**
+ * The quest being followed, over the scene: folded into a "?" or open in one line of what to do next.
+ * A tap on the "?" opens and folds it; a tap on the text opens the diary.
+ */
 function renderQuests(list: QuestView[]): void {
   const box = $('quest');
   const first = list[0];
   box.hidden = !first;
-  if (!first) return;
+  if (!first) {
+    questStep = '';
+    return;
+  }
   const name = document.createElement('b');
   name.textContent = `${first.name}${first.progress ? ` · ${first.progress}` : ''}${list.length > 1 ? ` (+${list.length - 1})` : ''}`;
   const step = document.createElement('span');
   step.textContent = first.step;
-  box.replaceChildren(name, step);
+  $('quest-body').replaceChildren(name, step);
+  // Something new to do while the note is folded: the "?" pulses until it is opened.
+  const now = `${first.id}|${first.step}`;
+  if (questStep && now !== questStep && $('quest-body').hidden) $('quest-toggle').classList.add('fresh');
+  questStep = now;
 }
 
 /** One button for each skill and spell the character knows. A tap uses it on the opponent, or on the character itself. */
@@ -504,16 +548,38 @@ function setupInput(): void {
     localStorage.setItem(PAD_KEY, closed ? 'closed' : 'open');
     setPad(closed);
   });
-  $('map').addEventListener('click', () => {
-    mapLarge = !mapLarge;
-    renderMap();
+  $('map').addEventListener('click', () => mapView.open());
+  $('map-close').addEventListener('click', () => mapView.close());
+  $('map-in').addEventListener('click', () => mapView.zoom(1.3));
+  $('map-out').addEventListener('click', () => mapView.zoom(1 / 1.3));
+  $('map-centre').addEventListener('click', () => mapView.centre());
+
+  renderPadButtons();
+  const settings = $('settings');
+  $('open-settings').addEventListener('click', () => {
+    renderPadEditor($('pad-editor'), padConfig, renderPadButtons);
+    settings.hidden = false;
+  });
+  $('settings-close').addEventListener('click', () => (settings.hidden = true));
+  settings.addEventListener('click', (event) => {
+    if (event.target === settings) settings.hidden = true;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') settings.hidden = true;
+  });
+
+  setQuestOpen(localStorage.getItem(QUEST_KEY) === 'open');
+  $('quest-toggle').addEventListener('click', () => {
+    const open = $('quest-body').hidden;
+    localStorage.setItem(QUEST_KEY, open ? 'open' : 'closed');
+    setQuestOpen(open);
   });
   // A tap anywhere else puts the action menu away.
   document.addEventListener('pointerdown', (event) => {
     if (!(event.target as HTMLElement).closest('#actions, #log .tap, #group')) $('actions').hidden = true;
   });
   $('flee').addEventListener('click', () => command('fugir'));
-  $('quest').addEventListener('click', () => command('missoes'));
+  $('quest-body').addEventListener('click', () => command('missoes'));
   $('menu-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const field = $<HTMLInputElement>('menu-input');

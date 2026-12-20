@@ -14,6 +14,9 @@
     <header class="top">
       <b>Aurinor</b>
       <span id="status" role="status"></span>
+      <button type="button" id="open-settings" aria-label="Configurações" title="Configurações" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+      </button>
     </header>
 
     <main id="view-loading" class="center"><p>Carregando…</p></main>
@@ -55,12 +58,16 @@
         <div id="labels" aria-hidden="true"></div>
         <div id="room-name"></div>
         <div id="room-area"></div>
-        <button type="button" id="quest" aria-label="Missão em andamento" hidden></button>
+        <!-- The quest being followed: a "?" that opens into one line of what to do next. -->
+        <div id="quest" hidden>
+          <button type="button" id="quest-toggle" aria-controls="quest-body" aria-expanded="false" aria-label="Mostrar a missão">?</button>
+          <button type="button" id="quest-body" aria-label="Missão em andamento: abrir o diário" hidden></button>
+        </div>
         <div id="group" aria-label="Grupo" hidden></div>
         <!-- Plain panel: what the stage shows when the device cannot draw the 3D scene. -->
         <div id="exits"></div>
         <div id="entities"></div>
-        <button type="button" id="map" aria-label="Mapa das salas visitadas" hidden><canvas id="minimap"></canvas></button>
+        <button type="button" id="map" aria-label="Abrir o mapa das salas visitadas" hidden><canvas id="minimap"></canvas></button>
       </section>
       <div id="hud">
         <span id="hud-name">—</span>
@@ -81,20 +88,8 @@
       </div>
       <div id="col-text">
       <div id="log" aria-live="polite"></div>
-      <div id="pad">
-        <button data-cmd="norte" data-dir="north">Norte</button>
-        <button data-cmd="sul" data-dir="south">Sul</button>
-        <button data-cmd="leste" data-dir="east">Leste</button>
-        <button data-cmd="oeste" data-dir="west">Oeste</button>
-        <button data-cmd="cima" data-dir="up">Cima</button>
-        <button data-cmd="baixo" data-dir="down">Baixo</button>
-        <button data-cmd="olhar">Olhar</button>
-        <button data-fill="dizer ">Dizer</button>
-        <button data-cmd="inventario">Bolsa</button>
-        <button data-cmd="equipamento">Equip.</button>
-        <button data-cmd="ficha">Ficha</button>
-        <button data-cmd="ajuda">Ajuda</button>
-      </div>
+      <!-- Filled by pad.ts with the buttons the player chose in the settings. -->
+      <div id="pad"></div>
       <form id="cmd-form">
         <button type="button" id="pad-toggle" aria-controls="pad" aria-expanded="true" aria-label="Esconder os botões" title="Esconder os botões">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -105,6 +100,35 @@
       </div>
       <div id="actions" role="menu" hidden></div>
     </main>
+
+    <div id="map-panel" class="overlay" role="dialog" aria-label="Mapa" hidden>
+      <div class="sheet">
+        <header>
+          <div><b id="map-title"></b><span id="map-hint"></span></div>
+          <button type="button" id="map-out" aria-label="Diminuir o mapa" title="Diminuir">−</button>
+          <button type="button" id="map-in" aria-label="Aumentar o mapa" title="Aumentar">+</button>
+          <button type="button" id="map-centre" aria-label="Voltar para onde você está" title="Onde estou">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="3.2" /><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15" /></svg>
+          </button>
+          <button type="button" id="map-close" aria-label="Fechar o mapa" title="Fechar">×</button>
+        </header>
+        <div class="canvas"><canvas id="map-canvas"></canvas></div>
+        <p class="dim">Arraste para mover. Use dois dedos, a roda do mouse ou + e − para ampliar. Toque numa sala para ver o nome.</p>
+      </div>
+    </div>
+
+    <div id="settings" class="overlay" role="dialog" aria-label="Configurações" hidden>
+      <div class="sheet">
+        <header>
+          <div><b>Configurações</b><span>Valem neste aparelho.</span></div>
+          <button type="button" id="settings-close" aria-label="Fechar as configurações" title="Fechar">×</button>
+        </header>
+        <div class="body">
+          <h2>Botões de comando</h2>
+          <div id="pad-editor"></div>
+        </div>
+      </div>
+    </div>
 
     <div id="banner" role="alert" hidden></div>
     <script type="module" src="/src/main.ts"></script>

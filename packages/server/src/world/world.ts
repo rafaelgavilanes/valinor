@@ -557,7 +557,7 @@ export class World {
     const rooms: MapMsg['rooms'] = [];
     for (const id of p.data.visited) {
       const room = this.rooms.get(id);
-      if (room?.areaId === areaId) rooms.push({ id, ...room.cell, exits: room.exitDirs() });
+      if (room?.areaId === areaId) rooms.push({ id, name: room.name, ...room.cell, exits: room.exitDirs() });
     }
     return { t: 'map', area: p.room.areaName, here: p.room.id, rooms };
   }
