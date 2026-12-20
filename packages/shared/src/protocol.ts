@@ -3,7 +3,7 @@
  * All strings are plain text. Clients must render them with textContent, never as HTML.
  */
 
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 export const LIMITS = {
   /** Longest command text the server accepts, in characters. */
@@ -206,7 +206,7 @@ export interface SceneProp {
   scale?: number;
   /** Rotation around the vertical axis, in degrees. */
   rot?: number;
-  /** Main colour, as #rrggbb, for pieces that take one (banner, rug, tent, stall). */
+  /** Main colour, as #rrggbb, for pieces that take one (banner, rug, tent, stall, flowers, tapestry, crystal…). */
   color?: string;
   /** Command sent when the piece is tapped: a sign to read, a chest to open. */
   tap?: string;
@@ -215,12 +215,46 @@ export interface SceneProp {
 /** Data-driven description of the 3D diorama of a room. Interpreted only by the client. */
 export interface SceneSpec {
   kind: SceneKind;
-  /** Scatters the automatic decoration (trees, rocks, flowers) the same way every time. */
+  /** Scatters the automatic decoration (trees, rocks, flowers) the same way every time. Another seed, another look. */
   seed?: number;
   /** Sides with a worn path on the ground, in outdoor sceneries. Defaults to the exits. */
   paths?: Direction[];
   props?: SceneProp[];
+  /** Hour and weather of the picture. Defaults to the scenery's own (day outdoors). */
+  mood?: SceneMood;
+  /** Floor, when it is not the scenery's usual one. */
+  floor?: SceneFloor;
+  /** How the walls of an indoor scenery are built. */
+  walls?: SceneWalls;
+  /** Main colour of the scenery, as #rrggbb: plaster of the walls, house fronts, tent cloth. */
+  tint?: string;
+  /** The trees that the scenery plants by itself. */
+  trees?: SceneTrees;
+  /** What stands along the two far edges of an outdoor floor. */
+  rim?: SceneRim;
+  /** How much the scenery plants and scatters by itself: 0 nothing, 1 the usual, 2 thick. */
+  growth?: number;
+  /** Small things that move in the air. */
+  air?: SceneAir[];
 }
+
+export const SCENE_MOODS = ['day', 'dawn', 'dusk', 'night', 'overcast', 'mist'] as const;
+export type SceneMood = (typeof SCENE_MOODS)[number];
+
+export const SCENE_FLOORS = ['wood', 'planks', 'cobble', 'slab', 'pale', 'tiles', 'brick', 'grass', 'moss', 'rock', 'mud', 'dirt', 'sand', 'straw'] as const;
+export type SceneFloor = (typeof SCENE_FLOORS)[number];
+
+export const SCENE_WALLS = ['plaster', 'stone', 'brick', 'timber', 'log', 'marble', 'dark', 'canvas', 'cave'] as const;
+export type SceneWalls = (typeof SCENE_WALLS)[number];
+
+export const SCENE_TREES = ['pine', 'oak', 'birch', 'willow', 'dead', 'autumn', 'mixed', 'none'] as const;
+export type SceneTrees = (typeof SCENE_TREES)[number];
+
+export const SCENE_RIMS = ['none', 'trees', 'cliff', 'wall', 'palisade', 'hedge', 'fence', 'houses', 'ruin', 'water', 'reeds'] as const;
+export type SceneRim = (typeof SCENE_RIMS)[number];
+
+export const SCENE_AIR = ['fireflies', 'dust', 'mist', 'leaves', 'embers', 'spores', 'snow', 'rain', 'smoke'] as const;
+export type SceneAir = (typeof SCENE_AIR)[number];
 
 /** How a miniature looks. Players send race, class and weapon; creatures send the rest from their data. */
 export interface MiniSpec {
@@ -248,6 +282,8 @@ export interface RoomMsg {
   exits: ExitView[];
   scene: SceneSpec;
   dark: boolean;
+  /** A place dark by nature that the viewer sees only by the light someone carries: drawn by torchlight. */
+  gloom?: boolean;
 }
 
 export type EntityKind = 'player' | 'npc' | 'mob' | 'item' | 'corpse';
@@ -480,6 +516,23 @@ export const SCENE_KINDS = [
   'cave',
   'dungeon',
   'crypt',
+  // Added with the second look of the world:
+  'road',
+  'field',
+  'shore',
+  'bridge',
+  'ruins',
+  'graveyard',
+  'garden',
+  'hall',
+  'vault',
+  'mine',
+  'camp',
+  'cliff',
+  'dock',
+  'tent',
+  'rampart',
+  'grotto',
 ] as const;
 export type SceneKind = (typeof SCENE_KINDS)[number];
 
@@ -521,6 +574,80 @@ export const PIECES = [
   'sarcophagus',
   'throne',
   'bars',
+  // Town and indoors
+  'chair',
+  'stool',
+  'shelf',
+  'cupboard',
+  'cauldron',
+  'oven',
+  'keg-rack',
+  'bunk',
+  'desk',
+  'lectern',
+  'candles',
+  'brazier',
+  'pew',
+  'sacks',
+  'tapestry',
+  'window',
+  'shield',
+  'armor-stand',
+  'dummy',
+  'statue',
+  'pillar',
+  'cart',
+  // Woods, fields and water
+  'oak',
+  'pine',
+  'birch',
+  'willow',
+  'dead-tree',
+  'stump',
+  'fallen-tree',
+  'boulder',
+  'flowers',
+  'tall-grass',
+  'mushrooms',
+  'giant-mushroom',
+  'fern',
+  'lilypads',
+  'boardwalk',
+  'boat',
+  'fence',
+  'hedge',
+  'haystack',
+  'wheat',
+  'scarecrow',
+  'standing-stone',
+  'hut',
+  // Caves, ruins and graves
+  'tombstone',
+  'grave',
+  'obelisk',
+  'broken-pillar',
+  'rubble',
+  'web',
+  'cocoon',
+  'nest',
+  'crystal',
+  'ore-vein',
+  'minecart',
+  'rails',
+  'support-beam',
+  'pit',
+  'spikes',
+  'drum',
+  'spit-roast',
+  'skull-pole',
+  'idol',
+  'cage',
+  'chains',
+  'palisade',
+  'bedroll',
+  'loot-pile',
+  'urn',
+  'coffin',
 ] as const;
 export type PieceName = (typeof PIECES)[number];
 
@@ -552,7 +679,7 @@ export const EXIT_SPOTS: Record<Direction, readonly [number, number]> = {
 };
 
 /** Pieces that lie on the floor or hang on a wall: nobody bumps into them. */
-export const PASSABLE_PIECES: readonly PieceName[] = ['rug', 'pond', 'banner', 'torch'];
+export const PASSABLE_PIECES: readonly PieceName[] = ['rug', 'pond', 'banner', 'torch', 'tapestry', 'window', 'shield', 'flowers', 'tall-grass', 'lilypads', 'boardwalk', 'rails', 'web', 'chains', 'pit'];
 
 /** Where the player's own miniature stands. */
 export const PLAYER_SPOT: readonly [number, number] = [0, 0.9];

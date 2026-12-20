@@ -53,6 +53,13 @@ const room: RoomMsg = {
   scene: { kind, seed: Number(q.get('seed') ?? 1), props: parseProps(q.get('props')) },
   dark: q.get('dark') === '1',
 };
+// A whole scene as the area file has it, for the tool that photographs every room: ?scene=<json>&id=<room id>
+if (q.get('scene')) {
+  room.scene = JSON.parse(q.get('scene')!) as RoomMsg['scene'];
+  room.id = q.get('id') ?? room.id;
+  room.name = q.get('name') ?? room.id;
+}
+if (q.get('gloom') === '1') room.gloom = true;
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 $('room-name').textContent = room.name;
@@ -64,4 +71,5 @@ const stage = new Stage($('stage'), $('scene') as HTMLCanvasElement, $('labels')
 stage.setRoom(room);
 const self: EntityView = { id: 'self', kind: 'player', name: 'Você', self: true, mini: { body: 'humanoid', race: 'human', cls: 'warrior' }, actions: [] };
 stage.setEntities(q.get('minis') === 'only' ? [] : [...(SETS[q.get('minis') ?? 'none'] ?? []), ...(q.get('self') === '0' ? [] : [self])]);
+(window as unknown as { cost: () => unknown }).cost = () => stage.cost();
 document.body.dataset.ready = '1';

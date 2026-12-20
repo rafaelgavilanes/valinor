@@ -66,6 +66,28 @@ describe('game data', () => {
     expect(warnings.some((p) => p.where === 'school:twin' && p.message.includes('mesmo ponto do mapa'))).toBe(true);
   });
 
+  it('warns about two rooms of an area that would be drawn the same', () => {
+    const { broken, school } = loadBroken();
+    school.rooms['courtyard']!.scene = { kind: 'road', mood: 'dusk', props: [{ piece: 'oak', at: [-3, -2] }, { piece: 'cart', at: [2, -2] }] };
+    school.rooms['lane']!.scene = { kind: 'road', mood: 'dusk', props: [{ piece: 'cart', at: [-2, 2] }, { piece: 'oak', at: [3, -3] }] };
+    const twins = validateData(broken).filter((p) => p.level === 'warning' && p.message.includes('a cena é igual'));
+    expect(twins.map((p) => p.where)).toContain('school:lane');
+    school.rooms['lane']!.scene!.mood = 'mist';
+    expect(validateData(broken).some((p) => p.where === 'school:lane' && p.message.includes('a cena é igual'))).toBe(false);
+  });
+
+  it('accepts the hour, the surfaces and the air of a scene, and refuses what the client does not know', () => {
+    const { areaSchema } = schema;
+    const room = (scene: unknown) => ({ id: 'x', name: 'X', levels: [1, 1], rooms: { a: { name: 'A', desc: 'a', scene } } });
+    expect(areaSchema.safeParse(room({ kind: 'graveyard', mood: 'dusk', floor: 'moss', rim: 'fence', trees: 'dead', tint: '#7a5448', growth: 1.5, air: ['mist', 'fireflies'] })).success).toBe(true);
+    expect(areaSchema.safeParse(room({ kind: 'hall', walls: 'marble', floor: 'tiles', props: [{ piece: 'tapestry', at: [1, -3.9], color: '#2e6a8a' }] })).success).toBe(true);
+    expect(areaSchema.safeParse(room({ kind: 'forest', mood: 'noon' })).success).toBe(false);
+    expect(areaSchema.safeParse(room({ kind: 'forest', floor: 'lava' })).success).toBe(false);
+    expect(areaSchema.safeParse(room({ kind: 'forest', growth: 5 })).success).toBe(false);
+    expect(areaSchema.safeParse(room({ kind: 'forest', air: ['mist', 'dust', 'rain', 'snow'] })).success).toBe(false);
+    expect(areaSchema.safeParse(room({ kind: 'forest', tint: 'green' })).success).toBe(false);
+  });
+
   it('refuses scenery the client cannot build', () => {
     const { areaSchema } = schema;
     const base = { id: 'x', name: 'X', levels: [1, 1], rooms: { a: { name: 'A', desc: 'a', scene: { kind: 'forest' } } } };

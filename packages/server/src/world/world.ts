@@ -443,6 +443,7 @@ export class World {
       }),
       scene: room.def.scene ?? { kind: 'street' },
       dark: !this.canSee(viewer, room),
+      ...(room.def.dark && this.canSee(viewer, room) ? { gloom: true } : {}),
     };
   }
 

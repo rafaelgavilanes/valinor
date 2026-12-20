@@ -1,6 +1,7 @@
-import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type RoomMsg } from '@aurinor/shared';
+import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type RoomMsg, type SceneMood } from '@aurinor/shared';
 import * as THREE from 'three';
-import { ball, box, cone, emptyParts, group, hashString, rng, type SceneParts } from './build';
+import { makeAir, type Air } from './air';
+import { ball, box, cone, emptyParts, fuse, group, hashString, rng, type SceneParts } from './build';
 import { KIND_BUILDERS, type Env } from './kinds';
 import { buildMini, type Mini } from './minis';
 import { buildPiece } from './pieces';
@@ -38,6 +39,33 @@ const SLOTS_FRONT: Array<[number, number]> = [[1.9, 1.5], [-2.3, 1.7], [-0.6, 3.
 /** Where things on the floor lie: around the player's feet, clear of the standing places. */
 const SLOTS_FLOOR: Array<[number, number]> = [[-1.2, 2.2], [1.3, 2.4], [-2.9, 0.6], [2.8, 0.2], [0.2, 2.9], [-1.0, -0.3], [1.2, -1.2], [-3.0, 2.3], [3.0, 2.0], [0.4, -1.8]];
 const SELF_SPOT: [number, number] = [PLAYER_SPOT[0], PLAYER_SPOT[1]];
+
+/** The hour and the weather: where the light comes from, what colour it is, and the sky behind the room. */
+interface Light {
+  sun: number;
+  /** How strong the sun and the sky are, against a plain day. */
+  sunK: number;
+  skyK: number;
+  sky: number;
+  ground: number;
+  from: [number, number, number];
+  /** The sky behind an outdoor room. A plain day keeps the scenery's own. */
+  bg?: [string, string];
+}
+
+const MOODS: Record<SceneMood, Light> = {
+  day: { sun: 0xfff0dc, sunK: 1, skyK: 1, sky: 0xffffff, ground: 0x3a3550, from: [9, 14, 6] },
+  dawn: { sun: 0xffc9a8, sunK: 0.9, skyK: 0.9, sky: 0xffe0e6, ground: 0x4a3a50, from: [4, 7, 12], bg: ['#c08494', '#241c34'] },
+  dusk: { sun: 0xff9a5a, sunK: 0.95, skyK: 0.8, sky: 0xffd0b0, ground: 0x40304a, from: [12, 6, 5], bg: ['#c06a40', '#1e1428'] },
+  night: { sun: 0x8fa8ff, sunK: 0.42, skyK: 0.5, sky: 0x8a9ad8, ground: 0x141828, from: [5, 13, 10], bg: ['#1c2848', '#04050a'] },
+  overcast: { sun: 0xdfe6f0, sunK: 0.5, skyK: 1.15, sky: 0xe8eef4, ground: 0x4a4a55, from: [8, 15, 7], bg: ['#6a7480', '#1a1c22'] },
+  mist: { sun: 0xe8ecdf, sunK: 0.45, skyK: 1.1, sky: 0xdfe8e0, ground: 0x4a5550, from: [8, 15, 7], bg: ['#7a8a86', '#1c2422'] },
+};
+
+/** A handful of stars for the sky of a night outdoors. */
+const STARS = [[12, 14], [24, 30], [38, 9], [52, 22], [66, 12], [78, 28], [90, 16], [8, 44], [94, 40], [44, 4], [70, 4], [30, 16]]
+  .map(([x, y], i) => `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,${i % 3 ? 0.8 : 0.5}) 0, transparent ${i % 2 ? 1.5 : 1}px)`)
+  .join(', ');
 
 /** What makes a miniature look the way it does. When none of it changed, only the name tag is rewritten. */
 const lookOf = (v: EntityView): string => JSON.stringify([v.kind, v.mini, v.pose ?? '', v.icon ?? '', v.self ?? false]);
@@ -95,6 +123,11 @@ export class Stage {
   private camera = new THREE.OrthographicCamera(-8, 8, 6, -6, 0.1, 100);
   private ambient = new THREE.HemisphereLight(0xffffff, 0x3a3550, 1);
   private sun = new THREE.DirectionalLight(0xfff0dc, 1);
+  /** A weak light from the other side, so that the faces the sun does not reach keep their shape. */
+  private fill = new THREE.DirectionalLight(0x9ab4ff, 0.3);
+  /** The light somebody carries, in a place that has none of its own. */
+  private torch = new THREE.PointLight(0xffa860, 0, 13, 1.3);
+  private air: Air | null = null;
   private pivot = new THREE.Group();
   private roomGroup: THREE.Group | null = null;
   private parts: SceneParts = emptyParts();
@@ -119,14 +152,20 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera.position.set(14, 12.5, 14);
     this.camera.lookAt(0, 0.9, 0);
-    this.sun.position.set(7, 14, 9);
+    this.sun.position.set(9, 14, 6);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(1024, 1024);
+    this.sun.shadow.mapSize.set(2048, 2048);
     Object.assign(this.sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
-    this.sun.shadow.bias = -0.0015;
-    this.scene.add(this.ambient, this.sun, this.pivot);
+    this.sun.shadow.bias = -0.0012;
+    this.sun.shadow.normalBias = 0.02;
+    this.sun.shadow.radius = 2.5;
+    this.fill.position.set(-6, 7, 12);
+    this.torch.position.set(SELF_SPOT[0] + 0.4, 1.7, SELF_SPOT[1] + 0.3);
+    this.pivot.add(this.torch);
+    this.scene.add(this.ambient, this.sun, this.fill, this.pivot);
 
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
@@ -149,6 +188,11 @@ export class Stage {
   }
 
   // ------------------------------------------------------------ room
+
+  /** What the last frame cost, for the tools that measure a scene. */
+  cost(): { calls: number; triangles: number } {
+    return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+  }
 
   setRoom(room: RoomMsg): void {
     const same = room.id === this.roomId;
@@ -177,11 +221,26 @@ export class Stage {
       return this.blocked.every(([bx, bz, br]) => Math.hypot(x - bx, z - bz) > br + radius);
     };
 
+    const taken = (x: number, z: number, radius: number): boolean =>
+      props.some((p) => Math.hypot(x - p.at[0], z - p.at[1]) < radius + 0.35 * (p.scale ?? 1)) || exits.some((dir) => Math.hypot(x - ARROWS[dir].x, z - ARROWS[dir].z) < radius + 0.5);
+    const block = (x: number, z: number, radius: number): void => void this.blocked.push([x, z, radius]);
+    const mood: SceneMood = room.scene.mood ?? 'day';
+
     const builder = KIND_BUILDERS[room.scene.kind] ?? KIND_BUILDERS.street;
-    const env = builder(g, { parts: this.parts, spec: room.scene, exits, random, free });
+    const env = builder(g, { parts: this.parts, spec: room.scene, exits, random, free, taken, block, mood });
     for (const prop of props) buildPiece(g, this.parts, prop);
     for (const exit of room.exits) this.addExit(g, exit, env);
-    this.applyLight(env, room.dark);
+    // Where the fires are, before the scenery is melted into a few meshes: embers and smoke rise from them.
+    g.updateMatrixWorld(true);
+    const inverse = new THREE.Matrix4().copy(g.matrixWorld).invert();
+    const fires = this.parts.fires.map((f): [number, number] => {
+      const at = new THREE.Vector3().setFromMatrixPosition(f.matrixWorld).applyMatrix4(inverse);
+      return [at.x, at.z];
+    });
+    fuse(g, [...this.parts.fires, ...this.parts.floaters, ...this.parts.taps, ...this.parts.sway, ...this.parts.shimmer]);
+    const air = [...(room.scene.air ?? []), ...(mood === 'mist' && !room.scene.air?.includes('mist') ? (['mist'] as const) : [])];
+    if (air.length && !room.dark) this.air = makeAir(g, air, hashString(room.id), fires);
+    this.applyLight(env, mood, room.dark, room.gloom === true);
   }
 
   /** A door of the room the player is in opened or shut: only the exit tags change. */
@@ -198,13 +257,32 @@ export class Stage {
     return true;
   }
 
-  private applyLight(env: Env, dark: boolean): void {
+  private applyLight(env: Env, mood: SceneMood, dark: boolean, gloom: boolean): void {
+    const light = MOODS[mood];
+    // Indoors the hour comes in only through the windows: half of its colour, half of its dimming.
+    const k = env.indoor ? 0.5 : 1;
+    const sunK = 1 - (1 - light.sunK) * k;
+    const skyK = 1 - (1 - light.skyK) * k;
+    this.sun.color.setHex(env.indoor ? 0xfff0dc : light.sun).lerp(new THREE.Color(light.sun), k);
+    this.ambient.color.setHex(0xffffff).lerp(new THREE.Color(light.sky), k);
+    this.ambient.groundColor.setHex(0x3a3550).lerp(new THREE.Color(light.ground), k);
+    this.sun.position.set(...(env.indoor ? MOODS.day.from : light.from));
     // Tuned by eye against the prototype, for the renderer's physical light units.
-    this.ambient.intensity = env.ambient * (dark ? 1.1 : 2.3);
-    this.sun.intensity = env.sun * (dark ? 0.5 : 2.4);
-    this.host.style.background = dark
-      ? 'radial-gradient(ellipse at 50% 42%, #14131c, #050508 78%)'
-      : `radial-gradient(ellipse at 50% 42%, ${env.bg[0]}, ${env.bg[1]} 78%)`;
+    const dim = dark ? 0.45 : gloom ? 0.5 : 1;
+    this.ambient.intensity = env.ambient * skyK * 2.3 * (dark ? 0.48 : gloom ? 0.55 : 1);
+    this.sun.intensity = env.sun * sunK * 2.4 * (dark ? 0.2 : gloom ? 0.3 : 1);
+    this.fill.intensity = 0.85 * skyK * dim;
+    // One point light, two uses: the torch in the hand of whoever walks in the dark, or the lamp
+    // that hangs in the middle of a lit room and lets the corners fall off into shade.
+    const lamp = env.indoor && !dark && !gloom;
+    this.torch.intensity = gloom && !dark ? 26 : lamp ? 14 * (mood === 'night' ? 1.3 : 1) : 0;
+    this.torch.distance = lamp ? 15 : 13;
+    this.torch.position.set(lamp ? 0 : SELF_SPOT[0] + 0.4, lamp ? 3.3 : 1.7, lamp ? 0.2 : SELF_SPOT[1] + 0.3);
+    this.torch.userData.base = this.torch.intensity;
+    this.torch.userData.flicker = lamp ? 0.25 : 1;
+    const bg = dark ? ['#14131c', '#050508'] : gloom ? ['#241c18', '#060506'] : env.indoor ? env.bg : (light.bg ?? env.bg);
+    const stars = mood === 'night' && !env.indoor && !dark ? `${STARS}, ` : '';
+    this.host.style.background = `${stars}radial-gradient(ellipse at 50% 42%, ${bg[0]}, ${bg[1]} 78%)`;
   }
 
   private addExit(g: THREE.Group, exit: ExitView, env: Env): void {
@@ -265,6 +343,8 @@ export class Stage {
       });
       this.roomGroup = null;
     }
+    this.air?.dispose();
+    this.air = null;
     for (const a of this.actors.values()) a.label.remove();
     for (const e of this.exits) e.label.remove();
     this.sparks = [];
@@ -613,6 +693,19 @@ export class Stage {
       o.userData.y0 ??= o.position.y;
       o.position.y = (o.userData.y0 as number) + 0.08 * Math.sin(t * 3 + i);
     });
+    for (const o of this.parts.sway) {
+      const far = (o.userData.sway as number | undefined) ?? 0.03;
+      const phase = (o.userData.phase as number | undefined) ?? 0;
+      o.rotation.z = far * Math.sin(t * 1.3 + phase);
+      o.rotation.x = far * 0.6 * Math.sin(t * 0.9 + phase * 1.7);
+    }
+    for (const o of this.parts.shimmer) {
+      const k = 0.5 + 0.5 * Math.sin(t * 1.6 + ((o.userData.phase as number | undefined) ?? 0));
+      o.scale.x = 0.3 + k;
+      o.visible = k > 0.12;
+    }
+    if (this.torch.intensity > 0) this.torch.intensity = (this.torch.userData.base as number) * (1 + (this.torch.userData.flicker as number) * (0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23)));
+    this.air?.update(t);
 
     const v = new THREE.Vector3();
     this.placed.length = 0;

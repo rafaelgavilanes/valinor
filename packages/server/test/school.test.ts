@@ -91,7 +91,7 @@ describe('the school', () => {
     await c.cmd('segurar tocha');
     expect(c.text()).toContain('Você acende e ergue uma tocha.');
     expect(c.text()).toContain('Porão da Despensa');
-    expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: false });
+    expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: false, gloom: true });
     const cat = c.last('entities')!.list.find((e) => e.name === 'Gato')!;
     expect(cat).toMatchObject({ kind: 'npc', mini: { body: 'quadruped' }, actions: [{ cmd: 'olhar gato', label: 'Olhar' }] });
     expect(c.last('entities')!.list.filter((e) => e.kind === 'mob').map((e) => e.name)).toEqual(['Ratazana', 'Ratazana']);

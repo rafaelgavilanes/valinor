@@ -96,6 +96,20 @@ export function validateData(data: GameData): Problem[] {
     }
   }
 
+  // Two rooms of an area that would be drawn the same: same scenery, same surfaces, same pieces.
+  for (const area of data.areas) {
+    const seen = new Map<string, string>();
+    for (const [local, room] of Object.entries(area.rooms)) {
+      const s = room.scene;
+      if (!s) continue;
+      const pieces = (s.props ?? []).map((p) => p.piece).sort().join(',');
+      const look = [s.kind, s.floor, s.walls, s.rim, s.trees, s.mood, s.tint, pieces].map((v) => v ?? '').join('|');
+      const twin = seen.get(look);
+      if (twin) problems.push({ level: 'warning', where: `${area.id}:${local}`, message: `a cena é igual à da sala "${twin}": mude o cenário, o chão, a borda, a hora ou as peças` });
+      else seen.set(look, local);
+    }
+  }
+
   const objects = new Map<string, ObjectDef>();
   for (const area of data.areas) for (const [id, def] of Object.entries(area.objects)) objects.set(`${area.id}:${id}`, def);
   const objectRef = (areaId: string, ref: string): string => (ref.includes(':') ? ref : `${areaId}:${ref}`);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Low-poly building blocks. Everything in a diorama is made of boxes, cylinders,
@@ -6,6 +7,9 @@ import * as THREE from 'three';
  */
 
 export type Parent = THREE.Object3D;
+
+/** Draws one piece of scenery around the origin of the group it receives. */
+export type Builder = (g: Parent, parts: SceneParts, prop: import('@aurinor/shared').SceneProp) => void;
 
 const materials = new Map<string, THREE.Material>();
 
@@ -104,10 +108,142 @@ export interface SceneParts {
   taps: THREE.Object3D[];
   /** Things that bob gently: exit arrows, wisps. */
   floaters: THREE.Object3D[];
+  /** Things the wind moves: crowns of trees, reeds, flags. `userData.sway` is how far, in radians (default 0.03). */
+  sway: THREE.Object3D[];
+  /** Glints on water: they stretch and fade in turns. */
+  shimmer: THREE.Object3D[];
 }
 
 export function emptyParts(): SceneParts {
-  return { fires: [], lights: [], taps: [], floaters: [] };
+  return { fires: [], lights: [], taps: [], floaters: [], sway: [], shimmer: [] };
+}
+
+/** Still or slow water lying on the floor: a sheet with a few glints that come and go. */
+export function water(p: Parent, parts: SceneParts, w: number, d: number, x: number, z: number, color = 0x3f7f96, y = 0.02): THREE.Mesh {
+  const sheet = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), waterMat(color));
+  sheet.position.set(x, y, z);
+  sheet.receiveShadow = true;
+  p.add(sheet);
+  const r = rng(Math.round(x * 31 + z * 17 + w * 7));
+  const glints = Math.max(2, Math.min(7, Math.round((w * d) / 3)));
+  for (let i = 0; i < glints; i++) {
+    const g = box(p, 0.35 + r() * 0.5, 0.012, 0.05, 0xd9f2f4, x + (r() - 0.5) * (w - 0.8), y + 0.025, z + (r() - 0.5) * (d - 0.4), true);
+    g.userData.phase = r() * 6.28;
+    parts.shimmer.push(g);
+  }
+  return sheet;
+}
+
+/** A round pool: the same water, as a disc. */
+export function pool(p: Parent, parts: SceneParts, radius: number, x: number, z: number, color = 0x3f7f96, y = 0.02): THREE.Mesh {
+  const sheet = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.04, 14), waterMat(color));
+  sheet.position.set(x, y, z);
+  sheet.receiveShadow = true;
+  p.add(sheet);
+  const r = rng(Math.round(x * 31 + z * 17 + radius * 7));
+  for (let i = 0; i < 3; i++) {
+    const a = r() * 6.28;
+    const g = box(p, 0.3 + r() * 0.3, 0.012, 0.05, 0xd9f2f4, x + Math.cos(a) * radius * 0.5 * r(), y + 0.025, z + Math.sin(a) * radius * 0.5 * r(), true);
+    g.userData.phase = r() * 6.28;
+    parts.shimmer.push(g);
+  }
+  return sheet;
+}
+
+const waters = new Map<number, THREE.Material>();
+function waterMat(color: number): THREE.Material {
+  let m = waters.get(color);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.86, flatShading: true });
+    waters.set(color, m);
+  }
+  return m;
+}
+
+// ---------------------------------------------------------------- fusing
+
+const litPaint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true });
+const glowPaint = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+/**
+ * A finished scenery is hundreds of little boxes, and a phone pays for each one it draws. This melts them into
+ * a handful of meshes painted by vertex: everything that stands still becomes one, and each thing that moves or
+ * answers to a tap (`live`) becomes one of its own, inside its group, so that it still moves and is still found
+ * under a finger. While at it, every block gets a little darker toward its foot, which reads as soft contact
+ * shadow, and no two blocks get exactly the same tone.
+ */
+export function fuse(root: THREE.Object3D, live: THREE.Object3D[]): void {
+  root.updateMatrixWorld(true);
+  const owners = new Set(live);
+  const buckets = new Map<THREE.Object3D, THREE.Mesh[]>();
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !o.visible || o.userData.pad || o.userData.keep) return;
+    const m = o.material as THREE.Material & { color?: THREE.Color };
+    if (Array.isArray(o.material) || m.transparent || !m.color) return;
+    let owner: THREE.Object3D = root;
+    for (let up: THREE.Object3D | null = o; up && up !== root; up = up.parent) {
+      if (owners.has(up)) {
+        owner = up;
+        break;
+      }
+    }
+    const list = buckets.get(owner);
+    if (list) list.push(o);
+    else buckets.set(owner, [o]);
+  });
+  const inverse = new THREE.Matrix4();
+  const local = new THREE.Matrix4();
+  const tone = new THREE.Color();
+  for (const [owner, meshes] of buckets) {
+    if (owner !== root && meshes.length < 2) continue;
+    inverse.copy(owner.matrixWorld).invert();
+    const groups = new Map<string, THREE.BufferGeometry[]>();
+    for (const mesh of meshes) {
+      const glow = mesh.material instanceof THREE.MeshBasicMaterial;
+      const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      geo.deleteAttribute('uv');
+      geo.applyMatrix4(local.multiplyMatrices(inverse, mesh.matrixWorld));
+      const pos = geo.getAttribute('position');
+      const colors = new Float32Array(pos.count * 3);
+      tone.copy((mesh.material as THREE.MeshStandardMaterial).color);
+      if (!glow) {
+        // No two blocks alike: a small step lighter or darker, always the same for the same block.
+        const at = local.elements;
+        const jitter = 0.965 + 0.07 * (Math.abs(Math.sin(at[12]! * 12.9898 + at[14]! * 78.233 + at[13]! * 37.719) * 43758.5453) % 1);
+        tone.multiplyScalar(jitter);
+      }
+      let low = Infinity;
+      let high = -Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        if (y < low) low = y;
+        if (y > high) high = y;
+      }
+      const span = Math.max(0.5, high - low);
+      for (let i = 0; i < pos.count; i++) {
+        const k = glow ? 1 : 0.8 + 0.2 * Math.min(1, (pos.getY(i) - low) / span);
+        colors[i * 3] = tone.r * k;
+        colors[i * 3 + 1] = tone.g * k;
+        colors[i * 3 + 2] = tone.b * k;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      const key = `${glow ? 'g' : 'l'}${mesh.castShadow ? 'c' : ''}${mesh.receiveShadow ? 'r' : ''}`;
+      const list = groups.get(key);
+      if (list) list.push(geo);
+      else groups.set(key, [geo]);
+      mesh.parent?.remove(mesh);
+      mesh.geometry.dispose();
+    }
+    for (const [key, list] of groups) {
+      const merged = mergeGeometries(list, false);
+      for (const g of list) g.dispose();
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, key[0] === 'g' ? glowPaint : litPaint);
+      mesh.castShadow = key.includes('c');
+      mesh.receiveShadow = key.includes('r');
+      owner.add(mesh);
+    }
+  }
 }
 
 /** Point lights are expensive on phones: a scene gets a few, the rest of the flames only glow. */

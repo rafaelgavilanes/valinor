@@ -1,11 +1,15 @@
 import type { PieceName, SceneProp } from '@aurinor/shared';
-import { ball, box, cone, cyl, flame, group, hex, lumeLight, roof, shade, type Parent, type SceneParts } from './build';
+import { ball, box, cone, cyl, flame, group, hex, lumeLight, rng, roof, shade, type Builder, type Parent, type SceneParts } from './build';
+import { bush as shrub, plant, stone } from './flora';
+import { DEEP_PIECES } from './pieces-deep';
+import { TOWN_PIECES } from './pieces-town';
+import { WILD_PIECES } from './pieces-wild';
 
 /**
  * The library of scenery pieces. Each builder draws around the origin of the group
  * it receives; the stage places, turns and scales that group as the area file says.
+ * The first pieces of the game live here; the rest are in pieces-town, pieces-wild and pieces-deep.
  */
-type Builder = (g: Parent, parts: SceneParts, prop: SceneProp) => void;
 
 const WOOD = 0x8a5a36;
 const WOOD_DARK = 0x6a452a;
@@ -17,7 +21,7 @@ const STEEL = 0xc9ccd4;
 const BONE = 0xe8e2d0;
 const GOLD = 0xd9b04a;
 
-export const PIECE_BUILDERS: Record<PieceName, Builder> = {
+const FIRST_PIECES = {
   table(g) {
     box(g, 1.7, 0.1, 1, WOOD_LIGHT, 0, 0.6, 0);
     for (const [a, b] of [[-0.7, -0.4], [0.7, -0.4], [-0.7, 0.4], [0.7, 0.4]] as const) box(g, 0.1, 0.6, 0.1, WOOD_DARK, a, 0, b);
@@ -218,22 +222,16 @@ export const PIECE_BUILDERS: Record<PieceName, Builder> = {
     lumeLight(g, parts, 0, 1.7, 0.4, 5);
   },
 
-  tree(g) {
-    cyl(g, 0.13, 0.18, 0.7, 0x6a452a, 0, 0, 0, 6);
-    cone(g, 0.85, 1.1, 0x3f7a3d, 0, 0.6, 0, 7);
-    cone(g, 0.65, 1, 0x4c8f45, 0, 1.2, 0, 7);
-    cone(g, 0.42, 0.8, 0x5ea551, 0, 1.8, 0, 7);
+  tree(g, parts, prop) {
+    plant('pine', g, parts, rng(Math.round(prop.at[0] * 131 + prop.at[1] * 977)));
   },
 
   bush(g) {
-    ball(g, 0.45, 0x4c8f45, 0, 0.3, 0).scale.y = 0.8;
-    ball(g, 0.32, 0x5ea551, 0.35, 0.24, 0.15).scale.y = 0.8;
-    ball(g, 0.28, 0x3f7a3d, -0.32, 0.2, 0.1).scale.y = 0.8;
+    shrub(g, 0, 0, 1);
   },
 
   rock(g) {
-    ball(g, 0.4, 0x8a8790, 0, 0.18, 0).scale.y = 0.65;
-    ball(g, 0.22, 0x7a7782, 0.36, 0.1, 0.18).scale.y = 0.6;
+    stone(g, 0, 0, 1);
   },
 
   log(g) {
@@ -252,12 +250,16 @@ export const PIECE_BUILDERS: Record<PieceName, Builder> = {
     cyl(g, 0.16, 0.16, 0.05, 0x5ea551, -0.4, 0.01, -0.5, 7).castShadow = false;
   },
 
-  reeds(g) {
+  reeds(g, parts, prop) {
     const spots: Array<[number, number, number]> = [[0, 0, 1], [0.22, 0.12, 0.8], [-0.2, 0.1, 0.9], [0.08, -0.2, 0.7], [-0.14, -0.14, 1.1]];
+    const stalks = group(g, 0, 0, 0);
     for (const [x, z, s] of spots) {
-      cyl(g, 0.025, 0.03, 0.9 * s, 0x6f8a3e, x, 0, z, 4);
-      cyl(g, 0.05, 0.05, 0.2, 0x6a452a, x, 0.9 * s, z, 5);
+      cyl(stalks, 0.025, 0.03, 0.9 * s, 0x6f8a3e, x, 0, z, 4);
+      cyl(stalks, 0.05, 0.05, 0.2, 0x6a452a, x, 0.9 * s, z, 5);
     }
+    stalks.userData.sway = 0.05;
+    stalks.userData.phase = prop.at[0] * 1.7 + prop.at[1];
+    parts.sway.push(stalks);
   },
 
   tent(g, _parts, prop) {
@@ -302,7 +304,9 @@ export const PIECE_BUILDERS: Record<PieceName, Builder> = {
     box(g, 2.4, 0.1, 0.1, 0x2c2f3a, 0, 0, 0);
     for (let i = 0; i < 8; i++) cyl(g, 0.05, 0.05, 2.3, 0x2c2f3a, -1.05 + i * 0.3, 0, 0, 6);
   },
-};
+} satisfies Record<string, Builder>;
+
+export const PIECE_BUILDERS: Record<PieceName, Builder> = { ...FIRST_PIECES, ...TOWN_PIECES, ...WILD_PIECES, ...DEEP_PIECES };
 
 export function buildPiece(parent: Parent, parts: SceneParts, prop: SceneProp): void {
   const g = group(parent, prop.at[0], 0, prop.at[1]);
