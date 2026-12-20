@@ -237,9 +237,11 @@
 - id: admin
   title: Administração
   admin: true
-  commands: [convidar, avisar, ir, criar, recarregar, desligar]
+  commands: [convidar, redefinir, avisar, ir, criar, recarregar, desligar]
   text: |
-    CONVIDAR <e-mail> libera a entrada de um novo jogador.
+    CONVIDAR <e-mail> libera a entrada de um novo jogador: com o convite, a pessoa cria a conta
+    na tela de entrada, com esse e-mail e a senha que escolher.
+    REDEFINIR <e-mail> dá uma senha nova a quem esqueceu a sua. A senha aparece só para você.
     AVISAR <texto> manda um aviso a todos os jogadores.
     IR <sala> leva você a uma sala: id (valdoren:square), parte do nome ou nome de um jogador.
     CRIAR CRIATURA <id> põe uma criatura na sala. CRIAR OBJETO <id> põe um objeto na sua bolsa.

@@ -15,8 +15,8 @@ Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou ass
 | # | Assunto | Decisão | Situação |
 |---|---|---|---|
 | 1 | Servidor | EasyPanel no servidor do Rafael (decidido em 20/12/2026; antes, Fly.io em São Paulo) | `Dockerfile` pronto e testado. O Rafael cria o serviço no painel, cola as variáveis e dá Deploy (passo a passo no README) |
-| 2 | Supabase | Projeto novo só do jogo, em `sa-east-1`, cerca de US$ 10 por mês. Nunca dentro do projeto do Gestudo | Migração escrita. O projeto ainda não existe: a criação foi recusada na tela de confirmação de custo |
-| 3 | E-mail do login | Mesmo provedor de SMTP do Gestudo. O e-mail leva o link e um código de 6 dígitos | Depende do projeto (item 2) |
+| 2 | Supabase | Projeto só do jogo, nunca dentro do projeto do Gestudo | Projeto **Aurinor** criado em 19/12/2026 na organização Jogos (plano gratuito, `ca-central-1`), com as tabelas da migração `init` |
+| 3 | Login | E-mail e senha, sem mensagem de confirmação (decidido em 20/12/2026; antes, link e código por e-mail, que exigiam SMTP próprio) | Em uso. Não precisa de SMTP |
 | 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
 | 5 | Nomes | Cidade Valdoren. Raças clássicas do gênero: Humano, Anão, Elfo, Halfling, Meio-Elfo, Gnomo, Meio-Orc (pedidos de 19/12/2026, no lugar das inventadas). Classes Guerreiro, Mago, Clérigo, Ladrão. Moradores com nomes de alta fantasia | Em uso |
 | 6 | Repositório | Privado, `aurinor`, na conta do Rafael | Ainda não criado. Os commits estão só neste ambiente, que é descartável |
@@ -318,7 +318,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `ajudar`, `autoajuda`, `resgatar` |
 | Missões | `falar`, `aceitar`, `missoes` (`diario`), `abandonar` |
 | Conta | `alias`, `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
-| Admin | `ir <sala ou jogador>`, `criar criatura\|objeto <id>`, `recarregar`, `avisar <texto>`, `desligar <minutos>\|agora\|cancelar`, `convidar <e-mail>` |
+| Admin | `ir <sala ou jogador>`, `criar criatura\|objeto <id>`, `recarregar`, `avisar <texto>`, `desligar <minutos>\|agora\|cancelar`, `convidar <e-mail>`, `redefinir <e-mail>` |
 
 Sinônimos e apelidos em inglês (`k`, `get`, `flee`, `who`) entram como no protótipo. Todo comando tem `ajuda`; um teste automático falha se algum comando ficar sem texto de ajuda.
 
@@ -526,8 +526,10 @@ Tabelas no schema `public` de um projeto usado só pelo jogo (`supabase/migratio
 - `characters.data` guarda atributos, vida, mana, sala, perícias, efeitos, inventário e equipamento (instâncias de itens), missões, apelidos, prompt, saldo no banco e salas visitadas. `schema_version` permite migrar personagem antigo quando o formato mudar.
 - Até 3 personagens por conta. Nome com 3 a 12 letras, sem número nem espaço; nomes de NPCs ficam reservados.
 - **Salvamento:** a cada tick para quem mudou, e na hora em eventos importantes (nível, morte, compra, saída). Em caso de desligamento, salva todos antes de fechar.
-- **Login:** o jogador digita o e-mail e recebe o link e um código de 6 dígitos. A sessão fica guardada no aparelho, então o e-mail só é pedido de novo depois de semanas.
-- **Convites:** só entra quem está na tabela `invites`. Você convida de dentro do jogo com `convidar <e-mail>`. Isso evita desconhecido criando conta e gastando o limite de e-mails.
+- **Login:** e-mail e senha (8 a 72 caracteres), pelo Supabase Auth. A sessão fica guardada no aparelho, então a senha só é pedida de novo depois de semanas.
+- **Criar conta:** a página pede ao servidor do jogo (`POST /auth/signup`), nunca direto ao Supabase. O servidor confere se o e-mail pode entrar (administrador, convidado ou cadastro aberto), limita as tentativas (5 por endereço e 40 no total a cada 10 minutos) e cria o login já confirmado com a chave secreta. Nenhuma mensagem é enviada, então não há SMTP para manter. O preço: o e-mail não é conferido, e a conta é de quem a criar primeiro.
+- **Convites:** só cria conta quem está na tabela `invites` (ou em `ADMIN_EMAILS`). Você convida de dentro do jogo com `convidar <e-mail>`.
+- **Senha esquecida:** `redefinir <e-mail>`, do administrador, troca a senha por uma aleatória e mostra só a ele. Não há troca de senha pelo próprio jogador nesta fase.
 
 ---
 
@@ -599,6 +601,5 @@ Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo n
 
 ## 15. O que ainda não sei
 
-- Qual provedor de SMTP o Gestudo usa. Preciso dele para o e-mail de login chegar aos amigos.
-- Se o login por e-mail e a gravação no Supabase funcionam de ponta a ponta. O código está escrito, mas só foi exercitado com o login de desenvolvimento e o arquivo local, porque o projeto ainda não existe.
+- Se a criação de conta e a gravação no Supabase de verdade funcionam de ponta a ponta. O login por senha foi exercitado com um substituto local do serviço de login, e as tabelas foram conferidas no projeto, mas a chave secreta só existe no painel do servidor.
 - Os valores de equilíbrio. A seção 5 é ponto de partida, e só o simulador e vocês jogando dizem se o ritmo está bom.

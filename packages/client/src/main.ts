@@ -400,62 +400,55 @@ function onStatus(status: LinkStatus): void {
 // ---------------------------------------------------------------- login
 
 function setupLogin(auth: Auth, enter: () => void): void {
-  let email = '';
-  const loginForm = $<HTMLFormElement>('login-form');
-  const codeForm = $<HTMLFormElement>('code-form');
-  $('login-intro').textContent = auth.intro;
+  const form = $<HTMLFormElement>('login-form');
+  const password = $<HTMLInputElement>('login-password');
+  const switcher = $<HTMLButtonElement>('login-switch');
+  let creating = false;
 
-  const busy = (form: HTMLFormElement, on: boolean): void => {
-    for (const el of form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')) el.disabled = on;
+  /** The same card serves to enter and to create the account; only the words and what the button does change. */
+  const mode = (create: boolean): void => {
+    creating = create;
+    $('login-title').textContent = create ? 'Criar conta' : 'Entrar em Aurinor';
+    $('login-intro').textContent = create
+      ? 'Use o e-mail que foi convidado e escolha uma senha de pelo menos 8 caracteres. Não há e-mail de confirmação: guarde bem a senha.'
+      : auth.intro;
+    $('login-submit').textContent = create ? 'Criar conta e entrar' : 'Entrar';
+    switcher.textContent = create ? 'Já tenho conta' : 'Criar conta';
+    password.autocomplete = create ? 'new-password' : 'current-password';
+    $('login-error').textContent = '';
   };
 
-  loginForm.addEventListener('submit', async (event) => {
+  $('login-password-row').hidden = !auth.passwords;
+  password.required = auth.passwords;
+  switcher.hidden = !auth.passwords;
+  mode(false);
+  switcher.addEventListener('click', () => mode(!creating));
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    email = $<HTMLInputElement>('login-email').value.trim().toLowerCase();
+    const email = $<HTMLInputElement>('login-email').value.trim().toLowerCase();
     if (!email) return;
+    if (auth.passwords && password.value.length < 8) {
+      $('login-error').textContent = 'A senha tem pelo menos 8 caracteres.';
+      return;
+    }
     $('login-error').textContent = '';
-    busy(loginForm, true);
+    const fields = form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input');
+    for (const el of fields) el.disabled = true;
     try {
-      if ((await auth.begin(email)) === 'done') return enter();
-      loginForm.hidden = true;
-      codeForm.hidden = false;
-      $('code-intro').textContent = `Mandamos um e-mail para ${email}. Toque no link que está nele ou digite aqui o código.`;
-      $<HTMLInputElement>('code-input').focus();
+      await (creating ? auth.signup(email, password.value) : auth.login(email, password.value));
+      password.value = '';
+      mode(false);
+      enter();
     } catch (err) {
       $('login-error').textContent = (err as Error).message;
     } finally {
-      busy(loginForm, false);
+      for (const el of fields) el.disabled = false;
     }
-  });
-
-  codeForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const code = $<HTMLInputElement>('code-input').value.trim();
-    if (!/^\d{6}$/.test(code)) {
-      $('code-error').textContent = 'O código tem 6 dígitos.';
-      return;
-    }
-    $('code-error').textContent = '';
-    busy(codeForm, true);
-    try {
-      await auth.verify(email, code);
-      enter();
-    } catch (err) {
-      $('code-error').textContent = (err as Error).message;
-    } finally {
-      busy(codeForm, false);
-    }
-  });
-
-  $('code-back').addEventListener('click', () => {
-    codeForm.hidden = true;
-    loginForm.hidden = false;
   });
 }
 
 function showLogin(message = ''): void {
-  $('login-form').hidden = false;
-  $('code-form').hidden = true;
   $('login-error').textContent = message;
   $('status').textContent = '';
   show('login');

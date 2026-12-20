@@ -16,7 +16,7 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **M5 entregue:** Valdoren inteira, com 40 salas: armazém, botica, loja de pergaminhos, padaria, os portões Sul, Leste e Norte, a muralha e, debaixo da cidade, as **Galerias do Poço**, seis salas de caça para os níveis 2 a 6, com um chefe para grupo. **Grupo:** `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir`, `ajudar`, conversa de grupo (`gc` ou `;`), experiência e ouro divididos, quem segue anda junto e entra na luta do companheiro. **36 gestos** (`sorrir`, `acenar`, `abraçar`…, `sociais` mostra todos). **Missões** escritas nos arquivos de área: quem tem uma mostra "!" na cena, `falar` traz a oferta, `aceitar` pega, `missoes` abre o diário; são 7, uma na escola e seis na cidade, com entrega, caça, ronda e uma cadeia que termina no Rei dos Ratos. Na tela: painel do grupo com a vida de cada um, linha da missão sobre a cena e ações de grupo no toque em outro jogador.
 
-**M6 entregue:** os portões Sul e Leste abriram, e o mundo passou a ter 122 salas em cinco áreas. **Bosque Velho** (20 salas, níveis 1 a 5: lobos, javalis, aranhas que envenenam, batedores goblins e a Loba Velha), **Brejo da Garoa** (22 salas, níveis 5 a 10: jararacas, sanguessugas, fogo-fátuo, o eremita Olmar e o acampamento de Rasco Meia-Orelha) e **Furnas de Grukk** (25 salas, níveis 10 a 15: caverna, masmorra tomada e cripta, com dois chefes menores e, no fim, **Grukk, o Rei Goblin**, feito para um grupo de quatro). **Criaturas com golpes próprios**, escritos no arquivo da área: mordida com veneno, teia, berro que derruba todo mundo, cura própria. **Chefes** que barram a fuga no começo da luta, chamam a guarda quando a vida cai e batem mais forte no fim. **14 missões**, com as cinco novas: Presas e peles, Olhos na trilha, Erva-da-lua, A Caneca de Prata e a cadeia em três partes **O Sino Rachado**, que passa pelas três áreas. **Comandos de administrador:** `ir`, `criar criatura|objeto`, `recarregar`, `avisar`, `desligar`, `convidar`.
+**M6 entregue:** os portões Sul e Leste abriram, e o mundo passou a ter 122 salas em cinco áreas. **Bosque Velho** (20 salas, níveis 1 a 5: lobos, javalis, aranhas que envenenam, batedores goblins e a Loba Velha), **Brejo da Garoa** (22 salas, níveis 5 a 10: jararacas, sanguessugas, fogo-fátuo, o eremita Olmar e o acampamento de Rasco Meia-Orelha) e **Furnas de Grukk** (25 salas, níveis 10 a 15: caverna, masmorra tomada e cripta, com dois chefes menores e, no fim, **Grukk, o Rei Goblin**, feito para um grupo de quatro). **Criaturas com golpes próprios**, escritos no arquivo da área: mordida com veneno, teia, berro que derruba todo mundo, cura própria. **Chefes** que barram a fuga no começo da luta, chamam a guarda quando a vida cai e batem mais forte no fim. **14 missões**, com as cinco novas: Presas e peles, Olhos na trilha, Erva-da-lua, A Caneca de Prata e a cadeia em três partes **O Sino Rachado**, que passa pelas três áreas. **Comandos de administrador:** `ir`, `criar criatura|objeto`, `recarregar`, `avisar`, `desligar`, `convidar`, `redefinir`.
 
 Com isso a fase 1 está completa no código. Falta só a publicação (seção Publicar), que depende de contas e chaves que são suas.
 
@@ -34,7 +34,7 @@ npm run dev
 
 Abra `http://localhost:5173`. Sem arquivo `.env` o servidor sobe em **modo de desenvolvimento**: qualquer e-mail entra, sem senha e sem mensagem de confirmação, e os personagens ficam em `.data/dev-store.json`. Esse modo se recusa a ligar em produção.
 
-Para virar administrador no modo de desenvolvimento, crie um `.env` a partir do `.env.example` e ponha o seu e-mail em `ADMIN_EMAILS`. O administrador tem `ir <sala ou jogador>`, `criar criatura <id>`, `criar objeto <id>`, `recarregar` (lê os arquivos de área de novo, sem derrubar ninguém; se houver erro, nada muda), `avisar <texto>`, `desligar <minutos>` (ou `agora`, ou `cancelar`) e `convidar <e-mail>`. `ajuda admin` mostra tudo.
+Para virar administrador no modo de desenvolvimento, crie um `.env` a partir do `.env.example` e ponha o seu e-mail em `ADMIN_EMAILS`. O administrador tem `ir <sala ou jogador>`, `criar criatura <id>`, `criar objeto <id>`, `recarregar` (lê os arquivos de área de novo, sem derrubar ninguém; se houver erro, nada muda), `avisar <texto>`, `desligar <minutos>` (ou `agora`, ou `cancelar`), `convidar <e-mail>` e `redefinir <e-mail>` (senha nova para quem esqueceu; só existe onde há senha, ou seja, em produção). `ajuda admin` mostra tudo.
 
 ## Testar no celular (mesma rede Wi-Fi)
 
@@ -77,15 +77,13 @@ O cliente não conhece regra nem mapa. Tudo o que o jogador faz chega ao servido
 
 ## Publicar
 
-Produção usa o Supabase para o login e o banco, e o **EasyPanel** do servidor do Rafael para rodar o jogo (decidido em 20/12/2026, no lugar do Fly.io). O jogo é um contêiner só, feito pelo `Dockerfile` da raiz: ele serve a página e a conexão do jogo na porta 8080.
+Produção usa o Supabase para o login e o banco, e o **EasyPanel** do servidor do Rafael para rodar o jogo (decidido em 20/12/2026, no lugar do Fly.io). O jogo é um contêiner só, feito pelo `Dockerfile` da raiz: ele serve a página e a conexão do jogo numa porta só (a que o painel informar em `PORT`; no EasyPanel, a 80).
 
 ### Supabase
 
 1. Projeto criado em 19/12/2026: **Aurinor**, na organização Jogos (plano gratuito, região `ca-central-1`).
 2. Tabelas criadas em 19/12/2026 com `supabase/migrations/20261219000000_init.sql` (migração `init`). Conferido: quem não está logado não lê nem grava nenhuma tabela.
-3. Em Authentication → Emails, configurar o SMTP próprio. O envio embutido só entrega para membros da organização.
-4. No modelo de e-mail "Magic Link", incluir o código além do link: `{{ .Token }}`.
-5. Em Authentication → URL Configuration, pôr o endereço do jogo (o domínio do passo 4 abaixo, com `https://`) em Site URL.
+3. Nada a configurar em Authentication. O login é por **e-mail e senha**, sem mensagem de confirmação (decidido em 20/12/2026, no lugar do código por e-mail): não precisa de SMTP, de modelo de e-mail nem de Site URL.
 
 ### EasyPanel
 
@@ -102,15 +100,19 @@ ADMIN_EMAILS=seu-email
 TRUST_PROXY=1
 ```
 
-4. **Domínio** (aba Domains). Um domínio seu ou o que o EasyPanel oferece, com HTTPS ligado e apontando para a porta **8080**. A conexão do jogo (WebSocket) passa pelo mesmo endereço, sem configuração a mais.
+4. **Domínio** (aba Domains). Um domínio seu ou o que o EasyPanel oferece, com HTTPS ligado e apontando para a porta **80** (o EasyPanel define `PORT=80` no contêiner; se o seu definir outra, use a que aparece no log). A conexão do jogo (WebSocket) passa pelo mesmo endereço, sem configuração a mais.
 5. **Uma cópia só.** Réplicas em 1. Se o painel tiver a opção de trocar de versão sem parada (zero downtime), deixar desligada: o mundo vive na memória do contêiner, e duas cópias ao mesmo tempo seriam dois mundos.
-6. **Deploy.** O log deve terminar com `[aurinor] ouvindo em http://0.0.0.0:8080 — login supabase, 122 salas`. `https://<domínio>/healthz` responde `ok`.
+6. **Deploy.** O log deve terminar com `[aurinor] ouvindo em http://0.0.0.0:80 — login supabase, 122 salas`. `https://<domínio>/healthz` responde `ok`.
 
-**Quem entra.** Os e-mails de `ADMIN_EMAILS` entram sempre e são administradores. Os outros precisam de convite: no jogo, `convidar <e-mail>`. Para liberar a qualquer e-mail, acrescentar `OPEN_SIGNUP=1`.
+**Quem entra.** Cada pessoa cria a própria conta na tela de entrada, em **Criar conta**, com e-mail e uma senha de pelo menos 8 caracteres. O servidor só cria a conta de quem pode entrar: os e-mails de `ADMIN_EMAILS` (que também são administradores) e os convidados com `convidar <e-mail>`, dentro do jogo. Para liberar a qualquer e-mail, acrescentar `OPEN_SIGNUP=1`.
 
-**Atualizar.** Gerar o zip novo, enviar e dar Deploy. O servidor salva todos os personagens ao receber a ordem de parar, e quem estava jogando reconecta sozinho em alguns segundos. Para avisar antes, `desligar 2` no jogo dá dois minutos de contagem (e `desligar cancelar` desfaz).
+**O e-mail não é conferido.** Como não há mensagem de confirmação, a conta é de quem a criar primeiro com aquele e-mail. Por isso: crie a sua conta de administrador logo depois do primeiro Deploy, e avise cada amigo para criar a dele assim que for convidado. Depois de criada, ninguém mais consegue criar outra com o mesmo e-mail.
 
-**Conferido em 20/12/2026**, com a imagem construída do `Dockerfile` e rodando em modo de produção: carrega as 122 salas, serve a página, responde ao `/healthz`, fica "healthy" no Docker, recusa o modo de desenvolvimento, recusa conexão vinda de outro endereço de página e sai limpo ao receber a ordem de parar. As colunas das tabelas no Supabase batem com o que o servidor grava. **Não conferido:** o login de verdade pelo Supabase, que depende da chave secreta e do SMTP.
+**Senha esquecida.** Não existe "esqueci a senha" por e-mail. O administrador digita `redefinir <e-mail>` no jogo, recebe uma senha nova (só ele vê) e passa para a pessoa por fora. A senha antiga deixa de valer na hora. Se o próprio administrador esquecer a dele: Supabase → Authentication → Users → o usuário → trocar a senha.
+
+**Atualizar.** Dar Deploy de novo (com o serviço ligado ao GitHub, ele pega o `main`; com zip, gerar o zip novo e enviar antes). O servidor salva todos os personagens ao receber a ordem de parar, e quem estava jogando reconecta sozinho em alguns segundos. Para avisar antes, `desligar 2` no jogo dá dois minutos de contagem (e `desligar cancelar` desfaz).
+
+**Conferido em 20/12/2026**, com a imagem construída do `Dockerfile` e rodando em modo de produção: carrega as 122 salas, serve a página, responde ao `/healthz`, fica "healthy" no Docker, recusa o modo de desenvolvimento, recusa conexão vinda de outro endereço de página e sai limpo ao receber a ordem de parar. As colunas das tabelas no Supabase batem com o que o servidor grava. O login por senha foi conferido no celular simulado com o servidor em modo de produção e um substituto local do serviço de login do Supabase: criar conta de administrador, recusa de quem não tem convite, recusa de segundo cadastro com o mesmo e-mail, `convidar`, `redefinir`, senha antiga recusada, sessão mantida ao recarregar. **Não conferido:** a criação de conta contra o Supabase de verdade, que depende da chave secreta (ela só existe no painel).
 
 ## Segredos
 

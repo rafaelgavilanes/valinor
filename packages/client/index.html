@@ -20,21 +20,17 @@
 
     <main id="view-login" class="center" hidden>
       <form id="login-form" class="card">
-        <h1>Entrar em Aurinor</h1>
+        <h1 id="login-title">Entrar em Aurinor</h1>
         <p id="login-intro"></p>
         <label for="login-email">Seu e-mail</label>
         <input id="login-email" type="email" autocomplete="email" inputmode="email" required placeholder="voce@exemplo.com" />
-        <button class="primary">Receber o link de entrada</button>
+        <div id="login-password-row">
+          <label for="login-password">Senha</label>
+          <input id="login-password" type="password" autocomplete="current-password" minlength="8" maxlength="72" placeholder="pelo menos 8 caracteres" />
+        </div>
+        <button id="login-submit" class="primary">Entrar</button>
+        <button type="button" id="login-switch" class="link" hidden>Criar conta</button>
         <p id="login-error" class="error" role="alert"></p>
-      </form>
-      <form id="code-form" class="card" hidden>
-        <h1>Confira seu e-mail</h1>
-        <p id="code-intro"></p>
-        <label for="code-input">Código de 6 dígitos</label>
-        <input id="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" />
-        <button class="primary">Entrar com o código</button>
-        <button type="button" id="code-back" class="link">Usar outro e-mail</button>
-        <p id="code-error" class="error" role="alert"></p>
       </form>
     </main>
 

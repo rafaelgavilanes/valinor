@@ -38,6 +38,8 @@ export class Game {
   private ticks = 0;
   /** Set by whoever runs the process: what a shutdown asked from inside the game does. */
   onShutdown: ((reason: string) => void) | null = null;
+  /** Set where accounts have passwords: gives an account a new random password, or null when the e-mail has none. */
+  resetPassword: ((email: string) => Promise<string | null>) | null = null;
   /** Pulses left until the shutdown an administrator asked for. */
   private shutdownIn: number | null = null;
 

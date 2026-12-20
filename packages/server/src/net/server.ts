@@ -5,6 +5,7 @@ import { LIMITS, PROTOCOL_VERSION, type ClientConfig } from '@aurinor/shared';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { Config } from '../config';
 import type { Gateway } from './gateway';
+import type { Signup } from './signup';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -18,6 +19,9 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.map': 'application/json',
 };
+
+/** An e-mail and a password fit in far less than this. */
+const SIGNUP_BYTES = 2048;
 
 function clientIp(req: IncomingMessage, trustProxy: boolean): string {
   if (trustProxy) {
@@ -50,7 +54,7 @@ export interface RunningServer {
   close(): Promise<void>;
 }
 
-export function startServer(config: Config, gateway: Gateway): Promise<RunningServer> {
+export function startServer(config: Config, gateway: Gateway, signup?: Signup): Promise<RunningServer> {
   const clientConfig: ClientConfig = {
     game: 'Aurinor',
     protocol: PROTOCOL_VERSION,
@@ -73,6 +77,34 @@ export function startServer(config: Config, gateway: Gateway): Promise<RunningSe
 
   const http = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://local');
+    if (req.method === 'POST' && url.pathname === '/auth/signup' && signup) {
+      // Only the game's own page may ask, and only with a small JSON body.
+      const json = (status: number, body: unknown): void => {
+        res.writeHead(status, { 'content-type': TYPES['.json'], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(JSON.stringify(body));
+      };
+      if (!req.headers.origin || !originAllowed(req, config)) return json(403, { error: 'Pedido recusado.' });
+      if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) return json(415, { error: 'Pedido inválido.' });
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (chunk: Buffer) => {
+        size += chunk.length;
+        if (size > SIGNUP_BYTES) {
+          json(413, { error: 'Pedido grande demais.' });
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
+      req.on('end', () => {
+        if (size > SIGNUP_BYTES) return;
+        signup(clientIp(req, config.trustProxy), Buffer.concat(chunks).toString('utf8')).then(
+          (reply) => json(reply.status, reply.body),
+          () => json(500, { error: 'Não deu certo agora. Tente de novo em instantes.' }),
+        );
+      });
+      req.on('error', () => undefined);
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405).end();
       return;

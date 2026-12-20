@@ -11,7 +11,27 @@ export const adminCommands: CommandDef[] = [
       const email = rest.trim().toLowerCase();
       if (!/^[^\s@]{1,64}@[^\s@]{1,190}$/.test(email)) return p.line('plain', 'Use CONVIDAR <e-mail>.');
       await game.store.addInvite(email, p.rec.accountId);
-      p.line('good', `Convite registrado para ${email}. Agora é só a pessoa entrar com esse e-mail.`);
+      p.line('good', `Convite registrado para ${email}. Agora a pessoa cria a conta na tela de entrada, com esse e-mail.`);
+    },
+  },
+  {
+    name: 'redefinir',
+    aliases: ['novasenha'],
+    admin: true,
+    async run({ game, player: p, rest }) {
+      const email = rest.trim().toLowerCase();
+      if (!/^[^\s@]{1,64}@[^\s@]{1,190}$/.test(email)) return p.line('plain', 'Use REDEFINIR <e-mail>. A conta recebe uma senha nova, que aparece só para você.');
+      if (!game.resetPassword) return p.line('plain', 'Este servidor não usa senha: qualquer e-mail entra.');
+      let password: string | null;
+      try {
+        password = await game.resetPassword(email);
+      } catch (err) {
+        console.error('[redefinir]', (err as Error).message);
+        return p.line('bad', 'Não deu para trocar a senha agora. Tente de novo em instantes.');
+      }
+      if (!password) return p.line('plain', `Não há conta com o e-mail ${email}.`);
+      p.line('good', `Senha nova de ${email}: ${password}`);
+      p.line('plain', 'Passe para a pessoa por fora do jogo. A senha antiga deixou de valer.');
     },
   },
   {

@@ -5,6 +5,7 @@ import { Game } from './game';
 import { DevAuth, SupabaseAuth, type AuthProvider } from './net/auth';
 import { Gateway } from './net/gateway';
 import { startServer, type RunningServer } from './net/server';
+import { makeSignup } from './net/signup';
 import { FileStore } from './store/fileStore';
 import { SupabaseStore } from './store/supabaseStore';
 import type { Store } from './store/types';
@@ -34,8 +35,9 @@ export async function startApp(config: Config, overrides: { store?: Store; onSto
   }
 
   const game = new Game(data, store, config);
+  if (auth.resetPassword) game.resetPassword = (email) => auth.resetPassword!(email);
   const gateway = new Gateway(game, auth);
-  const server = await startServer(config, gateway);
+  const server = await startServer(config, gateway, auth.register ? makeSignup(config, store, auth) : undefined);
   game.loop.start();
 
   const app: App = {
