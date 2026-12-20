@@ -114,9 +114,9 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
       return {
         t: 'menu',
         id: 'create-gender',
-        title: `Como falar de ${c.name}`,
+        title: `Sexo de ${c.name}`,
         lines: [...lines, 'Só muda as palavras do texto: Guerreiro ou Guerreira, cansado ou cansada. Não muda nenhuma regra.'],
-        options: [{ cmd: 'ele', label: 'Ele' }, { cmd: 'ela', label: 'Ela' }, BACK],
+        options: [{ cmd: 'masculino', label: 'Masculino' }, { cmd: 'feminino', label: 'Feminino' }, BACK],
       };
     case 'race':
       return {
@@ -228,7 +228,7 @@ export async function creationInput(
       if (word === 'ele' || word === 'm' || word === 'masculino') c.gender = 'm';
       else if (word === 'ela' || word === 'f' || word === 'feminino') c.gender = 'f';
       else {
-        c.error = 'Escolha Ele ou Ela.';
+        c.error = 'Escolha Masculino ou Feminino.';
         break;
       }
       c.step = 'race';

@@ -101,7 +101,7 @@ describe('creation flow', () => {
     const c = startCreation();
     await answer(c, 'Brena', 'talvez');
     expect(c.step).toBe('gender');
-    expect(c.error).toBe('Escolha Ele ou Ela.');
+    expect(c.error).toBe('Escolha Masculino ou Feminino.');
   });
 
   it('goes back one step at a time and cancels from the first', async () => {
