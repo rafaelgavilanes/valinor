@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Config } from './config';
+import { ConfigError, type Config } from './config';
 import { loadGameData } from './data/loader';
 import { Game } from './game';
 import { DevAuth, SupabaseAuth, type AuthProvider } from './net/auth';
@@ -29,6 +29,12 @@ export async function startApp(config: Config, overrides: { store?: Store; onSto
     const db = createClient(config.supabase!.url, config.supabase!.secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     store = overrides.store ?? new SupabaseStore(db);
     auth = new SupabaseAuth(db);
+    if (!overrides.store) {
+      // Better to stop here, with the reason in the log, than to open the doors and fail at every login.
+      await store.isInvited('probe@example.invalid').catch((err: Error) => {
+        throw new ConfigError(`O Supabase recusou o servidor do jogo (${err.message}). Confira SUPABASE_URL e SUPABASE_SECRET_KEY: a chave secreta começa com "sb_secret_" e fica em Supabase → Settings → API Keys.`);
+      });
+    }
   } else {
     store = overrides.store ?? new FileStore(config.devStoreFile);
     auth = new DevAuth();

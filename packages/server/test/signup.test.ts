@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseAuth, type AuthProvider } from '../src/net/auth';
 import { startServer, type RunningServer } from '../src/net/server';
+import { loadConfig } from '../src/config';
 import { makeSignup } from '../src/net/signup';
 import { clock, makeGame, settle, TestClient } from './helpers';
 
@@ -255,5 +256,26 @@ describe('REDEFINIR', () => {
     expect(player.text().join(' ')).toContain('Hã? Digite AJUDA');
     await admin.cmd('redefinir ana@example.com');
     expect(admin.text()).toContain('Este servidor não usa senha: qualquer e-mail entra.');
+  });
+});
+
+describe('settings left as placeholders', () => {
+  const base = { AUTH_MODE: 'supabase', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x', SUPABASE_SECRET_KEY: 'sb_secret_x', ADMIN_EMAILS: 'rafa@example.com' };
+
+  it('accepts real-looking settings', () => {
+    expect(loadConfig(base).adminEmails).toEqual(['rafa@example.com']);
+  });
+
+  it('refuses a secret key that is not one', () => {
+    expect(() => loadConfig({ ...base, SUPABASE_SECRET_KEY: 'cole-aqui-a-chave-secreta' })).toThrow(/SUPABASE_SECRET_KEY/);
+  });
+
+  it('refuses an administrator that is not an e-mail', () => {
+    expect(() => loadConfig({ ...base, ADMIN_EMAILS: 'seu-email' })).toThrow(/ADMIN_EMAILS tem "seu-email"/);
+  });
+
+  it('refuses a closed game with no administrator', () => {
+    expect(() => loadConfig({ ...base, ADMIN_EMAILS: '' })).toThrow(/ADMIN_EMAILS está vazio/);
+    expect(loadConfig({ ...base, ADMIN_EMAILS: '', OPEN_SIGNUP: '1' }).openSignup).toBe(true);
   });
 });

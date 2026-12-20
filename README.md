@@ -102,7 +102,7 @@ TRUST_PROXY=1
 
 4. **Domínio** (aba Domains). Um domínio seu ou o que o EasyPanel oferece, com HTTPS ligado e apontando para a porta **80** (o EasyPanel define `PORT=80` no contêiner; se o seu definir outra, use a que aparece no log). A conexão do jogo (WebSocket) passa pelo mesmo endereço, sem configuração a mais.
 5. **Uma cópia só.** Réplicas em 1. Se o painel tiver a opção de trocar de versão sem parada (zero downtime), deixar desligada: o mundo vive na memória do contêiner, e duas cópias ao mesmo tempo seriam dois mundos.
-6. **Deploy.** O log deve terminar com `[aurinor] ouvindo em http://0.0.0.0:80 — login supabase, 122 salas`. `https://<domínio>/healthz` responde `ok`.
+6. **Deploy.** O log deve terminar com `[aurinor] ouvindo em http://0.0.0.0:80 — login supabase, 122 salas`. `https://<domínio>/healthz` responde `ok`. Se alguma variável ficou com o texto de exemplo (a chave secreta ou o e-mail de `ADMIN_EMAILS`), o servidor não sobe e o log diz qual, numa linha que começa com `[aurinor] configuração:`.
 
 **Quem entra.** Cada pessoa cria a própria conta na tela de entrada, em **Criar conta**, com e-mail e uma senha de pelo menos 8 caracteres. O servidor só cria a conta de quem pode entrar: os e-mails de `ADMIN_EMAILS` (que também são administradores) e os convidados com `convidar <e-mail>`, dentro do jogo. Para liberar a qualquer e-mail, acrescentar `OPEN_SIGNUP=1`.
 

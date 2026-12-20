@@ -44,11 +44,10 @@ export function makeSignup(config: Config, store: Store, auth: AuthProvider, now
     if (password.length < PASSWORD.min) return refuse(400, `A senha precisa de pelo menos ${PASSWORD.min} caracteres.`);
     if (Buffer.byteLength(password) > PASSWORD.max) return refuse(400, 'A senha é comprida demais.');
 
-    if (!(config.openSignup || config.adminEmails.includes(email) || (await store.isInvited(email)))) {
-      return refuse(403, 'Este e-mail ainda não foi convidado. Peça um convite a quem administra o jogo.');
-    }
-
     try {
+      if (!(config.openSignup || config.adminEmails.includes(email) || (await store.isInvited(email)))) {
+        return refuse(403, 'Este e-mail ainda não foi convidado. Peça um convite a quem administra o jogo.');
+      }
       const result = await auth.register(email, password);
       if (result === 'exists') return refuse(409, 'Já existe uma conta com este e-mail. Entre com a senha; se esqueceu, peça a quem administra o jogo para redefinir.');
       if (result === 'weak') return refuse(400, 'Essa senha é fraca demais. Escolha outra, mais comprida.');

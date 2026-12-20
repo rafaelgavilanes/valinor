@@ -1,5 +1,5 @@
 import { startApp } from './app';
-import { loadConfig } from './config';
+import { ConfigError, loadConfig } from './config';
 import { DataError } from './data/loader';
 
 async function main(): Promise<void> {
@@ -29,6 +29,8 @@ main().catch((err) => {
   if (err instanceof DataError) {
     console.error('[aurinor] os arquivos de dados têm erros:');
     for (const p of err.problems) console.error(`  ${p.where}: ${p.message}`);
+  } else if (err instanceof ConfigError) {
+    console.error(`[aurinor] configuração: ${err.message}`);
   } else {
     console.error(err);
   }

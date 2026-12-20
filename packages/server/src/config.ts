@@ -1,5 +1,9 @@
 import path from 'node:path';
 import { z } from 'zod';
+import { EMAIL } from './net/auth';
+
+/** A setting the person who runs the server has to fix. `main.ts` prints it without a stack trace. */
+export class ConfigError extends Error {}
 
 const flag = z
   .string()
@@ -62,8 +66,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     if (!e.SUPABASE_URL || !e.SUPABASE_PUBLISHABLE_KEY || !e.SUPABASE_SECRET_KEY) {
       throw new Error('AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY.');
     }
+    // A placeholder left in the panel would only show up later, as a login that never works.
+    if (!/^(sb_secret_|eyJ)/.test(e.SUPABASE_SECRET_KEY)) {
+      throw new ConfigError('SUPABASE_SECRET_KEY não é uma chave secreta do Supabase. Ela começa com "sb_secret_" e fica em Supabase → Settings → API Keys.');
+    }
+    if (!e.ADMIN_EMAILS.length && !e.OPEN_SIGNUP) {
+      throw new ConfigError('ADMIN_EMAILS está vazio: ninguém conseguiria criar conta. Ponha nele o e-mail de quem administra o jogo.');
+    }
     supabase = { url: e.SUPABASE_URL, publishableKey: e.SUPABASE_PUBLISHABLE_KEY, secretKey: e.SUPABASE_SECRET_KEY };
   }
+  const notEmail = e.ADMIN_EMAILS.find((a) => !EMAIL.test(a));
+  if (notEmail) throw new ConfigError(`ADMIN_EMAILS tem "${notEmail}", que não é um e-mail. Use os e-mails de quem administra o jogo, separados por vírgula.`);
   return {
     production,
     port: e.PORT,
