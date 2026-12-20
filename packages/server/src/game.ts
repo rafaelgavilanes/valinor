@@ -243,6 +243,7 @@ export class Game {
     look(this, p);
     this.world.sendScene(p);
     p.send(this.world.vitalsView(p));
+    p.send({ t: 'prefs', prefs: p.data.prefs ?? null });
     p.skillsDirty = true;
     this.broadcastWho();
     return p;
@@ -257,6 +258,7 @@ export class Game {
     this.world.sendScene(p);
     p.send(this.world.vitalsView(p));
     p.send(this.world.skillsView(p));
+    p.send({ t: 'prefs', prefs: p.data.prefs ?? null });
     p.groupDirty = true;
     p.questsSent = '';
     p.questsDirty = true;

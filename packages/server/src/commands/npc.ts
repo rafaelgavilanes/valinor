@@ -1,5 +1,6 @@
-import type { CardPart } from '@aurinor/shared';
+import { span } from '../text/rich';
 import { accept, active, offers, onTalk, questMark, quests } from '../engine/quests';
+import { serve } from '../engine/services';
 import { normalize } from '../text/pt';
 import type { CommandDef } from './registry';
 
@@ -8,7 +9,7 @@ export const npcCommands: CommandDef[] = [
     name: 'falar',
     aliases: ['conversar', 'talk'],
     run({ game, player: p, args }) {
-      const talkers = [...p.room.mobs].filter((m) => m.def.talk.length || questMark(game, p, m.key));
+      const talkers = [...p.room.mobs].filter((m) => m.def.talk.length || m.def.heals || m.def.gives || questMark(game, p, m.key));
       // With nobody named, the only one who has something to say answers.
       const mob = args.length ? game.world.findMob(p.room, args) : talkers.length === 1 ? talkers[0]! : null;
       if (!mob) {
@@ -18,10 +19,14 @@ export const npcCommands: CommandDef[] = [
         return p.line('plain', args.length ? 'Não há ninguém assim para conversar aqui.' : 'Falar com quem? Use FALAR <nome>.');
       }
       game.world.toRoom(p.room, 'plain', `${p.name} conversa com ${mob.name}.`, [p]);
+      // First what the resident does for a visitor (healing, a free meal), then what it has to say.
+      const served = serve(game, p, mob);
       // A quest comes before small talk: a step that ends here, or one this resident has to offer.
       if (onTalk(game, p, mob)) return;
       const lines = mob.def.talk;
-      if (!lines.length) return p.line('plain', `${mob.Name} não tem nada a dizer.`);
+      if (!lines.length) return served ? undefined : p.line('plain', `${mob.Name} não tem nada a dizer.`);
+      // Whoever was just looked after has heard enough for one visit.
+      if (served) return;
       const index = p.talked.get(mob.key) ?? 0;
       p.talked.set(mob.key, (index + 1) % lines.length);
       p.line('npc', `${mob.Name} diz: '${lines[index]!.replace(/\s+/g, ' ').trim()}'`);
@@ -48,30 +53,16 @@ export const npcCommands: CommandDef[] = [
       const all = quests(game);
       const now = active(game, p);
       const done = Object.entries(p.data.quests).filter(([key, state]) => state.done && all.has(key));
-      const plain = ['Diário de missões'];
-      const parts: CardPart[] = [];
-      const none = 'Nenhuma missão em andamento. Quem tem uma para dar mostra um ! sobre a cabeça.';
-      if (!now.length) {
-        plain.push(none);
-        parts.push({ k: 'text', s: none });
-      }
+      p.line('title', 'Diário de missões');
+      if (!now.length) p.line('plain', 'Nenhuma missão em andamento. Quem tem uma para dar mostra um ! sobre a cabeça.');
       for (const { quest, state, step } of now) {
         const goal = step.goal;
         const count = goal.kind === 'kill' && goal.count > 1 ? ` (${Math.min(state.n, goal.count)} de ${goal.count})` : goal.kind === 'deliver' && goal.count > 1 ? ` (${Math.min(p.inventory.filter((i) => i.key === goal.object).length, goal.count)} de ${goal.count})` : '';
-        const where = quest.steps.length > 1 ? `passo ${state.step + 1} de ${quest.steps.length}` : '';
-        const text = `${step.def.text.replace(/\s+/g, ' ').trim()}${count}`;
-        plain.push(`${quest.def.name}${where ? ` — ${where}` : ''}`, `  ${text}`);
-        parts.push({ k: 'head', s: `${quest.def.name}${where ? ` · ${where}` : ''}` }, { k: 'text', s: text });
+        p.rich('quest', [quest.def.name, ...(quest.steps.length > 1 ? [span('dim', ` — passo ${state.step + 1} de ${quest.steps.length}`)] : [])]);
+        p.rich('plain', [`  ${step.def.text.replace(/\s+/g, ' ').trim()}`, span('value', count)]);
       }
-      if (done.length) {
-        plain.push(`Cumpridas: ${done.map(([key]) => all.get(key)!.def.name).join(', ')}.`);
-        parts.push({ k: 'head', s: 'Cumpridas' }, { k: 'text', s: `${done.map(([key]) => all.get(key)!.def.name).join(', ')}.` });
-      }
-      if (now.length) {
-        plain.push('Para desistir de uma: ABANDONAR <nome>.');
-        parts.push({ k: 'note', s: 'Para desistir de uma: ABANDONAR <nome>.' });
-      }
-      p.card({ title: 'Diário de missões', sub: now.length ? `${now.length} em andamento` : undefined, parts }, plain);
+      if (done.length) p.rich('plain', [span('label', 'Cumpridas: '), span('good', done.map(([key]) => all.get(key)!.def.name).join(', ')), '.']);
+      if (now.length) p.line('system', 'Para desistir de uma: ABANDONAR <nome>.');
     },
   },
   {

@@ -20,6 +20,31 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
 /** A command as the help writes it: WORDS IN CAPITALS, with <what to fill in> after them. */
 const COMMAND = /[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}(?:\s+(?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}|\d+|<[^<>]+>))*|<[^<>]+>/g;
 
+/**
+ * Fills a line of the log with its text, giving the commands their colour. Pieces only, never HTML:
+ * every piece goes in as text.
+ */
+export function highlight(host: HTMLElement, text: string): void {
+  let at = 0;
+  for (const match of text.matchAll(COMMAND)) {
+    const found = match[0];
+    if (match.index > at) host.append(text.slice(at, match.index));
+    at = match.index + found.length;
+    if (found.startsWith('<')) {
+      host.append(el('span', 's-slot', found));
+      continue;
+    }
+    let from = 0;
+    for (const slot of found.matchAll(/<[^<>]+>/g)) {
+      if (slot.index > from) host.append(el('span', 's-cmd', found.slice(from, slot.index)));
+      host.append(el('span', 's-slot', slot[0]));
+      from = slot.index + slot[0].length;
+    }
+    if (from < found.length) host.append(el('span', 's-cmd', found.slice(from)));
+  }
+  if (at < text.length) host.append(text.slice(at));
+}
+
 /** A paragraph in which the commands stand out and can be tapped to start typing them. */
 function prose(text: string, cls: string, hooks: CardHooks): HTMLElement {
   const p = el('p', cls);
@@ -123,7 +148,7 @@ function part(piece: CardPart, hooks: CardHooks): HTMLElement {
   }
 }
 
-/** A long answer (the sheet, a help page, a list) laid out to be read, in place of lines of text. */
+/** A help page laid out to be read. */
 export function renderCard(card: Card, hooks: CardHooks): HTMLElement {
   const box = el('div', 'card');
   const top = el('div', 'card-top');

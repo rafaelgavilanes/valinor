@@ -1,4 +1,4 @@
-import { LIMITS, type Card, type ServerMsg, type TapAction, type TextClass, type TextLine } from '@aurinor/shared';
+import { LIMITS, type Card, type ServerMsg, type TapAction, type TextClass, type TextLine, type TextSpan } from '@aurinor/shared';
 import type { Attr, ItemMod } from '../data/schema';
 import type { Group } from '../engine/group';
 import type { CharData, CharRecord, Role } from '../store/types';
@@ -159,7 +159,14 @@ export class Player {
     this.out.push(a?.length ? { c, s, a } : { c, s });
   }
 
-  /** Queues a long answer with its structure. `plain` says the same in lines of text. */
+  /** Queues a line made of pieces, each with its colour. Strings are pieces without one. */
+  rich(c: TextClass, pieces: Array<TextSpan | string>, a?: TapAction[]): void {
+    const r = pieces.map((piece) => (typeof piece === 'string' ? { s: piece } : piece)).filter((piece) => piece.s);
+    const s = r.map((piece) => piece.s).join('');
+    this.out.push(a?.length ? { c, s, r, a } : { c, s, r });
+  }
+
+  /** Queues a help page. `plain` says the same in lines of text, for whoever cannot show the page. */
   card(card: Card, plain: string[]): void {
     this.out.push({ c: 'plain', s: plain.join('\n'), card });
   }
@@ -175,7 +182,8 @@ export class Player {
     this.out = [];
     if (prompt) this.send({ t: 'text', lines: [...lines, { c: 'prompt', s: prompt }] });
     else this.send({ t: 'text', lines });
-    this.history.push(...lines);
+    // A help page is read once: it does not come back after a reconnection.
+    this.history.push(...lines.filter((line) => !line.card));
     if (this.history.length > LIMITS.replayLines) this.history.splice(0, this.history.length - LIMITS.replayLines);
     return true;
   }

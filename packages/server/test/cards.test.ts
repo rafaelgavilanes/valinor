@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Card, CardPart, ServerMsg } from '@aurinor/shared';
+import type { Card, CardPart, ServerMsg, TextLine } from '@aurinor/shared';
 import { clock, makeGame, TestClient } from './helpers';
 
 beforeEach(() => clock.install());
@@ -11,58 +11,104 @@ async function player() {
   const ana = new TestClient(ctx.gateway, ctx.game);
   await ana.create('ana@example.com', 'Ana', 'humana', 'guerreira', 'ela');
   ana.clear();
-  return { ...ctx, ana };
+  return { ...ctx, ana, p: [...ctx.game.world.players.values()][0]! };
 }
 
-/** The cards a client received since the last clear, in order. */
-function cards(c: TestClient): Card[] {
-  return c.msgs.filter((m): m is TextMsg => m.t === 'text').flatMap((m) => m.lines.flatMap((l) => (l.card ? [l.card] : [])));
-}
+const lines = (c: TestClient): TextLine[] => c.msgs.filter((m): m is TextMsg => m.t === 'text').flatMap((m) => m.lines);
+
+/** The help pages a client received since the last clear, in order. */
+const cards = (c: TestClient): Card[] => lines(c).flatMap((l) => (l.card ? [l.card] : []));
 
 function parts<K extends CardPart['k']>(card: Card, k: K): Array<Extract<CardPart, { k: K }>> {
   return card.parts.filter((p): p is Extract<CardPart, { k: K }> => p.k === k);
 }
 
-describe('long answers laid out as cards', () => {
-  it('sends the sheet as bars and groups of numbers, with the old lines as plain text', async () => {
-    const { ana } = await player();
+describe('long answers as coloured text', () => {
+  it('prints the sheet in columns, every piece with its colour', async () => {
+    const { ana, p } = await player();
+    p.data.hp = 13;
+    p.data.xp = 120;
     await ana.cmd('ficha');
-    const [card] = cards(ana);
-    expect(card).toMatchObject({ title: 'Ana', sub: 'Humana Guerreira · nível 1' });
-    const bars = parts(card!, 'bars')[0]!.items;
-    expect(bars.map((b) => b.l)).toEqual(['Vida', 'Mana', 'Movimento', 'Experiência']);
-    expect(bars[0]).toMatchObject({ v: 20, max: 20, tone: 'hp' });
-    expect(bars[3]!.note).toMatch(/^0 de \d+ · faltam \d+ para o nível 2$/);
-    expect(parts(card!, 'head').map((h) => h.s)).toEqual(['Atributos', 'Combate', 'Posses', 'Corpo']);
-    expect(parts(card!, 'rows')[0]!.items).toEqual([
-      { l: 'Fome', r: 'bem alimentada', s: 'vida volta 25% mais rápido' },
-      { l: 'Sede', r: 'bem hidratada', s: 'mana e movimento voltam 25% mais rápido' },
+    expect(ana.text()).toEqual([
+      'Ana',
+      'Humana Guerreira · nível 1',
+      'Vida        ███████░░░  13/20',
+      'Mana        ██████████  100/100',
+      'Movimento   ██████████  100/100',
+      'Experiência ████░░░░░░  120/300',
+      '            faltam 180 para o nível 2',
+      'Atributos',
+      'Força          16   Inteligência   10',
+      'Destreza       12   Sabedoria      11',
+      'Constituição   13',
+      'Combate',
+      'Ataque          4   Abates          0',
+      'Defesa          1   Mortes          0',
+      'Carga        7.5 de 100',
+      'Posses',
+      'Ouro           15   No banco        0',
+      'Práticas        3',
+      'Alinhamento  neutro',
+      'Corpo',
+      'Fome  bem alimentada',
+      '      vida volta 25% mais rápido',
+      'Sede  bem hidratada',
+      '      mana e movimento voltam 25% mais rápido',
     ]);
-    const [attrs, combat, goods] = parts(card!, 'stats');
-    expect(attrs!.items.map((s) => s.l)).toEqual(['Força', 'Inteligência', 'Sabedoria', 'Destreza', 'Constituição']);
-    expect(combat!.items.map((s) => s.l)).toEqual(['Ataque', 'Defesa', 'Carga', 'Abates', 'Mortes']);
-    expect(goods!.items.map((s) => s.l)).toEqual(['Ouro', 'No banco', 'Práticas', 'Alinhamento']);
-    expect(parts(card!, 'note')).toEqual([]);
-    // Whoever reads only text still gets every number.
-    expect(ana.text()[0]).toBe('Ana, Humana Guerreira — nível 1');
-    expect(ana.text()[1]).toMatch(/^Vida 20\/20 {3}Mana \d+\/\d+ {3}Movimento \d+\/\d+$/);
+    const all = lines(ana);
+    expect(all.some((l) => l.card)).toBe(false);
+    // The pieces of a line say the same as its text, and carry the colours.
+    for (const line of all) expect(line.r!.map((piece) => piece.s).join('')).toBe(line.s);
+    expect(all[2]!.r).toEqual([
+      { c: 'label', s: 'Vida        ' },
+      { c: 'hp', s: '███████' },
+      { c: 'dim', s: '░░░' },
+      { c: 'value', s: '  13/20' },
+    ]);
+    expect(all.find((l) => l.s === 'Atributos')!.r).toEqual([{ c: 'head', s: 'Atributos' }]);
+    expect(all.find((l) => l.s.startsWith('Fome'))!.r![1]).toEqual({ c: 'good', s: 'bem alimentada' });
   });
 
-  it('says on the sheet when the character is hungry or thirsty', async () => {
-    const { ana, game } = await player();
-    const p = [...game.world.players.values()][0]!;
+  it('never draws a bar as empty while something is left, nor as full while something is missing', async () => {
+    const { ana, p } = await player();
+    p.data.hp = 1;
+    p.data.mana = p.maxMana - 1;
+    await ana.cmd('ficha');
+    expect(ana.text()[2]).toBe('Vida        █░░░░░░░░░  1/20');
+    expect(ana.text()[3]).toBe('Mana        █████████░  99/100');
+  });
+
+  it('says on the sheet when the character is hungry, thirsty or set to flee', async () => {
+    const { ana, p } = await player();
     p.data.hunger = 0;
     p.data.thirst = 0;
+    p.data.wimpy = 5;
     await ana.cmd('ficha');
-    const card = cards(ana)[0]!;
-    expect(parts(card, 'head').map((h) => h.s)).toContain('Corpo');
-    expect(parts(card, 'rows')[0]!.items).toEqual([
-      { l: 'Fome', r: 'faminta', s: 'vida volta pela metade · ataque −1' },
-      { l: 'Sede', r: 'sedenta', s: 'mana e movimento voltam pela metade · defesa −1' },
-    ]);
-    expect(ana.text().at(-1)).toBe('Sede: sedenta (mana e movimento voltam pela metade · defesa −1)');
+    expect(ana.text().slice(-5)).toEqual(['Fome  faminta', '      vida volta pela metade · ataque −1', 'Sede  sedenta', '      mana e movimento voltam pela metade · defesa −1', 'Covardia     foge abaixo de 5 de vida']);
+    expect(lines(ana).find((l) => l.s.startsWith('Fome'))!.r![1]).toEqual({ c: 'bad', s: 'faminta' });
   });
 
+  it('lists the skills as lines that can be tapped', async () => {
+    const { ana } = await player();
+    await ana.cmd('pericias');
+    const all = lines(ana);
+    expect(all[0]!.s).toBe('Perícias e magias de Guerreira');
+    expect(all[1]).toMatchObject({ s: ' 1 Chutar             não aprendida 3 mov', a: [{ label: 'Praticar' }, { cmd: 'ajuda chutar', label: 'O que faz' }] });
+    expect(all[2]).toMatchObject({ c: 'system', s: ' 3 Resgatar           nível 3       5 mov', a: [{ label: 'O que faz' }] });
+  });
+
+  it('prints who is online and the quest diary as text', async () => {
+    const { ana } = await player();
+    await ana.cmd('quem');
+    expect(ana.text()).toEqual(['Aventureiros em Aurinor', '  [ 1 Humana Guerreira] Ana (você)', 'Só você on-line agora.']);
+    ana.clear();
+    await ana.cmd('missoes');
+    expect(ana.text()[0]).toBe('Diário de missões');
+    expect(cards(ana)).toEqual([]);
+  });
+});
+
+describe('help pages', () => {
   it('lists the help themes as rows that open each one', async () => {
     const { ana, game } = await player();
     await ana.cmd('ajuda');
@@ -82,26 +128,19 @@ describe('long answers laid out as cards', () => {
 
   it('explains a skill with its cost and who learns it', async () => {
     const { ana } = await player();
-    await ana.cmd('pericias');
-    const [list] = cards(ana);
-    const rows = parts(list!, 'rows')[0]!.items;
-    expect(rows.length).toBeGreaterThan(3);
-    const first = rows[0]!;
-    expect(first.a!.at(-1)).toMatchObject({ label: 'O que faz' });
-    ana.clear();
-    await ana.cmd(first.a!.at(-1)!.cmd);
+    await ana.cmd('ajuda chutar');
     const [skill] = cards(ana);
-    expect(skill!.title).toBe(first.l);
+    expect(skill!.title).toBe('Chutar');
     expect(parts(skill!, 'head').map((h) => h.s)).toEqual(['Quem aprende']);
     expect(parts(skill!, 'rows')[0]!.items.some((r) => /^nível \d+$/.test(r.r ?? ''))).toBe(true);
+    expect(parts(skill!, 'chips')[0]!.items).toEqual([{ cmd: 'ajuda', label: 'Todos os temas' }]);
   });
 
-  it('lays out who is online and the quest diary', async () => {
-    const { ana } = await player();
-    await ana.cmd('quem');
-    expect(cards(ana)[0]).toMatchObject({ title: 'Aventureiros em Aurinor', sub: 'Só você on-line agora.', parts: [{ k: 'rows', items: [{ l: 'Ana (você)', s: 'Humana Guerreira', r: 'nível 1' }] }] });
-    ana.clear();
-    await ana.cmd('missoes');
-    expect(cards(ana)[0]!.title).toBe('Diário de missões');
+  it('does not show a help page again after a reconnection', async () => {
+    const { ana, p } = await player();
+    await ana.cmd('ajuda');
+    await ana.cmd('olhar');
+    expect(p.replay().some((line) => line.card)).toBe(false);
+    expect(p.replay().length).toBeGreaterThan(0);
   });
 });

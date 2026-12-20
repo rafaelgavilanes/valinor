@@ -6,6 +6,7 @@ import { carryLimit, xpToNext } from '../engine/rules';
 import { findSkill } from '../engine/skills';
 import { usage } from './skills';
 import { capitalize, kindName, normalize } from '../text/pt';
+import { bar, cell, grid, span } from '../text/rich';
 import type { CommandDef } from './registry';
 
 export const ATTR_NAME: Record<Attr, string> = {
@@ -35,66 +36,40 @@ export const infoCommands: CommandDef[] = [
       const need = xpToNext(game.data.tables, p.rec.level);
       const body = NEEDS.map((need) => {
         const level = needLevel(game, p, need);
-        return { label: NEED_LABEL[need], name: needName(p, level), effect: needEffect(need, level), warn: isWarning(level) };
+        return { label: NEED_LABEL[need], name: needName(p, level), effect: needEffect(need, level), warn: isWarning(level), bonus: level.regen > 1 };
       });
-      const state = [...body.filter((b) => b.warn).map((b) => b.name), d.wimpy > 0 ? `covardia em ${d.wimpy}` : ''].filter(Boolean);
       const attack = attackOf(game, p);
       const defense = defenseOf(game, p);
       const limit = carryLimit(game.data.tables, p.attr('str'));
       const xpNote = capped ? 'nível máximo desta fase' : `faltam ${Math.max(0, need - d.xp)} para o nível ${p.rec.level + 1}`;
-      p.card(
-        {
-          title: p.name,
-          sub: `${race} ${cls} · nível ${p.rec.level}`,
-          parts: [
-            {
-              k: 'bars',
-              items: [
-                { l: 'Vida', v: d.hp, max: p.maxHp, tone: 'hp' },
-                { l: 'Mana', v: d.mana, max: p.maxMana, tone: 'mana' },
-                { l: 'Movimento', v: d.move, max: p.maxMove, tone: 'move' },
-                { l: 'Experiência', v: capped ? 1 : Math.min(d.xp, need), max: capped ? 1 : need, tone: 'xp', note: capped ? `${d.xp} · ${xpNote}` : `${d.xp} de ${need} · ${xpNote}` },
-              ],
-            },
-            { k: 'head', s: 'Atributos' },
-            { k: 'stats', items: ATTRS.map((a) => ({ l: ATTR_NAME[a], v: String(p.attr(a)) })) },
-            { k: 'head', s: 'Combate' },
-            {
-              k: 'stats',
-              items: [
-                { l: 'Ataque', v: String(attack) },
-                { l: 'Defesa', v: String(defense) },
-                { l: 'Carga', v: `${p.load} de ${limit}` },
-                { l: 'Abates', v: String(d.kills) },
-                { l: 'Mortes', v: String(d.deaths) },
-              ],
-            },
-            { k: 'head', s: 'Posses' },
-            {
-              k: 'stats',
-              items: [
-                { l: 'Ouro', v: String(d.gold) },
-                { l: 'No banco', v: String(d.bank) },
-                { l: 'Práticas', v: String(d.practices) },
-                { l: 'Alinhamento', v: alignText(d.align) },
-              ],
-            },
-            { k: 'head', s: 'Corpo' },
-            { k: 'rows', items: body.map((b) => ({ l: b.label, s: b.effect, r: b.name })) },
-            ...(d.wimpy > 0 ? [{ k: 'note' as const, s: `Covardia em ${d.wimpy}: abaixo disso de vida, você foge da luta.` }] : []),
-          ],
-        },
-        [
-          `${p.name}, ${race} ${cls} — nível ${p.rec.level}`,
-          `Vida ${d.hp}/${p.maxHp}   Mana ${d.mana}/${p.maxMana}   Movimento ${d.move}/${p.maxMove}`,
-          ATTRS.map((a) => `${ATTR_NAME[a]} ${p.attr(a)}`).join('   '),
-          `Ataque ${attack}   Defesa ${defense}   Carga ${p.load} de ${limit}`,
-          `Experiência ${d.xp} (${xpNote})`,
-          `Ouro ${d.gold} (banco ${d.bank})   Práticas ${d.practices}   Alinhamento ${alignText(d.align)}`,
-          `Abates ${d.kills}   Mortes ${d.deaths}${state.length ? `   (${state.join(', ')})` : ''}`,
-          ...body.map((b) => `${b.label}: ${b.name} (${b.effect})`),
-        ],
-      );
+      // Text, laid out in columns that line up in the log and coloured by what each piece is.
+      p.rich('title', [p.name]);
+      p.rich('plain', [span('dim', `${race} ${cls} · nível ${p.rec.level}`)]);
+      const gauge = (label: string, tone: 'hp' | 'mana' | 'move', value: number, max: number): void =>
+        p.rich('plain', [span('label', label.padEnd(12)), ...bar(tone, value, max), span('value', `  ${value}/${max}`)]);
+      gauge('Vida', 'hp', d.hp, p.maxHp);
+      gauge('Mana', 'mana', d.mana, p.maxMana);
+      gauge('Movimento', 'move', d.move, p.maxMove);
+      p.rich('plain', [span('label', 'Experiência '), ...bar('xp', capped ? 1 : Math.min(d.xp, need), capped ? 1 : need), span('value', `  ${d.xp}`), ...(capped ? [] : [span('dim', `/${need}`)])]);
+      p.rich('plain', [span('dim', `${' '.repeat(12)}${xpNote}`)]);
+
+      const block = (title: string, cells: Array<[string, string]>): void => {
+        p.rich('plain', [span('head', title)]);
+        for (const row of grid(cells.map(([label, value]) => cell(label, value, 12, 4)), 2)) p.rich('plain', row);
+      };
+      const [str, int, wis, dex, con] = ATTRS.map((a): [string, string] => [ATTR_NAME[a], String(p.attr(a))]);
+      // Down the columns: body on the left, mind on the right.
+      block('Atributos', [str!, int!, dex!, wis!, con!]);
+      block('Combate', [['Ataque', String(attack)], ['Abates', String(d.kills)], ['Defesa', String(defense)], ['Mortes', String(d.deaths)]]);
+      p.rich('plain', [span('label', 'Carga'.padEnd(12)), span('value', ` ${p.load} de ${limit}`)]);
+      block('Posses', [['Ouro', String(d.gold)], ['No banco', String(d.bank)], ['Práticas', String(d.practices)]]);
+      p.rich('plain', [span('label', 'Alinhamento'.padEnd(12)), span('value', ` ${alignText(d.align)}`)]);
+      p.rich('plain', [span('head', 'Corpo')]);
+      for (const b of body) {
+        p.rich('plain', [span('label', b.label.padEnd(6)), span(b.warn ? 'bad' : b.bonus ? 'good' : 'value', b.name)]);
+        p.rich('plain', [span('dim', `${' '.repeat(6)}${b.effect}`)]);
+      }
+      if (d.wimpy > 0) p.rich('plain', [span('label', 'Covardia'.padEnd(12)), span('value', ` foge abaixo de ${d.wimpy} de vida`)]);
     },
   },
   {
@@ -103,17 +78,14 @@ export const infoCommands: CommandDef[] = [
     aliases: ['who'],
     run({ game, player: p }) {
       const players = [...game.world.players.values()].sort((a, b) => b.rec.level - a.rec.level || a.name.localeCompare(b.name, 'pt-BR'));
-      const plain = ['Aventureiros em Aurinor'];
-      const rows = players.map((o) => {
+      p.rich('title', ['Aventureiros em Aurinor']);
+      for (const o of players) {
         const race = kindName(game.data.races[o.rec.race], o.gender, o.rec.race);
         const cls = kindName(game.data.classes[o.rec.cls], o.gender, o.rec.cls);
         const tags = `${o === p ? ' (você)' : ''}${o.isAdmin ? ' [admin]' : ''}${o.linkDeadAt ? ' (sem conexão)' : ''}`;
-        plain.push(`  [${String(o.rec.level).padStart(2)} ${race} ${cls}] ${o.name}${tags}`);
-        return { l: `${o.name}${tags}`, s: `${race} ${cls}`, r: `nível ${o.rec.level}`, dim: !!o.linkDeadAt };
-      });
-      const count = players.length === 1 ? 'Só você on-line agora.' : `${players.length} on-line.`;
-      plain.push(count);
-      p.card({ title: 'Aventureiros em Aurinor', sub: count, parts: [{ k: 'rows', items: rows }] }, plain);
+        p.rich('player', [span('dim', '  ['), span('value', String(o.rec.level).padStart(2)), span('label', ` ${race} ${cls}`), span('dim', '] '), o.name, span('dim', tags)]);
+      }
+      p.rich('plain', [span('dim', players.length === 1 ? 'Só você on-line agora.' : `${players.length} on-line.`)]);
     },
   },
   {
@@ -157,6 +129,7 @@ export const infoCommands: CommandDef[] = [
           if (facts.length) parts.push({ k: 'stats', items: facts });
         }
         parts.push({ k: 'head', s: 'Quem aprende' }, { k: 'rows', items: Object.entries(s.classes).map(([cls, level]) => ({ l: game.data.classes[cls]?.name ?? cls, r: `nível ${level}` })) });
+        parts.push({ k: 'chips', items: [{ cmd: 'ajuda', label: 'Todos os temas' }] });
         p.card({ title: capitalize(s.name), sub: capitalize(kind), parts }, [`${capitalize(s.name)} — ${kind}`, s.desc, `Quem aprende: ${who.join(', ')}.`, s.kind !== 'passive' ? how : passive]);
         return;
       }

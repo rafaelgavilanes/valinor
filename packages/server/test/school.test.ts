@@ -187,7 +187,7 @@ describe('positions', () => {
     expect(c.text()).toEqual(['Você está dormindo. Digite ACORDAR primeiro.']);
     c.clear();
     await c.cmd('ficha');
-    expect(c.text()[0]).toMatch(/^Ana, Humano Guerreiro/);
+    expect(c.text().slice(0, 2)).toEqual(['Ana', 'Humano Guerreiro · nível 1']);
     beto.clear();
     await beto.cmd('olhar');
     expect(beto.text()).toContain('Ana está aqui, dormindo.');

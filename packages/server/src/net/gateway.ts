@@ -1,4 +1,4 @@
-import { LIMITS, PROTOCOL_VERSION, type ByeReason, type MenuMsg, type ServerMsg } from '@aurinor/shared';
+import { LIMITS, PROTOCOL_VERSION, type ByeReason, type MenuMsg, type PadButton, type Prefs, type ServerMsg } from '@aurinor/shared';
 import { z } from 'zod';
 import { creationInput, creationMenu, startCreation, type Creation } from '../account/creation';
 import type { GameData } from '../data/schema';
@@ -12,7 +12,45 @@ const clientMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('hello'), protocol: z.number().int(), token: z.string().min(1).max(4096) }),
   z.object({ t: z.literal('cmd'), text: z.string().max(LIMITS.commandLength * 2) }),
   z.object({ t: z.literal('ping'), ts: z.number() }),
+  z.object({
+    t: z.literal('prefs'),
+    prefs: z
+      .object({
+        pad: z
+          .object({
+            dirs: z.boolean(),
+            list: z.array(z.object({ label: z.string().max(LIMITS.padLabel * 2), cmd: z.string().max(LIMITS.padCommand * 2) }).strict()).max(LIMITS.padButtons),
+          })
+          .strict()
+          .optional(),
+        padClosed: z.boolean().optional(),
+        questOpen: z.boolean().optional(),
+        sound: z.boolean().optional(),
+        vibrate: z.boolean().optional(),
+      })
+      .strict(),
+  }),
 ]);
+
+/**
+ * Preferences as they are stored: every text cleaned like any other text a player sends, and capped.
+ * A command that ends in a space keeps it: that is how a button says "leave this in the field".
+ */
+export function cleanPrefs(raw: Prefs): Prefs {
+  const out: Prefs = {};
+  if (raw.pad) {
+    const list: PadButton[] = [];
+    for (const item of raw.pad.list) {
+      const label = cleanText(item.label, LIMITS.padLabel);
+      const typed = cleanText(item.cmd, LIMITS.padCommand);
+      const cmd = typed && /\s$/.test(item.cmd) && typed.length < LIMITS.padCommand ? `${typed} ` : typed;
+      if (label && typed) list.push({ label, cmd });
+    }
+    out.pad = { dirs: raw.pad.dirs, list };
+  }
+  for (const key of ['padClosed', 'questOpen', 'sound', 'vibrate'] as const) if (raw[key] !== undefined) out[key] = raw[key];
+  return out;
+}
 
 /** The socket under a connection. Kept minimal so tests can stand in for it. */
 export interface Transport {
@@ -140,6 +178,15 @@ export class Gateway {
       return this.guard(conn, () => this.hello(conn, msg.protocol, msg.token));
     }
     if (conn.busy) return;
+
+    if (msg.t === 'prefs') {
+      // Only a character in the world has somewhere to keep them.
+      const p = conn.state === 'playing' ? conn.player : null;
+      if (!p) return;
+      p.data.prefs = cleanPrefs(msg.prefs);
+      p.dirty = true;
+      return;
+    }
 
     const text = cleanText(msg.text, LIMITS.commandLength);
     if (!text) return;

@@ -2,6 +2,7 @@ import type { TapAction } from '@aurinor/shared';
 import { EQUIP_POSITIONS, POSITION_LABEL, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { pickItems } from '../world/world';
+import { span } from '../text/rich';
 
 const SLOT_TEXT: Record<string, string> = {
   light: 'segura-se como luz',
@@ -112,7 +113,7 @@ export function showEquipment(viewer: Player, subject: Player, withActions: bool
     const item = subject.equipment[pos];
     if (!item) continue;
     any = true;
-    viewer.line('item', `  ${`<${POSITION_LABEL[pos]}>`.padEnd(17)} ${item.name}`, withActions ? [{ cmd: `remover ${item.handle}`, label: 'Remover' }, { cmd: `olhar ${item.handle}`, label: 'Olhar' }] : undefined);
+    viewer.rich('item', [span('dim', `  ${POSITION_LABEL[pos].padEnd(13)} `), item.name], withActions ? [{ cmd: `remover ${item.handle}`, label: 'Remover' }, { cmd: `olhar ${item.handle}`, label: 'Olhar' }] : undefined);
   }
   return any;
 }

@@ -44,19 +44,19 @@ describe('what a character carries', () => {
   it('wears, wields and removes, and the numbers follow', async () => {
     const { c, p, game } = await hero();
     await run(c, 'ficha');
-    expect(c.text().find((l) => l.startsWith('Ataque'))).toMatch(/Defesa 1 /);
+    expect(c.text().find((l) => l.startsWith('Defesa'))).toMatch(/^Defesa +1 /);
     c.clear();
     await run(c, 'vestir tunica', 'empunhar espada', 'equipamento');
     expect(c.text()).toEqual(expect.arrayContaining(['Você veste uma túnica de aprendiz.', 'Você empunha uma espada de treino.']));
-    expect(c.text().some((l) => l.includes('<no tronco>') && l.includes('túnica'))).toBe(true);
-    expect(c.text().some((l) => l.includes('<empunhando>') && l.includes('espada'))).toBe(true);
+    expect(c.text().some((l) => l.includes('no tronco') && l.includes('túnica'))).toBe(true);
+    expect(c.text().some((l) => l.includes('empunhando') && l.includes('espada'))).toBe(true);
     expect(p.equipment.wield?.key).toBe('school:training-sword');
     expect(p.inventory.some((i) => i.key === 'school:training-sword')).toBe(false);
     // The miniature shows the weapon in the hand.
     expect(game.world.entityView(p, p).mini.held).toBe('sword');
     c.clear();
     await run(c, 'ficha');
-    expect(c.text().find((l) => l.startsWith('Ataque'))).toMatch(/Defesa 2 /);
+    expect(c.text().find((l) => l.startsWith('Defesa'))).toMatch(/^Defesa +2 /);
     await run(c, 'remover tudo');
     expect(p.equipment).toEqual({});
     expect(game.world.entityView(p, p).mini.held).toBe('none');

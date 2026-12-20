@@ -188,6 +188,8 @@
     BEBER toma um gole do odre. Onde há fonte ou poço, BEBER FONTE mata a sede de uma vez.
     ENCHER <odre> enche o odre numa fonte ou num poço.
     TOMAR <poção> bebe uma poção. RECITAR <pergaminho> lê um pergaminho mágico.
+    Contra veneno, TOMAR ANTIDOTO. A botica de Valdoren vende, e aranhas e cobras às vezes deixam um para trás.
+    Na escola, Maelis dá pão a quem FALAR com ela, e Mestra Naeve, no Pátio Central, cura os aprendizes de graça.
 
 - id: loja
   title: Lojas

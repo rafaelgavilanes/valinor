@@ -9,7 +9,11 @@ export const LIMITS = {
   /** Longest command text the server accepts, in characters. */
   commandLength: 300,
   /** Largest frame the server accepts, in bytes. */
-  frameBytes: 2048,
+  frameBytes: 4096,
+  /** Buttons a player may choose for the screen, and how long a name and its command may be. */
+  padButtons: 12,
+  padLabel: 9,
+  padCommand: 160,
   /** Commands a client may queue before the server starts dropping them. */
   commandQueue: 20,
   /** Sustained commands per second per connection. */
@@ -41,7 +45,30 @@ export interface PingMsg {
   ts: number;
 }
 
-export type ClientMsg = HelloMsg | CmdMsg | PingMsg;
+/** A button the player chose for the screen: what it shows and what it types. */
+export interface PadButton {
+  label: string;
+  cmd: string;
+}
+
+/**
+ * How the player likes the screen. It is kept with the character, so that it follows from one device to another.
+ * The server only stores it: nothing here changes the game.
+ */
+export interface Prefs {
+  pad?: { dirs: boolean; list: PadButton[] };
+  padClosed?: boolean;
+  questOpen?: boolean;
+  sound?: boolean;
+  vibrate?: boolean;
+}
+
+export interface PrefsMsg {
+  t: 'prefs';
+  prefs: Prefs;
+}
+
+export type ClientMsg = HelloMsg | CmdMsg | PingMsg | PrefsMsg;
 
 // ---------------------------------------------------------------- server → client
 
@@ -100,19 +127,29 @@ export type CardPart =
   /** A closing remark, quieter than a paragraph. */
   | { k: 'note'; s: string };
 
-/** A long answer (the character sheet, a help topic, a list) with its structure, so that it can be laid out instead of printed line by line. */
+/** A help page with its structure, so that the help screen can lay it out. */
 export interface Card {
   title: string;
   sub?: string;
   parts: CardPart[];
 }
 
+/** Colours for a piece of a line. They say what the piece is; the screen decides how it looks. */
+export type SpanClass = 'head' | 'label' | 'value' | 'dim' | 'hp' | 'mana' | 'move' | 'xp' | 'gold' | 'good' | 'bad' | 'cmd';
+export interface TextSpan {
+  c?: SpanClass;
+  s: string;
+}
+
 export interface TextLine {
   c: TextClass;
-  /** The text. For a card, the same content as plain lines, for whoever cannot draw the card. */
+  /** The text. For a help page, the same content as plain lines, for whoever cannot show the page. */
   s: string;
   /** Commands a tap on this line offers. The first is the default. */
   a?: TapAction[];
+  /** The same text as `s`, cut into pieces with a colour each. */
+  r?: TextSpan[];
+  /** A help page. It is shown on the help screen, not in the log. */
   card?: Card;
 }
 
@@ -330,6 +367,12 @@ export interface QuestsMsg {
 }
 
 /** Something that happened to an entity, for the scene to animate. Text lines tell the same story in words. */
+/** The preferences saved with the character, sent on entering the world. Null when none were ever saved. */
+export interface PrefsStateMsg {
+  t: 'prefs';
+  prefs: Prefs | null;
+}
+
 export interface FxMsg {
   t: 'fx';
   fx: 'hit' | 'miss' | 'die' | 'heal' | 'level' | 'cast';
@@ -398,6 +441,7 @@ export type ServerMsg =
   | FxMsg
   | MapMsg
   | WhoMsg
+  | PrefsStateMsg
   | PongMsg
   | ByeMsg;
 

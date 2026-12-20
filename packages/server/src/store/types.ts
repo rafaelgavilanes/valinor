@@ -1,3 +1,4 @@
+import type { Prefs } from '@aurinor/shared';
 import type { Attrs } from '../data/schema';
 import type { Affect } from '../world/affects';
 import type { EquipPos, SavedItem } from '../world/item';
@@ -65,6 +66,8 @@ export interface CharData {
   quests: Record<string, QuestState>;
   /** False when the character only joins a companion's fight on command. Absent reads as true. */
   autoAssist?: boolean;
+  /** How the player likes the screen: chosen buttons, sound. Absent until the player changes something. */
+  prefs?: Prefs;
 }
 
 export interface QuestState {

@@ -617,6 +617,7 @@ mobs:
     loot:
       - { item: viper-fang, chance: 40 }
       - { item: viper-skin, chance: 35 }
+      - { item: 'valdoren:antidote', chance: 10 }
       - { item: fang-dagger, chance: 6 }
       - { item: viper-belt, chance: 6 }
     death: A jararaca dá um bote no ar, o último, e fica estendida.
@@ -1133,7 +1134,7 @@ objects:
 
 shops:
   - keeper: hermit
-    sells: [smoked-eel, bitter-tea, school:torch]
+    sells: [smoked-eel, bitter-tea, 'valdoren:antidote', school:torch]
     buys: [treasure, other, food]
 
 resets:

@@ -1,9 +1,10 @@
-import type { ByeMsg, ClientConfig, Direction, EntityView, GroupMember, MapMsg, MenuMsg, QuestView, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
+import type { ByeMsg, Card, ClientConfig, Prefs, Direction, EntityView, GroupMember, MapMsg, MenuMsg, QuestView, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
-import { renderCard } from './card';
+import { highlight, renderCard } from './card';
 import { MapView } from './mapview';
 import { drawMinimap } from './minimap';
-import { loadPad, padSteps, pathSteps, renderPad, renderPadEditor } from './pad';
+import { cleanPad, loadPad, padSteps, pathSteps, renderPad, renderPadEditor, savePad } from './pad';
+import { play, renderInstallPanel, renderSoundPanel, setSound, setVibrate, soundPrefs, unlockSound } from './sound';
 import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
 import { watchViewport } from './viewport';
@@ -45,29 +46,68 @@ function banner(text: string | null, action?: { label: string; run(): void }): v
 // ---------------------------------------------------------------- log
 
 const log = $('log');
+/** Lines written by the game itself. In these, a COMMAND in capitals gets its colour; what players say is left as it is. */
+const GAME_VOICE = new Set<string>(['plain', 'desc', 'system', 'good', 'bad', 'quest', 'item', 'npc']);
 
-function print(line: TextLine): void {
-  const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-  if (line.card) {
-    // A long answer comes laid out: the sheet, a help page, a list.
-    const box = renderCard(line.card, {
-      run: (cmd) => command(cmd),
+// ---------------------------------------------------------------- settings and help
+
+type SettingsTab = 'buttons' | 'help' | 'sound';
+let openTab: SettingsTab = 'buttons';
+
+function showSettings(tab: SettingsTab): void {
+  openTab = tab;
+  for (const b of $('settings-tabs').querySelectorAll<HTMLButtonElement>('button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  for (const panel of $('settings-body').querySelectorAll<HTMLElement>('section')) panel.hidden = panel.dataset.panel !== tab;
+  $('settings').hidden = false;
+  $('settings-body').scrollTop = 0;
+}
+
+/** A help page from the server. It opens in the settings, where it can be read without the game scrolling past. */
+function showHelp(card: Card): void {
+  const close = (): void => {
+    $('settings').hidden = true;
+  };
+  $('help-page').replaceChildren(
+    renderCard(card, {
+      // Going from one help page to another stays here, and leaves no trace in the log.
+      run: (cmd) => {
+        if (/^ajuda\b/.test(cmd)) return void command(cmd, false);
+        close();
+        command(cmd);
+      },
       fill: (text) => {
+        close();
         const input = $<HTMLInputElement>('cmd');
         input.value = text;
         input.focus();
       },
-      pick: (name, actions, at) => offerActions(name, actions, at, $('view-game'), true),
-    });
-    log.appendChild(box);
-    while (log.childElementCount > MAX_LOG_LINES) log.firstElementChild!.remove();
-    // A card taller than the window is read from its top, not from its last line.
-    if (stick) log.scrollTop = Math.min(log.scrollHeight - log.clientHeight, box.offsetTop - log.offsetTop - 4);
-    return;
-  }
+      pick: (_name, actions) => {
+        if (actions[0]) command(actions[0].cmd, false);
+      },
+    }),
+  );
+  showSettings('help');
+}
+
+function print(line: TextLine): void {
+  const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  if (line.card) return showHelp(line.card);
   const div = document.createElement('div');
   div.className = line.c;
-  div.textContent = line.s; // Always text, never HTML: lines carry what other players typed.
+  // Always text, never HTML: lines carry what other players typed.
+  if (line.r) {
+    // Pieces with a colour each: the sheet, the lists.
+    for (const piece of line.r) {
+      if (!piece.c) div.append(piece.s);
+      else {
+        const span = document.createElement('span');
+        span.className = `s-${piece.c}`;
+        span.textContent = piece.s;
+        div.append(span);
+      }
+    }
+  } else if (GAME_VOICE.has(line.c)) highlight(div, line.s);
+  else div.textContent = line.s;
   const actions = line.a;
   if (actions?.length) {
     // An entry of the bag or of a shop: a tap shows what can be done with it.
@@ -174,6 +214,51 @@ function syncDirections(): void {
 function renderPadButtons(): void {
   renderPad($('pad'), padConfig);
   syncDirections();
+}
+
+// ---------------------------------------------------------------- preferences
+
+/** Shows or hides the rows of buttons. Set once the game screen is wired. */
+let setPadClosed: (closed: boolean) => void = () => {};
+let prefsTimer = 0;
+
+/** How the screen is set right now, as it is saved with the character. */
+function prefsNow(): Prefs {
+  return {
+    pad: padConfig,
+    padClosed: localStorage.getItem(PAD_KEY) === 'closed',
+    questOpen: localStorage.getItem(QUEST_KEY) === 'open',
+    ...soundPrefs(),
+  };
+}
+
+/** Sends the preferences to be kept with the character, a moment after the last change. */
+function pushPrefs(): void {
+  window.clearTimeout(prefsTimer);
+  prefsTimer = window.setTimeout(() => socket?.send({ t: 'prefs', prefs: prefsNow() }), 700);
+}
+
+/** Preferences saved with the character arrive on entering the world and replace what this device had. */
+function applyPrefs(prefs: Prefs | null): void {
+  // A character that never saved any takes what this device has.
+  if (!prefs) return pushPrefs();
+  const pad = cleanPad(prefs.pad);
+  if (pad) {
+    padConfig.dirs = pad.dirs;
+    padConfig.list = pad.list;
+    savePad(padConfig);
+    renderPadButtons();
+  }
+  if (prefs.padClosed !== undefined) {
+    localStorage.setItem(PAD_KEY, prefs.padClosed ? 'closed' : 'open');
+    setPadClosed(prefs.padClosed);
+  }
+  if (prefs.questOpen !== undefined) {
+    localStorage.setItem(QUEST_KEY, prefs.questOpen ? 'open' : 'closed');
+    setQuestOpen(prefs.questOpen);
+  }
+  if (prefs.sound !== undefined) setSound(prefs.sound);
+  if (prefs.vibrate !== undefined) setVibrate(prefs.vibrate);
 }
 
 function renderRoom(): void {
@@ -394,7 +479,11 @@ function onMessage(msg: ServerMsg): void {
         log.replaceChildren();
         if (msg.lines.length) msg.lines.forEach(print);
         print({ c: 'system', s: '— conexão retomada —' });
-      } else msg.lines.forEach(print);
+      } else {
+        msg.lines.forEach(print);
+        // A whisper from somebody else is worth a sound; one's own is not.
+        if (msg.lines.some((line) => line.c === 'tell' && !line.s.startsWith('Você '))) play('tell');
+      }
       break;
     case 'room': {
       show('game');
@@ -424,8 +513,18 @@ function onMessage(msg: ServerMsg): void {
       }
       renderEntities();
       break;
-    case 'fx':
+    case 'fx': {
       stage?.fx(msg);
+      // Sounds are for what happens to the player's own character.
+      const mine = entities.get(msg.id)?.self === true;
+      if (msg.fx === 'level' && mine) play('level');
+      else if (msg.fx === 'die' && mine) play('death');
+      else if (msg.fx === 'hit' && mine) play('hurt');
+      else if (msg.fx === 'heal' && mine) play('heal');
+      break;
+    }
+    case 'prefs':
+      applyPrefs(msg.prefs);
       break;
     case 'map':
       map = msg;
@@ -600,12 +699,16 @@ function setupInput(): void {
     toggle.title = closed ? 'Mostrar os botões' : 'Esconder os botões';
     log.scrollTop = log.scrollHeight;
   };
+  setPadClosed = setPad;
   setPad(localStorage.getItem(PAD_KEY) === 'closed');
   $('pad-toggle').addEventListener('click', () => {
     const closed = !document.documentElement.classList.contains('pad-closed');
     localStorage.setItem(PAD_KEY, closed ? 'closed' : 'open');
     setPad(closed);
+    pushPrefs();
   });
+  // The first touch or key lets the browser play sounds.
+  for (const kind of ['pointerdown', 'keydown'] as const) document.addEventListener(kind, unlockSound, { once: true });
   $('map').addEventListener('click', () => mapView.open());
   $('map-close').addEventListener('click', () => mapView.close());
   $('map-in').addEventListener('click', () => mapView.zoom(1.3));
@@ -614,9 +717,25 @@ function setupInput(): void {
 
   renderPadButtons();
   const settings = $('settings');
-  $('open-settings').addEventListener('click', () => {
-    renderPadEditor($('pad-editor'), padConfig, renderPadButtons);
-    settings.hidden = false;
+  const openSettings = (tab: SettingsTab): void => {
+    if (tab === 'buttons') {
+      renderPadEditor($('pad-editor'), padConfig, () => {
+        renderPadButtons();
+        pushPrefs();
+      });
+    }
+    if (tab === 'sound') {
+      renderSoundPanel($('sound-panel'), pushPrefs);
+      renderInstallPanel($('install-panel'));
+    }
+    // The help comes from the server, which knows what this character may read.
+    if (tab === 'help' && !$('help-page').querySelector('.card')) command('ajuda', false);
+    showSettings(tab);
+  };
+  $('open-settings').addEventListener('click', () => openSettings(openTab));
+  $('settings-tabs').addEventListener('click', (event) => {
+    const tab = (event.target as HTMLElement).closest('button')?.dataset.tab as SettingsTab | undefined;
+    if (tab) openSettings(tab);
   });
   $('settings-close').addEventListener('click', () => (settings.hidden = true));
   settings.addEventListener('click', (event) => {
@@ -631,6 +750,7 @@ function setupInput(): void {
     const open = $('quest-body').hidden;
     localStorage.setItem(QUEST_KEY, open ? 'open' : 'closed');
     setQuestOpen(open);
+    pushPrefs();
   });
   // A tap anywhere else puts the action menu away.
   document.addEventListener('pointerdown', (event) => {

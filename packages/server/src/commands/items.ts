@@ -1,5 +1,6 @@
 import { de, em } from '../text/pt';
 import { look } from './look';
+import { dropAffects } from '../engine/affects';
 import { corpseChanged } from '../engine/corpses';
 import { feed } from '../engine/needs';
 import { carryLimit } from '../engine/rules';
@@ -210,6 +211,11 @@ function applyUse(game: Game, p: Player, item: Item): void {
   if (use.move) {
     d.move = Math.min(p.maxMove, d.move + use.move);
     p.line('good', 'Suas pernas se firmam.');
+  }
+  if (use.cure) {
+    const marks = use.cure;
+    const gone = dropAffects(game, p, (a) => a.flags?.some((f) => marks.includes(f)) === true);
+    p.line(gone ? 'good' : 'plain', gone ? 'O amargo desce queimando, e o que envenenava você larga o seu sangue.' : 'Não havia nada para tirar. O gosto, pelo menos, fica.');
   }
   p.dirty = true;
   p.vitalsDirty = true;

@@ -587,7 +587,7 @@ mobs:
     desc: O corpo é do tamanho de um gato, peludo e listrado de cinza. As pernas dobram esse tamanho. A picada não mata de uma vez, e esse é o problema, porque o veneno fica.
     level: 3
     flags: [aggressive]
-    loot: [{ item: spider-silk, chance: 50 }]
+    loot: [{ item: spider-silk, chance: 50 }, { item: 'valdoren:antidote', chance: 8 }]
     attacks:
       - name: picada venenosa
         chance: 25
@@ -613,6 +613,7 @@ mobs:
     gold: [4, 12]
     loot:
       - { item: spider-silk }
+      - { item: 'valdoren:antidote', chance: 60 }
       - { item: silk-gloves, chance: 25 }
       - { item: web-staff, chance: 25 }
     attacks:

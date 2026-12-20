@@ -1,13 +1,10 @@
-/**
- * The fixed buttons under the text: which ones appear is the player's choice, kept on the device.
- * The server never sees this list; a button only types a command the player could type by hand.
- */
-export interface PadButton {
-  label: string;
-  /** What the button types. Ending in a space, it goes to the command field to be finished; otherwise it is sent. */
-  cmd: string;
-}
+import { LIMITS, type PadButton } from '@aurinor/shared';
 
+/**
+ * The fixed buttons under the text: which ones appear is the player's choice. The list is kept on the device
+ * and with the character. A button only types a command the player could type by hand.
+ * A command ending in a space goes to the command field to be finished; any other is sent.
+ */
 export interface PadConfig {
   /** Shows the row with the six directions. */
   dirs: boolean;
@@ -15,9 +12,9 @@ export interface PadConfig {
 }
 
 const KEY = 'aurinor.buttons';
-export const MAX_BUTTONS = 12;
-export const MAX_LABEL = 9;
-export const MAX_CMD = 160;
+export const MAX_BUTTONS = LIMITS.padButtons;
+export const MAX_LABEL = LIMITS.padLabel;
+export const MAX_CMD = LIMITS.padCommand;
 /** How many commands one button may send in a row. */
 export const MAX_STEPS = 16;
 
@@ -97,20 +94,24 @@ export function defaultPad(): PadConfig {
   return { dirs: true, list: CATALOG.slice(0, 6).map((b) => ({ ...b })) };
 }
 
-/** Whatever is stored is treated as text typed by a stranger: checked, trimmed and capped. */
+/** Whatever comes from storage or from the server is treated as text typed by a stranger: checked, trimmed and capped. */
+export function cleanPad(raw: unknown): PadConfig | null {
+  const from = raw as { dirs?: unknown; list?: unknown } | null;
+  if (!from || !Array.isArray(from.list)) return null;
+  const list: PadButton[] = [];
+  for (const item of from.list as Array<{ label?: unknown; cmd?: unknown }>) {
+    if (typeof item?.label !== 'string' || typeof item.cmd !== 'string') continue;
+    const label = item.label.trim().slice(0, MAX_LABEL);
+    const cmd = item.cmd.replace(/\s+/g, ' ').trimStart().slice(0, MAX_CMD);
+    if (label && cmd.trim()) list.push({ label, cmd });
+    if (list.length === MAX_BUTTONS) break;
+  }
+  return { dirs: from.dirs !== false, list };
+}
+
 export function loadPad(): PadConfig {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { dirs?: unknown; list?: unknown } | null;
-    if (!raw || !Array.isArray(raw.list)) return defaultPad();
-    const list: PadButton[] = [];
-    for (const item of raw.list as Array<{ label?: unknown; cmd?: unknown }>) {
-      if (typeof item?.label !== 'string' || typeof item.cmd !== 'string') continue;
-      const label = item.label.trim().slice(0, MAX_LABEL);
-      const cmd = item.cmd.replace(/\s+/g, ' ').trimStart().slice(0, MAX_CMD);
-      if (label && cmd.trim()) list.push({ label, cmd });
-      if (list.length === MAX_BUTTONS) break;
-    }
-    return { dirs: raw.dirs !== false, list };
+    return cleanPad(JSON.parse(localStorage.getItem(KEY) ?? 'null')) ?? defaultPad();
   } catch {
     return defaultPad();
   }

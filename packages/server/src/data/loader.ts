@@ -156,6 +156,11 @@ export function validateData(data: GameData): Problem[] {
       const where = `${area.id} › mobs.${id}`;
       const called = Object.values(area.mobs).some((m) => m.boss?.summon?.mob === id);
       if (!placedMobs.has(id) && !called) problems.push({ level: 'warning', where, message: 'nenhum reset coloca esta criatura no mundo' });
+      if (mob.gives) {
+        const key = objectRef(area.id, mob.gives.item);
+        used.add(key);
+        if (!objects.has(key)) problems.push({ level: 'error', where, message: `o objeto "${mob.gives.item}" que ele dá não existe` });
+      }
       for (const entry of mob.loot) {
         const key = objectRef(area.id, entry.item);
         used.add(key);
@@ -216,6 +221,8 @@ export function validateData(data: GameData): Problem[] {
       else {
         alive.add(`${area.id}:${reset.mob}`);
         for (const entry of area.mobs[reset.mob]?.loot ?? []) findable.add(objectRef(area.id, entry.item));
+        const gift = area.mobs[reset.mob]?.gives;
+        if (gift) findable.add(objectRef(area.id, gift.item));
       }
     }
     for (const shop of area.shops) for (const r of shop.sells) findable.add(objectRef(area.id, r));

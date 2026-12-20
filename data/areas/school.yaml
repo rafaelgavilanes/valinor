@@ -165,7 +165,7 @@ rooms:
     desc: >
       Mesas compridas, bancos tortos e um caldeirão do tamanho de uma banheira fumegando
       sobre o fogo. O cheiro de ensopado de abóbora lembra que aventureiro também sente
-      fome. Há pão na mesa para quem quiser PEGAR. O dormitório fica a oeste e a alameda ao norte.
+      fome. Há pão na mesa para quem quiser PEGAR, e Maelis dá outro a quem FALAR com ela. O dormitório fica a oeste e a alameda ao norte.
     exits:
       north: lane
       west: dormitory
@@ -436,6 +436,8 @@ mobs:
     level: 4
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#b0563a', accent: '#f1ead8', hat: bun, held: ladle }
+    # Quem fala com ela e não carrega pão sai com um, de graça.
+    gives: { item: bread, say: 'Toma, leva um pão. Aqui ninguém paga para comer, e ninguém sai de mão vazia.' }
     talk:
       - Senta, menino. Herói de barriga vazia não recupera vida nem fôlego. Fome e sede chegam devagar, mas chegam.
       - Leve sempre pão e um odre cheio. Quando a barriga roncar, COMER PAO. Quando a boca secar, BEBER. Não tem segredo.
@@ -494,6 +496,26 @@ mobs:
       - Oi! Com gente de verdade você não usa FALAR, usa DIZER. Ou só uma aspa simples no começo da linha. Experimente dizer olá!
       - Quer que o mundo inteiro escute? CONVERSA. Quer segredo? SUSSURRAR e o nome da pessoa. Está tudo na placa, eu que escrevi.
       - E QUEM mostra quem está acordado no mundo agora. Eu olho toda hora. Sou curiosa, não nego.
+
+  healer:
+    name: Mestra Naeve
+    keywords: [naeve, mestra, curandeira]
+    room: Mestra Naeve, a curandeira da escola, lava ataduras na beira do chafariz.
+    desc: >
+      Uma senhora miúda, de mangas arregaçadas e mãos que cheiram a erva amassada. Ensina
+      primeiros socorros aos aprendizes, e pratica neles o que ensina.
+    level: 12
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#5a8a6a', accent: '#f1ead8', hat: bun, held: staff, scale: 0.94 }
+    # Cura de graça quem ainda é aprendiz: FALAR com ela enche a vida e tira o veneno.
+    heals:
+      upTo: 5
+      say: Deixa eu ver isso. Fica quieto, que não dói. Bom, dói um pouco.
+      tooStrong: Você já se formou, criatura. Minhas ataduras são para os aprendizes. Procure o templo, ou a botica de Valdoren.
+    talk:
+      - Machucou, vem falar comigo. Enquanto você for aprendiz, eu fecho o corte e tiro o veneno, e não cobro nada.
+      - Sem mim por perto, a vida volta sozinha, um pouco a cada minuto. SENTAR, DESCANSAR e DORMIR apressam. Barriga cheia e odre cheio também.
+      - Maelis, no Refeitório, dá pão a quem pedir. É só FALAR com ela. Ninguém aprende nada com fome.
 
   librarian:
     name: Tavian
@@ -770,6 +792,7 @@ resets:
   - { mob: quartermaster, room: storeroom }
   - { mob: cellar-cat, room: cellar }
   - { mob: cook, room: refectory }
+  - { mob: healer, room: courtyard }
   - { mob: janitor, room: dormitory }
   - { mob: sergeant, room: yard }
   - { mob: shopkeeper, room: shop }

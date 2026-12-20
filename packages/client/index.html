@@ -7,6 +7,12 @@
     <meta name="description" content="Aurinor: RPG de texto on-line, em português, com uma cena ilustrada para cada sala." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- Added to the home screen of an iPhone, the game opens by itself, without the browser's bars. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Aurinor" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Aurinor</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -120,12 +126,25 @@
     <div id="settings" class="overlay" role="dialog" aria-label="Configurações" hidden>
       <div class="sheet">
         <header>
-          <div><b>Configurações</b><span>Valem neste aparelho.</span></div>
+          <div><b>Configurações</b><span id="settings-note">Botões, ajuda e som.</span></div>
           <button type="button" id="settings-close" aria-label="Fechar as configurações" title="Fechar">×</button>
         </header>
-        <div class="body">
-          <h2>Botões de comando</h2>
-          <div id="pad-editor"></div>
+        <nav class="tabs" id="settings-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="buttons" aria-selected="true">Botões</button>
+          <button type="button" role="tab" data-tab="help" aria-selected="false">Ajuda</button>
+          <button type="button" role="tab" data-tab="sound" aria-selected="false">Aparelho</button>
+        </nav>
+        <div class="body" id="settings-body">
+          <section data-panel="buttons">
+            <div id="pad-editor"></div>
+          </section>
+          <section data-panel="help" hidden>
+            <div id="help-page"><p class="dim">Abrindo a ajuda…</p></div>
+          </section>
+          <section data-panel="sound" hidden>
+            <div id="sound-panel"></div>
+            <div id="install-panel"></div>
+          </section>
         </div>
       </div>
     </div>

@@ -1553,6 +1553,15 @@ objects:
     weight: 0.4
     value: 45
 
+  antidote:
+    name: um frasco de antídoto
+    keywords: [antidoto, frasco]
+    desc: Um frasquinho de barro com um caldo cinzento e amargo, de raiz de travo e carvão moído. Tira do sangue o veneno de aranha, de cobra e de lâmina.
+    type: potion
+    use: { cure: [poison] }
+    weight: 0.2
+    value: 18
+
   clarity-tonic:
     name: um tônico de clareza
     keywords: [tonico, clareza]
@@ -1734,7 +1743,7 @@ shops:
     sells: [school:torch, oil-lamp, school:backpack, burlap-sack, belt-pouch, school:waterskin, tin-canteen, dried-meat, hard-cheese, leather-gloves, wool-leggings]
     buys: [food, drink, light, container, treasure, other]
   - keeper: herbalist
-    sells: [school:lume-vial, healing-potion, clarity-tonic, stamina-elixir]
+    sells: [school:lume-vial, healing-potion, antidote, clarity-tonic, stamina-elixir]
     buys: [potion, treasure]
   - keeper: scribe
     sells: [school:recall-scroll, mending-scroll, clarity-scroll, march-scroll]

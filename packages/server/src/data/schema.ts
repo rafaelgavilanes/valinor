@@ -110,6 +110,8 @@ const useSchema = z
     move: int.positive().optional(),
     /** Takes the character back to the temple. */
     recall: z.literal(true).optional(),
+    /** Ends what ails the character: every effect that carries one of these marks. An antidote is `cure: [poison]`. */
+    cure: z.array(z.enum(AFFECT_FLAGS)).min(1).optional(),
   })
   .strict();
 
@@ -185,6 +187,16 @@ const mobSchema = z
     gold: z.tuple([int.min(0), int.min(0)]).optional(),
     /** What it may leave in its corpse. `chance` is a percentage. */
     loot: z.array(z.object({ item: z.string().min(1), chance: z.number().min(0).max(100).default(100) }).strict()).default([]),
+    /**
+     * A healer: FALAR with it brings life back to full and takes poison away. With `upTo`, only for characters up to
+     * that level; the others hear `tooStrong`. `say` is what it says while it works.
+     */
+    heals: z.object({ upTo: int.positive().optional(), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() }).strict().optional(),
+    /**
+     * Somebody who hands out an object for free: FALAR with it gives one to whoever carries none.
+     * With `upTo`, only to characters up to that level. `say` is what it says as it hands the thing over.
+     */
+    gives: z.object({ item: z.string().min(1), upTo: int.positive().optional(), say: z.string().min(1).optional() }).strict().optional(),
     /** A guild master: the classes it teaches and, when set, the highest skill level it knows. */
     teaches: z.object({ classes: z.array(slug).min(1), upTo: int.positive().optional() }).strict().optional(),
     /** Blows of its own, beyond the plain attack: a poisoned bite, a web, a curse, a healing chant. At most one a round. */

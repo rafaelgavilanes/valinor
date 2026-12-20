@@ -240,6 +240,8 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 ### 5.6 Itens e economia
 
 - Tipos: arma, armadura, recipiente, comida, bebida (com odre que se enche na fonte), poção, pergaminho, luz, chave, tesouro, item de missão.
+- **Veneno e antídoto:** uma poção pode tirar efeitos (`use: { cure: [poison] }`). O frasco de antídoto é vendido na botica de Valdoren e pelo eremita do brejo, e às vezes fica no corpo de aranhas e cobras. `TOMAR ANTIDOTO` tira o veneno na hora.
+- **Socorro de aprendiz:** na escola, a curandeira (Mestra Naeve, no Pátio Central) cura vida e veneno de quem FALA com ela, de graça, até o nível 5; a cozinheira (Maelis, no Refeitório) entrega um pão a quem não tem nenhum. São os campos `heals` e `gives` da criatura, no arquivo da área.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
 - **Portas:** a saída de uma sala pode ter `door: true`, `locked: true` e `key: <objeto>`. Começam fechadas, os dois lados andam juntos e o reset da área fecha e tranca de novo quando não há ninguém por perto. `abrir`, `fechar`, `trancar`, `destrancar`; quem carrega a chave abre direto, e o Ladrão tem a `gazua`. Porta fechada segura jogador, criatura que vaga e quem foge.
@@ -400,6 +402,8 @@ mobs:
     gold: [0, 3]               # moedas que carrega, entre o mínimo e o máximo
     mini: { body: quadruped, color: '#8a8f99', scale: 1.1 }
     talk: []                   # falas que FALAR percorre, uma por vez (NPCs)
+    # heals: { upTo: 5, say: '...', tooStrong: '...' }   # FALAR cura vida e veneno, de graça, até o nível upTo
+    # gives: { item: bread, upTo: 5, say: '...' }         # FALAR entrega um objeto a quem não carrega nenhum igual
     loot: [{ item: wolf-fang, chance: 70 }]   # o que pode ficar no corpo, em %
 
 objects:
@@ -479,11 +483,16 @@ quests:                        # missões: quem dá, o que pede em cada passo e 
 - **Minimapa:** o servidor manda as salas já visitadas da área, com posição em grade calculada pelas saídas. O cliente desenha em 2D e marca onde você está. Um toque abre o **mapa grande**: dá para arrastar, ampliar (dois dedos, roda do mouse ou + e −) e, a partir de certo tamanho, cada sala mostra o nome; um toque numa sala diz qual é.
 - **Tamanhos de tela:** no celular em pé, uma coluna (cena, barras, texto, botões, campo de comando). Em tela larga (a partir de 900 px, ou celular deitado), duas colunas: a cena à esquerda e o texto à direita. A altura da página é medida no próprio navegador (`viewport.ts`), porque `100dvh` sozinho deixa o campo de comando debaixo do teclado no iOS. Com o teclado aberto, a cena encolhe e os botões saem. O jogador pode recolher as duas fileiras de botões pelo botão ao lado do campo de comando; a escolha fica guardada no aparelho.
 - **Missão na cena:** um "?" que abre e recolhe a linha do que fazer agora; pulsa quando há passo novo e a nota está recolhida. Um toque no texto abre o diário.
-- **Textos longos em cartão:** ficha, ajuda, lista de perícias, diário de missões, quem está on-line e efeitos chegam como cartão (`card.ts`), e não como linhas de máquina de escrever: barras para vida, mana, movimento e experiência, números em grade com o rótulo embaixo, listas em que cada linha se toca. Nos textos de ajuda, o que está escrito como COMANDO <lacuna> nos dados vira um botão que começa a digitar o comando. O servidor monta o cartão e o cliente só desenha, sempre com `textContent`. Um cartão mais alto que a janela aparece pelo começo, e não pelo fim.
+- **Textos longos:** ficha, perícias, diário de missões, quem está on-line e efeitos são **texto** no registro, como em todo MUD, mas alinhado e colorido. O servidor manda a linha em pedaços (`r`), cada um com uma classe de cor: título, rótulo, valor, apagado, vida, mana, movimento, experiência, ouro, bom, ruim, comando. Colunas são feitas com espaços, em letra de largura fixa, e cabem em 390 px. As barras de vida, mana, movimento e experiência são desenhadas com █ e ░ (`text/rich.ts`). Nas falas do jogo, o que está escrito como COMANDO vira destaque dourado e `<lacuna>` vira azul; fala de jogador nunca é realçada. O cliente escreve tudo com `textContent`.
+- **Ajuda nas configurações:** `ajuda` (digitado, pelo botão ou por toque) abre a aba **Ajuda** da tela de configurações, e não escreve nada no registro. A página de ajuda é o único texto que chega como cartão (`card.ts`): lista de temas para tocar, texto do tema, e os comandos como botões que fecham a ajuda e começam a digitar. A ajuda não entra na repetição de linhas depois de uma queda.
+- **Configurações em três abas:** **Botões** (a lista de botões), **Ajuda** e **Aparelho** (som, vibração e como pôr o jogo na tela inicial).
+- **Som e vibração:** sons curtos feitos no próprio aparelho (WebAudio, sem arquivo de áudio) para golpe recebido, cura, sussurro, subir de nível e morte, com vibração junto onde o navegador permite (o Safari do iPhone não permite). Cada um se desliga na aba Aparelho. O som só toca depois do primeiro toque na tela, como o navegador exige.
+- **Tela inicial:** o jogo tem ícones PNG e manifesto para ser instalado. No iPhone: Safari → Compartilhar → "Adicionar à Tela de Início"; abre em tela cheia, sem as barras do navegador.
 
 - **Botões de comando:** o jogador escolhe quais aparecem (até 12, mais a fileira de direções) na tela de configurações, a engrenagem no topo. Pode usar os prontos ou escrever o próprio comando. Um botão pode mandar vários comandos em sequência, separados por ponto e vírgula (`abrir porta; norte; fechar porta`), ou um caminho escrito com as letras das direções (`n n l b s`, `3n 2l`); o caminho curto vale também no campo de digitação. São no máximo 16 comandos por toque, enviados um a um com uma pausa curta, dentro do limite de comandos por segundo do servidor.
 
-- **Botão OK e teclado:** no celular, o OK não tira o foco do campo. O toque envia o comando e o teclado continua aberto para o próximo. Quando o campo perde o foco, a tela espera um instante antes de se rearrumar, para o toque que fechou o teclado ainda acertar o botão. A lista fica guardada no aparelho (`pad.ts`); o servidor não a conhece, e um botão só digita o que o jogador poderia digitar.
+- **Botão OK e teclado:** no celular, o OK não tira o foco do campo. O toque envia o comando e o teclado continua aberto para o próximo. Quando o campo perde o foco, a tela espera um instante antes de se rearrumar, para o toque que fechou o teclado ainda acertar o botão. Um botão só digita o que o jogador poderia digitar.
+- **Ajustes guardados com o personagem:** a lista de botões, botões recolhidos ou não, a nota da missão aberta ou não, som e vibração são guardados no aparelho e também no personagem (`prefs`), então valem no outro celular e depois de limpar o navegador. Ao entrar, o servidor manda o que tem guardado; se não tem nada, o cliente manda o que está no aparelho. O servidor limpa e limita o que recebe (até 12 botões, rótulo de 9 e comando de 160 caracteres) e nunca executa nada disso: só guarda e devolve.
 - O código 3D é carregado à parte, depois do login. Em aparelho sem WebGL o jogo continua funcionando com texto e botões para saídas e presentes.
 
 ---
@@ -498,6 +507,7 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 |---|---|---|
 | `hello` | `protocol`, `token` | Primeiro quadro. `token` é o JWT do Supabase |
 | `cmd` | `text` (até 300 caracteres) | Um comando digitado ou tocado |
+| `prefs` | `prefs` | Os ajustes de tela do personagem (botões, recolhidos, som, vibração). Só vale com o personagem já no mundo |
 | `ping` | `ts` | Medir latência e manter a conexão |
 
 **Servidor → cliente**
@@ -506,7 +516,7 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 |---|---|
 | `welcome` | versão do protocolo, nome do jogo e papel da conta |
 | `menu` | pergunta com opções (escolha de personagem, raça, classe, atributos). Cada opção diz o comando que ela envia, e a resposta volta como `cmd` |
-| `text` | linhas com classe de estilo: `{ c: 'room' \| 'desc' \| 'exits' \| 'say' \| 'system'…, s, a? }`. `a` são os comandos de toque da linha (item da bolsa, item da loja). Uma resposta longa (ficha, ajuda, perícias, missões, quem, efeitos) vem numa linha só, com `card`: título, subtítulo e partes (`head`, `text`, `bars`, `stats`, `rows`, `chips`, `note`); o `s` dessa linha traz as mesmas informações em texto corrido, para quem só lê texto. Vem marcado como `replay` quando é a repetição das últimas linhas depois de uma queda |
+| `text` | linhas com classe de estilo: `{ c: 'room' \| 'desc' \| 'exits' \| 'say' \| 'system'…, s, a?, r? }`. `a` são os comandos de toque da linha (item da bolsa, item da loja, perícia). `r` são os pedaços coloridos da linha (`{ c, s }`), cujo texto somado é igual a `s`; quem só lê texto usa `s`. Uma página de ajuda vem numa linha com `card` (título, subtítulo e partes `head`, `text`, `rows`, `chips`, `note`) e vai para a tela de configurações. Vem marcado como `replay` quando é a repetição das últimas linhas depois de uma queda |
 | `room` | sala atual: id, nome, área, cena, saídas (com estado das portas), claridade |
 | `entities` | quem e o que está na sala: jogadores, NPCs, criaturas, objetos, corpos. Cada um com id, nome curto, miniatura, estado, os comandos de toque, a marca de missão (`quest: 'offer' \| 'step'`) e a de companheiro de grupo (`grouped`) |
 | `entity` | mudança de um só: entrou, saiu (com direção), mudou de posição, de arma ou de faixa de vida |
@@ -516,6 +526,7 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 | `quests` | as missões em curso: nome, o passo atual e a contagem (`2/6`) |
 | `fx` | animação: `{ fx: 'hit' \| 'miss' \| 'die' \| 'heal' \| 'level' \| 'cast', id, by? }`. `id` é quem sofre, `by` é quem causa |
 | `map` | salas visitadas da área e a sala atual |
+| `prefs` | os ajustes guardados com o personagem, ou `null` se ele ainda não tem nenhum |
 | `who` | contagem de jogadores on-line |
 | `pong` | resposta ao `ping` |
 | `bye` | motivo do desligamento (expulso, servidor reiniciando, login em outro aparelho) |
@@ -524,7 +535,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção 
 
 **Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
 
-Versão atual do protocolo: **5** (M5). Existem `hello`, `cmd`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `group`, `quests`, `fx`, `map`, `who`, `pong` e `bye`. Conversa de grupo e notícias de missão vêm no `text` com as classes `gchat` e `quest`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
+Versão atual do protocolo: **5** (M5). Existem `hello`, `cmd`, `prefs`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `group`, `quests`, `fx`, `map`, `prefs`, `who`, `pong` e `bye`. Os pedaços coloridos (`r`) e o `prefs` entraram sem mudar a versão: cliente antigo ignora o que não conhece. Conversa de grupo e notícias de missão vêm no `text` com as classes `gchat` e `quest`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
 
 ---
 
@@ -554,7 +565,7 @@ Tabelas no schema `public` de um projeto usado só pelo jogo (`supabase/migratio
 
 - O servidor confere o JWT do Supabase no `hello` e de novo quando ele expira.
 - Limite de 8 comandos por segundo por conexão, fila de 20; acima disso, descarta e avisa. Limite de conexões por IP e por conta.
-- Tamanho máximo de quadro de 2 KB. Mensagem malformada fecha a conexão.
+- Tamanho máximo de quadro de 4 KB (a lista de botões do jogador precisa caber). Mensagem malformada fecha a conexão.
 - Texto de jogador passa por limpeza de caracteres de controle e limite de tamanho. Nunca vira HTML nem entra em consulta montada à mão.
 - Comando de administrador confere o `role` no servidor a cada uso e fica registrado em `admin_log`.
 - O servidor só aceita WebSocket vindo do endereço do próprio jogo.
