@@ -13,7 +13,7 @@ rooms:
     name: Garganta das Furnas
     desc: >
       O buraco por onde você desceu fica logo acima, um retalho de claridade entre raízes
-      do Bosque Velho, e debaixo dele ainda crescem samambaias e cogumelos pálidos. Daqui
+      do Bosque Velho, e debaixo dele ainda crescem samambaias e uns cogumelos. Daqui
       para baixo a luz é a que você trouxer. O pedregulho do fundo está riscado de marcas
       de garra e de DESENHOS feitos a carvão, todos com a mesma figura gorda de coroa na
       cabeça, e um poste de crânios avisa de quem é a casa. Uma rampa de pedra solta
@@ -194,7 +194,7 @@ rooms:
     desc: >
       Uma galeria de mina que ninguém mais escava. Os trilhos ainda correm pelo chão,
       com um vagonete parado em cima deles. Tudo o que os goblins arrastam do bosque e
-      não sabem usar vem parar aqui: uma carroça, caixotes, barris, metade de um SINO
+      não sabem usar vem parar aqui: uma carroça, um caixote, um barril, metade de um SINO
       pendurada numa trave e entulho e ferro torto empilhados até o teto. Os catadores
       passam o dia revirando o monte atrás de alguma coisa que corte. A encruzilhada
       fica a oeste.
@@ -248,19 +248,19 @@ rooms:
         - { piece: bedroll, at: [-4.1, 1.5], rot: 75 }
         - { piece: bedroll, at: [-2.5, 2.0], rot: 15 }
         - { piece: tent, at: [-3.7, -2.8], scale: 1.1, color: '#a08a62' }
-        - { piece: cauldron, at: [1.8, -2.4], tap: olhar caldeirao }
+        - { piece: cauldron, at: [1.6, -2.1], tap: olhar caldeirao }
         - { piece: weapon-rack, at: [3.5, -3.0] }
         - { piece: drum, at: [2.9, 2.0] }
-        - { piece: skull-pole, at: [3.9, -0.9] }
+        - { piece: skull-pole, at: [-4.3, 3.1] }
 
   broken-gate:
     name: Portão Arrombado
     desc: >
-      Aqui a caverna acaba e começa obra de gente. Uma muralha de pedra lavrada fecha a
-      rocha de lado a lado, com duas torres e um arco. O portão de carvalho chapeado, da
-      altura de três homens, foi arrancado das dobradiças e hoje serve de ponte sobre o
-      fosso seco, bem debaixo do arco, entre dois braseiros. Por cima da verga, um BRASÃO
-      raspado a picareta. Os goblins não gostam de lembrar que a casa teve outro dono. O
+      Aqui a caverna acaba e começa obra de gente. Uma muralha fecha a rocha de lado a
+      lado, com duas torres de onde pendem panos vermelhos. O portão de carvalho
+      chapeado, da altura de três homens, foi arrancado das dobradiças e hoje serve de
+      ponte sobre o fosso seco, bem debaixo do arco, entre dois braseiros. Por cima da
+      verga, um BRASÃO raspado a picareta. Os goblins não gostam de lembrar que a casa teve outro dono. O
       acampamento fica ao norte, e um corredor de pedra lavrada segue para o sul.
     exits:
       north: goblin-camp
@@ -273,7 +273,7 @@ rooms:
         text: O fosso tem a fundura de dois homens e está seco há muito tempo. No fundo, lanças fincadas de ponta para cima e gente pequena que sabe esperar. As tábuas do portão rangem, mas aguentam.
     scene:
       kind: gate
-      seed: 109
+      seed: 312
       floor: rock
       trees: none
       growth: 0.5
@@ -281,13 +281,13 @@ rooms:
       props:
         - { piece: pit, at: [0.0, -1.4], scale: 1.7, tap: olhar fosso }
         - { piece: boardwalk, at: [0.0, -1.4], rot: 90, tap: olhar fosso }
-        - { piece: brazier, at: [-2.1, -1.5] }
-        - { piece: brazier, at: [2.1, -1.5] }
-        - { piece: skull-pole, at: [-3.5, -1.6] }
+        - { piece: brazier, at: [-2.8, -1.4] }
+        - { piece: brazier, at: [2.8, -1.4] }
+        - { piece: skull-pole, at: [-4.0, -2.2] }
         - { piece: stalagmite, at: [-4.2, 1.0], scale: 1.6 }
         - { piece: stalagmite, at: [-3.6, 2.9], scale: 1.1 }
         - { piece: rubble, at: [3.6, 1.7], scale: 1.2 }
-        - { piece: broken-pillar, at: [3.4, -1.0] }
+        - { piece: broken-pillar, at: [3.9, 0.3] }
 
   # ---------------------------------------------------------------- Masmorra tomada
 
@@ -595,8 +595,8 @@ rooms:
       props:
         - { piece: bones, at: [-4.0, -3.2], scale: 2.0, tap: olhar ossos }
         - { piece: bones, at: [-2.6, -3.3], scale: 1.6, tap: olhar ossos }
-        - { piece: bones, at: [-1.3, -3.2], scale: 1.9, tap: olhar ossos }
-        - { piece: bones, at: [1.4, -3.2], scale: 1.7, tap: olhar ossos }
+        - { piece: bones, at: [-1.7, -3.2], scale: 1.8, tap: olhar ossos }
+        - { piece: bones, at: [1.6, -3.2], scale: 1.7, tap: olhar ossos }
         - { piece: bones, at: [2.8, -3.3], scale: 2.0, tap: olhar ossos }
         - { piece: bones, at: [-4.1, -1.6], scale: 1.6, rot: 90, tap: olhar ossos }
         - { piece: rubble, at: [-3.4, 2.3], scale: 1.4 }
@@ -606,8 +606,8 @@ rooms:
   tomb-row:
     name: Fileira dos Jazigos
     desc: >
-      Um corredor de JAZIGOS de pedra, um ao lado do outro debaixo de arcos de tijolo
-      escuro, cada um com um nome e um ofício gravados na tampa. Ferreiro, copeira,
+      Um corredor de JAZIGOS de pedra, um ao lado do outro debaixo de arcos escuros,
+      cada um com um nome e um ofício gravados na tampa. Ferreiro, copeira,
       mestre de armas. Era a gente da fortaleza. As tampas estão fora do lugar, um
       caixão foi arrastado para o meio do chão, e não foram os goblins que fizeram
       isso. O ossário fica a leste. Ao sul, uma porta mais alta que as outras está
@@ -833,7 +833,7 @@ mobs:
     name: um goblin catador
     label: Catador
     keywords: [goblin, catador]
-    room: Um goblin catador revira um monte de sucata e resmunga sozinho.
+    room: Um goblin catador, de saco nas costas, cata do chão o que brilha e resmunga sozinho.
     desc: Magro, corcunda, com um saco nas costas maior do que ele. É o mais baixo na ordem das furnas e desconta em quem aparecer. Leva na mão uma foice de podar, torta e muito bem afiada.
     level: 10
     flags: [aggressive, assist, wimpy]
@@ -864,7 +864,7 @@ mobs:
     name: um rastejador-de-fungo
     label: Rastejador
     keywords: [rastejador, fungo, centopeia]
-    room: Um rastejador-de-fungo ergue metade do corpo entre os cogumelos e abre as pinças.
+    room: Um rastejador-de-fungo, com o dorso coberto de cogumelos, ergue metade do corpo e abre as pinças.
     desc: Uma centopeia da grossura de uma coxa, com o dorso coberto dos mesmos cogumelos em que se esconde. As pinças da frente pingam um líquido cor de ferrugem.
     level: 11
     flags: [sentinel, aggressive]

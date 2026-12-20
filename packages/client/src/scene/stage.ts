@@ -57,7 +57,7 @@ const MOODS: Record<SceneMood, Light> = {
   day: { sun: 0xfff0dc, sunK: 1, skyK: 1, sky: 0xffffff, ground: 0x3a3550, from: [9, 14, 6] },
   dawn: { sun: 0xffc9a8, sunK: 0.9, skyK: 0.9, sky: 0xffe0e6, ground: 0x4a3a50, from: [4, 7, 12], bg: ['#c08494', '#241c34'] },
   dusk: { sun: 0xff9a5a, sunK: 0.95, skyK: 0.8, sky: 0xffd0b0, ground: 0x40304a, from: [12, 6, 5], bg: ['#c06a40', '#1e1428'] },
-  night: { sun: 0x8fa8ff, sunK: 0.42, skyK: 0.5, sky: 0x8a9ad8, ground: 0x141828, from: [5, 13, 10], bg: ['#1c2848', '#04050a'] },
+  night: { sun: 0x9db4ff, sunK: 0.75, skyK: 0.95, sky: 0x8fa2ea, ground: 0x242c4a, from: [5, 13, 10], bg: ['#1c2848', '#04050a'] },
   overcast: { sun: 0xdfe6f0, sunK: 0.5, skyK: 1.15, sky: 0xe8eef4, ground: 0x4a4a55, from: [8, 15, 7], bg: ['#6a7480', '#1a1c22'] },
   mist: { sun: 0xe8ecdf, sunK: 0.45, skyK: 1.1, sky: 0xdfe8e0, ground: 0x4a5550, from: [8, 15, 7], bg: ['#7a8a86', '#1c2422'] },
 };
