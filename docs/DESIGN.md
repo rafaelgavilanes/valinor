@@ -224,7 +224,17 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 | Reset de área | 8 a 15 ticks (3 na escola) | Repõe criaturas e objetos conforme os resets do arquivo |
 
 - Regeneração por tick: depende de nível, CON e posição. Dormindo recupera 3 vezes mais que em pé; descansando, 2 vezes. Quarto de estalagem dobra.
-- **Fome e sede:** dois contadores que descem a cada tick. No zero aparece o aviso e a regeneração cai pela metade. Ninguém morre de fome.
+- **Fome e sede:** dois contadores que descem 1 a cada tick, de 40 até zero e depois até −10. Cada um tem cinco níveis, descritos em `data/tables.yaml` (`needs`), e o motor só lê a tabela. A fome pesa na volta da vida e no ataque; a sede, na volta da mana e do movimento e na defesa.
+
+  | Contador | Fome | Sede | Efeito |
+  |---|---|---|---|
+  | 32 a 40 | bem alimentado | bem hidratado | recuperação 25% mais rápida |
+  | 12 a 31 | sem fome | sem sede | nenhum |
+  | 1 a 11 | com fome | com sede | recuperação 25% mais lenta |
+  | 0 a −9 | faminto | sedento | recuperação pela metade; ataque −1 (fome) ou defesa −1 (sede) |
+  | −10 | morrendo de fome | desidratado | não recupera; ataque ou defesa −2; perde 5% da vida máxima por tick |
+
+  A perda de vida para em 1 ponto: fome e sede sozinhas não matam, mas deixam o personagem a um golpe da morte. Comer e beber partem do zero, e não do valor negativo: um pão tira qualquer um do pior nível. A ficha mostra os dois níveis e o que cada um faz; os três piores aparecem também na linha de avisos da tela.
 - **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de anão, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
 
 ### 5.6 Itens e economia
@@ -471,7 +481,9 @@ quests:                        # missões: quem dá, o que pede em cada passo e 
 - **Missão na cena:** um "?" que abre e recolhe a linha do que fazer agora; pulsa quando há passo novo e a nota está recolhida. Um toque no texto abre o diário.
 - **Textos longos em cartão:** ficha, ajuda, lista de perícias, diário de missões, quem está on-line e efeitos chegam como cartão (`card.ts`), e não como linhas de máquina de escrever: barras para vida, mana, movimento e experiência, números em grade com o rótulo embaixo, listas em que cada linha se toca. Nos textos de ajuda, o que está escrito como COMANDO <lacuna> nos dados vira um botão que começa a digitar o comando. O servidor monta o cartão e o cliente só desenha, sempre com `textContent`. Um cartão mais alto que a janela aparece pelo começo, e não pelo fim.
 
-- **Botões de comando:** o jogador escolhe quais aparecem (até 12, mais a fileira de direções) na tela de configurações, a engrenagem no topo. Pode usar os prontos ou escrever o próprio comando. A lista fica guardada no aparelho (`pad.ts`); o servidor não a conhece, e um botão só digita o que o jogador poderia digitar.
+- **Botões de comando:** o jogador escolhe quais aparecem (até 12, mais a fileira de direções) na tela de configurações, a engrenagem no topo. Pode usar os prontos ou escrever o próprio comando. Um botão pode mandar vários comandos em sequência, separados por ponto e vírgula (`abrir porta; norte; fechar porta`), ou um caminho escrito com as letras das direções (`n n l b s`, `3n 2l`); o caminho curto vale também no campo de digitação. São no máximo 16 comandos por toque, enviados um a um com uma pausa curta, dentro do limite de comandos por segundo do servidor.
+
+- **Botão OK e teclado:** no celular, o OK não tira o foco do campo. O toque envia o comando e o teclado continua aberto para o próximo. Quando o campo perde o foco, a tela espera um instante antes de se rearrumar, para o toque que fechou o teclado ainda acertar o botão. A lista fica guardada no aparelho (`pad.ts`); o servidor não a conhece, e um botão só digita o que o jogador poderia digitar.
 - O código 3D é carregado à parte, depois do login. Em aparelho sem WebGL o jogo continua funcionando com texto e botões para saídas e presentes.
 
 ---

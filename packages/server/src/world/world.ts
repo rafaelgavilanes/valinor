@@ -1,6 +1,7 @@
 import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type QuestsMsg, type RoomMsg, type SkillsMsg, type TapAction, type TextClass, type VitalsMsg } from '@aurinor/shared';
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
+import { isWarning, needIndex, needName, NEEDS } from '../engine/needs';
 import { xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
 import { OPPOSITE, capitalize, g, normalize, type Gender } from '../text/pt';
@@ -565,8 +566,10 @@ export class World {
   vitalsView(p: Player): VitalsMsg {
     const d = p.data;
     const notes: string[] = [];
-    if (d.hunger <= 0) notes.push('com fome');
-    if (d.thirst <= 0) notes.push('com sede');
+    for (const need of NEEDS) {
+      const level = this.data.tables.needs[need][needIndex(this.data.tables, need, d[need])]!;
+      if (isWarning(level)) notes.push(needName(p, level));
+    }
     if (!this.canSee(p)) notes.push('no escuro');
     if (hasFlag(p, 'poison')) notes.push(g(p.gender, 'envenenado', 'envenenada'));
     if (p.dazed > 0) notes.push('no chão');

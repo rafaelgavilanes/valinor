@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PULSES } from '../src/engine/loop';
+import { attackOf, defenseOf } from '../src/engine/combat';
 import { upgradeCharData } from '../src/store/migrate';
 import type { CharData } from '../src/store/types';
 import { clock, makeGame, TestClient } from './helpers';
@@ -169,13 +170,16 @@ describe('hunger, thirst and light', () => {
     p.data.thirst = 1;
     c.clear();
     for (let i = 0; i < PULSES.tick; i++) game.loop.step();
-    expect(c.text()).toEqual(expect.arrayContaining(['Você está com fome. COMER alguma coisa resolve.', 'Você está com sede. BEBER de um odre ou de uma fonte resolve.']));
-    expect(c.last('vitals')!.notes).toEqual(['com fome', 'com sede']);
+    expect(c.text().filter((line) => /aperta de verdade/.test(line))).toHaveLength(2);
+    expect(c.last('vitals')!.notes).toEqual(['faminto', 'sedento']);
     c.clear();
     await run(c, 'comer pao', 'beber');
     expect(c.text()).toEqual(['Você come um pão dormido.', 'Você bebe um gole de um odre de couro.']);
     expect([p.data.hunger, p.data.thirst]).toEqual([14, 10]);
     expect(p.inventory.find((i) => i.key === 'school:waterskin')!.charge).toBe(5);
+    // A loaf is a meal; one gulp only takes the edge off the thirst.
+    expect(c.last('vitals')!.notes).toEqual(['com sede']);
+    await run(c, 'beber');
     expect(c.last('vitals')!.notes).toBeUndefined();
   });
 
@@ -218,6 +222,84 @@ describe('hunger, thirst and light', () => {
     expect(standing).toBeGreaterThan(0);
     expect(sleeping).toBeGreaterThan(standing * 2);
     expect(starving).toBeLessThan(sleeping);
+  });
+
+  it('goes through five levels of hunger, each with its own weight', async () => {
+    const { c, p, game } = await hero();
+    const tick = (): void => {
+      for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    };
+    /** Life won back in one tick at a given hunger, standing. */
+    const back = (hunger: number): number => {
+      p.data.hunger = hunger + 1; // The tick recovers first and only then takes a point of hunger.
+      p.data.thirst = 20;
+      p.data.hp = 1;
+      tick();
+      return p.data.hp - 1;
+    };
+    const maxHp = p.maxHp;
+    const [full, fine, hungry, famished] = [back(36), back(20), back(6), back(-4)];
+    expect(full).toBeGreaterThanOrEqual(fine);
+    expect(fine).toBeGreaterThanOrEqual(hungry);
+    expect(hungry).toBeGreaterThanOrEqual(famished);
+    expect(full).toBeGreaterThan(famished);
+
+    // Attack falls with the two worst levels of hunger; defence with the two worst of thirst.
+    p.data.hunger = 20;
+    p.data.thirst = 20;
+    const attack = attackOf(game, p);
+    const defense = defenseOf(game, p);
+    p.data.hunger = -3;
+    p.data.thirst = -3;
+    expect([attackOf(game, p), defenseOf(game, p)]).toEqual([attack - 1, defense - 1]);
+    p.data.hunger = -10;
+    p.data.thirst = -10;
+    expect([attackOf(game, p), defenseOf(game, p)]).toEqual([attack - 2, defense - 2]);
+
+    // Falling into the last level is announced, and from then on life goes away each minute.
+    p.data.hunger = -9;
+    p.data.thirst = 20;
+    p.data.hp = maxHp;
+    c.clear();
+    tick();
+    expect(c.text().some((line) => line.startsWith('Você está morrendo de fome!'))).toBe(true);
+    expect(c.last('vitals')!.notes).toEqual(['morrendo de fome']);
+    expect(p.data.hp).toBe(maxHp - Math.max(1, Math.round(maxHp * 0.05)));
+    c.clear();
+    tick();
+    expect(c.text()).toContain('A fome consome você. COMA alguma coisa já.');
+    expect(p.data.hunger).toBe(-10);
+
+    // It never takes the last point of life, and nothing comes back while it lasts.
+    p.data.hp = 2;
+    tick();
+    tick();
+    expect(p.data.hp).toBe(1);
+
+    // One loaf is enough to leave the worst levels: eating starts from empty, not from below it.
+    c.clear();
+    await run(c, 'comer pao');
+    expect(p.data.hunger).toBe(14);
+    expect(c.last('vitals')!.notes).toBeUndefined();
+  });
+
+  it('dries out the same way: thirst holds mana and movement, and the last level takes life', async () => {
+    const { c, p, game } = await hero();
+    const tick = (): void => {
+      for (let i = 0; i < PULSES.tick; i++) game.loop.step();
+    };
+    p.data.hunger = 20;
+    p.data.thirst = -10;
+    p.data.mana = 0;
+    p.data.move = 1;
+    p.data.hp = p.maxHp;
+    tick();
+    expect([p.data.mana, p.data.move]).toEqual([0, 1]);
+    expect(p.data.hp).toBeLessThan(p.maxHp);
+    expect(c.last('vitals')!.notes).toEqual(['desidratado']);
+    await run(c, 'beber');
+    expect(p.data.thirst).toBe(10);
+    expect(c.last('vitals')!.notes).toEqual(['com sede']);
   });
 
   it('burns a torch down to nothing', async () => {

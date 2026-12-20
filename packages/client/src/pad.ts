@@ -17,7 +17,44 @@ export interface PadConfig {
 const KEY = 'aurinor.buttons';
 export const MAX_BUTTONS = 12;
 export const MAX_LABEL = 9;
-export const MAX_CMD = 60;
+export const MAX_CMD = 160;
+/** How many commands one button may send in a row. */
+export const MAX_STEPS = 16;
+
+const STEP: Record<string, string> = { n: 'norte', s: 'sul', l: 'leste', e: 'leste', o: 'oeste', w: 'oeste', c: 'cima', u: 'cima', b: 'baixo', d: 'baixo' };
+
+/**
+ * A path written the short way, "n n e d s" or "3n 2l b": the steps it stands for, or null when the text is
+ * something else. One letter alone is left to the server, where it may be the start of another command.
+ */
+export function pathSteps(text: string): string[] | null {
+  const tokens = text.trim().toLowerCase().split(/\s+/);
+  const out: string[] = [];
+  for (const token of tokens) {
+    const match = /^(\d{1,2})?([nsleowcubd])$/.exec(token);
+    if (!match) return null;
+    const times = match[1] ? Number(match[1]) : 1;
+    if (times < 1) return null;
+    for (let i = 0; i < times && out.length <= MAX_STEPS; i++) out.push(STEP[match[2]!]!);
+  }
+  return tokens.length > 1 || out.length > 1 ? out.slice(0, MAX_STEPS) : null;
+}
+
+/**
+ * The commands of a button, in order. A button may hold several, separated by semicolons: "abrir porta; norte".
+ * When the text ends in a space, the last one is not sent: it goes to the field for the player to finish.
+ */
+export function padSteps(cmd: string): { send: string[]; fill: string | null } {
+  const whole = cmd
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const last = cmd.endsWith(' ') && !pathSteps(whole.at(-1) ?? '') ? whole.pop() : undefined;
+  const parts = whole.flatMap((part) => pathSteps(part) ?? [part]).slice(0, MAX_STEPS);
+  if (last !== undefined) return { send: parts, fill: `${last} ` };
+  return { send: parts, fill: null };
+}
+
 
 const DIRS: Array<[string, string, string]> = [
   ['Norte', 'norte', 'north'],
@@ -103,8 +140,8 @@ export function renderPad(host: HTMLElement, config: PadConfig): void {
       : []),
     ...config.list.map((item) =>
       make(item.label, (b) => {
-        if (item.cmd.endsWith(' ')) b.dataset.fill = item.cmd;
-        else b.dataset.cmd = item.cmd;
+        // The whole text goes on the button; the click handler splits it into its commands.
+        b.dataset.seq = item.cmd;
         b.title = item.cmd.trim();
       }),
     ),
@@ -188,7 +225,7 @@ export function renderPadEditor(host: HTMLElement, config: PadConfig, changed: (
   label.maxLength = MAX_LABEL;
   label.setAttribute('aria-label', 'Nome do botão');
   const cmd = el('input');
-  cmd.placeholder = 'Comando (ex.: beber odre)';
+  cmd.placeholder = 'Comando ou caminho (ex.: n n l b s)';
   cmd.maxLength = MAX_CMD;
   cmd.autocapitalize = 'off';
   cmd.spellcheck = false;
@@ -220,6 +257,8 @@ export function renderPadEditor(host: HTMLElement, config: PadConfig, changed: (
     more,
     el('h3', 'Outro comando'),
     form,
+    el('p', `Um caminho se escreve com as letras das direções: "n n l b s" anda norte, norte, leste, baixo, sul. Valem n, s, l, o, c (cima) e b (baixo), e também e, w, u, d do inglês. "3n" anda três vezes para o norte.`, 'dim'),
+    el('p', `Para outros comandos em sequência, separe com ponto e vírgula: "abrir porta; norte; fechar porta". Um botão manda até ${MAX_STEPS} comandos.`, 'dim'),
     el('p', 'Um comando terminado em espaço vai para o campo de digitação, para você completar (como "dizer "). Os outros são enviados na hora.', 'dim'),
     reset,
   );

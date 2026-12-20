@@ -474,6 +474,28 @@ const classSchema = z
 export type ClassDef = z.infer<typeof classSchema>;
 export const classesSchema = z.record(slug, classSchema);
 
+/**
+ * One level of hunger or of thirst. `from` is the lowest value of the counter that still counts as this level.
+ * `regen` multiplies recovery (hunger: life; thirst: mana and movement); `hit` and `armor` add to attack and defence;
+ * `drain` is the share of the maximum life lost each tick, down to one point. `enter` is said on falling into the level,
+ * `each` on every tick spent in it.
+ */
+const needLevelSchema = z
+  .object({
+    from: z.number().int(),
+    name: z.string().min(1),
+    nameF: z.string().min(1).optional(),
+    regen: z.number().min(0),
+    hit: z.number().int().optional(),
+    armor: z.number().int().optional(),
+    drain: z.number().min(0).max(1).optional(),
+    enter: z.string().optional(),
+    each: z.string().optional(),
+  })
+  .strict();
+const needLevelsSchema = z.array(needLevelSchema).min(2);
+export type NeedLevel = z.infer<typeof needLevelSchema>;
+
 export const tablesSchema = z
   .object({
     levelCap: z.number().int().positive(),
@@ -527,10 +549,23 @@ export const tablesSchema = z
       .strict(),
     /** Fraction of the maximum recovered each tick while standing, and what each position multiplies it by. */
     regen: z
-      .object({ hp: z.number(), mana: z.number(), move: z.number(), sitting: z.number(), resting: z.number(), sleeping: z.number(), inn: z.number(), starving: z.number() })
+      .object({ hp: z.number(), mana: z.number(), move: z.number(), sitting: z.number(), resting: z.number(), sleeping: z.number(), inn: z.number() })
       .strict(),
-    /** Hunger and thirst: ticks from full to empty. */
-    needs: z.object({ max: z.number().int().positive() }).strict(),
+    /**
+     * Hunger and thirst. `max` is ticks from full to empty; the counters keep falling below zero down to `floor`.
+     * Each list of levels goes from the best to the worst.
+     */
+    needs: z
+      .object({ max: z.number().int().positive(), floor: z.number().int().max(0), hunger: needLevelsSchema, thirst: needLevelsSchema })
+      .strict()
+      .superRefine((needs, ctx) => {
+        for (const need of ['hunger', 'thirst'] as const) {
+          const levels = needs[need];
+          if (levels.some((level, i) => i > 0 && level.from >= levels[i - 1]!.from)) ctx.addIssue({ code: 'custom', path: [need], message: 'os níveis vão do melhor para o pior: cada "from" tem de ser menor que o anterior' });
+          if (levels[0]!.from > needs.max) ctx.addIssue({ code: 'custom', path: [need, 0, 'from'], message: `o primeiro nível começa acima de max (${needs.max})` });
+          if (levels.at(-1)!.from !== needs.floor) ctx.addIssue({ code: 'custom', path: [need], message: `o último nível tem de começar em floor (${needs.floor})` });
+        }
+      }),
     carry: z.object({ base: z.number(), perStr: z.number() }).strict(),
     levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]) }).strict(),
     /** Learning: what a practice adds (plus perInt for each point of INT bonus), how far a master takes a skill, and how use takes it the rest of the way. */

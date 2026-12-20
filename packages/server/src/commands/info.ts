@@ -1,6 +1,7 @@
 import type { CardPart } from '@aurinor/shared';
 import { ATTRS, type Attr } from '../data/schema';
 import { attackOf, defenseOf } from '../engine/combat';
+import { isWarning, NEED_LABEL, needEffect, needLevel, needName, NEEDS } from '../engine/needs';
 import { carryLimit, xpToNext } from '../engine/rules';
 import { findSkill } from '../engine/skills';
 import { usage } from './skills';
@@ -32,7 +33,11 @@ export const infoCommands: CommandDef[] = [
       const cls = kindName(game.data.classes[p.rec.cls], p.gender, p.rec.cls);
       const capped = p.rec.level >= game.data.tables.levelCap;
       const need = xpToNext(game.data.tables, p.rec.level);
-      const state = [d.hunger <= 0 ? 'com fome' : '', d.thirst <= 0 ? 'com sede' : '', d.wimpy > 0 ? `covardia em ${d.wimpy}` : ''].filter(Boolean);
+      const body = NEEDS.map((need) => {
+        const level = needLevel(game, p, need);
+        return { label: NEED_LABEL[need], name: needName(p, level), effect: needEffect(need, level), warn: isWarning(level) };
+      });
+      const state = [...body.filter((b) => b.warn).map((b) => b.name), d.wimpy > 0 ? `covardia em ${d.wimpy}` : ''].filter(Boolean);
       const attack = attackOf(game, p);
       const defense = defenseOf(game, p);
       const limit = carryLimit(game.data.tables, p.attr('str'));
@@ -74,7 +79,9 @@ export const infoCommands: CommandDef[] = [
                 { l: 'Alinhamento', v: alignText(d.align) },
               ],
             },
-            ...(state.length ? [{ k: 'note' as const, s: `Você está ${state.join(', ')}.` }] : []),
+            { k: 'head', s: 'Corpo' },
+            { k: 'rows', items: body.map((b) => ({ l: b.label, s: b.effect, r: b.name })) },
+            ...(d.wimpy > 0 ? [{ k: 'note' as const, s: `Covardia em ${d.wimpy}: abaixo disso de vida, você foge da luta.` }] : []),
           ],
         },
         [
@@ -85,6 +92,7 @@ export const infoCommands: CommandDef[] = [
           `Experiência ${d.xp} (${xpNote})`,
           `Ouro ${d.gold} (banco ${d.bank})   Práticas ${d.practices}   Alinhamento ${alignText(d.align)}`,
           `Abates ${d.kills}   Mortes ${d.deaths}${state.length ? `   (${state.join(', ')})` : ''}`,
+          ...body.map((b) => `${b.label}: ${b.name} (${b.effect})`),
         ],
       );
     },

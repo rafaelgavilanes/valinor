@@ -49,6 +49,10 @@ export function watchViewport(): void {
   vv?.addEventListener('resize', soon);
   vv?.addEventListener('scroll', measure);
   document.addEventListener('focusin', soon);
-  document.addEventListener('focusout', soon);
+  // When the field loses the focus the screen is not rearranged at once: the tap that closed the keyboard is
+  // still on its way to a button, and moving the button now would make it miss.
+  document.addEventListener('focusout', () => {
+    for (const ms of [180, 400, 800]) setTimeout(measure, ms);
+  });
   document.addEventListener('visibilitychange', soon);
 }

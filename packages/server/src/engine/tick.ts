@@ -5,6 +5,7 @@ import type { Player } from '../world/player';
 import { hasFlag } from '../world/affects';
 import { tickAffects } from './affects';
 import { ageCorpses } from './corpses';
+import { needLevel, tickNeeds } from './needs';
 import { attrBonus } from './rules';
 
 function regen(game: Game, p: Player): void {
@@ -16,32 +17,20 @@ function regen(game: Game, p: Player): void {
   else if (d.position === 'sleeping') factor = t.sleeping;
   else if (d.position === 'fighting') factor = 0.25;
   if (p.room.def.inn && d.position !== 'fighting') factor *= t.inn;
-  if (d.hunger <= 0 || d.thirst <= 0) factor *= t.starving;
   if (hasFlag(p, 'poison')) factor *= 0.5;
-  const gain = (max: number, rate: number, bonus: number): number => Math.max(1, Math.ceil((max * rate + Math.max(0, bonus)) * factor));
+  // Hunger weighs on life; thirst on mana and movement. At the worst level nothing comes back.
+  const fed = needLevel(game, p, 'hunger').regen;
+  const watered = needLevel(game, p, 'thirst').regen;
+  const gain = (max: number, rate: number, bonus: number, need: number): number => (need <= 0 ? 0 : Math.max(1, Math.ceil((max * rate + Math.max(0, bonus)) * factor * need)));
   const before = [d.hp, d.mana, d.move];
-  d.hp = Math.min(p.maxHp, d.hp + gain(p.maxHp, t.hp, attrBonus(p.attr('con'))));
-  d.mana = Math.min(p.maxMana, d.mana + gain(p.maxMana, t.mana, attrBonus(Math.max(p.attr('int'), p.attr('wis')))));
-  d.move = Math.min(p.maxMove, d.move + gain(p.maxMove, t.move, attrBonus(p.attr('dex'))));
+  d.hp = Math.min(p.maxHp, d.hp + gain(p.maxHp, t.hp, attrBonus(p.attr('con')), fed));
+  d.mana = Math.min(p.maxMana, d.mana + gain(p.maxMana, t.mana, attrBonus(Math.max(p.attr('int'), p.attr('wis'))), watered));
+  d.move = Math.min(p.maxMove, d.move + gain(p.maxMove, t.move, attrBonus(p.attr('dex')), watered));
   if (before[0] !== d.hp || before[1] !== d.mana || before[2] !== d.move) {
     p.dirty = true;
     p.vitalsDirty = true;
     if (before[0] !== d.hp) game.world.refreshEntity(p);
   }
-}
-
-function needs(p: Player): void {
-  const d = p.data;
-  const step = (now: number, warn: string, out: string): number => {
-    const next = Math.max(0, now - 1);
-    if (next === 0) p.line('bad', out);
-    else if (next === 4) p.line('plain', warn);
-    return next;
-  };
-  d.hunger = step(d.hunger, 'Sua barriga começa a roncar.', 'Você está com fome. COMER alguma coisa resolve.');
-  d.thirst = step(d.thirst, 'Sua boca começa a secar.', 'Você está com sede. BEBER de um odre ou de uma fonte resolve.');
-  p.dirty = true;
-  p.vitalsDirty = true;
 }
 
 function burnLights(game: Game, p: Player): void {
@@ -74,7 +63,7 @@ export function worldTick(game: Game): void {
   for (const p of game.world.players.values()) {
     p.data.playedSeconds += 60;
     regen(game, p);
-    needs(p);
+    tickNeeds(game, p);
     burnLights(game, p);
     if (p.data.inn > 0 && --p.data.inn === 0) p.line('system', 'O aluguel do seu quarto venceu.');
   }

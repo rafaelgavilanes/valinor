@@ -3,7 +3,7 @@ import { createAuth, type Auth } from './auth';
 import { renderCard } from './card';
 import { MapView } from './mapview';
 import { drawMinimap } from './minimap';
-import { loadPad, renderPad, renderPadEditor } from './pad';
+import { loadPad, padSteps, pathSteps, renderPad, renderPadEditor } from './pad';
 import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
 import { watchViewport } from './viewport';
@@ -525,15 +525,34 @@ function setupInput(): void {
   const history: string[] = [];
   let cursor = 0;
 
-  $('cmd-form').addEventListener('submit', (event) => {
-    event.preventDefault();
+  const sendTyped = (): void => {
     const text = input.value;
     input.value = '';
     if (!text.trim()) return;
     if (history[history.length - 1] !== text) history.push(text);
     if (history.length > 50) history.shift();
     cursor = history.length;
-    command(text);
+    // A path typed the short way ("n n l b s") is walked step by step.
+    const path = pathSteps(text);
+    if (!path) return command(text);
+    sequence.push(...path.map((step) => ({ text: step })));
+    runSequence();
+  };
+  $('cmd-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    sendTyped();
+  });
+  // On a phone, a tap on OK used to take the focus from the field: the keyboard closed, the screen rearranged
+  // itself under the finger and the tap was lost. So the button never takes the focus, and on touch it sends
+  // by itself when the finger lifts, with the keyboard still open for the next command.
+  const send = $('cmd-send');
+  send.addEventListener('mousedown', (event) => event.preventDefault());
+  send.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
+  send.addEventListener('touchend', (event) => {
+    event.preventDefault();
+    const touch = event.changedTouches[0];
+    const under = touch ? document.elementFromPoint(touch.clientX, touch.clientY) : send;
+    if (under === send || send.contains(under)) sendTyped();
   });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowUp' && cursor > 0) {
@@ -546,11 +565,32 @@ function setupInput(): void {
   $('pad').addEventListener('click', (event) => {
     const b = (event.target as HTMLElement).closest('button');
     if (!b) return;
-    if (b.dataset.fill) {
-      input.value = b.dataset.fill;
-      input.focus();
-    } else if (b.dataset.cmd) command(b.dataset.cmd);
+    if (b.dataset.cmd) return command(b.dataset.cmd);
+    if (b.dataset.seq === undefined) return;
+    // A button of the player's own: one command, or several in a row.
+    const { send: list, fill } = padSteps(b.dataset.seq);
+    sequence.push(...list.map((text) => ({ text })), ...(fill ? [{ fill }] : []));
+    runSequence();
   });
+  // Commands of a sequence leave one at a time, with a short pause, so that the server takes them in order
+  // and does not mistake a button for a flood.
+  const sequence: Array<{ text?: string; fill?: string }> = [];
+  let sequenceBusy = false;
+  const runSequence = (): void => {
+    if (sequenceBusy) return;
+    const next = sequence.shift();
+    if (!next) return;
+    if (next.fill !== undefined) {
+      input.value = next.fill;
+      input.focus();
+    } else if (next.text) command(next.text);
+    if (!sequence.length) return;
+    sequenceBusy = true;
+    setTimeout(() => {
+      sequenceBusy = false;
+      runSequence();
+    }, 260);
+  };
   // The two rows of buttons can be put away to leave more room for the text; the choice stays on this device.
   const setPad = (closed: boolean): void => {
     document.documentElement.classList.toggle('pad-closed', closed);

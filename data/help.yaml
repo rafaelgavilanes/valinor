@@ -36,7 +36,7 @@
   text: |
     Vida, mana e movimento voltam sozinhos, um pouco a cada minuto.
     SENTAR, DESCANSAR e DORMIR aceleram isso, cada um mais que o anterior.
-    Com fome ou com sede, tudo volta pela metade.
+    Fome segura a volta da vida; sede segura a da mana e do movimento. Bem alimentado e bem hidratado, voltam mais rápido.
     Dormindo você não vê nem ouve o que acontece na sala.
     ACORDAR ou LEVANTAR põe você de pé. É preciso estar de pé para andar.
 
@@ -179,7 +179,11 @@
   title: Comer, beber e poções
   commands: [comer, beber, encher, tomar, recitar]
   text: |
-    Fome e sede chegam devagar. Com fome ou com sede você se recupera pela metade.
+    Fome e sede chegam devagar e têm cinco níveis cada. A FICHA mostra em qual você está.
+    Bem alimentado: a vida volta 25% mais rápido. Bem hidratado: mana e movimento voltam 25% mais rápido.
+    Com fome ou com sede: voltam 25% mais devagar.
+    Faminto: a vida volta pela metade e o ataque cai 1. Sedento: mana e movimento voltam pela metade e a defesa cai 1.
+    Morrendo de fome ou desidratado: nada disso volta, ataque ou defesa caem 2 e você perde vida a cada minuto, até sobrar 1 ponto.
     COMER <comida> mata a fome.
     BEBER toma um gole do odre. Onde há fonte ou poço, BEBER FONTE mata a sede de uma vez.
     ENCHER <odre> enche o odre numa fonte ou num poço.

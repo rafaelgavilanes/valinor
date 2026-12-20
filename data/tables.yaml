@@ -48,9 +48,51 @@ death:
   corpseMinutes: 30
   mobCorpseTicks: 5
 # Fração do máximo recuperada por tick, em pé, e por quanto cada posição multiplica.
-regen: { hp: 0.07, mana: 0.07, move: 0.2, sitting: 1.5, resting: 2, sleeping: 3, inn: 2, starving: 0.5 }
-# Fome e sede: ticks de barriga cheia até vazia.
-needs: { max: 40 }
+regen: { hp: 0.07, mana: 0.07, move: 0.2, sitting: 1.5, resting: 2, sleeping: 3, inn: 2 }
+# Fome e sede. Cada contador desce 1 por tick (1 minuto): de max até zero, e depois abaixo de zero até floor.
+# Os níveis vão do melhor para o pior; "from" é o menor valor do contador que ainda vale aquele nível.
+#   regen  multiplica a recuperação (fome: vida; sede: mana e movimento). 0 = não volta
+#   hit    soma no ataque          armor  soma na defesa
+#   drain  fração da vida máxima perdida por tick; para quando sobra 1 ponto
+#   enter  frase ao cair no nível  each   frase a cada tick dentro dele
+needs:
+  max: 40
+  floor: -10
+  hunger:
+    - { from: 32, name: bem alimentado, nameF: bem alimentada, regen: 1.25 }
+    - { from: 12, name: sem fome, regen: 1 }
+    - { from: 1, name: com fome, regen: 0.75, enter: Sua barriga começa a roncar. A vida volta mais devagar. COMER resolve. }
+    - from: -9
+      name: faminto
+      nameF: faminta
+      regen: 0.5
+      hit: -1
+      enter: A fome aperta de verdade. Seus golpes perdem força e a vida volta pela metade. COMER alguma coisa resolve.
+    - from: -10
+      name: morrendo de fome
+      regen: 0
+      hit: -2
+      drain: 0.05
+      enter: Você está morrendo de fome! A vida não volta mais e vai embora a cada minuto. COMA alguma coisa já.
+      each: A fome consome você. COMA alguma coisa já.
+  thirst:
+    - { from: 32, name: bem hidratado, nameF: bem hidratada, regen: 1.25 }
+    - { from: 12, name: sem sede, regen: 1 }
+    - { from: 1, name: com sede, regen: 0.75, enter: Sua boca começa a secar. Mana e movimento voltam mais devagar. BEBER resolve. }
+    - from: -9
+      name: sedento
+      nameF: sedenta
+      regen: 0.5
+      armor: -1
+      enter: A sede aperta de verdade. Você fica lento para se defender, e mana e movimento voltam pela metade. BEBER de um odre ou de uma fonte resolve.
+    - from: -10
+      name: desidratado
+      nameF: desidratada
+      regen: 0
+      armor: -2
+      drain: 0.05
+      enter: Você está secando por dentro! Mana e movimento não voltam mais e a vida vai embora a cada minuto. BEBA alguma coisa já.
+      each: A sede consome você. BEBA alguma coisa já.
 # Carga máxima: base + perStr * Força
 carry: { base: 20, perStr: 5 }
 levelUp: { practices: 2, move: [3, 6] }

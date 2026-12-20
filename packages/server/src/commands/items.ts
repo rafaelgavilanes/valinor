@@ -1,6 +1,7 @@
 import { de, em } from '../text/pt';
 import { look } from './look';
 import { corpseChanged } from '../engine/corpses';
+import { feed } from '../engine/needs';
 import { carryLimit } from '../engine/rules';
 import { recall } from '../engine/skills';
 import type { Game } from '../game';
@@ -236,9 +237,7 @@ function useCommand(name: string, aliases: string[], type: 'potion' | 'scroll', 
 function drinkWater(game: Game, p: Player): void {
   const max = game.data.tables.needs.max;
   if (p.data.thirst >= max) return p.line('plain', 'Você não está com sede.');
-  p.data.thirst = max;
-  p.dirty = true;
-  p.vitalsDirty = true;
+  feed(game, p, 'thirst', max);
   p.line('good', 'Você bebe até matar a sede. A água é fresca e boa.');
   game.world.toRoom(p.room, 'plain', `${p.name} bebe água.`, [p]);
 }
@@ -398,9 +397,7 @@ export const itemCommands: CommandDef[] = [
       const max = game.data.tables.needs.max;
       if (p.data.hunger >= max) return p.line('plain', 'Você está de barriga cheia.');
       remove(p.inventory, item);
-      p.data.hunger = Math.min(max, p.data.hunger + (item.def.fill ?? 1));
-      p.dirty = true;
-      p.vitalsDirty = true;
+      feed(game, p, 'hunger', item.def.fill ?? 1);
       p.line('good', `Você come ${item.name}.${p.data.hunger >= max ? ' Agora sim, barriga cheia.' : ''}`);
       game.world.toRoom(p.room, 'plain', `${p.name} come ${item.name}.`, [p]);
     },
@@ -423,9 +420,7 @@ export const itemCommands: CommandDef[] = [
       if (item.charge <= 0) return p.line('plain', `${item.Name} está vazio. ENCHER ${item.handle.toUpperCase()} numa fonte resolve.`);
       if (p.data.thirst >= max) return p.line('plain', 'Você não está com sede.');
       item.charge--;
-      p.data.thirst = Math.min(max, p.data.thirst + 10);
-      p.dirty = true;
-      p.vitalsDirty = true;
+      feed(game, p, 'thirst', 10);
       p.line('good', `Você bebe um gole de ${item.name}.${item.charge === 0 ? ' Era o último.' : ''}`);
       game.world.toRoom(p.room, 'plain', `${p.name} bebe de ${item.name}.`, [p]);
     },

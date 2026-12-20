@@ -11,6 +11,7 @@ import type { Room } from '../world/world';
 import { shareGold, shareKillXp } from './group';
 import { onKill } from './quests';
 import { addAffect, reveal, wake } from './affects';
+import { needMod } from './needs';
 import { passive } from './skills';
 import { barsTheWay, bossRound, special } from './specials';
 import { attrBonus, between, blowTier, chance, hitChance, playerAttack, roll, xpToNext } from './rules';
@@ -21,12 +22,12 @@ export function attackOf(game: Game, b: Being): number {
   if (!isPlayer(b)) return b.attack;
   const weapon = b.equipment.wield?.def.weapon;
   const attrs = { str: b.attr('str'), int: b.attr('int'), wis: b.attr('wis'), dex: b.attr('dex'), con: b.attr('con') };
-  return playerAttack(game.data.classes[b.rec.cls], b.level, attrs, weapon?.kind === 'pierce') + b.mod('hit');
+  return playerAttack(game.data.classes[b.rec.cls], b.level, attrs, weapon?.kind === 'pierce') + b.mod('hit') + needMod(game, b, 'hit');
 }
 
 export function defenseOf(game: Game, b: Being): number {
   if (!isPlayer(b)) return b.defense;
-  return b.mod('armor') + attrBonus(b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0);
+  return b.mod('armor') + attrBonus(b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0) + needMod(game, b, 'armor');
 }
 
 export function rollDamage(game: Game, b: Being): number {

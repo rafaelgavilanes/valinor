@@ -33,7 +33,11 @@ describe('long answers laid out as cards', () => {
     expect(bars.map((b) => b.l)).toEqual(['Vida', 'Mana', 'Movimento', 'Experiência']);
     expect(bars[0]).toMatchObject({ v: 20, max: 20, tone: 'hp' });
     expect(bars[3]!.note).toMatch(/^0 de \d+ · faltam \d+ para o nível 2$/);
-    expect(parts(card!, 'head').map((h) => h.s)).toEqual(['Atributos', 'Combate', 'Posses']);
+    expect(parts(card!, 'head').map((h) => h.s)).toEqual(['Atributos', 'Combate', 'Posses', 'Corpo']);
+    expect(parts(card!, 'rows')[0]!.items).toEqual([
+      { l: 'Fome', r: 'bem alimentada', s: 'vida volta 25% mais rápido' },
+      { l: 'Sede', r: 'bem hidratada', s: 'mana e movimento voltam 25% mais rápido' },
+    ]);
     const [attrs, combat, goods] = parts(card!, 'stats');
     expect(attrs!.items.map((s) => s.l)).toEqual(['Força', 'Inteligência', 'Sabedoria', 'Destreza', 'Constituição']);
     expect(combat!.items.map((s) => s.l)).toEqual(['Ataque', 'Defesa', 'Carga', 'Abates', 'Mortes']);
@@ -50,7 +54,13 @@ describe('long answers laid out as cards', () => {
     p.data.hunger = 0;
     p.data.thirst = 0;
     await ana.cmd('ficha');
-    expect(parts(cards(ana)[0]!, 'note')).toEqual([{ k: 'note', s: 'Você está com fome, com sede.' }]);
+    const card = cards(ana)[0]!;
+    expect(parts(card, 'head').map((h) => h.s)).toContain('Corpo');
+    expect(parts(card, 'rows')[0]!.items).toEqual([
+      { l: 'Fome', r: 'faminta', s: 'vida volta pela metade · ataque −1' },
+      { l: 'Sede', r: 'sedenta', s: 'mana e movimento voltam pela metade · defesa −1' },
+    ]);
+    expect(ana.text().at(-1)).toBe('Sede: sedenta (mana e movimento voltam pela metade · defesa −1)');
   });
 
   it('lists the help themes as rows that open each one', async () => {
