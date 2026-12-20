@@ -117,7 +117,7 @@ rooms:
       walls: log
       props:
         - { piece: fireplace, at: [-1.8, -3.0] }
-        - { piece: log, at: [-3.6, -2.9], rot: 90 }
+        - { piece: woodpile, at: [-3.7, -2.9], rot: 90, scale: 0.8 }
         - { piece: bed, at: [-3.6, 1.6] }
         - { piece: table, at: [2.0, -1.6] }
         - { piece: stool, at: [2.0, -0.5] }
@@ -192,8 +192,8 @@ rooms:
     name: Clareira das Ervas
     desc: >
       O bosque se abre num círculo de sol, e o chão vira canteiro: um trecho de folha
-      prateada, outro de flor lilás, outro amarelo, cada um de um verde diferente. Ninguém
-      plantou: as ERVAS crescem aqui desde antes de a cidade ter nome, e a botica inteira
+      prateada, outro de flor lilás, outro amarelo. Ninguém plantou: as ERVAS crescem
+      aqui desde antes de a cidade ter nome, e a botica inteira
       de Valdoren depende delas. Os cervos vêm pastar e não se importam com visita. A
       erva-mansa, de folha prateada, fecha corte pequeno, e basta PEGAR. O riacho fica ao
       norte, o carvalho tombado a oeste; para o sul o terreno desce para uma grota.
@@ -267,7 +267,7 @@ rooms:
       seed: 109
       mood: mist
       props:
-        - { piece: pond, at: [-1.8, -1.4], scale: 1.5 }
+        - { piece: pond, at: [-1.8, -1.4], scale: 1.5, color: '#6a543a' }
         - { piece: dead-tree, at: [-4.0, -2.9], scale: 1.3 }
         - { piece: dead-tree, at: [-4.1, 1.4], scale: 1.1 }
         - { piece: fallen-tree, at: [3.0, -1.9], rot: -15 }
@@ -499,9 +499,9 @@ rooms:
     desc: >
       Num descampado de pedra nua no meio da mata, sete PEDRAS compridas foram fincadas em
       roda por gente de quem não ficou nem o nome. Três ainda estão de pé, e em cada uma um
-      risco antigo guarda uma luz azulada que a névoa não apaga. Nas outras, tombadas e
-      meio cobertas de musgo, alguém mais recente riscou a faca uns bonecos tortos de orelha
-      pontuda, com setas para o sul e para o leste: é marca de goblin. A mata fechada fica
+      risco antigo guarda uma luz azulada que a névoa não apaga. Nas outras, tombadas no
+      musgo, alguém mais recente riscou a faca uns bonecos tortos de orelha pontuda, com
+      setas para o sul e para o leste: é marca de goblin. A mata fechada fica
       ao norte. Uma trilha pisada sai para leste, e outra desce para o sul.
     exits:
       north: dark-wood
@@ -531,8 +531,8 @@ rooms:
     desc: >
       O mato foi cortado a facão, mal e depressa: sobraram tocos, e as árvores que ficaram
       de pé, lanhadas na casca, estão secando com a folha cor de ferrugem. O chão está
-      cheio de pegadas pequenas, de pé descalço e de três dedos, entre ossos de galinha e
-      um caixote arrombado, e uma ESTACA enfeitada de caveiras avisa de quem é o caminho.
+      cheio de pegadas pequenas, de três dedos, entre ossos de galinha e um caixote
+      arrombado, e uma ESTACA enfeitada de caveiras avisa de quem é o caminho.
       Quem fez esta trilha vai e volta da cidade de noite e não se preocupa em esconder.
       As pedras de pé ficam a oeste; para o sul a trilha chega a um paredão de rocha.
     exits:
@@ -563,8 +563,8 @@ rooms:
     desc: >
       Atrás de uma paliçada de estacas tortas, um abrigo redondo de galho e palha se
       encosta num tronco morto: é dali que se vigia a trilha sem ser visto. No terreiro,
-      um fogo pequeno, uma esteira de dormir e uma PILHA de coisas roubadas que ainda não
-      foram levadas para dentro. Os batedores goblins fazem turno aqui, e o turno nunca
+      um fogo pequeno, uma esteira de dormir, uma estaca de caveiras e uma PILHA de coisas
+      roubadas que ainda não foram levadas para dentro. Os batedores goblins fazem turno aqui, e o turno nunca
       está vazio. As pedras de pé ficam ao norte. A leste, o paredão e a boca da caverna.
     exits:
       north: standing-stones
@@ -590,12 +590,12 @@ rooms:
   cave-mouth:
     name: Boca da Caverna
     desc: >
-      O bosque acaba num paredão de granito, e ao pé dele abre-se a boca da caverna: um
-      BURACO largo no chão de pedra, debaixo de uma escora de troncos com uma lanterna
-      pendurada. Os goblins acampam bem na entrada: uma tenda de couro, um TAMBOR de
-      guerra, um assado no espeto, lanças num cavalete. Do buraco sobe um ar frio que
-      cheira a fumaça e a muita gente junta. O que mora lá embaixo não é serviço para um
-      viajante só, nem para dois: é para grupo calejado. A trilha pisada fica ao norte, o
+      O bosque acaba num paredão de granito, e nele abre-se a boca da caverna: uma fenda
+      preta, mais alta que um homem, com musgo por cima e o chão pisado na soleira. Logo
+      adiante, um BURACO desce para dentro da pedra. Os goblins acampam bem na entrada: uma
+      tenda de couro, um TAMBOR de guerra, um assado no espeto, lanças num cavalete. Do buraco sobe um ar frio que
+      cheira a fumaça e a muita gente junta: o que mora lá embaixo não é serviço para um
+      viajante só, nem para dois, é para grupo calejado. A trilha pisada fica ao norte, o
       posto dos batedores a oeste.
     exits:
       down: furnas:entrance
@@ -616,8 +616,7 @@ rooms:
       trees: none
       air: [embers]
       props:
-        - { piece: support-beam, at: [-2.4, -3.2] }
-        - { piece: pit, at: [-2.4, -2.7], scale: 0.9, tap: olhar buraco }
+        - { piece: cave-mouth, at: [-2.4, -3.3], tap: olhar buraco }
         - { piece: spit-roast, at: [1.4, -1.3] }
         - { piece: drum, at: [-0.6, -2.5], tap: olhar tambor }
         - { piece: tent, at: [-3.3, 1.7] }

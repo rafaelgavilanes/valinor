@@ -658,6 +658,9 @@ export const PIECES = [
   'trough',
   'bucket',
   'grate',
+  'cave-mouth',
+  'woodpile',
+  'hides',
 ] as const;
 export type PieceName = (typeof PIECES)[number];
 

@@ -1,4 +1,4 @@
-import { box, cyl, group, hex, shade, type Builder } from './build';
+import { ball, box, cyl, group, hex, shade, type Builder } from './build';
 
 /**
  * Pieces asked for while the rooms were being written: things the descriptions wanted to point at
@@ -138,5 +138,61 @@ export const MORE_PIECES = {
       box(g, 0.07, 0.05, 1.28, 0x3a3a44, i * 0.27, 0.01, 0).castShadow = false;
     }
     for (const z of [-0.4, 0.4]) box(g, 1.28, 0.055, 0.07, 0x4a4a52, 0, 0.01, z).castShadow = false;
+  },
+
+  /** The mouth of a cave in a rock face: goes against the back edge, facing +z. `color` is the rock. */
+  'cave-mouth'(g, _parts, prop) {
+    const rock = hex(prop.color, 0x6e6a78);
+    const dark = shade(rock, 0.8);
+    // The dark of the opening, and the rock piled around it.
+    box(g, 1.7, 1.9, 0.5, 0x08070a, 0, 0, -0.1, true);
+    box(g, 1.2, 0.5, 0.5, 0x08070a, 0, 1.9, -0.1, true);
+    box(g, 1.1, 2.6, 1.1, rock, -1.4, 0, -0.1).rotation.y = 0.12;
+    box(g, 1, 2.2, 1, dark, 1.4, 0, -0.1).rotation.y = -0.15;
+    box(g, 0.8, 1.3, 0.9, dark, -2.15, 0, 0.1).rotation.y = 0.3;
+    box(g, 0.7, 1, 0.8, rock, 2.1, 0, 0.15).rotation.y = -0.3;
+    box(g, 3.3, 0.9, 1.1, rock, 0, 2.3, -0.15).rotation.z = 0.04;
+    box(g, 1.6, 0.6, 0.9, dark, -0.3, 3.1, -0.2).rotation.z = -0.06;
+    ball(g, 0.42, shade(rock, 1.1), 1.15, 0.2, 0.75).scale.y = 0.6;
+    ball(g, 0.3, dark, -1.1, 0.14, 0.8).scale.y = 0.6;
+    // Moss on top and a trampled sill.
+    box(g, 2.6, 0.1, 0.9, 0x5f8f3e, 0.1, 3.2, -0.15).castShadow = false;
+    box(g, 1.5, 0.03, 0.7, shade(rock, 0.7), 0, 0, 0.5).castShadow = false;
+  },
+
+  /** Split firewood stacked between two stakes, with the chopping block and the axe. */
+  woodpile(g) {
+    for (const x of [-0.85, 0.85]) box(g, 0.09, 1, 0.09, WOOD_DARK, x, 0, -0.25);
+    for (let row = 0; row < 4; row++) {
+      for (let i = 0; i < 6 - (row === 3 ? 2 : 0); i++) {
+        const c = cyl(g, 0.12, 0.12, 0.7, (i + row) % 3 ? 0x9a6a40 : 0xc9a070, -0.66 + i * 0.26 + (row % 2) * 0.1, 0, -0.25, 6);
+        c.rotation.x = Math.PI / 2;
+        c.position.y = 0.13 + row * 0.23;
+      }
+    }
+    cyl(g, 0.3, 0.34, 0.42, 0x7a5232, 0.55, 0, 0.75, 8);
+    cyl(g, 0.3, 0.3, 0.02, 0xc9a070, 0.55, 0.42, 0.75, 8);
+    const axe = group(g, 0.55, 0.44, 0.75);
+    axe.rotation.z = -0.5;
+    box(axe, 0.06, 0.8, 0.06, WOOD_LIGHT, 0, 0, 0);
+    box(axe, 0.3, 0.2, 0.05, 0xc9ccd4, 0.12, 0.02, 0);
+  },
+
+  /** A frame of poles with two hides stretched to dry. Faces +z. */
+  hides(g) {
+    for (const x of [-0.9, 0.9]) {
+      const post = box(g, 0.09, 1.9, 0.09, WOOD_DARK, x, 0, 0);
+      post.rotation.z = x < 0 ? -0.06 : 0.06;
+    }
+    box(g, 2.1, 0.08, 0.08, WOOD, 0, 1.8, 0);
+    box(g, 2, 0.07, 0.07, WOOD, 0, 0.35, 0);
+    const pelts = [0x8a6a48, 0xa0845c];
+    [-0.45, 0.45].forEach((x, i) => {
+      const h = group(g, x, 0.5, 0.02);
+      box(h, 0.62, 1.05, 0.03, pelts[i]!, 0, 0.08, 0);
+      box(h, 0.78, 0.5, 0.03, pelts[i]!, 0, 0.5, 0.005);
+      box(h, 0.4, 0.7, 0.035, shade(pelts[i]!, 1.18), 0, 0.28, 0.008);
+      for (const [dx, dy] of [[-0.44, 1.06], [0.44, 1.06], [-0.36, 0.06], [0.36, 0.06]] as const) box(h, 0.03, 0.2, 0.03, 0xc9b48a, dx * 0.9, dy, 0);
+    });
   },
 } satisfies Record<string, Builder>;

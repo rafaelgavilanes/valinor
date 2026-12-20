@@ -45,7 +45,7 @@ rooms:
     name: Galeria do Gotejo
     desc: >
       Um corredor natural, comprido e torto, onde a água pinga do teto num compasso que
-      não muda e junta uma poça no chão alisado por muitos pés descalços. Estalagmites
+      não muda e junta uma poça limosa no chão alisado por muitos pés descalços. Estalagmites
       crescem em fila junto à parede, e entre elas brilha um cristal pálido. Alguém
       pendurou na rocha CHOCALHOS de osso e lata, em pedaços de corrente, e é difícil
       passar sem esbarrar em um. A rampa sobe para o norte, a galeria continua para o
@@ -164,7 +164,7 @@ rooms:
     desc: >
       Um lago negro, sem margem do outro lado que a luz alcance. A água é fria e boa de
       beber, e não devolve reflexo nenhum, nem dos cristais azulados que crescem na
-      beira. No seco há potes de barro e uma canoa furada, com a proa virada para a
+      beira, entre os juncos. No seco há potes de barro e uma canoa furada, com a proa virada para a
       água, de quem ainda pretendia ir. De vez em quando alguma coisa sobe, olha e
       afunda de novo. A gruta dos cogumelos fica ao norte.
     exits:
@@ -183,8 +183,8 @@ rooms:
       props:
         - { piece: boat, at: [2.3, -1.6], rot: 28, tap: olhar canoa }
         - { piece: crystal, at: [-3.0, -1.7], color: '#6ac8f0' }
-        - { piece: urn, at: [-2.7, 1.7], color: '#5a7a8a', tap: olhar potes }
-        - { piece: urn, at: [-1.9, 2.6], scale: 0.7, color: '#8a6a4a', tap: olhar potes }
+        - { piece: urn, at: [-3.3, 1.3], scale: 0.7, color: '#5a7a8a', tap: olhar potes }
+        - { piece: urn, at: [-2.2, 2.7], scale: 0.5, color: '#8a6a4a', tap: olhar potes }
         - { piece: stalagmite, at: [3.6, 1.4], scale: 1.2 }
         - { piece: boulder, at: [-3.9, -0.2], scale: 0.8 }
         - { piece: mushrooms, at: [2.6, 2.7] }
@@ -243,15 +243,15 @@ rooms:
       tint: '#5a4438'
       air: [smoke, embers]
       props:
-        - { piece: spit-roast, at: [-1.8, -0.9], tap: olhar espeto }
-        - { piece: bedroll, at: [-3.4, 0.3], rot: 70 }
-        - { piece: bedroll, at: [-2.2, 1.6], rot: 20 }
-        - { piece: bedroll, at: [-0.5, -2.5], rot: -15 }
-        - { piece: tent, at: [-3.5, -2.6], scale: 1.1 }
-        - { piece: cauldron, at: [1.9, -2.5] }
-        - { piece: weapon-rack, at: [3.5, -1.2], rot: -60 }
+        - { piece: spit-roast, at: [-2.8, -0.2], tap: olhar espeto }
+        - { piece: bedroll, at: [-1.6, -2.0], rot: -20 }
+        - { piece: bedroll, at: [-4.1, 1.5], rot: 75 }
+        - { piece: bedroll, at: [-2.5, 2.0], rot: 15 }
+        - { piece: tent, at: [-3.7, -2.8], scale: 1.1, color: '#a08a62' }
+        - { piece: cauldron, at: [1.8, -2.4], tap: olhar caldeirao }
+        - { piece: weapon-rack, at: [3.5, -3.0] }
         - { piece: drum, at: [2.9, 2.0] }
-        - { piece: skull-pole, at: [-3.9, 2.8] }
+        - { piece: skull-pole, at: [3.9, -0.9] }
 
   broken-gate:
     name: Portão Arrombado
@@ -279,8 +279,8 @@ rooms:
       growth: 0.5
       tint: '#77748a'
       props:
-        - { piece: pit, at: [0.0, -1.5], scale: 1.2, tap: olhar fosso }
-        - { piece: boardwalk, at: [0.0, -1.5], rot: 90, scale: 1.2, tap: olhar fosso }
+        - { piece: pit, at: [0.0, -1.4], scale: 1.7, tap: olhar fosso }
+        - { piece: boardwalk, at: [0.0, -1.4], rot: 90, tap: olhar fosso }
         - { piece: brazier, at: [-2.1, -1.5] }
         - { piece: brazier, at: [2.1, -1.5] }
         - { piece: skull-pole, at: [-3.5, -1.6] }
@@ -404,19 +404,19 @@ rooms:
       seed: 113
       air: [smoke]
       props:
-        - { piece: cauldron, at: [-1.5, -1.0], scale: 1.6 }
+        - { piece: cauldron, at: [-2.7, 0.3], scale: 1.6 }
         - { piece: fireplace, at: [2.9, -3.5] }
-        - { piece: chains, at: [-4.9, -0.3], rot: 90, tap: olhar ganchos }
+        - { piece: chains, at: [-4.9, -1.4], rot: 90, tap: olhar ganchos }
         - { piece: counter, at: [3.0, -0.7], rot: 90, tap: olhar balcao }
-        - { piece: keg-rack, at: [-4.2, 2.3], rot: 90 }
-        - { piece: sacks, at: [-3.4, -2.7] }
+        - { piece: keg-rack, at: [-1.5, -3.3] }
+        - { piece: sacks, at: [-3.7, -2.9] }
         - { piece: barrel, at: [3.6, 2.3] }
         - { piece: bones, at: [1.7, 2.7] }
 
   cell-block:
     name: Corredor das Celas
     desc: >
-      Seis celas de grade grossa, três no fundo e três deste lado do corredor. A
+      Seis celas de grade grossa, três no fundo, bem à vista, e três do lado de cá do corredor. A
       fortaleza guardava aqui os seus presos, e os goblins guardam os lobos de guerra,
       que valem mais. Numa das celas do fundo há um ESQUELETO sentado debaixo das
       correntes, que ninguém se deu ao trabalho de tirar. O salão fica a oeste. A leste,
@@ -439,8 +439,7 @@ rooms:
         - { piece: bones, at: [-3.2, -3.3], scale: 1.2, tap: olhar esqueleto }
         - { piece: chains, at: [-1.0, -3.9], tap: olhar esqueleto }
         - { piece: bones, at: [1.7, -3.3] }
-        - { piece: bars, at: [-2.8, 3.4] }
-        - { piece: bars, at: [2.8, 3.4] }
+        - { piece: bars, at: [-3.5, 3.3] }
         - { piece: barrel, at: [3.6, -1.6] }
 
   shaman-den:
@@ -502,8 +501,8 @@ rooms:
         - { piece: armor-stand, at: [3.4, -2.5], tap: olhar armaduras }
         - { piece: weapon-rack, at: [-4.2, 2.4], rot: 90 }
         - { piece: shield, at: [-4.9, -0.2], rot: 90, color: '#3a4a7a' }
-        - { piece: anvil, at: [-1.7, -1.1], tap: olhar bigorna }
-        - { piece: brazier, at: [-2.8, -0.3] }
+        - { piece: anvil, at: [-0.9, -2.2], tap: olhar bigorna }
+        - { piece: brazier, at: [-2.2, -1.9] }
         - { piece: crate, at: [3.3, 1.4] }
         - { piece: chest, at: [2.2, 2.8] }
 
@@ -530,8 +529,8 @@ rooms:
       growth: 0.15
       paths: []
       props:
-        - { piece: pit, at: [0.0, -1.5], scale: 1.4, tap: olhar buraco }
-        - { piece: boardwalk, at: [0.0, -1.5], rot: 90, scale: 1.2, tap: olhar buraco }
+        - { piece: pit, at: [0.0, -1.5], scale: 1.8, tap: olhar buraco }
+        - { piece: boardwalk, at: [0.0, -1.5], rot: 90, tap: olhar buraco }
         - { piece: broken-pillar, at: [-2.6, -2.4], scale: 1.2 }
         - { piece: broken-pillar, at: [3.0, -0.6] }
         - { piece: rubble, at: [2.3, -2.6], scale: 1.3 }
@@ -543,10 +542,10 @@ rooms:
   dead-door:
     name: Porta dos Mortos
     desc: >
-      Um vestíbulo de pedra escura, com ossos em nichos na parede e duas ESTÁTUAS
-      encapuzadas no fundo, diante de uma PORTA de bronze de duas folhas. Nela, em
-      relevo, uma fila de figuras iguais às estátuas desce uma escada igual à que você
-      acabou de descer. Os goblins escoraram a porta por fora com troncos, e alguma
+      Um vestíbulo de pedra escura, com ossos em nichos na parede e duas ESTÁTUAS de
+      braço erguido no fundo, diante de uma PORTA de bronze de duas folhas. Nela, em
+      relevo, uma fila de figuras encapuzadas desce uma escada igual à que você acabou
+      de descer. Os goblins escoraram a porta por fora com troncos, e alguma
       coisa, por dentro, já rachou dois deles. A escadaria fica ao norte. A porta abre
       para o sul.
     exits:
@@ -556,8 +555,8 @@ rooms:
     extras:
       - keywords: [porta, bronze, relevo, figuras]
         text: 'As figuras levam nas mãos uma chama cada uma. Por baixo, uma linha em letra antiga, que ainda se lê. "Aqui a Casa de Pedra-Funda guarda os seus, à luz do veio."'
-      - keywords: [estatuas, estatua, encapuzadas]
-        text: Pedra cinzenta, mais alta que um homem, de capuz baixo e mãos em concha. Nas mãos de cada uma havia alguma coisa que brilhava. Sobrou a marca do cinzel de quem tirou.
+      - keywords: [estatuas, estatua]
+        text: Pedra cinzenta, mais alta que um homem, cada uma com um braço erguido. Na mão de cada uma havia alguma coisa que brilhava. Sobrou a marca do cinzel de quem tirou.
     scene:
       kind: crypt
       seed: 118
@@ -594,13 +593,15 @@ rooms:
       floor: pale
       tint: '#8a8070'
       props:
-        - { piece: bones, at: [-3.5, -2.9], scale: 1.8, tap: olhar ossos }
-        - { piece: bones, at: [-1.7, -3.1], scale: 1.5, tap: olhar ossos }
-        - { piece: bones, at: [2.0, -3.1], scale: 1.6, tap: olhar ossos }
-        - { piece: bones, at: [3.6, -2.4], scale: 1.3, tap: olhar ossos }
+        - { piece: bones, at: [-4.0, -3.2], scale: 2.0, tap: olhar ossos }
+        - { piece: bones, at: [-2.6, -3.3], scale: 1.6, tap: olhar ossos }
+        - { piece: bones, at: [-1.3, -3.2], scale: 1.9, tap: olhar ossos }
+        - { piece: bones, at: [1.4, -3.2], scale: 1.7, tap: olhar ossos }
+        - { piece: bones, at: [2.8, -3.3], scale: 2.0, tap: olhar ossos }
+        - { piece: bones, at: [-4.1, -1.6], scale: 1.6, rot: 90, tap: olhar ossos }
         - { piece: rubble, at: [-3.4, 2.3], scale: 1.4 }
         - { piece: broken-pillar, at: [2.8, 2.0] }
-        - { piece: crystal, at: [4.0, -1.2], scale: 0.5, color: '#6ad84a' }
+        - { piece: crystal, at: [4.2, -2.4], scale: 0.6, color: '#6ad84a' }
 
   tomb-row:
     name: Fileira dos Jazigos
@@ -637,11 +638,11 @@ rooms:
   sealed-tomb:
     name: Jazigo do Castelão
     desc: >
-      Uma câmara alta, de pilares, com um só TÚMULO no meio, largo como uma mesa de
-      banquete. A tampa foi posta de lado com cuidado, e não derrubada. Em volta, nas
+      Uma câmara alta, de pilares, com um só TÚMULO, largo como uma mesa de banquete,
+      entre dois candelabros. A tampa foi posta de lado com cuidado, e não derrubada. Em volta, nas
       paredes, as armas e os ESTANDARTES azuis do último senhor da fortaleza, que não
-      deixou a casa nem depois de morto, e velas que ninguém vivo acendeu. A única saída
-      é ao norte.
+      deixou a casa nem depois de morto. As velas, ninguém vivo acendeu. A única saída é
+      ao norte.
     exits:
       north: tomb-row
     dark: true
@@ -654,15 +655,15 @@ rooms:
       walls: dark
       tint: '#46506e'
       props:
-        - { piece: sarcophagus, at: [-1.0, -1.5], rot: 90, scale: 1.5, tap: olhar tumulo }
+        - { piece: sarcophagus, at: [2.3, -1.6], rot: 90, scale: 1.5, tap: olhar tumulo }
         - { piece: tapestry, at: [-2.45, -3.9], color: '#3a4a9a', tap: olhar estandartes }
         - { piece: tapestry, at: [2.45, -3.9], color: '#3a4a9a', tap: olhar estandartes }
         - { piece: shield, at: [-4.9, 0.1], rot: 90, color: '#3a4a9a' }
+        - { piece: shield, at: [-4.9, -2.4], rot: 90, color: '#8a8f98' }
         - { piece: armor-stand, at: [-3.2, -2.2] }
-        - { piece: weapon-rack, at: [3.2, -2.3] }
-        - { piece: candles, at: [-3.1, 0.6] }
-        - { piece: candles, at: [1.6, -2.6] }
-        - { piece: chest, at: [3.4, 1.9] }
+        - { piece: candles, at: [0.2, -0.4] }
+        - { piece: candles, at: [4.2, -0.3] }
+        - { piece: chest, at: [-3.3, 2.2] }
 
   lume-vein:
     name: Veio Azedo
@@ -749,7 +750,7 @@ rooms:
       walls: brick
       floor: cobble
       props:
-        - { piece: loot-pile, at: [-1.9, -2.1], scale: 1.5, tap: olhar monte }
+        - { piece: loot-pile, at: [-2.0, -2.2], scale: 1.9, tap: olhar monte }
         - { piece: loot-pile, at: [2.8, -2.7], tap: olhar monte }
         - { piece: shield, at: [-2.8, -3.9], color: '#8a2a2a' }
         - { piece: banner, at: [0.9, -3.9], color: '#3a4a7a' }
@@ -763,12 +764,12 @@ rooms:
     name: Trono de Grukk
     desc: >
       A grande nave da cripta, de pilares que somem num teto que a luz não alcança.
-      Encostado à parede, sobre o túmulo dos fundadores, os goblins ergueram um trono de
-      escudos pregados uns nos outros, entre dois braseiros, de frente para o tapete
-      por onde chega quem tem audiência. Atrás dos pilares as sombras são fundas o
-      bastante para esconder uma guarda inteira. Sobre o braço do trono, entre ossos
-      roídos, brilha uma caneca de prata que não foi feita por mão goblin. O arco de
-      saída fica ao norte, e é mais estreito do que parecia quando você entrou.
+      Encostado à parede, sobre o túmulo dos fundadores, os goblins ergueram um TRONO de
+      escudos pregados uns nos outros, entre dois braseiros, de frente para o tapete de
+      quem vem pedir audiência. Atrás dos pilares as sombras escondem uma guarda
+      inteira. Sobre o braço do trono, entre ossos roídos, brilha uma caneca de prata
+      que não foi feita por mão goblin. O arco de saída fica ao norte, e é mais estreito
+      do que parecia quando você entrou.
     exits:
       north: antechamber
     extras:

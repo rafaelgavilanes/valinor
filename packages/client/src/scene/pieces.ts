@@ -244,11 +244,18 @@ const FIRST_PIECES = {
     cut.position.y = 0.28;
   },
 
-  pond(g) {
-    cyl(g, 1.35, 1.35, 0.03, 0x3a6a52, 0, 0, 0, 12).castShadow = false;
-    cyl(g, 1.2, 1.2, 0.04, 0x4f9fc4, 0, 0.005, 0, 12).castShadow = false;
-    cyl(g, 0.22, 0.22, 0.05, 0x5ea551, 0.5, 0.01, 0.3, 7).castShadow = false;
-    cyl(g, 0.16, 0.16, 0.05, 0x5ea551, -0.4, 0.01, -0.5, 7).castShadow = false;
+  pond(g, _parts, prop) {
+    // `color` turns it into something else than clean water: a mud wallow, a green slime, a dark pool.
+    const water = hex(prop.color, 0x4f9fc4);
+    cyl(g, 1.35, 1.35, 0.03, prop.color ? shade(water, 0.7) : 0x3a6a52, 0, 0, 0, 12).castShadow = false;
+    cyl(g, 1.2, 1.2, 0.04, water, 0, 0.005, 0, 12).castShadow = false;
+    if (prop.color) {
+      cyl(g, 0.5, 0.5, 0.045, shade(water, 1.15), 0.3, 0.007, -0.2, 9).castShadow = false;
+      cyl(g, 0.24, 0.24, 0.045, shade(water, 0.85), -0.5, 0.008, 0.4, 7).castShadow = false;
+    } else {
+      cyl(g, 0.22, 0.22, 0.05, 0x5ea551, 0.5, 0.01, 0.3, 7).castShadow = false;
+      cyl(g, 0.16, 0.16, 0.05, 0x5ea551, -0.4, 0.01, -0.5, 7).castShadow = false;
+    }
   },
 
   reeds(g, parts, prop) {

@@ -228,11 +228,11 @@ rooms:
   gate-street:
     name: Rua do Portão
     desc: >
-      Uma rua larga de pedra gasta, entre a praça, ao norte, e o portão, ao sul. No meio dela, a
-      ESTÁTUA de um vigia antigo, de braço erguido, confere o movimento com cara de quem não
-      aprova. A oeste, debaixo do estandarte vermelho, abre-se o portão do Quartel da Muralha,
-      sempre vigiado; a leste fica a porta estreita da Torre do Lume. Uma PLACA aponta o caminho
-      das guildas.
+      Uma rua larga de pedra gasta, entre a praça, ao norte, e o portão, ao sul. A oeste, debaixo
+      do estandarte vermelho, abre-se o portão do Quartel da Muralha, sempre vigiado, com um
+      barril e um caixote de mantimentos à espera de quem os carregue. A leste, um MARCO de pedra
+      com um anel de lume aceso indica a porta estreita da Torre do Lume. Uma PLACA aponta o
+      caminho das guildas.
     exits:
       north: square
       south: south-gate
@@ -243,13 +243,13 @@ rooms:
       kind: street
       seed: 108
       props:
-        - { piece: statue, at: [-2.4, -1.7], tap: olhar estatua }
-        - { piece: sign, at: [2.6, -2.0], tap: olhar placa }
-        - { piece: lamp-post, at: [3.6, 2.6] }
+        - { piece: obelisk, at: [2.9, -2.5], color: '#f0c860', tap: olhar marco }
+        - { piece: sign, at: [1.5, -2.7], tap: olhar placa }
         - { piece: lamp-post, at: [-3.6, 2.4] }
         - { piece: banner, at: [-4.6, 1.4], rot: 90, color: '#8a2a2a' }
-        - { piece: flowers, at: [-2.3, -0.8], color: '#e8c060' }
-        - { piece: barrel, at: [3.7, -2.9] }
+        - { piece: barrel, at: [-3.7, -1.7] }
+        - { piece: crate, at: [-2.9, -2.4] }
+        - { piece: bench, at: [2.6, 2.6] }
     extras:
       - keywords: [placa, tabuleta]
         text: |
@@ -258,11 +258,11 @@ rooms:
           Clérigos, paladinos e druidas: atrás do templo.
           Batedores e a gente do norte: junto ao portão.
           (Alguém riscou a faca, embaixo: "e o Gato, nos fundos do Javali".)
-      - keywords: [estatua, vigia, pedestal, flores]
+      - keywords: [marco, obelisco, anel, lume]
         text: >-
-          Um vigia de pedra num pedestal, com o nariz gasto de tanto recruta passar a mão para dar sorte. Na
-          base, a inscrição: "Quarenta invernos de muralha. Não dormiu em nenhum." Alguém deixa flores amarelas
-          ao pé dele, e ninguém na guarda admite que é.
+          Um marco de pedra clara, mais alto que dois homens, com um anel de lume que brilha dourado dia e
+          noite. Os magos dizem que serve para medir o veio que passa debaixo da cidade. A guarda diz que
+          serve para achar a torre na volta da taverna.
 
   barracks:
     name: Quartel da Muralha
@@ -445,7 +445,7 @@ rooms:
   storeroom:
     name: Depósito do Javali
     desc: >
-      Um porão de tijolo, de teto em arco, onde Brenna guarda o que não cabe na cozinha: tonéis
+      Um porão de pedra, de teto em arco, onde Brenna guarda o que não cabe na cozinha: tonéis
       de cerveja no cavalete, barris, sacas de farinha e uma prateleira de potes. Cheira a malte
       e a poeira. A escada sobe para o alçapão do beco. No lado sul, uma portinhola de ferro com
       a mesma fechadura dá para algum lugar mais fundo e mais frio.
@@ -457,6 +457,8 @@ rooms:
     scene:
       kind: vault
       seed: 115
+      walls: stone
+      floor: slab
       props:
         - { piece: keg-rack, at: [-3.2, -3.2] }
         - { piece: keg-rack, at: [-0.6, -3.2] }
@@ -590,10 +592,10 @@ rooms:
   bakery:
     name: Padaria da Fenna
     desc: >
-      O forno de tijolo ocupa o canto e não esfria desde antes de você nascer. No chão de
-      ladrilho, sacas de farinha, um balcão comprido e a mesa onde as tortas esfriam; há farinha
-      em tudo, inclusive em você daqui a pouco. Quem vai passar o dia longe de casa costuma
-      começar por aqui. A rua fica ao norte.
+      O forno de tijolo ocupa o canto e não esfria desde antes de você nascer. Sacas de farinha,
+      um balcão comprido, uma prateleira de potes e a mesa onde as tortas esfriam; o chão de
+      pedra já foi cinzento, e há farinha em tudo, inclusive em você daqui a pouco. Quem vai
+      passar o dia longe de casa costuma começar por aqui. A rua fica ao norte.
     exits:
       north: market-street
     safe: true
@@ -601,7 +603,8 @@ rooms:
       kind: house
       seed: 120
       walls: plaster
-      floor: tiles
+      floor: pale
+      tint: '#d8b888'
       props:
         - { piece: oven, at: [-2.8, -3.0] }
         - { piece: counter, at: [2.6, -0.6], rot: 90 }
@@ -691,7 +694,7 @@ rooms:
     desc: >
       Aqui a cidade trabalha. O martelo do Odran marca o compasso a oeste, onde um
       cavalete de espadas novas espera comprador à porta da ferraria. Sob um toldo pardo,
-      a BANCA do curtidor cheira a couro e a tanino, e uma carroça carregada atravanca
+      a BANCA do curtidor cheira a tanino, com dois couros esticados a secar ao lado, e uma carroça carregada atravanca
       meia rua. Num andar de cima, alguém ensaia a mesma nota de flauta há uma semana. Uma
       PLACA aponta os caminhos: a botica ao sul, o Portão Leste a leste, a Rua da Balança
       ao norte.
@@ -716,7 +719,7 @@ rooms:
       tint: '#d4b08a'
       props:
         - { piece: stall, at: [-2.7, -2.1], color: '#8a5a2e', tap: olhar banca }
-        - { piece: barrel, at: [-1.2, -2.4] }
+        - { piece: hides, at: [-1.0, -2.7] }
         - { piece: cart, at: [2.9, -2.2], rot: -20 }
         - { piece: weapon-rack, at: [-3.6, 1.6], rot: 90 }
         - { piece: crate, at: [3.7, -1.2], scale: 0.8 }
@@ -805,7 +808,7 @@ rooms:
     desc: >
       Um galpão de troncos, com palha até o tornozelo. As baias de varas correm pela
       parede oeste, quase todas vazias, e o feno que não coube nelas faz um monte no
-      canto. Uma carroça de mercador espera carregada desde que os portões fecharam; os
+      canto, perto do cocho d'água e do balde. Uma carroça de mercador espera carregada desde que os portões fecharam; os
       animais comem de graça enquanto isso, e o cavalariço reclama em nome deles. Cheira
       a feno, a couro e a mula, nessa ordem. O portão fica ao norte.
     exits:
@@ -823,7 +826,8 @@ rooms:
         - { piece: haystack, at: [3.3, -2.9], scale: 1.2 }
         - { piece: cart, at: [3.0, -0.4], rot: 30 }
         - { piece: sacks, at: [1.7, -3.2] }
-        - { piece: barrel, at: [-1.6, -3.2] }
+        - { piece: trough, at: [-1.5, -3.2] }
+        - { piece: bucket, at: [-2.9, -2.9] }
         - { piece: haystack, at: [-3.9, -0.8], scale: 0.7 }
         - { piece: bench, at: [-1.8, 3.1] }
 
@@ -1188,7 +1192,7 @@ rooms:
         - { piece: pond, at: [0.6, -1.9], scale: 1.6, tap: olhar lasca }
         - { piece: crystal, at: [0.6, -2.1], scale: 0.5, color: '#eaf6ff' }
         - { piece: boulder, at: [-3.2, -2.5] }
-        - { piece: barrel, at: [2.4, -0.9], scale: 0.5, tap: olhar balde }
+        - { piece: bucket, at: [2.4, -0.9], tap: olhar balde }
         - { piece: fern, at: [-2.2, -0.9] }
         - { piece: mushrooms, at: [3.2, 2.2] }
 
