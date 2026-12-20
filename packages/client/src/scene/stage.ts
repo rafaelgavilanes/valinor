@@ -1,4 +1,4 @@
-import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type RoomMsg, type SceneMood } from '@aurinor/shared';
+import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type PieceName, type RoomMsg, type SceneMood } from '@aurinor/shared';
 import * as THREE from 'three';
 import { makeAir, type Air } from './air';
 import { ball, box, cone, emptyParts, fuse, group, hashString, rng, type SceneParts } from './build';
@@ -60,6 +60,13 @@ const MOODS: Record<SceneMood, Light> = {
   night: { sun: 0x8fa8ff, sunK: 0.42, skyK: 0.5, sky: 0x8a9ad8, ground: 0x141828, from: [5, 13, 10], bg: ['#1c2848', '#04050a'] },
   overcast: { sun: 0xdfe6f0, sunK: 0.5, skyK: 1.15, sky: 0xe8eef4, ground: 0x4a4a55, from: [8, 15, 7], bg: ['#6a7480', '#1a1c22'] },
   mist: { sun: 0xe8ecdf, sunK: 0.45, skyK: 1.1, sky: 0xdfe8e0, ground: 0x4a5550, from: [8, 15, 7], bg: ['#7a8a86', '#1c2422'] },
+};
+
+/** How far the wide pieces reach from their middle: the scenery keeps its grass, stones and flowers out of that circle. */
+const REACH: Partial<Record<PieceName, number>> = {
+  pit: 1, pond: 1.5, rug: 1.1, boardwalk: 1.1, rails: 1.2, grave: 0.9, hut: 1.3, cart: 1.1, 'fallen-tree': 1.4, wheat: 1, boat: 1.1,
+  fountain: 1, well: 0.8, stall: 1.1, tent: 1.2, campfire: 0.7, 'spit-roast': 0.9, haystack: 0.8, spikes: 0.7, 'loot-pile': 0.7,
+  lilypads: 0.7, flowers: 0.6, forge: 1, bunk: 1, bed: 0.9, table: 0.9, counter: 1.1, cage: 0.9, sarcophagus: 1, coffin: 0.9, minecart: 0.8,
 };
 
 /** A handful of stars for the sky of a night outdoors. */
@@ -207,6 +214,10 @@ export class Stage {
     const exits = room.exits.map((e) => e.dir);
     const props = room.scene.props ?? [];
     this.blocked = props.filter((p) => !PASSABLE_PIECES.includes(p.piece)).map((p) => [p.at[0], p.at[1], 0.75 * (p.scale ?? 1)]);
+    // Wide pieces, walked over or not: what the scenery scatters keeps off them (a bush in a pond, a stone on a grave).
+    const wide = props.filter((p) => REACH[p.piece] !== undefined).map((p): [number, number, number] => [p.at[0], p.at[1], REACH[p.piece]! * (p.scale ?? 1)]);
+    // Nobody stands in a hole.
+    for (const p of props) if (p.piece === 'pit') this.blocked.push([p.at[0], p.at[1], 0.8 * (p.scale ?? 1)]);
     const pathSides = room.scene.paths ?? exits;
     const random = rng((room.scene.seed ?? 0) * 7919 + hashString(room.id));
     const free = (x: number, z: number, radius = 0.6): boolean => {
@@ -218,11 +229,12 @@ export class Stage {
       if (pathSides.includes('east') && Math.abs(z) < 1 + radius && x > 0) return false;
       if (pathSides.includes('west') && Math.abs(z) < 1 + radius && x < 0) return false;
       for (const dir of exits) if (Math.hypot(x - ARROWS[dir].x, z - ARROWS[dir].z) < 1.3 + radius) return false;
+      if (wide.some(([bx, bz, br]) => Math.hypot(x - bx, z - bz) < br + radius * 0.6)) return false;
       return this.blocked.every(([bx, bz, br]) => Math.hypot(x - bx, z - bz) > br + radius);
     };
 
     const taken = (x: number, z: number, radius: number): boolean =>
-      props.some((p) => Math.hypot(x - p.at[0], z - p.at[1]) < radius + 0.35 * (p.scale ?? 1)) || exits.some((dir) => Math.hypot(x - ARROWS[dir].x, z - ARROWS[dir].z) < radius + 0.5);
+      props.some((p) => Math.hypot(x - p.at[0], z - p.at[1]) < radius + (REACH[p.piece] ?? 0.35) * (p.scale ?? 1)) || exits.some((dir) => Math.hypot(x - ARROWS[dir].x, z - ARROWS[dir].z) < radius + 0.5);
     const block = (x: number, z: number, radius: number): void => void this.blocked.push([x, z, radius]);
     const mood: SceneMood = room.scene.mood ?? 'day';
 

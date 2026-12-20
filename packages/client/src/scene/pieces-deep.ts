@@ -174,7 +174,7 @@ export const DEEP_PIECES = {
     ];
     const tones = [STONE, STONE_DARK, 0x9a97a1];
     for (const [w, h, d, x, y, z, turn, tone] of blocks) {
-      const block = box(g, w, h, d, tones[tone]!, x, y, z);
+      const block = box(g, w, h, d, tones[tone]!, x, y === 0 ? -0.03 : y, z);
       block.rotation.y = turn;
       block.rotation.z = (turn - 0.3) * 0.18;
     }
@@ -195,9 +195,9 @@ export const DEEP_PIECES = {
     rod(g, 0.028, SILK, [-0.93, cy - reach, z], [0.93, cy - reach, z]);
     // Radial threads, from one side of the frame to the other through the centre.
     rod(g, 0.024, SILK, [-0.93, cy, z], [0.93, cy, z]);
-    rod(g, 0.024, SILK, [0, cy - reach, z], [0, cy + reach, z]);
-    rod(g, 0.024, SILK, [-0.93, cy - reach, z], [0.93, cy + reach, z]);
-    rod(g, 0.024, SILK, [-0.93, cy + reach, z], [0.93, cy - reach, z]);
+    rod(g, 0.025, SILK, [0, cy - reach, z], [0, cy + reach, z]);
+    rod(g, 0.026, SILK, [-0.93, cy - reach, z], [0.93, cy + reach, z]);
+    rod(g, 0.027, SILK, [-0.93, cy + reach, z], [0.93, cy - reach, z]);
     // Ring threads: eight-sided rings that sag a little toward the centre between the radial ones.
     const spokes: Array<[number, number]> = [];
     for (let i = 0; i < 8; i++) {
@@ -390,7 +390,7 @@ export const DEEP_PIECES = {
       const z = (Math.floor(i / 3) - 1) * 0.36;
       const h = 0.46 + ((i * 7) % 3) * 0.05;
       cyl(g, 0.1, 0.1, 0.02, 0x17171b, x, 0.07, z, 6);
-      cone(g, 0.07, h, 0x9a9da6, x, 0.08, z, 4);
+      cone(g, 0.075, h, 0xb4b7c0, x, 0.08, z, 4);
       if (i === 2 || i === 7) cone(g, 0.03, 0.16, 0x7a2e2e, x, 0.08 + h - 0.15, z, 4);
     }
   },
@@ -679,7 +679,7 @@ export const DEEP_PIECES = {
     for (let i = 0; i < 10; i++) {
       const face = group(g, 0, 0.53, 0);
       face.rotation.y = ((i + 0.5) * Math.PI) / 5;
-      box(face, 0.08, 0.08, 0.03, 0xe8d9b0, 0, -0.04, 0.405).rotation.z = Math.PI / 4;
+      box(face, 0.08, 0.08, 0.03, 0xe8d9b0, 0, -0.04, 0.416).rotation.z = Math.PI / 4;
     }
     box(g, 0.08, 0.24, 0.08, dark, -0.4, 0.66, 0).rotation.z = -0.5;
     box(g, 0.08, 0.24, 0.08, dark, 0.4, 0.66, 0).rotation.z = 0.5;
@@ -698,8 +698,8 @@ export const DEEP_PIECES = {
     const outline = (k: number): Array<[number, number]> =>
       ([[-0.2, -0.96], [0.2, -0.96], [0.4, -0.45], [0.22, 0.96], [-0.22, 0.96], [-0.4, -0.45]] as const).map(([x, z]) => [x * k, z * (0.5 + k / 2)]);
     prism(g, outline(1), 0.34, 0x7a5232, 0, 0.5, 0);
-    prism(g, outline(0.84), 0.02, 0x241a14, 0, 0.825, 0);
-    prism(g, outline(0.6), 0.1, 0xd8cdb0, 0, 0.76, 0.1);
+    prism(g, outline(0.84), 0.02, 0x241a14, 0, 0.83, 0);
+    prism(g, outline(0.6), 0.1, 0xd8cdb0, 0, 0.765, 0.1);
     // The lid has been pushed aside.
     const lid = group(g, 0.26, 0.84, 0.05);
     lid.rotation.y = 0.2;

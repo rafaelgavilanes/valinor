@@ -191,8 +191,10 @@ export const WILD_PIECES = {
       const petals = own < 0 ? mix[i % 3]! : shade(own, [1, 1.14, 0.86][i % 3]!);
       const light = ((petals >> 16) & 255) * 0.3 + ((petals >> 8) & 255) * 0.59 + (petals & 255) * 0.11;
       const heart = light > 200 || light < 110 ? 0xf2c63a : 0xc9702a;
-      cyl(g, 0.09 * s, 0.04 * s, 0.05, petals, x, 0.015, z, 6).castShadow = false;
-      const eye = ball(g, 0.036 * s, heart, x, 0.07, z);
+      // No two at quite the same height, so that overlapping heads never share a plane.
+      const y = 0.012 + (i % 4) * 0.004;
+      cyl(g, 0.09 * s, 0.04 * s, 0.05, petals, x, y, z, 6).castShadow = false;
+      const eye = ball(g, 0.036 * s, heart, x, y + 0.055, z);
       eye.scale.y = 0.6;
       eye.castShadow = false;
     }
@@ -327,7 +329,7 @@ export const WILD_PIECES = {
       bow.rotation.order = 'YXZ';
       bow.rotation.set(s * 0.28, s * 0.506, 0);
       box(g, 1.54, 0.05, 0.09, paint, -0.1, 0.41, s * 0.42);
-      box(g, 0.8, 0.05, 0.09, paint, 1.0, 0.41, s * 0.225).rotation.y = s * 0.506;
+      box(g, 0.8, 0.05, 0.09, paint, 1.0, 0.414 + s * 0.003, s * 0.225).rotation.y = s * 0.506;
       // An oar, shipped: the handle by the stern seat, the blade over the bow.
       const oar = group(g, -0.6, 0.35, s * 0.15);
       oar.rotation.set(0, s * -0.04, 0.1 + (s + 1) * 0.012);

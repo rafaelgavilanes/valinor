@@ -25,11 +25,16 @@ rooms:
     safe: true
     scene:
       kind: gate
+      seed: 3
+      trees: oak
       props:
-        - { piece: sign, at: [1.9, 1.4], rot: -20, tap: olhar placa }
-        - { piece: bell, at: [-3.9, 1.2] }
-        - { piece: bush, at: [3.8, 2.6] }
-        - { piece: barrel, at: [-3.6, 2.9] }
+        - { piece: sign, at: [1.4, -1.9], rot: -15, tap: olhar placa }
+        - { piece: bell, at: [-3.5, -1.5], tap: olhar sino }
+        - { piece: bench, at: [-3.4, 1.2], rot: 90 }
+        - { piece: cart, at: [3.2, 0.9], rot: 25 }
+        - { piece: flowers, at: [2.9, -1.9], color: '#f4d35e' }
+        - { piece: hedge, at: [-3.8, 3.5] }
+        - { piece: hedge, at: [3.8, 3.5] }
 
   courtyard:
     name: Pátio Central
@@ -56,13 +61,17 @@ rooms:
     water: true
     scene:
       kind: square
+      seed: 11
+      floor: slab
       props:
-        - { piece: fountain, at: [-2.2, -1.2] }
-        - { piece: sign, at: [-0.9, -2.2], rot: 15, tap: olhar placa }
-        - { piece: bench, at: [2.4, 2.4], rot: 90 }
-        - { piece: lamp-post, at: [-4.2, 2.8] }
-        - { piece: tree, at: [-4.1, -2.9], scale: 1.1 }
-        - { piece: banner, at: [1.8, -3.6], color: '#b23a2e' }
+        - { piece: fountain, at: [-2.3, -1.4], tap: olhar chafariz }
+        - { piece: sign, at: [-0.7, -2.2], rot: 15, tap: olhar placa }
+        - { piece: bench, at: [-3.2, 1.2], rot: 90 }
+        - { piece: bench, at: [2.6, 2.6] }
+        - { piece: lamp-post, at: [-3.9, 3.1] }
+        - { piece: oak, at: [-4.0, -3.0], scale: 1.1 }
+        - { piece: flowers, at: [-3.6, -0.6], color: '#f28ea0' }
+        - { piece: barrel, at: [2.3, -3.2] }
 
   belfry:
     name: Torre do Sino
@@ -81,12 +90,15 @@ rooms:
         text: Ao sul, depois do portão, a trilha some no Bosque Velho. A leste o chão baixa e vira névoa. É o Brejo da Garoa. Ao norte ficam as minas velhas, onde ninguém mais vai.
     safe: true
     scene:
-      kind: street
+      kind: rampart
+      seed: 31
+      mood: dawn
       props:
-        - { piece: bell, at: [-1.8, -1.6], scale: 1.5 }
-        - { piece: crate, at: [-3.6, 2.6] }
-        - { piece: banner, at: [-4.4, 1.5], rot: 90, color: '#2e6a8a' }
-        - { piece: bench, at: [1.6, -2.9] }
+        - { piece: bell, at: [-1.0, -1.7], scale: 1.6, tap: olhar sino }
+        - { piece: brazier, at: [2.8, -2.4] }
+        - { piece: bench, at: [-3.4, 1.4], rot: 90 }
+        - { piece: crate, at: [-3.5, 3.0] }
+        - { piece: stool, at: [1.2, -2.6] }
 
   lane:
     name: Alameda dos Passos
@@ -110,12 +122,21 @@ rooms:
     safe: true
     scene:
       kind: street
+      seed: 14
+      rim: wall
       props:
-        - { piece: sign, at: [1.7, -1.8], rot: -10, tap: olhar placa }
-        - { piece: bush, at: [-3.4, -2.8] }
-        - { piece: bush, at: [3.6, 2.7] }
-        - { piece: lamp-post, at: [-3.8, 2.6] }
-        - { piece: crate, at: [3.3, -2.9] }
+        - { piece: sign, at: [1.6, -1.9], rot: -10, tap: olhar placa }
+        - { piece: birch, at: [-3.3, -2.9] }
+        - { piece: birch, at: [3.2, -3.0], scale: 1.1 }
+        - { piece: lamp-post, at: [-3.7, 2.8] }
+        - { piece: bench, at: [-1.9, -2.9] }
+        - { piece: rug, at: [-1.7, 0.2], scale: 0.2, color: '#c8402e', tap: olhar pegadas }
+        - { piece: rug, at: [-2.8, -0.2], scale: 0.2, color: '#c8402e', tap: olhar pegadas }
+        - { piece: rug, at: [-0.3, 2.4], scale: 0.2, color: '#3a6ac0', tap: olhar pegadas }
+        - { piece: rug, at: [0.3, 1.9], scale: 0.2, color: '#3a6ac0', tap: olhar pegadas }
+        - { piece: rug, at: [2.6, 1.2], scale: 0.2, color: '#e8c040', tap: olhar pegadas }
+        - { piece: rug, at: [3.3, 1.9], scale: 0.2, color: '#e8c040', tap: olhar pegadas }
+        - { piece: rug, at: [2.5, 2.4], scale: 0.2, color: '#e8c040', tap: olhar pegadas }
 
   storeroom:
     name: Despensa de Bramor
@@ -135,12 +156,18 @@ rooms:
     safe: true
     scene:
       kind: shop
+      seed: 22
+      walls: timber
+      floor: planks
       props:
-        - { piece: crate, at: [-3.6, -2.6] }
-        - { piece: crate, at: [-3.5, -1.4], scale: 0.8 }
-        - { piece: barrel, at: [-4.1, 1.8] }
-        - { piece: chest, at: [0.6, -2.9] }
-        - { piece: weapon-rack, at: [-4.6, 0.2], rot: 90 }
+        - { piece: shelf, at: [-4.4, -1.7], rot: 90, tap: olhar etiquetas }
+        - { piece: shelf, at: [-4.4, 0.7], rot: 90, tap: olhar etiquetas }
+        - { piece: weapon-rack, at: [-2.9, -3.5] }
+        - { piece: crate, at: [-0.9, -3.1] }
+        - { piece: crate, at: [-0.1, -2.6], scale: 0.8 }
+        - { piece: sacks, at: [3.4, -2.1] }
+        - { piece: armor-stand, at: [-3.8, 2.9] }
+        - { piece: barrel, at: [1.4, -2.2] }
 
   cellar:
     name: Porão da Despensa
@@ -152,13 +179,16 @@ rooms:
       up: storeroom
     dark: true
     scene:
-      kind: cave
+      kind: vault
       seed: 12
       props:
-        - { piece: barrel, at: [-3.2, -2.2] }
-        - { piece: barrel, at: [-2.2, -2.7] }
-        - { piece: crate, at: [2.2, 2.3] }
-        - { piece: bones, at: [2.9, -1.2] }
+        - { piece: keg-rack, at: [-2.6, -3.2] }
+        - { piece: barrel, at: [-4.1, -0.4] }
+        - { piece: barrel, at: [-3.6, 0.6], scale: 0.9 }
+        - { piece: crate, at: [0.4, -3.1] }
+        - { piece: sacks, at: [-3.9, 2.8] }
+        - { piece: web, at: [1.9, -3.2] }
+        - { piece: bones, at: [2.8, 1.4] }
 
   refectory:
     name: Refeitório
@@ -175,11 +205,16 @@ rooms:
     safe: true
     scene:
       kind: tavern
+      seed: 8
       props:
-        - { piece: table, at: [-2.6, 1.9] }
-        - { piece: table, at: [2.4, 2.1] }
-        - { piece: barrel, at: [4.2, -3.2] }
-        - { piece: bench, at: [0.2, -0.6] }
+        - { piece: cauldron, at: [-2.7, -2.4], tap: olhar caldeirao }
+        - { piece: oven, at: [2.9, -3.2] }
+        - { piece: table, at: [2.8, -0.7] }
+        - { piece: bench, at: [2.8, 0.2] }
+        - { piece: table, at: [2.6, 2.4] }
+        - { piece: bench, at: [2.6, 1.5] }
+        - { piece: keg-rack, at: [-4.3, 2.5], rot: 90 }
+        - { piece: sacks, at: [-4.1, -3.2] }
 
   dormitory:
     name: Dormitório
@@ -198,14 +233,17 @@ rooms:
     safe: true
     scene:
       kind: house
+      seed: 17
       props:
-        - { piece: bed, at: [-3.4, -2.4] }
-        - { piece: bed, at: [-1.2, -2.4] }
-        - { piece: bed, at: [1.0, -2.4] }
-        - { piece: bed, at: [-3.4, 2.4] }
-        - { piece: bed, at: [3.2, 2.4] }
-        - { piece: rug, at: [0, 0.6], color: '#5a6a8a' }
-        - { piece: sign, at: [3.4, -3.3], tap: olhar placa }
+        - { piece: bunk, at: [-3.6, -3.1] }
+        - { piece: bunk, at: [-1.4, -3.1] }
+        - { piece: bunk, at: [0.8, -3.1] }
+        - { piece: bunk, at: [-4.2, 0.2], rot: 90 }
+        - { piece: bunk, at: [-4.2, 2.5], rot: 90 }
+        - { piece: rug, at: [0, 0.9], color: '#5a6a8a' }
+        - { piece: tapestry, at: [3.2, -3.9], color: '#3f5a7a', tap: olhar placa }
+        - { piece: chest, at: [3.3, -3.0] }
+        - { piece: candles, at: [3.9, 3.0] }
 
   yard:
     name: Terreiro dos Espantalhos
@@ -226,15 +264,16 @@ rooms:
       - keywords: [alvo, alvos, boneco, bonecos, palha]
         text: Remendados tantas vezes que já são mais remendo que palha. Um deles tem um balde na cabeça e um sorriso pintado.
     scene:
-      kind: clearing
+      kind: camp
       seed: 5
       props:
         - { piece: sign, at: [1.7, 2.8], rot: -15, tap: olhar placa }
-        - { piece: target, at: [-2.8, -2.2] }
-        - { piece: target, at: [0.4, -2.9] }
-        - { piece: weapon-rack, at: [3.4, -2.8] }
-        - { piece: log, at: [-3.4, 2.6], rot: 30 }
-        - { piece: crate, at: [3.5, 2.5] }
+        - { piece: dummy, at: [-2.6, -2.1], tap: olhar bonecos }
+        - { piece: dummy, at: [-0.5, -2.9], rot: 20, tap: olhar bonecos }
+        - { piece: target, at: [2.0, -2.9], tap: olhar alvos }
+        - { piece: weapon-rack, at: [3.6, -1.9], rot: -90 }
+        - { piece: haystack, at: [-3.7, 2.6] }
+        - { piece: scarecrow, at: [-3.9, -2.9] }
 
   shop:
     name: Lojinha de Vessa
@@ -255,11 +294,17 @@ rooms:
     safe: true
     scene:
       kind: shop
+      seed: 9
+      walls: plaster
+      floor: tiles
       props:
-        - { piece: counter, at: [2.9, -1.6], rot: 90 }
-        - { piece: crate, at: [-3.6, -2.7] }
-        - { piece: barrel, at: [-4.2, 2.2] }
-        - { piece: rug, at: [-0.4, 0.8], color: '#8a4b2a' }
+        - { piece: counter, at: [1.9, -2.0], tap: olhar placa }
+        - { piece: sign, at: [3.6, -1.7], rot: -15, tap: olhar placa }
+        - { piece: shelf, at: [-4.4, -2.2], rot: 90, tap: olhar prateleiras }
+        - { piece: shelf, at: [-2.6, -3.5], tap: olhar prateleiras }
+        - { piece: barrel, at: [-4.1, 2.6] }
+        - { piece: crate, at: [-0.8, -3.2] }
+        - { piece: rug, at: [-0.2, 0.9], color: '#8a4b2a' }
 
   fellowship:
     name: Roda dos Companheiros
@@ -280,14 +325,17 @@ rooms:
         text: Nomes riscados a faca cobrem as toras. Alguns têm uma cruz ao lado. A maioria, não.
     safe: true
     scene:
-      kind: clearing
+      kind: garden
       seed: 21
+      mood: dusk
+      air: [fireflies]
       props:
-        - { piece: campfire, at: [-0.6, -1.4] }
-        - { piece: log, at: [-2.6, -1.0], rot: 80 }
-        - { piece: log, at: [1.2, -2.6], rot: 10 }
-        - { piece: log, at: [1.6, -0.2], rot: 110 }
-        - { piece: tent, at: [-3.5, 2.4], color: '#7a5a3a' }
+        - { piece: campfire, at: [-2.2, -1.7], tap: olhar fogueira }
+        - { piece: log, at: [-3.7, -1.7], rot: 90, tap: olhar toras }
+        - { piece: log, at: [-2.2, -3.1], tap: olhar toras }
+        - { piece: log, at: [-0.9, -1.4], rot: 70, tap: olhar toras }
+        - { piece: log, at: [-2.4, -0.3], rot: 10, tap: olhar toras }
+        - { piece: stump, at: [2.8, -2.6] }
 
   parlor:
     name: Sala da Conversa
@@ -309,12 +357,19 @@ rooms:
     safe: true
     scene:
       kind: house
+      seed: 26
+      walls: timber
+      tint: '#a8845a'
       props:
-        - { piece: rug, at: [0.2, 0.4], scale: 1.4, color: '#a0492e' }
-        - { piece: bench, at: [-3.6, -2.6] }
-        - { piece: table, at: [3.0, -2.2] }
-        - { piece: sign, at: [-1.6, -3.3], tap: olhar placa }
-        - { piece: banner, at: [1.4, -3.9], color: '#c9a24a' }
+        - { piece: rug, at: [0.1, 0.7], scale: 1.4, color: '#a0492e' }
+        - { piece: fireplace, at: [2.2, -3.6] }
+        - { piece: sign, at: [-0.7, -3.1], tap: olhar placa }
+        - { piece: bench, at: [-3.0, -3.2] }
+        - { piece: chair, at: [3.4, -1.5], rot: -90 }
+        - { piece: stool, at: [-2.6, -0.9] }
+        - { piece: stool, at: [2.6, 2.7] }
+        - { piece: rug, at: [-2.0, 2.2], scale: 0.3, color: '#c9a24a' }
+        - { piece: rug, at: [2.1, -0.6], scale: 0.3, color: '#3f7a6a' }
 
   library:
     name: Biblioteca dos Aprendizes
@@ -334,14 +389,18 @@ rooms:
         text: Bestiários, mapas do vale, um tratado sobre a pedra de lume e doze cópias de "Como Não Morrer no Bosque Velho". Todas emprestadas e devolvidas.
     safe: true
     scene:
-      kind: guild
+      kind: hall
+      seed: 4
+      floor: wood
+      tint: '#2e4a7a'
       props:
-        - { piece: bookshelf, at: [-3.2, -3.5] }
-        - { piece: bookshelf, at: [-1.0, -3.5] }
-        - { piece: bookshelf, at: [1.2, -3.5] }
-        - { piece: bookshelf, at: [-4.5, 1.2], rot: 90 }
-        - { piece: table, at: [1.8, 1.6] }
-        - { piece: rug, at: [-1.2, 0.6], color: '#3f5a7a' }
+        - { piece: bookshelf, at: [-2.45, -3.5], tap: olhar estantes }
+        - { piece: bookshelf, at: [0, -3.5], tap: olhar estantes }
+        - { piece: bookshelf, at: [2.45, -3.5], tap: olhar estantes }
+        - { piece: lectern, at: [-3.3, 0.2], rot: 90, tap: olhar livro }
+        - { piece: desk, at: [2.7, -1.9] }
+        - { piece: chair, at: [2.7, -1.1], rot: 180 }
+        - { piece: candles, at: [-3.4, 2.4] }
 
   practice-hall:
     name: Salão de Prática
@@ -357,13 +416,16 @@ rooms:
     safe: true
     scene:
       kind: guild
+      seed: 19
       props:
-        - { piece: weapon-rack, at: [-4.6, -1.0], rot: 90 }
-        - { piece: target, at: [3.2, -2.6] }
-        - { piece: rug, at: [0.4, 0.8], scale: 1.5, color: '#4a4f6a' }
+        - { piece: weapon-rack, at: [-4.6, -2.2], rot: 90 }
+        - { piece: dummy, at: [-2.2, -2.6] }
+        - { piece: armor-stand, at: [-4.2, 2.6], rot: 90 }
+        - { piece: shield, at: [0, -3.9], color: '#6a3d8a' }
+        - { piece: rug, at: [2.5, -1.5], scale: 0.9, color: '#d8dce8', tap: olhar circulos }
+        - { piece: rug, at: [2.7, 1.7], scale: 0.7, color: '#d8dce8', tap: olhar circulos }
         - { piece: torch, at: [-2.6, -3.9] }
         - { piece: torch, at: [2.6, -3.9] }
-        - { piece: banner, at: [0, -3.9], color: '#6a3d8a' }
 
   arch:
     name: Arco da Formatura
@@ -380,11 +442,14 @@ rooms:
     safe: true
     scene:
       kind: temple
+      seed: 33
       props:
-        - { piece: banner, at: [-2.6, -3.9], color: '#c9a24a' }
-        - { piece: banner, at: [2.6, -3.9], color: '#c9a24a' }
-        - { piece: altar, at: [0, -2.8] }
-        - { piece: torch, at: [-4.9, 1.6], rot: 90 }
+        - { piece: pillar, at: [3.5, -1.0], color: '#e6dfcc', tap: olhar arco }
+        - { piece: pillar, at: [3.5, 1.0], color: '#e6dfcc', tap: olhar arco }
+        - { piece: banner, at: [3.5, 0], rot: 90, color: '#c9a24a' }
+        - { piece: statue, at: [-2.9, -2.6], color: '#e0d8c4' }
+        - { piece: candles, at: [-4.0, 1.9] }
+        - { piece: rug, at: [0.2, 0.8], scale: 1.2, color: '#c9a24a' }
 
 mobs:
   gatekeeper:
