@@ -81,11 +81,39 @@ export interface TapAction {
   label: string;
 }
 
+export type CardTone = 'hp' | 'mana' | 'move' | 'xp';
+
+/** One block of a card. The client lays each kind out; the server only says what there is to show. */
+export type CardPart =
+  /** A small heading over the blocks that follow. */
+  | { k: 'head'; s: string }
+  /** A paragraph. Words in capitals are commands and are shown as such. */
+  | { k: 'text'; s: string }
+  /** Something measured against a maximum: life, mana, experience. */
+  | { k: 'bars'; items: Array<{ l: string; v: number; max: number; tone: CardTone; note?: string }> }
+  /** Short label-and-value pairs, laid out in a grid. */
+  | { k: 'stats'; items: Array<{ l: string; v: string }> }
+  /** A list: a name, an optional line under it, an optional value on the right, and what a tap offers. */
+  | { k: 'rows'; items: Array<{ l: string; s?: string; r?: string; a?: TapAction[]; dim?: boolean }> }
+  /** Small buttons that type a command. */
+  | { k: 'chips'; items: TapAction[] }
+  /** A closing remark, quieter than a paragraph. */
+  | { k: 'note'; s: string };
+
+/** A long answer (the character sheet, a help topic, a list) with its structure, so that it can be laid out instead of printed line by line. */
+export interface Card {
+  title: string;
+  sub?: string;
+  parts: CardPart[];
+}
+
 export interface TextLine {
   c: TextClass;
+  /** The text. For a card, the same content as plain lines, for whoever cannot draw the card. */
   s: string;
   /** Commands a tap on this line offers. The first is the default. */
   a?: TapAction[];
+  card?: Card;
 }
 
 export interface WelcomeMsg {

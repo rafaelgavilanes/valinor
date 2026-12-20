@@ -1286,6 +1286,252 @@ button:focus-visible {
 #group .bars i.mana b {
   background: #5b8fe0;
 }
+/* ---------------------------------------------------------------- cards
+   A long answer (the sheet, a help page, a list) is laid out to be read,
+   in the screen's own type instead of the log's typewriter lines. */
+#log .card {
+  margin: 8px 0 10px;
+  padding: 12px 12px 10px;
+  max-width: 560px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  white-space: normal;
+  overflow-wrap: break-word;
+  color: var(--ink);
+}
+#log .card div,
+#log .card p,
+#log .card h3,
+#log .card h4 {
+  margin: 0;
+}
+#log .card .card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+#log .card .card-top h3 {
+  font: 600 18px/1.25 Georgia, serif;
+  color: var(--gold);
+}
+#log .card .card-top span {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+#log .card .card-head {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+#log .card .card-top + .card-head {
+  margin-top: 0;
+}
+#log .card .card-text {
+  margin: 0 0 8px;
+}
+#log .card .card-text:last-child {
+  margin-bottom: 0;
+}
+#log .card .card-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+#log .card .card-cmd {
+  display: inline;
+  margin: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #11141f;
+  color: var(--gold);
+  font: 600 0.92em/1.4 ui-monospace, Menlo, Consolas, monospace;
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+}
+#log .card .card-cmd:active {
+  background: #2a3048;
+}
+#log .card .card-slot {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cyan);
+}
+#log .card .card-note .card-cmd {
+  color: var(--ink);
+}
+
+#log .card .card-bars {
+  display: grid;
+  gap: 7px;
+}
+#log .card .card-bar {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0;
+}
+#log .card .card-bar-name {
+  font-size: 13px;
+  color: var(--dim);
+}
+#log .card .card-track {
+  display: block;
+  height: 9px;
+  border-radius: 5px;
+  background: #11141f;
+  overflow: hidden;
+}
+#log .card .card-track i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+#log .card .card-track.hp i {
+  background: linear-gradient(90deg, #b9433c, #d9704c);
+}
+#log .card .card-track.mana i {
+  background: linear-gradient(90deg, #3b66b0, #5a8fd0);
+}
+#log .card .card-track.move i {
+  background: linear-gradient(90deg, #4f8a45, #7cb35c);
+}
+#log .card .card-track.xp i {
+  background: linear-gradient(90deg, #b08a3a, #e8c170);
+}
+#log .card .card-bar-value {
+  min-width: 62px;
+  text-align: right;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+#log .card .card-bar-note {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  font-size: 12px;
+  color: var(--dim);
+}
+#log .card .card-bar:has(.card-bar-note) .card-track {
+  grid-column: 2 / 4;
+}
+
+#log .card .card-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+#log .card .card-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #161b2b;
+  margin: 0;
+}
+#log .card .card-stat b {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#log .card .card-stat span {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+#log .card .card-rows {
+  display: grid;
+}
+#log .card .card-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 7px 2px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+#log .card .card-row:first-child {
+  border-top: 0;
+}
+#log .card .card-row.tap {
+  cursor: pointer;
+}
+#log .card .card-row.tap::after {
+  content: none;
+}
+#log .card .card-row.tap:active {
+  background: #2a3048;
+}
+#log .card .card-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+#log .card .card-row-main b {
+  font-weight: 600;
+}
+#log .card .card-row-main small {
+  font-size: 12px;
+  color: var(--dim);
+}
+#log .card .card-row-side {
+  flex: none;
+  max-width: 45%;
+  font-size: 12.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#log .card .card-row-go {
+  flex: none;
+  color: var(--gold);
+  font-size: 18px;
+  line-height: 1;
+}
+#log .card .card-row.dim .card-row-main b,
+#log .card .card-row.dim .card-row-side {
+  color: var(--dim);
+  font-weight: 400;
+}
+
+#log .card .card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#log .card .card-chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #11141f;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#log .card .card-chip:active {
+  background: #2a3048;
+}
+
 /* Last, so that it wins over every size above: the player chose to hide the buttons. */
 .pad-closed #pad {
   display: none;

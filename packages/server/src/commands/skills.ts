@@ -1,3 +1,4 @@
+import type { CardPart } from '@aurinor/shared';
 import type { SkillDef } from '../data/schema';
 import { classSkills, findSkill, learned, useSkill } from '../engine/skills';
 import { attrBonus } from '../engine/rules';
@@ -23,8 +24,13 @@ function masterHere(p: Player): Mob | null {
 }
 
 /** The list PERICIAS and PRATICAR show: what the class learns, at what level, and how far the character got. */
-function showSkills(game: Game, p: Player, upTo?: number): void {
+type SkillRows = Extract<CardPart, { k: 'rows' }>['items'];
+
+/** The skills of the character's class, as rows of a card and as the same lines of text. */
+function listSkills(game: Game, p: Player, upTo?: number): { rows: SkillRows; plain: string[] } {
   const t = game.data.tables.practice;
+  const rows: SkillRows = [];
+  const plain: string[] = [];
   for (const { id, def, level } of classSkills(game, p.rec.cls)) {
     if (upTo !== undefined && level > upTo) continue;
     const known = learned(p, id);
@@ -34,16 +40,20 @@ function showSkills(game: Game, p: Player, upTo?: number): void {
     const text = `${String(level).padStart(2)} ${capitalize(def.name).padEnd(18)} ${state.padEnd(13)} ${cost}`;
     const canUse = level <= p.level && known > 0 && def.kind !== 'passive';
     const canLearn = level <= p.level && known < t.masterCap;
-    p.line(
-      level > p.level ? 'system' : known > 0 ? 'plain' : 'item',
-      text.trimEnd(),
-      [
+    plain.push(text.trimEnd());
+    rows.push({
+      l: capitalize(def.name),
+      s: [def.kind === 'spell' ? 'magia' : def.kind === 'passive' ? 'passiva' : 'perícia', def.kind === 'passive' ? '' : cost].filter(Boolean).join(' · '),
+      r: level > p.level ? `no nível ${level}` : known <= 0 ? 'não aprendida' : `${known}%`,
+      dim: level > p.level,
+      a: [
         ...(canUse && (def.target === 'self' || def.target === 'group' || def.target === 'friend') ? [{ cmd: `${def.kind === 'spell' ? 'conjurar ' : ''}${def.name}`, label: 'Usar' }] : []),
         ...(canLearn ? [{ cmd: `praticar ${def.name}`, label: 'Praticar' }] : []),
         { cmd: `ajuda ${def.name}`, label: 'O que faz' },
       ],
-    );
+    });
   }
+  return { rows, plain };
 }
 
 export const skillCommands: CommandDef[] = [
@@ -63,9 +73,9 @@ export const skillCommands: CommandDef[] = [
     whileAsleep: true,
     run({ game, player: p }) {
       const cls = kindName(game.data.classes[p.rec.cls], p.gender, p.rec.cls);
-      p.line('title', `Perícias e magias de ${cls}`);
-      showSkills(game, p);
-      p.line('system', `Práticas: ${p.data.practices}. Para aprender, vá ao mestre da sua guilda e use PRATICAR <nome>. AJUDA <nome> explica cada uma.`);
+      const { rows, plain } = listSkills(game, p);
+      const tip = `Práticas: ${p.data.practices}. Para aprender, vá ao mestre da sua guilda e use PRATICAR <nome>. AJUDA <nome> explica cada uma.`;
+      p.card({ title: `Perícias e magias de ${cls}`, sub: `${p.data.practices} prática(s) para gastar · toque numa linha`, parts: [{ k: 'rows', items: rows }, { k: 'note', s: tip }] }, [`Perícias e magias de ${cls}`, ...plain, tip]);
     },
   },
   {
@@ -83,10 +93,13 @@ export const skillCommands: CommandDef[] = [
       }
       const upTo = master.def.teaches!.upTo;
       if (!args.length) {
-        p.line('title', `${master.Name} ensina`);
-        showSkills(game, p, upTo);
-        p.line('system', `Práticas: ${p.data.practices}. Cada PRATICAR <nome> gasta uma. O mestre leva você até ${t.masterCap}%; o resto vem com o uso.`);
-        if (upTo !== undefined && classSkills(game, p.rec.cls).some((s) => s.level > upTo)) p.line('system', `O que passa do nível ${upTo} se aprende na sua guilda, em Valdoren: ${guild}.`);
+        const { rows, plain } = listSkills(game, p, upTo);
+        const tips = [`Práticas: ${p.data.practices}. Cada PRATICAR <nome> gasta uma. O mestre leva você até ${t.masterCap}%; o resto vem com o uso.`];
+        if (upTo !== undefined && classSkills(game, p.rec.cls).some((s) => s.level > upTo)) tips.push(`O que passa do nível ${upTo} se aprende na sua guilda, em Valdoren: ${guild}.`);
+        p.card(
+          { title: `${master.Name} ensina`, sub: `${p.data.practices} prática(s) para gastar · toque numa linha`, parts: [{ k: 'rows', items: rows }, ...tips.map((s) => ({ k: 'note' as const, s }))] },
+          [`${master.Name} ensina`, ...plain, ...tips],
+        );
         return;
       }
       const found = findSkill(game, p, args, ['skill', 'spell', 'passive'], false, true);
@@ -116,8 +129,11 @@ export const skillCommands: CommandDef[] = [
     whileAsleep: true,
     run({ player: p }) {
       if (!p.affects.length) return p.line('plain', 'Nenhum efeito age sobre você agora.');
-      p.line('title', 'Efeitos sobre você');
-      for (const a of p.affects) p.line('plain', `  ${capitalize(a.name).padEnd(22)} ${a.ticks <= 1 ? 'menos de 1 minuto' : `cerca de ${a.ticks} minutos`}`);
+      const left = (ticks: number): string => (ticks <= 1 ? 'menos de 1 minuto' : `cerca de ${ticks} minutos`);
+      p.card(
+        { title: 'Efeitos sobre você', parts: [{ k: 'rows', items: p.affects.map((a) => ({ l: capitalize(a.name), r: left(a.ticks) })) }] },
+        ['Efeitos sobre você', ...p.affects.map((a) => `  ${capitalize(a.name).padEnd(22)} ${left(a.ticks)}`)],
+      );
     },
   },
   {

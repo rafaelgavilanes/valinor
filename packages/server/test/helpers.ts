@@ -97,7 +97,8 @@ export class TestClient {
 
   /** Every line of game text received so far. */
   text(): string[] {
-    return this.msgs.filter((m): m is TextMsg => m.t === 'text').flatMap((m) => m.lines.map((l) => l.s));
+    // A card carries its lines of plain text in one piece; here they are read one by one, as a text-only screen shows them.
+    return this.msgs.filter((m): m is TextMsg => m.t === 'text').flatMap((m) => m.lines.flatMap((l) => (l.card ? l.s.split('\n') : [l.s])));
   }
 
   clear(): void {

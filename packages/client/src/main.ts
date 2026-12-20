@@ -1,5 +1,6 @@
 import type { ByeMsg, ClientConfig, Direction, EntityView, GroupMember, MapMsg, MenuMsg, QuestView, RoomMsg, ServerMsg, SkillView, TapAction, TextLine, VitalsMsg } from '@aurinor/shared';
 import { createAuth, type Auth } from './auth';
+import { renderCard } from './card';
 import { MapView } from './mapview';
 import { drawMinimap } from './minimap';
 import { loadPad, renderPad, renderPadEditor } from './pad';
@@ -47,6 +48,23 @@ const log = $('log');
 
 function print(line: TextLine): void {
   const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  if (line.card) {
+    // A long answer comes laid out: the sheet, a help page, a list.
+    const box = renderCard(line.card, {
+      run: (cmd) => command(cmd),
+      fill: (text) => {
+        const input = $<HTMLInputElement>('cmd');
+        input.value = text;
+        input.focus();
+      },
+      pick: (name, actions, at) => offerActions(name, actions, at, $('view-game'), true),
+    });
+    log.appendChild(box);
+    while (log.childElementCount > MAX_LOG_LINES) log.firstElementChild!.remove();
+    // A card taller than the window is read from its top, not from its last line.
+    if (stick) log.scrollTop = Math.min(log.scrollHeight - log.clientHeight, box.offsetTop - log.offsetTop - 4);
+    return;
+  }
   const div = document.createElement('div');
   div.className = line.c;
   div.textContent = line.s; // Always text, never HTML: lines carry what other players typed.

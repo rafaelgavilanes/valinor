@@ -1,4 +1,4 @@
-import { LIMITS, type ServerMsg, type TapAction, type TextClass, type TextLine } from '@aurinor/shared';
+import { LIMITS, type Card, type ServerMsg, type TapAction, type TextClass, type TextLine } from '@aurinor/shared';
 import type { Attr, ItemMod } from '../data/schema';
 import type { Group } from '../engine/group';
 import type { CharData, CharRecord, Role } from '../store/types';
@@ -157,6 +157,11 @@ export class Player {
   /** Queues a line of text. Lines go out together when the pulse ends. */
   line(c: TextClass, s: string, a?: TapAction[]): void {
     this.out.push(a?.length ? { c, s, a } : { c, s });
+  }
+
+  /** Queues a long answer with its structure. `plain` says the same in lines of text. */
+  card(card: Card, plain: string[]): void {
+    this.out.push({ c: 'plain', s: plain.join('\n'), card });
   }
 
   send(msg: ServerMsg): void {
