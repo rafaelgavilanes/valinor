@@ -1616,3 +1616,12 @@ button:focus-visible {
 .pad-closed #pad {
   display: none;
 }
+
+/* ---------------------------------------------------------------- install */
+
+#settings button.install {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+}

@@ -96,22 +96,6 @@ export function play(sound: Sound): void {
   }
 }
 
-/** How to put the game on the home screen, for whoever is still playing inside the browser. */
-export function renderInstallPanel(host: HTMLElement): void {
-  const alone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  const heading = document.createElement('h3');
-  heading.textContent = 'Tela cheia';
-  const text = document.createElement('p');
-  text.className = 'dim';
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  text.textContent = alone
-    ? 'O jogo já está aberto pela tela inicial, em tela cheia.'
-    : apple
-      ? 'Para jogar em tela cheia, sem as barras do navegador: abra o jogo no Safari, toque em Compartilhar e escolha "Adicionar à Tela de Início". Depois abra pelo ícone do Aurinor.'
-      : 'Para jogar em tela cheia, sem as barras do navegador: abra o menu do navegador e escolha "Instalar app" ou "Adicionar à tela inicial". Depois abra pelo ícone do Aurinor.';
-  host.replaceChildren(heading, text);
-}
-
 /** The part of the settings screen for sound and vibration. Calls back after every change. */
 export function renderSoundPanel(host: HTMLElement, changed: () => void): void {
   const check = (text: string, on: boolean, off: boolean, set: (value: boolean) => void): HTMLLabelElement => {

@@ -4,7 +4,8 @@ import { highlight, renderCard } from './card';
 import { MapView } from './mapview';
 import { drawMinimap } from './minimap';
 import { cleanPad, loadPad, padSteps, pathSteps, renderPad, renderPadEditor, savePad, WALKS } from './pad';
-import { play, renderInstallPanel, renderSoundPanel, setSound, setVibrate, soundPrefs, unlockSound } from './sound';
+import { renderInstallPanel, setupInstall } from './install';
+import { play, renderSoundPanel, setSound, setVibrate, soundPrefs, unlockSound } from './sound';
 import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
 import { watchViewport } from './viewport';
@@ -847,6 +848,9 @@ async function main(): Promise<void> {
   if (await auth.token()) enter();
   else showLogin();
 }
+
+// Before anything else: the browser may make its offer to install as soon as the page loads.
+setupInstall();
 
 main().catch((err) => {
   console.error(err);
