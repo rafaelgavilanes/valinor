@@ -48,6 +48,8 @@
     </main>
 
     <main id="view-game" hidden>
+      <!-- Two groups: stacked on a phone held upright, side by side on anything wider. -->
+      <div id="col-scene">
       <section id="stage" aria-label="Cena da sala">
         <canvas id="scene" aria-hidden="true"></canvas>
         <div id="labels" aria-hidden="true"></div>
@@ -60,7 +62,6 @@
         <div id="entities"></div>
         <button type="button" id="map" aria-label="Mapa das salas visitadas" hidden><canvas id="minimap"></canvas></button>
       </section>
-      <div id="actions" role="menu" hidden></div>
       <div id="hud">
         <span id="hud-name">—</span>
         <div class="bars">
@@ -77,6 +78,8 @@
         <button type="button" id="flee">Fugir</button>
       </div>
       <div id="skills" aria-label="Perícias e magias" hidden></div>
+      </div>
+      <div id="col-text">
       <div id="log" aria-live="polite"></div>
       <div id="pad">
         <button data-cmd="norte" data-dir="north">Norte</button>
@@ -93,9 +96,14 @@
         <button data-cmd="ajuda">Ajuda</button>
       </div>
       <form id="cmd-form">
+        <button type="button" id="pad-toggle" aria-controls="pad" aria-expanded="true" aria-label="Esconder os botões" title="Esconder os botões">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
         <input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="300" placeholder="Digite um comando…" aria-label="Comando" />
         <button>OK</button>
       </form>
+      </div>
+      <div id="actions" role="menu" hidden></div>
     </main>
 
     <div id="banner" role="alert" hidden></div>

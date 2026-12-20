@@ -3,11 +3,13 @@ import { createAuth, type Auth } from './auth';
 import { drawMinimap } from './minimap';
 import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
+import { watchViewport } from './viewport';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 const DIR_LABEL: Record<Direction, string> = { north: 'norte', south: 'sul', east: 'leste', west: 'oeste', up: 'cima', down: 'baixo' };
 const MAX_LOG_LINES = 400;
+const PAD_KEY = 'aurinor.pad';
 
 type View = 'loading' | 'login' | 'menu' | 'game';
 
@@ -487,6 +489,21 @@ function setupInput(): void {
       input.focus();
     } else if (b.dataset.cmd) command(b.dataset.cmd);
   });
+  // The two rows of buttons can be put away to leave more room for the text; the choice stays on this device.
+  const setPad = (closed: boolean): void => {
+    document.documentElement.classList.toggle('pad-closed', closed);
+    const toggle = $('pad-toggle');
+    toggle.setAttribute('aria-expanded', String(!closed));
+    toggle.setAttribute('aria-label', closed ? 'Mostrar os botões' : 'Esconder os botões');
+    toggle.title = closed ? 'Mostrar os botões' : 'Esconder os botões';
+    log.scrollTop = log.scrollHeight;
+  };
+  setPad(localStorage.getItem(PAD_KEY) === 'closed');
+  $('pad-toggle').addEventListener('click', () => {
+    const closed = !document.documentElement.classList.contains('pad-closed');
+    localStorage.setItem(PAD_KEY, closed ? 'closed' : 'open');
+    setPad(closed);
+  });
   $('map').addEventListener('click', () => {
     mapLarge = !mapLarge;
     renderMap();
@@ -507,6 +524,7 @@ function setupInput(): void {
 // ---------------------------------------------------------------- start
 
 async function main(): Promise<void> {
+  watchViewport();
   const config = (await (await fetch('/config.json', { cache: 'no-store' })).json()) as ClientConfig;
   const auth = await createAuth(config);
 
