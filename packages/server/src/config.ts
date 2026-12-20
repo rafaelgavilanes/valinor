@@ -55,8 +55,26 @@ export interface Config {
   maxConnectionsPerIp: number;
 }
 
+/** Panels differ on quotes and stray spaces around a pasted value; the server does not care about either. */
+function tidy(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(env)) {
+    out[name] = value?.trim().replace(/^(["'])(.*)\1$/, '$2').trim();
+  }
+  return out;
+}
+
+/** Says what is wrong with the secret key without ever printing it. */
+function secretKeyProblem(key: string): string {
+  const where = 'A certa começa com "sb_secret_" e fica em Supabase → Settings → API Keys, na parte "Secret keys".';
+  if (/^sb_publishable_/.test(key)) return `SUPABASE_SECRET_KEY está com a chave publicável (a que começa com "sb_publishable_"). ${where}`;
+  if (/cole-aqui/i.test(key)) return `SUPABASE_SECRET_KEY ainda está com o texto de exemplo. ${where}`;
+  if (/^https?:/i.test(key)) return `SUPABASE_SECRET_KEY está com um endereço, não com uma chave. ${where}`;
+  return `SUPABASE_SECRET_KEY não é uma chave secreta do Supabase (o valor tem ${key.length} caracteres e não começa com "sb_secret_"). ${where}`;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const e = envSchema.parse(env);
+  const e = envSchema.parse(tidy(env));
   const production = e.NODE_ENV === 'production';
   if (production && e.AUTH_MODE === 'dev') {
     throw new Error('AUTH_MODE=dev is refused when NODE_ENV=production.');
@@ -68,7 +86,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     }
     // A placeholder left in the panel would only show up later, as a login that never works.
     if (!/^(sb_secret_|eyJ)/.test(e.SUPABASE_SECRET_KEY)) {
-      throw new ConfigError('SUPABASE_SECRET_KEY não é uma chave secreta do Supabase. Ela começa com "sb_secret_" e fica em Supabase → Settings → API Keys.');
+      throw new ConfigError(secretKeyProblem(e.SUPABASE_SECRET_KEY));
     }
     if (!e.ADMIN_EMAILS.length && !e.OPEN_SIGNUP) {
       throw new ConfigError('ADMIN_EMAILS está vazio: ninguém conseguiria criar conta. Ponha nele o e-mail de quem administra o jogo.');

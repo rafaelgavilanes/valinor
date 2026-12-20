@@ -270,6 +270,23 @@ describe('settings left as placeholders', () => {
     expect(() => loadConfig({ ...base, SUPABASE_SECRET_KEY: 'cole-aqui-a-chave-secreta' })).toThrow(/SUPABASE_SECRET_KEY/);
   });
 
+  it('says what kind of wrong value the secret key has, without printing it', () => {
+    expect(() => loadConfig({ ...base, SUPABASE_SECRET_KEY: 'sb_publishable_abc' })).toThrow(/chave publicável/);
+    expect(() => loadConfig({ ...base, SUPABASE_SECRET_KEY: 'cole-aqui-a-chave-secreta' })).toThrow(/texto de exemplo/);
+    expect(() => loadConfig({ ...base, SUPABASE_SECRET_KEY: 'minha-senha-do-banco' })).toThrow(/tem 20 caracteres/);
+    try {
+      loadConfig({ ...base, SUPABASE_SECRET_KEY: 'minha-senha-do-banco' });
+    } catch (err) {
+      expect((err as Error).message).not.toContain('minha-senha');
+    }
+  });
+
+  it('forgives quotes and spaces around pasted values', () => {
+    const config = loadConfig({ ...base, SUPABASE_SECRET_KEY: ' "sb_secret_x" ', ADMIN_EMAILS: "'Rafa@Example.com' " });
+    expect(config.supabase?.secretKey).toBe('sb_secret_x');
+    expect(config.adminEmails).toEqual(['rafa@example.com']);
+  });
+
   it('refuses an administrator that is not an e-mail', () => {
     expect(() => loadConfig({ ...base, ADMIN_EMAILS: 'seu-email' })).toThrow(/ADMIN_EMAILS tem "seu-email"/);
   });
