@@ -2,6 +2,7 @@ import type { PieceName, SceneProp } from '@aurinor/shared';
 import { ball, box, cone, cyl, flame, group, hex, lumeLight, rng, roof, shade, type Builder, type Parent, type SceneParts } from './build';
 import { bush as shrub, plant, stone } from './flora';
 import { DEEP_PIECES } from './pieces-deep';
+import { MORE_PIECES } from './pieces-more';
 import { TOWN_PIECES } from './pieces-town';
 import { WILD_PIECES } from './pieces-wild';
 
@@ -306,7 +307,7 @@ const FIRST_PIECES = {
   },
 } satisfies Record<string, Builder>;
 
-export const PIECE_BUILDERS: Record<PieceName, Builder> = { ...FIRST_PIECES, ...TOWN_PIECES, ...WILD_PIECES, ...DEEP_PIECES };
+export const PIECE_BUILDERS: Record<PieceName, Builder> = { ...FIRST_PIECES, ...TOWN_PIECES, ...WILD_PIECES, ...DEEP_PIECES, ...MORE_PIECES };
 
 export function buildPiece(parent: Parent, parts: SceneParts, prop: SceneProp): void {
   const g = group(parent, prop.at[0], 0, prop.at[1]);

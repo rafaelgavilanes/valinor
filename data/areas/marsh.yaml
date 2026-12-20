@@ -28,15 +28,20 @@ rooms:
           O eremita mora ao norte do Mourão, duas passarelas adiante. Ele vende e ele compra.
           (Embaixo, riscado a faca: "os bandoleiros ficam no fim do leste. melhor não achar.")
     scene:
-      kind: marsh
+      kind: street
       seed: 101
-      paths: [west, east]
+      mood: overcast
+      rim: water
+      air: [rain]
       props:
-        - { piece: sign, at: [1.8, 1.6], rot: -15, tap: olhar placa }
-        - { piece: reeds, at: [-3.2, -2.6] }
-        - { piece: reeds, at: [3.2, -2.4] }
-        - { piece: rock, at: [-2.8, 2.6], scale: 0.8 }
-        - { piece: pond, at: [2.6, -1.4], scale: 0.9 }
+        - { piece: sign, at: [1.9, 1.7], rot: -15, tap: olhar placa }
+        - { piece: dead-tree, at: [-2.7, -1.9], scale: 1.1 }
+        - { piece: reeds, at: [-1.6, -2.1], scale: 1.2 }
+        - { piece: reeds, at: [2.4, -2.0] }
+        - { piece: reeds, at: [-3.0, 2.2], scale: 1.1 }
+        - { piece: lilypads, at: [2.0, -3.2] }
+        - { piece: boulder, at: [3.7, -1.9], scale: 0.7 }
+        - { piece: fence, at: [-2.2, 3.5] }
 
   plank-walk:
     name: Passarela de Tábuas
@@ -50,14 +55,19 @@ rooms:
       east: fork
       south: frog-pond
     scene:
-      kind: marsh
+      kind: dock
       seed: 102
-      paths: [west, east, south]
+      mood: overcast
+      rim: reeds
+      air: [rain]
       props:
-        - { piece: log, at: [-2.6, -2.2], rot: 20 }
-        - { piece: reeds, at: [3.0, -2.6] }
-        - { piece: reeds, at: [-3.2, 2.4] }
-        - { piece: pond, at: [2.8, 2.0] }
+        - { piece: pond, at: [-2.2, -0.9], scale: 0.5 }
+        - { piece: pond, at: [2.7, 1.9], scale: 0.4 }
+        - { piece: fence, at: [2.3, -2.2] }
+        - { piece: dead-tree, at: [-1.6, -3.2] }
+        - { piece: lilypads, at: [1.2, -3.3] }
+        - { piece: lilypads, at: [-4.3, 1.9] }
+        - { piece: log, at: [-2.6, 2.6], rot: 15 }
 
   frog-pond:
     name: Lagoa dos Sapos
@@ -70,14 +80,22 @@ rooms:
       north: plank-walk
       east: reed-bank
     scene:
-      kind: marsh
+      kind: shore
       seed: 103
+      mood: dusk
+      floor: moss
+      rim: water
+      trees: willow
+      air: [fireflies]
       props:
-        - { piece: pond, at: [-1.6, -1.6], scale: 1.6 }
-        - { piece: reeds, at: [-3.4, 1.8] }
-        - { piece: reeds, at: [2.6, -2.6] }
-        - { piece: log, at: [2.6, 2.4], rot: -30 }
-        - { piece: rock, at: [-3.2, -2.8], scale: 0.7 }
+        - { piece: pond, at: [-1.9, -1.2], scale: 1.5 }
+        - { piece: lilypads, at: [-2.3, -1.5], scale: 1.2 }
+        - { piece: lilypads, at: [-1.0, -0.6] }
+        - { piece: lilypads, at: [-4.2, 2.2] }
+        - { piece: willow, at: [3.7, -2.6], scale: 1.2 }
+        - { piece: reeds, at: [-3.5, 0.6], scale: 1.2 }
+        - { piece: reeds, at: [1.4, -2.4], scale: 1.1 }
+        - { piece: fallen-tree, at: [2.6, 2.6], rot: -20 }
 
   fork:
     name: Encruzilhada do Mourão
@@ -97,12 +115,20 @@ rooms:
     scene:
       kind: marsh
       seed: 104
-      paths: [west, east, north, south]
+      mood: mist
+      rim: reeds
+      trees: none
+      paths: []
       props:
-        - { piece: lamp-post, at: [1.6, -1.4] }
-        - { piece: reeds, at: [-3.2, -2.6] }
-        - { piece: reeds, at: [3.2, 2.6] }
-        - { piece: rock, at: [-3.0, 2.4] }
+        - { piece: boardwalk, at: [-3.3, 0], scale: 1.3 }
+        - { piece: boardwalk, at: [3.3, 0], scale: 1.3 }
+        - { piece: boardwalk, at: [0, -2.5], rot: 90, scale: 1.3 }
+        - { piece: boardwalk, at: [0, 2.5], rot: 90, scale: 1.3 }
+        - { piece: boardwalk, at: [0, 0], scale: 1.3 }
+        - { piece: stump, at: [-1.5, -1.4], scale: 1.1 }
+        - { piece: lamp-post, at: [-1.5, -1.4] }
+        - { piece: dead-tree, at: [-3.6, -2.9] }
+        - { piece: boulder, at: [3.2, -2.6], scale: 0.7 }
 
   hermit-hut:
     name: Cabana do Eremita
@@ -117,14 +143,20 @@ rooms:
     safe: true
     water: true
     scene:
-      kind: house
+      kind: dock
+      seed: 105
+      mood: dusk
+      rim: reeds
+      air: [smoke]
       props:
-        - { piece: fireplace, at: [-3.4, -3.2] }
-        - { piece: bed, at: [3.2, -2.6] }
-        - { piece: table, at: [-2.4, 1.6] }
-        - { piece: bookshelf, at: [1.6, -3.5] }
-        - { piece: barrel, at: [3.6, 2.2] }
-        - { piece: rug, at: [0.4, 0.2] }
+        - { piece: hut, at: [-1.6, -1.6], scale: 1.15 }
+        - { piece: oven, at: [1.8, -1.9] }
+        - { piece: barrel, at: [3.6, -1.7] }
+        - { piece: table, at: [3.0, 1.4] }
+        - { piece: stool, at: [1.9, 1.6] }
+        - { piece: boat, at: [-4.2, 1.6], rot: 80 }
+        - { piece: sacks, at: [-2.6, 2.8] }
+        - { piece: lilypads, at: [3.0, -3.3] }
 
   # ---------------------------------------------------------------- O miolo do brejo
 
@@ -141,14 +173,24 @@ rooms:
       south: snake-roots
       east: leech-pool
     scene:
-      kind: marsh
-      seed: 105
+      kind: clearing
+      seed: 106
+      mood: overcast
+      floor: moss
+      rim: reeds
+      trees: none
+      growth: 0.4
+      air: [rain]
       props:
-        - { piece: reeds, at: [-3.0, -2.6], scale: 1.3 }
-        - { piece: reeds, at: [3.0, -2.6], scale: 1.2 }
-        - { piece: reeds, at: [-3.2, 2.6], scale: 1.3 }
-        - { piece: reeds, at: [2.8, 2.4] }
-        - { piece: log, at: [-1.8, -1.8], rot: 40 }
+        - { piece: reeds, at: [-3.4, -2.8], scale: 2.2 }
+        - { piece: reeds, at: [-1.9, -3.2], scale: 1.9 }
+        - { piece: reeds, at: [2.2, -3.1], scale: 2.1 }
+        - { piece: reeds, at: [3.7, -2.1], scale: 1.8 }
+        - { piece: reeds, at: [-4.0, 1.8], scale: 1.9 }
+        - { piece: reeds, at: [-2.6, 2.9], scale: 1.4 }
+        - { piece: reeds, at: [3.6, 2.6], scale: 1.3 }
+        - { piece: tall-grass, at: [-2.2, -1.5] }
+        - { piece: nest, at: [2.1, -1.6] }
 
   snake-roots:
     name: Raízes Afogadas
@@ -161,14 +203,24 @@ rooms:
       north: reed-bank
       east: black-water
     scene:
-      kind: marsh
-      seed: 106
+      kind: forest
+      seed: 107
+      mood: mist
+      floor: mud
+      rim: water
+      trees: oak
+      growth: 0.8
       props:
-        - { piece: tree, at: [-3.0, -2.4], scale: 1.1 }
-        - { piece: tree, at: [3.0, -2.6] }
-        - { piece: log, at: [-2.6, 2.2], rot: 15 }
-        - { piece: pond, at: [2.2, 1.8], scale: 1.2 }
-        - { piece: bush, at: [-1.8, -2.8], scale: 0.7 }
+        - { piece: oak, at: [-4.0, -2.9], scale: 1.3 }
+        - { piece: oak, at: [-0.9, -3.3], scale: 1.1 }
+        - { piece: oak, at: [3.9, -3.2], scale: 1.2 }
+        - { piece: oak, at: [-4.2, 1.2] }
+        - { piece: stump, at: [-1.9, -1.5], scale: 1.2 }
+        - { piece: flowers, at: [-1.3, -0.8], color: '#cfdcd6' }
+        - { piece: fallen-tree, at: [2.3, 2.2], rot: 25 }
+        - { piece: pond, at: [2.7, -1.6], scale: 1.1 }
+        - { piece: pond, at: [-3.0, 1.9], scale: 0.9 }
+        - { piece: lilypads, at: [2.8, -1.5] }
 
   leech-pool:
     name: Poço das Sanguessugas
@@ -183,14 +235,23 @@ rooms:
       east: drowned-grove
       south: black-water
     scene:
-      kind: marsh
-      seed: 107
+      kind: bridge
+      seed: 108
+      mood: overcast
+      floor: mud
+      rim: reeds
+      trees: dead
+      tint: '#5a4630'
+      air: [rain]
       props:
-        - { piece: pond, at: [-1.8, -1.4], scale: 1.7 }
-        - { piece: pond, at: [2.4, 1.8], scale: 1.2 }
-        - { piece: reeds, at: [-3.4, 2.6] }
-        - { piece: reeds, at: [3.2, -2.6] }
-        - { piece: log, at: [-2.4, 2.0], rot: 70 }
+        - { piece: pond, at: [-2.9, 0.4], scale: 1.4 }
+        - { piece: pond, at: [3.0, 1.3], scale: 1.3 }
+        - { piece: boardwalk, at: [-3.1, 0], rot: 4 }
+        - { piece: boardwalk, at: [3.2, 0.2], rot: -6 }
+        - { piece: boardwalk, at: [0.1, 2.9], rot: 90 }
+        - { piece: lilypads, at: [-2.6, 1.4] }
+        - { piece: dead-tree, at: [-3.9, -1.2] }
+        - { piece: bones, at: [2.2, -0.9] }
 
   black-water:
     name: Água Preta
@@ -205,13 +266,19 @@ rooms:
       east: toad-mound
     scene:
       kind: marsh
-      seed: 108
+      seed: 109
+      mood: night
+      rim: trees
+      trees: dead
+      air: [spores]
       props:
-        - { piece: pond, at: [-2.0, -1.6], scale: 1.8, color: '#1a1e22' }
-        - { piece: pond, at: [2.2, 2.0], scale: 1.3, color: '#1a1e22' }
-        - { piece: bones, at: [-3.0, 2.4] }
-        - { piece: log, at: [2.8, -2.4], rot: -25 }
-        - { piece: reeds, at: [-3.4, -2.8] }
+        - { piece: pond, at: [-2.2, -1.6], scale: 1.7 }
+        - { piece: pond, at: [2.7, 2.0], scale: 1.2 }
+        - { piece: giant-mushroom, at: [-4.0, -2.6], scale: 0.9, color: '#9ad8b0' }
+        - { piece: giant-mushroom, at: [2.6, -2.7], scale: 0.6, color: '#9ad8b0' }
+        - { piece: mushrooms, at: [3.6, -1.2] }
+        - { piece: bones, at: [-3.2, 2.4] }
+        - { piece: fallen-tree, at: [-1.9, -2.6], rot: 15 }
 
   mist-flats:
     name: Baixio da Névoa
@@ -227,15 +294,22 @@ rooms:
       north: old-shrine
       east: wisp-hollow
     scene:
-      kind: marsh
-      seed: 109
-      paths: [west, east]
+      kind: shore
+      seed: 110
+      mood: mist
+      floor: mud
+      rim: none
+      trees: none
+      growth: 0.6
+      paths: []
       props:
-        - { piece: rock, at: [-3.0, -2.4] }
-        - { piece: rock, at: [2.8, 2.4], scale: 0.8 }
-        - { piece: log, at: [2.6, -2.2], rot: 35 }
-        - { piece: reeds, at: [-3.2, 2.6] }
-        - { piece: pond, at: [-1.8, 1.9], scale: 0.9 }
+        - { piece: boardwalk, at: [-3.3, 0] }
+        - { piece: boardwalk, at: [3.2, 0.1], rot: 5 }
+        - { piece: boardwalk, at: [0, -2.6], rot: 90 }
+        - { piece: scarecrow, at: [-2.8, -2.3], rot: 20 }
+        - { piece: stump, at: [2.5, -2.2] }
+        - { piece: pond, at: [-2.8, 2.3] }
+        - { piece: boulder, at: [3.5, 2.5], scale: 0.7 }
 
   old-shrine:
     name: Oratório Afundado
@@ -250,15 +324,21 @@ rooms:
       - keywords: [altar, oratorio, inscricao, colunas]
         text: 'A pedra do altar tem um sulco redondo, onde algum dia correu água de fonte. A inscrição quase sumiu: "...que a água lembre o caminho de volta". O resto o limo comeu.'
     scene:
-      kind: marsh
-      seed: 110
+      kind: ruins
+      seed: 111
+      mood: overcast
+      floor: mud
+      rim: ruin
+      air: [dust]
       props:
-        - { piece: altar, at: [-1.6, -2.4], rot: 8 }
-        - { piece: rock, at: [-3.4, -1.4], scale: 1.3 }
-        - { piece: rock, at: [3.2, -2.4], scale: 1.4 }
-        - { piece: rock, at: [3.0, 1.8] }
-        - { piece: bush, at: [1.4, -2.8], scale: 0.7, color: '#b8c8c0' }
-        - { piece: pond, at: [-2.6, 2.0] }
+        - { piece: altar, at: [-1.5, -2.2], rot: 8, tap: olhar altar }
+        - { piece: pillar, at: [-3.7, -3.0] }
+        - { piece: broken-pillar, at: [1.4, -3.0] }
+        - { piece: broken-pillar, at: [-3.9, -0.4] }
+        - { piece: rubble, at: [3.0, -1.3] }
+        - { piece: pond, at: [3.0, 1.7], scale: 1.1 }
+        - { piece: lilypads, at: [3.1, 1.8] }
+        - { piece: flowers, at: [-0.5, -1.4], color: '#cfdcd6' }
 
   wisp-hollow:
     name: Covão das Luzes
@@ -273,13 +353,19 @@ rooms:
       south: drowned-grove
     scene:
       kind: marsh
-      seed: 111
+      seed: 112
+      mood: night
+      rim: none
+      air: [fireflies, mist]
+      paths: []
       props:
-        - { piece: pond, at: [-2.2, -1.6], scale: 1.4 }
-        - { piece: rock, at: [3.0, -2.6], scale: 0.7 }
-        - { piece: reeds, at: [-3.2, 2.6] }
-        - { piece: reeds, at: [3.0, 2.4] }
-        - { piece: bones, at: [-3.0, -2.8] }
+        - { piece: standing-stone, at: [-2.2, -2.2], color: '#7ac8e8' }
+        - { piece: boardwalk, at: [-3.3, 0] }
+        - { piece: boardwalk, at: [3.3, 0] }
+        - { piece: boardwalk, at: [0, 2.9], rot: 90 }
+        - { piece: pond, at: [2.6, -2.2], scale: 1.2 }
+        - { piece: pond, at: [-2.9, 2.4] }
+        - { piece: bones, at: [1.7, 2.3] }
 
   drowned-grove:
     name: Bosque Afogado
@@ -296,14 +382,22 @@ rooms:
       east: bandit-trail
     scene:
       kind: forest
-      seed: 112
-      paths: [west, east]
+      seed: 113
+      mood: overcast
+      floor: mud
+      trees: willow
+      growth: 1.2
+      air: [leaves]
+      paths: []
       props:
-        - { piece: tree, at: [-3.2, -2.6], scale: 1.2 }
-        - { piece: tree, at: [3.0, -2.6], scale: 1.1 }
-        - { piece: tree, at: [-3.0, 2.4] }
-        - { piece: pond, at: [2.4, 2.0], scale: 1.2 }
-        - { piece: log, at: [-1.8, -1.8], rot: 60 }
+        - { piece: boardwalk, at: [-3.3, 0] }
+        - { piece: boardwalk, at: [-1.1, 0] }
+        - { piece: boardwalk, at: [1.1, 0] }
+        - { piece: boardwalk, at: [3.3, 0] }
+        - { piece: pond, at: [-2.4, -2.0], scale: 1.2 }
+        - { piece: pond, at: [2.6, 2.3], scale: 1.1 }
+        - { piece: fern, at: [3.0, -1.6] }
+        - { piece: mushrooms, at: [-3.4, 1.6] }
 
   toad-mound:
     name: Ilhota do Sapo Velho
@@ -317,13 +411,22 @@ rooms:
       north: drowned-grove
     scene:
       kind: clearing
-      seed: 113
+      seed: 114
+      mood: dawn
+      floor: moss
+      rim: water
+      trees: none
+      growth: 0.4
+      paths: []
       props:
-        - { piece: rock, at: [-2.8, -2.4], scale: 1.3 }
-        - { piece: reeds, at: [3.2, -2.6] }
-        - { piece: reeds, at: [-3.2, 2.6] }
-        - { piece: bush, at: [2.6, 2.2], scale: 0.7, color: '#b8c8c0' }
-        - { piece: bones, at: [2.2, -1.6] }
+        - { piece: boulder, at: [-2.3, -1.6], scale: 1.5 }
+        - { piece: flowers, at: [2.8, 2.2], color: '#cfdcd6' }
+        - { piece: flowers, at: [3.6, 0.9], color: '#cfdcd6', scale: 0.8 }
+        - { piece: reeds, at: [2.6, -2.0], scale: 1.2 }
+        - { piece: reeds, at: [-3.0, 2.6] }
+        - { piece: lilypads, at: [1.6, -3.2] }
+        - { piece: lilypads, at: [-4.3, 1.6] }
+        - { piece: bones, at: [1.9, -1.2] }
 
   # ---------------------------------------------------------------- O fundo do brejo
 
@@ -340,13 +443,22 @@ rooms:
       east: sinkhole
     scene:
       kind: marsh
-      seed: 114
+      seed: 115
+      mood: overcast
+      rim: none
+      trees: dead
+      growth: 1.6
+      paths: []
       props:
-        - { piece: log, at: [-3.0, -2.4], rot: 80 }
-        - { piece: log, at: [2.8, 2.4], rot: 10 }
-        - { piece: tree, at: [-3.2, 2.4], scale: 0.9, color: '#c8c4b8' }
-        - { piece: tree, at: [2.6, -2.6], scale: 1.0, color: '#c8c4b8' }
-        - { piece: bones, at: [-1.8, -2.6] }
+        - { piece: dead-tree, at: [-3.8, -3.0], scale: 1.5 }
+        - { piece: dead-tree, at: [-1.9, -2.4], scale: 1.2 }
+        - { piece: dead-tree, at: [2.2, -3.0], scale: 1.4 }
+        - { piece: dead-tree, at: [-3.9, 1.4], scale: 1.1 }
+        - { piece: fallen-tree, at: [2.6, 2.3], rot: -15 }
+        - { piece: stump, at: [3.4, -1.5] }
+        - { piece: boardwalk, at: [-3.2, 0.1], rot: -7 }
+        - { piece: boardwalk, at: [2.4, -0.2], rot: 9 }
+        - { piece: bones, at: [-1.8, 2.6] }
 
   viper-nest:
     name: Ninho das Jararacas
@@ -358,15 +470,22 @@ rooms:
     exits:
       south: dead-trees
     scene:
-      kind: marsh
-      seed: 115
+      kind: clearing
+      seed: 116
+      mood: day
+      floor: straw
+      rim: reeds
+      trees: none
+      growth: 0.2
       props:
-        - { piece: log, at: [-2.6, -2.4], rot: 30 }
-        - { piece: log, at: [2.4, -2.6], rot: -40 }
-        - { piece: log, at: [-3.0, 1.8], rot: 100 }
-        - { piece: bush, at: [1.8, -1.4], scale: 0.7, color: '#b8c8c0' }
-        - { piece: bush, at: [-1.6, -1.6], scale: 0.6, color: '#b8c8c0' }
-        - { piece: bones, at: [3.2, 2.2] }
+        - { piece: fallen-tree, at: [-2.4, -2.3], rot: 20 }
+        - { piece: fallen-tree, at: [2.5, -2.6], rot: -35 }
+        - { piece: fallen-tree, at: [-3.4, 1.4], rot: 80 }
+        - { piece: nest, at: [1.9, -0.9], scale: 1.1 }
+        - { piece: log, at: [3.4, 1.6], rot: 50 }
+        - { piece: flowers, at: [-1.3, -1.2], color: '#cfdcd6' }
+        - { piece: flowers, at: [2.4, 2.6], color: '#cfdcd6', scale: 0.8 }
+        - { piece: bones, at: [-2.4, 2.9] }
 
   sinkhole:
     name: Sumidouro
@@ -380,13 +499,20 @@ rooms:
       south: camp-gate
     scene:
       kind: marsh
-      seed: 116
+      seed: 117
+      mood: mist
+      rim: reeds
+      trees: dead
+      growth: 0.7
       props:
-        - { piece: pond, at: [-1.4, -1.6], scale: 2.0, color: '#2a2a26' }
-        - { piece: rock, at: [3.2, -2.6] }
-        - { piece: bones, at: [-3.2, 2.2] }
-        - { piece: bush, at: [2.8, 2.4] }
-        - { piece: bush, at: [-2.6, 2.8], scale: 0.8 }
+        - { piece: pond, at: [-1.7, -1.7], scale: 1.4 }
+        - { piece: pit, at: [-1.7, -1.7], scale: 1.9 }
+        - { piece: bones, at: [1.7, -2.7] }
+        - { piece: bush, at: [2.4, 2.9] }
+        - { piece: bush, at: [-2.2, 3.1], scale: 0.9 }
+        - { piece: bush, at: [-3.6, 2.5], scale: 0.8 }
+        - { piece: palisade, at: [3.6, 3.7] }
+        - { piece: rock, at: [3.4, -1.6] }
 
   # ---------------------------------------------------------------- O acampamento dos bandoleiros
 
@@ -401,15 +527,21 @@ rooms:
       west: drowned-grove
       east: camp-gate
     scene:
-      kind: forest
-      seed: 117
-      paths: [west, east]
+      kind: road
+      seed: 118
+      mood: overcast
+      floor: dirt
+      rim: trees
+      trees: birch
       props:
-        - { piece: log, at: [-2.6, -2.4], rot: 15 }
-        - { piece: campfire, at: [2.2, 2.0], scale: 0.8 }
-        - { piece: bush, at: [3.0, -2.6] }
-        - { piece: tree, at: [-3.2, 2.4] }
-        - { piece: rock, at: [1.6, -2.6], scale: 0.7 }
+        - { piece: stump, at: [-2.9, -2.2] }
+        - { piece: stump, at: [-1.3, -2.9], scale: 0.8 }
+        - { piece: stump, at: [2.9, -2.3], scale: 1.1 }
+        - { piece: fallen-tree, at: [-2.6, 2.6], rot: 8 }
+        - { piece: campfire, at: [2.3, 2.1], scale: 0.8 }
+        - { piece: log, at: [3.5, 2.6], rot: 60 }
+        - { piece: tall-grass, at: [0.9, -2.6] }
+        - { piece: tall-grass, at: [-3.8, 1.6] }
 
   camp-gate:
     name: Paliçada dos Bandoleiros
@@ -423,14 +555,19 @@ rooms:
       north: sinkhole
       east: camp-yard
     scene:
-      kind: gate
+      kind: camp
+      seed: 119
+      mood: dusk
+      rim: palisade
       props:
-        - { piece: bars, at: [-2.6, -3.2] }
-        - { piece: bars, at: [2.6, -3.2] }
-        - { piece: crate, at: [-3.2, 2.2] }
-        - { piece: barrel, at: [3.2, 2.4] }
-        - { piece: bones, at: [-2.2, -1.8] }
-        - { piece: torch, at: [4.9, -2.0], rot: -90 }
+        - { piece: cart, at: [3.2, -1.7], rot: 75 }
+        - { piece: palisade, at: [4.5, -2.9], rot: 90 }
+        - { piece: skull-pole, at: [-2.6, -2.7] }
+        - { piece: skull-pole, at: [1.6, -3.0], rot: 30 }
+        - { piece: spikes, at: [3.0, 2.0] }
+        - { piece: brazier, at: [1.9, -1.2] }
+        - { piece: bones, at: [-3.2, 1.9] }
+        - { piece: crate, at: [-3.6, -1.4] }
 
   camp-yard:
     name: Acampamento dos Bandoleiros
@@ -445,15 +582,21 @@ rooms:
       north: camp-stores
       east: chief-tent
     scene:
-      kind: clearing
-      seed: 119
+      kind: camp
+      seed: 120
+      mood: night
+      rim: palisade
+      air: [embers]
       props:
-        - { piece: campfire, at: [-1.6, -1.2] }
-        - { piece: tent, at: [-3.2, -2.6] }
-        - { piece: tent, at: [3.0, -2.8], rot: 180 }
-        - { piece: target, at: [3.2, 2.4], rot: -60 }
-        - { piece: bench, at: [-2.8, 2.0], rot: 30 }
-        - { piece: weapon-rack, at: [-3.8, 2.9], rot: 90 }
+        - { piece: campfire, at: [-1.6, -1.4] }
+        - { piece: tent, at: [-3.4, -2.7] }
+        - { piece: tent, at: [2.5, -2.9], rot: -20 }
+        - { piece: cauldron, at: [-0.2, -2.3] }
+        - { piece: target, at: [3.5, 2.3], rot: -60 }
+        - { piece: bench, at: [-3.0, 0.9], rot: 70 }
+        - { piece: bedroll, at: [-3.4, 2.7], rot: 20 }
+        - { piece: bedroll, at: [-1.9, 3.1], rot: -10 }
+        - { piece: weapon-rack, at: [3.9, -1.5], rot: -90 }
 
   camp-stores:
     name: Barracão do Saque
@@ -466,13 +609,19 @@ rooms:
       south: camp-yard
     scene:
       kind: shop
+      seed: 121
+      walls: timber
+      floor: planks
       props:
-        - { piece: crate, at: [-3.2, -2.6], scale: 1.2 }
-        - { piece: crate, at: [-2.2, -3.0] }
-        - { piece: barrel, at: [3.0, -2.6] }
-        - { piece: barrel, at: [3.6, -1.6], scale: 0.9 }
-        - { piece: chest, at: [-3.4, 2.0] }
-        - { piece: weapon-rack, at: [2.6, 2.6], rot: 180 }
+        - { piece: crate, at: [-3.6, -2.9], scale: 1.2 }
+        - { piece: crate, at: [-2.4, -3.1] }
+        - { piece: shelf, at: [0.9, -3.5] }
+        - { piece: keg-rack, at: [3.2, -3.0] }
+        - { piece: sacks, at: [-3.9, 0.4] }
+        - { piece: loot-pile, at: [1.6, -1.6] }
+        - { piece: chest, at: [3.9, -0.6], rot: -90 }
+        - { piece: armor-stand, at: [-1.0, -3.2] }
+        - { piece: weapon-rack, at: [-4.4, 2.4], rot: 90 }
 
   chief-tent:
     name: Tenda do Chefe
@@ -490,14 +639,18 @@ rooms:
       - keywords: [volume, bronze, cobertor, embrulho]
         text: Por uma ponta do cobertor aparece bronze velho, bem polido. É comprido como um braço e grosso numa das pontas. O chefe não deixa ninguém chegar perto dele.
     scene:
-      kind: house
+      kind: tent
+      seed: 122
       props:
-        - { piece: rug, at: [0.2, 0.2], color: '#7a2e2e' }
-        - { piece: table, at: [-2.6, -2.4] }
-        - { piece: chest, at: [3.2, -2.6] }
-        - { piece: bed, at: [2.8, 2.2], rot: 90 }
-        - { piece: banner, at: [-0.2, -3.9], color: '#3a3a30' }
-        - { piece: torch, at: [-4.9, -2.2], rot: 90 }
+        - { piece: rug, at: [0.3, 0.5], scale: 1.3, color: '#7a2e2e' }
+        - { piece: rug, at: [2.9, -2.0], color: '#2e5a6a' }
+        - { piece: table, at: [-0.2, -2.7], tap: olhar mapa }
+        - { piece: chair, at: [1.2, -2.9], rot: -30 }
+        - { piece: chest, at: [3.6, -2.8] }
+        - { piece: bedroll, at: [4.0, 0.9], rot: 80, tap: olhar volume }
+        - { piece: bed, at: [-3.3, 2.5], rot: 90 }
+        - { piece: brazier, at: [-3.6, -1.6] }
+        - { piece: banner, at: [2.0, -3.9], color: '#3a3a30' }
 
 mobs:
   # ---------------------------------------------------------------- Quem mora

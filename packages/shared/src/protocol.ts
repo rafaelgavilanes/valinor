@@ -648,6 +648,16 @@ export const PIECES = [
   'loot-pile',
   'urn',
   'coffin',
+  // Asked for while the rooms were written
+  'arch',
+  'ladder',
+  'circle',
+  'long-table',
+  'cushions',
+  'flagpole',
+  'trough',
+  'bucket',
+  'grate',
 ] as const;
 export type PieceName = (typeof PIECES)[number];
 
@@ -679,7 +689,7 @@ export const EXIT_SPOTS: Record<Direction, readonly [number, number]> = {
 };
 
 /** Pieces that lie on the floor or hang on a wall: nobody bumps into them. */
-export const PASSABLE_PIECES: readonly PieceName[] = ['rug', 'pond', 'banner', 'torch', 'tapestry', 'window', 'shield', 'flowers', 'tall-grass', 'lilypads', 'boardwalk', 'rails', 'web', 'chains', 'pit'];
+export const PASSABLE_PIECES: readonly PieceName[] = ['rug', 'pond', 'banner', 'torch', 'tapestry', 'window', 'shield', 'flowers', 'tall-grass', 'lilypads', 'boardwalk', 'rails', 'web', 'chains', 'pit', 'arch', 'circle', 'grate'];
 
 /** Where the player's own miniature stands. */
 export const PLAYER_SPOT: readonly [number, number] = [0, 0.9];

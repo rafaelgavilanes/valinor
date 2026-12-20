@@ -12,10 +12,11 @@ rooms:
   south-road:
     name: Estrada do Sul
     desc: >
-      A estrada de terra batida sai do Portão Sul e some, cem passos adiante, debaixo das
-      primeiras copas. Os sulcos das carroças param aqui: faz tempo que ninguém atravessa o
-      bosque de roda. Uma PLACA torta foi pregada num mourão pela guarda. A muralha de
-      Valdoren fica ao norte. Ao sul, a sombra começa.
+      A estrada de terra batida sai do Portão Sul ao longo de uma cerca de pasto, com flor
+      miúda na beira e um carvalho largo fazendo sombra. Os sulcos das carroças ainda marcam
+      o chão, mas o capim já cresce dentro deles: faz tempo que ninguém atravessa o bosque
+      de roda. Uma PLACA torta foi pregada num mourão pela guarda. A muralha de Valdoren
+      fica ao norte; ao sul, a sombra começa.
     exits:
       north: valdoren:south-gate
       south: wood-edge
@@ -27,102 +28,132 @@ rooms:
           Goblin no fundo, junto da caverna. Quem não passou do nível 3 não passa do carvalho tombado. Ninguém
           vai sozinho até o fim. Sgt. Raddock."
     scene:
-      kind: clearing
+      kind: road
       seed: 101
+      trees: oak
       paths: [north, south]
       props:
-        - { piece: sign, at: [1.8, -1.2], tap: olhar placa }
-        - { piece: tree, at: [-3.2, 2.2], scale: 1.3 }
-        - { piece: tree, at: [3.0, 2.0], scale: 1.2 }
-        - { piece: rock, at: [-2.8, -2.0] }
-        - { piece: bush, at: [2.8, -2.4] }
+        - { piece: sign, at: [1.9, -1.3], rot: -20, tap: olhar placa }
+        - { piece: oak, at: [-3.6, -2.2], scale: 1.3 }
+        - { piece: birch, at: [3.7, -2.9] }
+        - { piece: flowers, at: [-2.4, 1.8], color: '#f4d35e' }
+        - { piece: flowers, at: [2.8, 1.6], color: '#f28ea0' }
+        - { piece: tall-grass, at: [-2.6, -0.2] }
 
   wood-edge:
     name: Orla do Bosque
     desc: >
-      As primeiras árvores são finas e deixam o sol passar. O chão é de capim alto e
-      tocos velhos, cortados quando a cidade ainda precisava de lenha por perto. Alguma
-      coisa ruiva corre entre as moitas e para, de longe, para olhar você. A estrada fica
-      ao norte. A trilha entra na mata para o sul.
+      As primeiras árvores são bétulas finas, de casca branca, que deixam o sol passar. O
+      chão é de capim alto e de TOCOS velhos, cortados quando a cidade ainda buscava lenha
+      por perto e hoje cobertos de cogumelo. Alguma coisa ruiva corre entre as moitas e
+      para, de longe, para olhar você. A estrada fica ao norte; a trilha entra na mata
+      para o sul.
     exits:
       north: south-road
       south: fork-trail
+    extras:
+      - keywords: [tocos, toco, cogumelos, cogumelo]
+        text: Cortados rente, a machado, há uns trinta anos. A cidade parou de buscar lenha aqui no inverno em que um lenhador não voltou. Os cogumelos vermelhos que cresceram em cima são bonitos e não são de comer.
     scene:
-      kind: forest
+      kind: clearing
       seed: 102
+      trees: birch
       paths: [north, south]
       props:
-        - { piece: log, at: [-2.8, 2.2] }
-        - { piece: bush, at: [2.6, -2.0] }
-        - { piece: bush, at: [-3.2, -2.2] }
-        - { piece: rock, at: [2.4, 2.0], scale: 0.8 }
+        - { piece: stump, at: [-2.6, -1.8], tap: olhar tocos }
+        - { piece: stump, at: [2.4, -2.2], scale: 0.8 }
+        - { piece: stump, at: [-3.2, 1.6], scale: 1.2 }
+        - { piece: tall-grass, at: [2.6, 1.6] }
+        - { piece: tall-grass, at: [-1.9, 2.8] }
+        - { piece: tall-grass, at: [2.2, -0.4] }
+        - { piece: bush, at: [3.6, -1.0] }
 
   fork-trail:
     name: Trilha da Forquilha
     desc: >
-      A trilha chega a um pinheiro partido por raio, de tronco aberto em forquilha, e ali
-      se divide em três. Para oeste, uma picada limpa a machado leva até uma coluna de
-      fumaça. Para leste ouve-se água correndo. Para o sul a mata engrossa e a trilha
-      continua, mais estreita. A orla fica ao norte.
+      A trilha chega a um PINHEIRO morto, partido por raio, de tronco preto aberto em
+      forquilha, e ali se divide em três. Para oeste, uma picada limpa a machado, com toco
+      fresco na beira, segue um cheiro de fumaça de lenha. Para leste ouve-se água
+      correndo. Para o sul os carvalhos engrossam e a trilha continua, mais estreita; a
+      orla fica ao norte.
     exits:
       north: wood-edge
       west: woodcutter-hut
       east: brook
       south: old-oak
+    extras:
+      - keywords: [pinheiro, raio, forquilha, tronco]
+        text: O raio desceu pelo meio e abriu o tronco em dois até a altura de um homem. A madeira de dentro ficou preta e dura como carvão. Não tem mais uma agulha, e mesmo assim não cai, o que no Bosque Velho já serve de ponto de encontro.
     scene:
       kind: forest
       seed: 103
+      trees: mixed
+      growth: 0.8
       paths: [north, south, east, west]
       props:
-        - { piece: tree, at: [-1.8, -1.6], scale: 1.5 }
-        - { piece: rock, at: [2.6, -2.0] }
-        - { piece: bush, at: [-2.8, 2.2] }
-        - { piece: log, at: [2.4, 2.0] }
+        - { piece: dead-tree, at: [-1.7, -1.6], scale: 1.6, tap: olhar pinheiro }
+        - { piece: stump, at: [-3.2, 1.3] }
+        - { piece: log, at: [2.4, 2.2], rot: 30 }
+        - { piece: fern, at: [-2.6, 2.6] }
+        - { piece: boulder, at: [2.8, -2.2], scale: 0.8 }
 
   woodcutter-hut:
     name: Cabana do Lenhador
     desc: >
-      Uma cabana de troncos com o telhado coberto de musgo e uma pilha de lenha maior do
-      que ela. Dentro cabem uma cama, uma mesa, um fogo aceso e o dono. Nenhum bicho do
-      bosque chega perto: o cheiro de fumaça e o machado atrás da porta resolvem. É um
-      bom lugar para DESCANSAR. Edrun também vende o básico, e LISTA mostra o quê. A
-      trilha fica a leste.
+      Uma cabana de troncos de um cômodo só, quente e com cheiro de resina. Cabem nela uma
+      cama, uma mesa com um banco, a lareira acesa com a lenha do dia ao lado, e o dono; a
+      PRATELEIRA e os sacos do canto são a venda dele. Nenhum bicho do bosque chega perto:
+      a fumaça e o machado atrás da porta resolvem. É um bom lugar para DESCANSAR, e LISTA
+      mostra o que Edrun vende. A trilha fica a leste.
     exits:
       east: fork-trail
     safe: true
+    extras:
+      - keywords: [prateleira, sacos, venda]
+        text: Tochas, odres, carne seca e queijo duro, arrumados com o capricho de quem não tem mais nada para arrumar. LISTA mostra o preço de cada coisa.
     scene:
       kind: house
       seed: 104
+      walls: log
       props:
         - { piece: fireplace, at: [-1.8, -3.0] }
-        - { piece: bed, at: [-3.4, 1.8] }
-        - { piece: table, at: [2.0, -1.4] }
-        - { piece: bench, at: [2.0, -0.2] }
-        - { piece: crate, at: [2.8, 2.4] }
-        - { piece: barrel, at: [-3.4, -1.8] }
+        - { piece: log, at: [-3.6, -2.9], rot: 90 }
+        - { piece: bed, at: [-3.6, 1.6] }
+        - { piece: table, at: [2.0, -1.6] }
+        - { piece: stool, at: [2.0, -0.5] }
+        - { piece: shelf, at: [2.2, -3.5], tap: olhar prateleira }
+        - { piece: sacks, at: [-3.9, -0.6] }
+        - { piece: crate, at: [3.2, 2.6] }
 
   brook:
     name: Riacho das Pedras
     desc: >
-      Um riacho raso corre sobre seixos redondos e forma um poço fundo o bastante para
-      encher um cantil e lavar um ferimento. A água é fria e limpa. Rastros de casco
-      miúdo marcam a lama da margem. A trilha da forquilha fica a oeste. Para o sul, a
-      margem leva a uma clareira.
+      Um riacho raso corre sobre seixos redondos, contorna duas pedras cobertas de musgo
+      e, à sombra de um salgueiro, forma um POÇO fundo o bastante para BEBER, ENCHER o
+      odre e lavar um ferimento. A água é fria e limpa, e rastros de casco miúdo marcam a
+      lama da margem. Para oeste, duas tábuas cruzam a água de volta à forquilha; para o
+      sul, a margem leva a uma clareira.
     exits:
       west: fork-trail
       south: herb-clearing
     water: true
+    extras:
+      - keywords: [poco, agua, riacho, seixos]
+        text: Fundo de um braço, com areia clara embaixo e dois ou três peixinhos parados contra a corrente. A água desce da serra e ainda não passou por nenhuma cidade, o que se nota no gosto.
     scene:
-      kind: clearing
+      kind: shore
       seed: 105
+      trees: willow
       paths: [west, south]
       props:
-        - { piece: pond, at: [1.6, -1.4], scale: 1.3 }
-        - { piece: rock, at: [2.8, -2.4] }
-        - { piece: rock, at: [-0.4, -2.2], scale: 0.7 }
-        - { piece: reeds, at: [3.0, -0.2] }
-        - { piece: tree, at: [-3.0, -2.4], scale: 1.2 }
-        - { piece: bush, at: [-2.8, 2.2] }
+        - { piece: pond, at: [1.4, -1.9], scale: 1.3, tap: olhar poco }
+        - { piece: willow, at: [3.4, -1.2], scale: 1.2 }
+        - { piece: boulder, at: [-1.4, -1.9] }
+        - { piece: boulder, at: [-0.2, -2.3], scale: 0.6 }
+        - { piece: lilypads, at: [-2.4, -3.2] }
+        - { piece: boardwalk, at: [-4.1, 0] }
+        - { piece: flowers, at: [2.6, 1.8], color: '#ffffff' }
+        - { piece: reeds, at: [-3.0, 2.2] }
 
   # ---------------------------------------------------------------- o meio do bosque
 
@@ -130,10 +161,11 @@ rooms:
     name: Carvalho Tombado
     desc: >
       Um carvalho que levou trezentos anos para crescer caiu atravessado na trilha, e
-      ninguém teve tamanho para tirá-lo dali. Passa-se por baixo, entre as raízes
-      arrancadas. Na casca, alguém riscou marcas de garra na altura do peito de um homem.
-      Não foi gente. Daqui para dentro os lobos não fogem. A forquilha fica ao norte, a
-      clareira das ervas a leste, a moita dos javalis a oeste. A trilha segue para o sul.
+      ninguém teve tamanho para tirá-lo dali: quem passa trepa por cima, agarrado ao
+      musgo. Na casca, alguém riscou MARCAS de garra na altura do peito de um homem, e não
+      foi gente. Daqui para dentro o chão é verde-escuro, as folhas caem sem vento e os
+      lobos não fogem. A forquilha fica ao norte, a clareira das ervas a leste, a moita
+      dos javalis a oeste; a trilha segue para o sul.
     exits:
       north: fork-trail
       east: herb-clearing
@@ -145,200 +177,268 @@ rooms:
     scene:
       kind: forest
       seed: 106
+      trees: oak
+      floor: moss
+      air: [leaves]
       paths: [north, south, east, west]
       props:
-        - { piece: log, at: [-1.6, -1.6], scale: 1.8, rot: 20 }
-        - { piece: rock, at: [2.6, -2.2] }
-        - { piece: bush, at: [-2.8, 2.2] }
-        - { piece: bush, at: [2.4, 2.0] }
+        - { piece: fallen-tree, at: [-0.6, -2.0], scale: 1.5, rot: 15, tap: olhar marcas }
+        - { piece: stump, at: [-3.2, -2.6], scale: 1.4 }
+        - { piece: fern, at: [2.6, 1.8] }
+        - { piece: mushrooms, at: [-2.8, 1.6] }
+        - { piece: boulder, at: [2.9, -2.0], scale: 0.8 }
 
   herb-clearing:
     name: Clareira das Ervas
     desc: >
-      O bosque se abre num círculo de sol, e o chão é um tapete de folhas miúdas, cada
-      canteiro de um verde diferente. Ninguém plantou: as ervas crescem aqui desde antes
-      de a cidade ter nome, e a botica inteira de Valdoren depende delas. Os cervos vêm
-      pastar e não se importam com visita. A erva-mansa, de folha prateada, fecha corte
-      pequeno, e basta PEGAR. O riacho fica ao norte, o carvalho tombado a oeste. Para o
-      sul o terreno desce para uma grota.
+      O bosque se abre num círculo de sol, e o chão vira canteiro: um trecho de folha
+      prateada, outro de flor lilás, outro amarelo, cada um de um verde diferente. Ninguém
+      plantou: as ERVAS crescem aqui desde antes de a cidade ter nome, e a botica inteira
+      de Valdoren depende delas. Os cervos vêm pastar e não se importam com visita. A
+      erva-mansa, de folha prateada, fecha corte pequeno, e basta PEGAR. O riacho fica ao
+      norte, o carvalho tombado a oeste; para o sul o terreno desce para uma grota.
     exits:
       north: brook
       west: old-oak
       south: fern-hollow
     extras:
       - keywords: [ervas, canteiro, canteiros, folhas]
-        text: Sálvia, arruda, erva-mansa de folha prateada e meia dúzia que só a Maevra sabe o nome. A erva-mansa é a que serve para quem não é boticário.
+        text: Sálvia de flor lilás, arruda amarela, erva-mansa de folha prateada e meia dúzia que só a Maevra sabe o nome. A erva-mansa é a que serve para quem não é boticário.
     scene:
       kind: clearing
       seed: 107
+      trees: oak
       paths: [north, west, south]
       props:
-        - { piece: bush, at: [-2.6, -2.2], color: '#7fae6a' }
-        - { piece: bush, at: [2.6, -2.0], color: '#9fc48a' }
-        - { piece: bush, at: [2.8, 1.8], color: '#6a9a5a' }
-        - { piece: bush, at: [-2.8, 2.2], color: '#a8c8a0' }
-        - { piece: rock, at: [1.8, -0.8], scale: 0.7 }
+        - { piece: flowers, at: [-2.4, -1.8], color: '#c8d8cc', scale: 1.3, tap: olhar ervas }
+        - { piece: flowers, at: [2.2, -2.0], color: '#8fc46a', scale: 1.2 }
+        - { piece: flowers, at: [2.8, 1.6], color: '#b9a0e0', scale: 1.2 }
+        - { piece: flowers, at: [-2.6, 2.0], color: '#e8d86a' }
+        - { piece: tall-grass, at: [-3.6, -0.2] }
+        - { piece: boulder, at: [3.6, -0.9], scale: 0.7 }
 
   boar-thicket:
     name: Moita dos Javalis
     desc: >
-      O mato aqui foi revirado como se alguém tivesse arado sem método. São os javalis,
-      que fuçam atrás de raiz e de bolota e não gostam de plateia. Túneis baixos abertos
-      na moita mostram por onde eles passam, e o cheiro avisa que estão perto. O carvalho
-      tombado fica a leste. Para o sul o chão vira lama.
+      Uma parede de moita fechada cerca este pedaço de chão, e o chão foi revirado como se
+      alguém tivesse arado sem método: terra nua, pedra virada, um tronco rolado para o
+      lado. São os javalis, que fuçam atrás de bolota debaixo dos carvalhos e não gostam de
+      plateia. A luz aqui é cinzenta, o ar é pesado e o cheiro avisa que eles estão perto.
+      O carvalho tombado fica a leste; para o sul o chão vira lama.
     exits:
       east: old-oak
       south: mud-wallow
     scene:
       kind: forest
       seed: 108
+      trees: oak
+      floor: dirt
+      rim: hedge
+      mood: overcast
       paths: [east, south]
       props:
-        - { piece: bush, at: [-2.8, -2.2], scale: 1.4 }
-        - { piece: bush, at: [-3.0, 1.8], scale: 1.3 }
-        - { piece: bush, at: [2.4, -2.2], scale: 1.2 }
-        - { piece: log, at: [2.4, 2.0] }
+        - { piece: oak, at: [-3.8, -2.8], scale: 1.3 }
+        - { piece: oak, at: [1.6, -3.1], scale: 1.1 }
+        - { piece: bush, at: [-2.4, -1.4], scale: 1.6, color: '#3f6a3a' }
+        - { piece: bush, at: [3.4, -1.6], scale: 1.4, color: '#3f6a3a' }
+        - { piece: bush, at: [-3.4, 1.6], scale: 1.5, color: '#4a7a40' }
+        - { piece: mushrooms, at: [1.8, -1.2] }
+        - { piece: log, at: [-1.8, 2.9], rot: 10 }
+        - { piece: rubble, at: [2.6, 2.2], scale: 0.7 }
 
   mud-wallow:
     name: Lamaçal
     desc: >
-      Uma baixada onde a água da chuva não escoa. A lama chega à canela e guarda o
-      molde de cada casco que passou. No meio, um buraco largo e raso serve de banheira
-      aos javalis, e o mais velho deles não divide. A moita fica ao norte, a trilha dos
-      lobos a leste. Para o sul, entre pedras, abre-se uma toca, e de lá vem um cheiro de
-      pelo molhado e de osso.
+      Uma baixada onde a água da chuva não escoa e a névoa não levanta. A lama chega à
+      canela, entre taboas e árvores mortas, e guarda o molde de cada casco que passou. No
+      meio, um buraco largo e raso, cheio de água parada, serve de banheira aos javalis, e
+      o mais velho deles não divide. A moita fica ao norte, a trilha dos lobos a leste.
+      Ao sul, entre duas PEDRAS, abre-se uma toca, e de lá vem um cheiro de pelo molhado e
+      de osso.
     exits:
       north: boar-thicket
       east: wolf-run
       south: wolf-den
+    extras:
+      - keywords: [pedras, toca, pedra]
+        text: Duas pedras cobertas de musgo, com um vão escuro entre elas. A lama na frente está pisada por pata de lobo, muita, e uma das pegadas é do tamanho de um prato.
     scene:
       kind: marsh
       seed: 109
+      mood: mist
       props:
-        - { piece: pond, at: [-1.8, -1.2], scale: 1.4, color: '#5a4a34' }
-        - { piece: reeds, at: [-3.2, 1.8] }
-        - { piece: rock, at: [2.6, 2.2] }
-        - { piece: log, at: [2.4, -2.2] }
+        - { piece: pond, at: [-1.8, -1.4], scale: 1.5 }
+        - { piece: dead-tree, at: [-4.0, -2.9], scale: 1.3 }
+        - { piece: dead-tree, at: [-4.1, 1.4], scale: 1.1 }
+        - { piece: fallen-tree, at: [3.0, -1.9], rot: -15 }
+        - { piece: boulder, at: [-1.7, 3.0], scale: 0.9, tap: olhar toca }
+        - { piece: boulder, at: [1.7, 3.2], scale: 0.8 }
+        - { piece: bones, at: [2.8, 1.5] }
+        - { piece: reeds, at: [1.6, -3.0] }
 
   wolf-run:
     name: Trilha dos Lobos
     desc: >
-      A trilha aqui não é de gente. É um corredor de terra socada por patas, que corta o
-      bosque de leste a oeste, com tufos de pelo cinzento presos nos espinheiros. Os
-      lobos passam em fila, sem barulho, e quem para no meio do caminho vira assunto
-      deles. O carvalho tombado fica ao norte, o lamaçal a oeste, uma grota a leste. Para
-      o sul a mata fecha de vez.
+      A trilha aqui não é de gente: é um corredor de terra socada por patas, que corta os
+      pinheiros de leste a oeste, com tufos de pelo cinzento presos nos espinheiros. Uma
+      CARCAÇA roída até o branco ficou na beira, de aviso. Os lobos passam em fila, sem
+      barulho, e quem para no meio do caminho vira assunto deles. O carvalho tombado fica
+      ao norte, o lamaçal a oeste, uma grota a leste; para o sul a mata fecha de vez.
     exits:
       north: old-oak
       west: mud-wallow
       east: fern-hollow
       south: dark-wood
+    extras:
+      - keywords: [carcaca, costelas, pelo, espinheiros]
+        text: Foi um cervo. As costelas estão limpas como se tivessem sido lavadas, e os ossos compridos foram partidos para chegar ao tutano. Nos espinheiros em volta, o pelo cinzento é de mais de um lobo.
     scene:
       kind: forest
       seed: 110
-      paths: [east, west, north, south]
+      trees: pine
+      floor: moss
+      mood: overcast
+      paths: [east, west]
       props:
-        - { piece: bones, at: [2.4, -2.0] }
-        - { piece: bush, at: [-2.8, -2.2] }
-        - { piece: rock, at: [-2.6, 2.2] }
-        - { piece: tree, at: [2.6, 2.0], scale: 1.3 }
+        - { piece: bones, at: [1.6, -1.6], scale: 1.3, tap: olhar carcaca }
+        - { piece: bush, at: [-2.4, -1.5], scale: 1.2, color: '#3a5a3a' }
+        - { piece: bush, at: [3.2, -1.5], scale: 1.1, color: '#33523a' }
+        - { piece: bush, at: [2.6, 1.6], scale: 1.2, color: '#3a5a3a' }
+        - { piece: bush, at: [-1.6, 1.9], color: '#33523a' }
+        - { piece: boulder, at: [-3.2, 2.2] }
+        - { piece: pine, at: [-3.8, -2.9], scale: 1.5 }
 
   fern-hollow:
     name: Grota das Samambaias
     desc: >
-      Uma grota úmida, forrada de samambaias que batem no ombro. O ar é parado e cheira
-      a terra. Entre uma folha e outra, fios de teia brilham com o sereno, cada vez mais
-      grossos na direção do sul. A clareira das ervas fica ao norte, a trilha dos lobos a
-      oeste. A leste, um muro de pedra caído aparece no meio do verde.
+      Uma grota úmida entre paredes de granito, forrada de samambaias que batem no ombro.
+      No fundo corre um fio do riacho, e uma pinguela de tábuas passa por cima dele para o
+      norte. A névoa não sai daqui: um COGUMELO da altura de um homem dá uma luz esverdeada,
+      e entre uma folha e outra brilham fios de TEIA, cada vez mais grossos na direção do
+      sul. A trilha dos lobos fica a oeste. A leste, um muro de pedra caído aparece no meio
+      do verde.
     exits:
       north: herb-clearing
       west: wolf-run
       east: ruined-shrine
       south: web-grove
+    extras:
+      - keywords: [cogumelo, luz, chapeu]
+        text: O chapéu é largo como uma roda de carroça e solta, por baixo, uma luz verde-azulada e fria, que não esquenta a mão. As samambaias em volta crescem viradas para ele, como se fosse sol.
+      - keywords: [teia, teias, fios]
+        text: Fios grossos, esticados de folha a folha por alguma coisa que passou sem pressa. Ficam mais juntos para o sul. A leste e a oeste não há nenhum.
     scene:
-      kind: forest
+      kind: bridge
       seed: 111
-      paths: [north, south]
+      floor: moss
+      rim: cliff
+      mood: mist
+      trees: oak
       props:
-        - { piece: bush, at: [-2.8, -2.2], scale: 1.3, color: '#4f8a4a' }
-        - { piece: bush, at: [2.6, -2.2], scale: 1.2, color: '#4f8a4a' }
-        - { piece: bush, at: [-2.8, 2.2], scale: 1.2, color: '#5a9a52' }
-        - { piece: rock, at: [2.4, 2.0] }
+        - { piece: fern, at: [-2.6, -0.8], scale: 1.3 }
+        - { piece: fern, at: [2.6, -0.8] }
+        - { piece: fern, at: [-2.8, 2.2], scale: 1.2 }
+        - { piece: fern, at: [2.4, 2.6] }
+        - { piece: giant-mushroom, at: [-3.8, 1.0], scale: 0.7, color: '#8fd0c0', tap: olhar cogumelo }
+        - { piece: web, at: [-1.6, 3.0], tap: olhar teia }
+        - { piece: rubble, at: [3.6, 1.3] }
 
   ruined-shrine:
     name: Capela Caída
     desc: >
-      Quatro paredes sem teto e um altar rachado ao meio por uma raiz. Foi uma capela
-      de beira de estrada, quando havia estrada. Hoje serve de esconderijo a quem caça
-      sem licença do Conselho: há um fogo abafado no canto, peles estendidas para secar e
-      um sujeito que não gosta de ser encontrado. A única saída é a oeste, pela grota.
+      Paredes sem teto, um piso de lajes soltas e um ALTAR rachado ao meio por uma raiz.
+      Foi uma capela de beira de estrada, quando havia estrada. Hoje serve de esconderijo a
+      quem caça sem licença do Conselho: há um fogo abafado no canto, que mais fumega do
+      que arde, um catre de peles, uns sacos e um sujeito que não gosta de ser encontrado.
+      A única saída é a oeste, pela grota.
     exits:
       west: fern-hollow
     extras:
       - keywords: [altar, raiz, pedra]
         text: Na pedra do altar ainda se vê uma concha entalhada, sinal da Fonte. A raiz que o partiu sai do chão, atravessa a pedra e volta para o chão, sem pressa nenhuma.
     scene:
-      kind: clearing
+      kind: ruins
       seed: 112
+      mood: overcast
+      trees: oak
+      air: [smoke]
       paths: [west]
       props:
-        - { piece: altar, at: [0.2, -2.4] }
-        - { piece: campfire, at: [2.6, 1.8] }
-        - { piece: rock, at: [3.2, -2.2], scale: 1.3 }
-        - { piece: rock, at: [-2.8, -2.6], scale: 1.2 }
-        - { piece: crate, at: [-2.6, 2.4], scale: 0.8 }
+        - { piece: altar, at: [-0.6, -2.6], tap: olhar altar }
+        - { piece: campfire, at: [2.6, 1.6] }
+        - { piece: broken-pillar, at: [-3.2, -2.6] }
+        - { piece: rubble, at: [2.8, -2.6] }
+        - { piece: bedroll, at: [3.4, -0.4] }
+        - { piece: sacks, at: [-2.8, 2.4] }
 
   wolf-den:
     name: Toca da Alcateia
     desc: >
-      Uma laje enorme tombou sobre outras duas e fez um abrigo baixo e fundo. O chão é
-      um tapete de ossos roídos, e as paredes foram alisadas por gerações de lombos. É
-      aqui que a alcateia dorme e é aqui que manda a Loba Velha, que já viu mais invernos
-      do que qualquer lobo tem direito. Quem entra sozinho não costuma sair. A única
-      saída é ao norte, pelo lamaçal.
+      Uma laje enorme tombou sobre outras duas e fez um abrigo baixo e fundo, de chão de
+      terra socada. Há ossos roídos por toda parte, e a pedra foi alisada por gerações de
+      lombos. É aqui que a alcateia dorme e é aqui que manda a Loba Velha, que já viu mais
+      invernos do que qualquer lobo tem direito. Quem entra sozinho não costuma sair. A
+      única saída é ao norte, pelo lamaçal.
     exits:
       north: mud-wallow
     scene:
       kind: cave
       seed: 113
+      floor: dirt
+      growth: 0.4
       props:
-        - { piece: bones, at: [-2.6, -1.8] }
-        - { piece: bones, at: [2.4, 1.8] }
-        - { piece: bones, at: [2.6, -2.0], scale: 0.8 }
-        - { piece: rock, at: [-3.0, 2.0], scale: 1.3 }
+        - { piece: boulder, at: [-3.2, -2.4], scale: 1.5 }
+        - { piece: boulder, at: [3.6, -2.9], scale: 1.1 }
+        - { piece: bones, at: [-1.2, -2.0], scale: 1.2 }
+        - { piece: bones, at: [2.6, -1.2] }
+        - { piece: bones, at: [2.4, 2.2], scale: 0.8 }
+        - { piece: bones, at: [-2.8, 1.6] }
+        - { piece: tall-grass, at: [-3.6, -0.6] }
 
   # ---------------------------------------------------------------- o fundo do bosque
 
   dark-wood:
     name: Mata Fechada
     desc: >
-      As copas se fecham lá em cima e o dia vira um fim de tarde permanente. Os
-      troncos são grossos, cobertos de líquen, e crescem tão juntos que a trilha precisa
-      contorná-los. Nenhum passarinho canta aqui. Fios de teia cruzam o caminho na altura
-      do rosto, e é melhor não descobrir quem os esticou. A trilha dos lobos fica ao
-      norte. A leste as teias engrossam. Para o sul, a mata abre num descampado de pedra.
+      As copas dos pinheiros se fecham lá em cima e o dia vira um fim de tarde permanente,
+      cor de brasa. Os troncos são grossos, cobertos de líquen, e crescem tão juntos que a
+      trilha precisa contorná-los. Nenhum passarinho canta aqui; só os vaga-lumes se mexem.
+      TEIAS cruzam o caminho na altura do rosto, e é melhor não descobrir quem as esticou.
+      A trilha dos lobos fica ao norte. A leste as teias engrossam. Para o sul, a mata abre
+      num descampado de pedra.
     exits:
       north: wolf-run
       east: web-grove
       south: standing-stones
+    extras:
+      - keywords: [teia, teias, fios]
+        text: Uma roda inteira, armada entre dois troncos, do tamanho de uma porta. Os fios são grossos como barbante e não arrebentam, grudam. O meio, vazio, é o lugar de quem a fez.
     scene:
       kind: forest
       seed: 114
+      trees: pine
+      floor: moss
+      mood: dusk
+      growth: 1.3
+      air: [fireflies]
       paths: [north, south]
       props:
-        - { piece: tree, at: [-2.6, -2.0], scale: 1.5 }
-        - { piece: tree, at: [2.4, 2.0], scale: 1.5 }
-        - { piece: tree, at: [-2.8, 2.2], scale: 1.4 }
-        - { piece: rock, at: [2.4, -2.2] }
+        - { piece: pine, at: [-3.2, -2.2], scale: 1.7 }
+        - { piece: pine, at: [-3.9, 1.0], scale: 1.4 }
+        - { piece: web, at: [3.2, 0.3], rot: 90, tap: olhar teia }
+        - { piece: web, at: [0.2, -2.3] }
+        - { piece: mushrooms, at: [-2.2, 2.0] }
+        - { piece: fern, at: [2.2, 2.4] }
+        - { piece: boulder, at: [2.4, -2.4], scale: 0.8 }
 
   web-grove:
     name: Bosque das Teias
     desc: >
-      Aqui as árvores estão mortas e continuam de pé, embrulhadas em seda cinzenta do
-      chão à copa. O que parece neblina é teia. Casulos do tamanho de um coelho, e alguns
-      do tamanho de um cervo, balançam nos galhos. As aranhas-do-bosque não esperam a
-      presa cair na rede: descem atrás dela. A grota fica ao norte, a mata fechada a
-      oeste. A leste, as teias formam um túnel.
+      Aqui as árvores estão mortas e continuam de pé, pretas, sem uma folha, com teias
+      armadas de tronco a tronco. Metade do que parece neblina é seda. CASULOS do tamanho
+      de um coelho, e um do tamanho de um cervo, esperam em pé no musgo, bem amarrados.
+      As aranhas-do-bosque não esperam a presa cair na rede: descem atrás dela. A grota
+      fica ao norte, a mata fechada a oeste. A leste, as teias formam um túnel.
     exits:
       north: fern-hollow
       west: dark-wood
@@ -349,108 +449,154 @@ rooms:
     scene:
       kind: forest
       seed: 115
+      trees: dead
+      floor: moss
+      mood: mist
+      growth: 0.8
+      air: [mist]
       paths: [north, west, east]
       props:
-        - { piece: tree, at: [-2.6, -2.2], scale: 1.4, color: '#8a8f98' }
-        - { piece: tree, at: [2.4, 2.2], scale: 1.3, color: '#9aa0a8' }
-        - { piece: bush, at: [-2.8, 2.2], color: '#b8bcc4' }
-        - { piece: bones, at: [1.8, -1.6] }
+        - { piece: dead-tree, at: [-3.6, -3.0], scale: 1.4 }
+        - { piece: web, at: [-2.4, -2.2] }
+        - { piece: web, at: [3.0, -1.2], rot: 90 }
+        - { piece: web, at: [-3.4, 1.6], rot: 90 }
+        - { piece: cocoon, at: [1.6, -2.3], scale: 1.5 }
+        - { piece: cocoon, at: [-1.4, -1.2], scale: 0.8, tap: olhar casulos }
+        - { piece: cocoon, at: [2.6, 2.2] }
+        - { piece: bones, at: [-2.4, 2.6] }
 
   spider-nest:
     name: Ninho das Fiandeiras
     desc: >
-      O túnel de teia termina num bojo fechado, branco e abafado, onde a luz entra
-      coada pela seda. O chão cede debaixo do pé como um colchão. No centro, sobre um
-      monte de casulos velhos, fica a fiandeira-mãe, gorda e paciente, cercada das
-      filhas. Tudo aqui gruda. A única saída é a oeste, por onde você veio.
+      O túnel de teia termina num bojo fechado, branco e abafado: as paredes são seda
+      velha, em camadas, e o chão cede debaixo do pé como um colchão. No centro, num NINHO
+      de gravetos e casulos velhos, ficam os ovos e, por cima deles, a fiandeira-mãe, gorda
+      e paciente, cercada das filhas. Tudo aqui gruda. A única saída é a oeste, por onde
+      você veio.
     exits:
       west: web-grove
+    extras:
+      - keywords: [ninho, ovos, ovo, gravetos]
+        text: Três ovos brancos, cada um do tamanho de uma cabeça, num ninho de graveto, osso e casulo velho. Um deles já está trincado por dentro.
     scene:
       kind: cave
       seed: 116
+      tint: '#c9c9d2'
+      floor: sand
+      growth: 0
+      air: [dust]
       props:
-        - { piece: bones, at: [-2.4, -2.0] }
-        - { piece: bones, at: [2.4, 2.0] }
-        - { piece: rock, at: [2.6, -2.2], color: '#c8ccd2' }
-        - { piece: rock, at: [-2.8, 2.2], scale: 0.8, color: '#c8ccd2' }
+        - { piece: nest, at: [-1.2, -1.8], scale: 1.6, tap: olhar ninho }
+        - { piece: cocoon, at: [1.6, -2.8], scale: 1.3 }
+        - { piece: cocoon, at: [3.2, -1.4] }
+        - { piece: cocoon, at: [-3.4, -2.6], scale: 0.9 }
+        - { piece: web, at: [-3.6, 2.2], rot: 90 }
+        - { piece: web, at: [2.6, -3.3] }
+        - { piece: bones, at: [2.4, 2.2] }
 
   standing-stones:
     name: Pedras de Pé
     desc: >
-      Num descampado no meio da mata, sete pedras compridas foram fincadas em roda por
-      gente de quem não ficou nem o nome. Três ainda estão de pé. Nas outras, deitadas,
-      alguém mais recente riscou a faca uns bonecos tortos de orelha pontuda, com setas
-      apontando para o sul e para o leste. É marca de goblin. A mata fechada fica ao
-      norte. Uma trilha pisada sai para leste, e outra desce para o sul.
+      Num descampado de pedra nua no meio da mata, sete PEDRAS compridas foram fincadas em
+      roda por gente de quem não ficou nem o nome. Três ainda estão de pé, e em cada uma um
+      risco antigo guarda uma luz azulada que a névoa não apaga. Nas outras, tombadas e
+      meio cobertas de musgo, alguém mais recente riscou a faca uns bonecos tortos de orelha
+      pontuda, com setas para o sul e para o leste: é marca de goblin. A mata fechada fica
+      ao norte. Uma trilha pisada sai para leste, e outra desce para o sul.
     exits:
       north: dark-wood
       east: goblin-trail
       south: watch-post
     extras:
       - keywords: [pedras, pedra, riscos, bonecos, marca, setas]
-        text: Os riscos velhos, quase apagados, são espirais. Os novos são bonecos de orelha pontuda, um deles maior e com uma coroa. As setas apontam para a caverna.
+        text: Os riscos velhos são espirais e traços retos, e nas três pedras de pé ainda guardam um resto de luz. Os novos são bonecos de orelha pontuda, um deles maior e com uma coroa. As setas apontam para a caverna.
     scene:
       kind: clearing
       seed: 117
+      floor: rock
+      trees: pine
+      mood: mist
+      air: [fireflies]
       paths: [north, east, south]
       props:
-        - { piece: rock, at: [-2.4, -2.0], scale: 1.6 }
-        - { piece: rock, at: [2.2, -2.2], scale: 1.5 }
-        - { piece: rock, at: [-2.8, 1.8], scale: 1.4 }
-        - { piece: log, at: [2.4, 2.2], color: '#8a8f98' }
+        - { piece: standing-stone, at: [-2.6, -2.2], scale: 1.1 }
+        - { piece: standing-stone, at: [-1.4, -3.0], scale: 1.3 }
+        - { piece: standing-stone, at: [-3.6, 0.4], scale: 0.9 }
+        - { piece: boulder, at: [2.6, -2.0], scale: 1.1, tap: olhar pedras }
+        - { piece: boulder, at: [-2.4, 2.6], scale: 0.9 }
+        - { piece: rubble, at: [2.6, 2.2] }
 
   goblin-trail:
     name: Trilha Pisada
     desc: >
-      O mato foi cortado a facão, mal e depressa, e o chão está cheio de pegadas
-      pequenas, de pé descalço e de três dedos. Ossos de galinha, um sapato sem par e
-      uma panela furada marcam o caminho. Quem fez esta trilha vai e volta da cidade de
-      noite e não se preocupa em esconder. As pedras de pé ficam a oeste. Para o sul a
-      trilha chega a um paredão de rocha.
+      O mato foi cortado a facão, mal e depressa: sobraram tocos, e as árvores que ficaram
+      de pé, lanhadas na casca, estão secando com a folha cor de ferrugem. O chão está
+      cheio de pegadas pequenas, de pé descalço e de três dedos, entre ossos de galinha e
+      um caixote arrombado, e uma ESTACA enfeitada de caveiras avisa de quem é o caminho.
+      Quem fez esta trilha vai e volta da cidade de noite e não se preocupa em esconder.
+      As pedras de pé ficam a oeste; para o sul a trilha chega a um paredão de rocha.
     exits:
       west: standing-stones
       south: cave-mouth
+    extras:
+      - keywords: [estaca, caveiras, caveira, penas]
+        text: Três caveiras, uma de lobo, uma de cabra e uma de gente, amarradas com tripa seca e enfeitadas de pena e de trapo vermelho. Para quem vem de fora quer dizer "volte". Para quem vem de dentro quer dizer "casa".
     scene:
       kind: forest
       seed: 118
+      trees: autumn
+      floor: dirt
+      mood: overcast
+      growth: 0.7
+      air: [leaves]
       paths: [west, south]
       props:
-        - { piece: bones, at: [-2.2, -2.0] }
-        - { piece: crate, at: [2.4, -2.2], scale: 0.7 }
-        - { piece: bush, at: [-2.8, 2.2] }
-        - { piece: rock, at: [2.6, 2.0] }
+        - { piece: skull-pole, at: [-0.9, -2.3], tap: olhar estaca }
+        - { piece: stump, at: [-2.6, -1.7] }
+        - { piece: stump, at: [2.8, 1.4], scale: 0.8 }
+        - { piece: stump, at: [-3.0, 2.0], scale: 1.1 }
+        - { piece: bones, at: [-1.8, 2.8] }
+        - { piece: crate, at: [2.6, -2.6], scale: 0.7, rot: 25 }
 
   watch-post:
     name: Posto dos Batedores
     desc: >
-      Uma plataforma de galhos amarrados com cipó, trepada num tronco oco, de onde se
-      vigia a trilha sem ser visto. Embaixo, um fogo pequeno, restos de comida e uma
-      pilha de coisas roubadas que ainda não foram levadas para dentro. Os batedores
-      goblins fazem turno aqui, e o turno nunca está vazio. As pedras de pé ficam ao
-      norte. A leste, o paredão e a boca da caverna.
+      Atrás de uma paliçada de estacas tortas, um abrigo redondo de galho e palha se
+      encosta num tronco morto: é dali que se vigia a trilha sem ser visto. No terreiro,
+      um fogo pequeno, uma esteira de dormir e uma PILHA de coisas roubadas que ainda não
+      foram levadas para dentro. Os batedores goblins fazem turno aqui, e o turno nunca
+      está vazio. As pedras de pé ficam ao norte. A leste, o paredão e a boca da caverna.
     exits:
       north: standing-stones
       east: cave-mouth
+    extras:
+      - keywords: [pilha, coisas, saque, bau, moedas]
+        text: Cobre, quase tudo, moeda de pedágio, de esmola e de troco de feira, com meia dúzia de pratas no meio. No bauzinho aberto há colheres, fivelas e um sino de cabra. Goblin rouba pelo brilho, não pelo valor.
     scene:
-      kind: clearing
+      kind: camp
       seed: 119
+      mood: dusk
+      air: [smoke]
       paths: [north, east]
       props:
-        - { piece: campfire, at: [-1.8, -1.2] }
-        - { piece: tree, at: [-3.0, -2.4], scale: 1.5 }
-        - { piece: crate, at: [2.4, -2.2] }
-        - { piece: barrel, at: [-2.8, 2.2] }
-        - { piece: log, at: [2.2, 2.2] }
+        - { piece: hut, at: [-2.9, -2.2] }
+        - { piece: dead-tree, at: [-1.5, -3.3], scale: 1.5 }
+        - { piece: campfire, at: [-0.4, -1.2] }
+        - { piece: loot-pile, at: [2.4, -2.4], tap: olhar pilha }
+        - { piece: skull-pole, at: [3.7, -3.2] }
+        - { piece: bedroll, at: [-2.8, 1.6] }
+        - { piece: log, at: [1.4, 2.9], rot: 10 }
 
   cave-mouth:
     name: Boca da Caverna
     desc: >
-      O bosque acaba num paredão de rocha cinzenta, e no pé do paredão abre-se uma
-      boca larga e baixa, escorada com troncos. Os goblins acampam bem na entrada: peles
-      esticadas, um tambor, lanças fincadas no chão. No fundo do abrigo, um BURACO desce
-      para o escuro, e dele sobe um ar frio que cheira a fumaça e a muita gente junta. O
-      que mora lá embaixo não é serviço para um viajante só, nem para dois: é para grupo
-      calejado. A trilha pisada fica ao norte, o posto dos batedores a oeste.
+      O bosque acaba num paredão de granito, e ao pé dele abre-se a boca da caverna: um
+      BURACO largo no chão de pedra, debaixo de uma escora de troncos com uma lanterna
+      pendurada. Os goblins acampam bem na entrada: uma tenda de couro, um TAMBOR de
+      guerra, um assado no espeto, lanças num cavalete. Do buraco sobe um ar frio que
+      cheira a fumaça e a muita gente junta. O que mora lá embaixo não é serviço para um
+      viajante só, nem para dois: é para grupo calejado. A trilha pisada fica ao norte, o
+      posto dos batedores a oeste.
     exits:
       down: furnas:entrance
       north: goblin-trail
@@ -461,15 +607,23 @@ rooms:
           Degraus cavados na pedra, gastos por pés pequenos, descem em curva e somem. Lá de baixo vem um batuque
           surdo e, de vez em quando, uma voz grossa que manda e muitas vozes finas que obedecem. Os batedores
           daqui de cima são só os olhos. O resto está lá embaixo.
+      - keywords: [tambor, couro]
+        text: Couro de javali esticado num tronco oco e pintado de vermelho em zigue-zague. Quando alguém bate aqui em cima, respondem lá embaixo.
     scene:
-      kind: cave
+      kind: cliff
       seed: 120
+      mood: dusk
+      trees: none
+      air: [embers]
       props:
-        - { piece: tent, at: [-2.6, -2.0] }
-        - { piece: campfire, at: [1.6, -1.4] }
-        - { piece: bones, at: [-2.8, 2.2] }
-        - { piece: stalagmite, at: [1.8, 2.6], scale: 0.8 }
-        - { piece: weapon-rack, at: [-0.8, -2.2] }
+        - { piece: support-beam, at: [-2.4, -3.2] }
+        - { piece: pit, at: [-2.4, -2.7], scale: 0.9, tap: olhar buraco }
+        - { piece: spit-roast, at: [1.4, -1.3] }
+        - { piece: drum, at: [-0.6, -2.5], tap: olhar tambor }
+        - { piece: tent, at: [-3.3, 1.7] }
+        - { piece: weapon-rack, at: [2.8, -3.1] }
+        - { piece: skull-pole, at: [3.9, -1.2] }
+        - { piece: bones, at: [-1.6, 2.8] }
 
 # ------------------------------------------------------------------ Criaturas
 
@@ -478,7 +632,7 @@ mobs:
     name: Edrun, o lenhador
     label: Edrun
     keywords: [edrun, lenhador, velho]
-    room: Edrun, o lenhador, racha lenha diante da cabana, sem perder o ritmo.
+    room: Edrun, o lenhador, ajeita a lenha na lareira e mede você de cima a baixo, sem pressa.
     desc: Um homem de barba cinzenta e braços de quem derruba árvore há quarenta anos. Fala pouco, e quase sempre para avisar. Conhece cada trilha do bosque e não entra mais na metade delas.
     level: 12
     flags: [npc, sentinel]
@@ -495,7 +649,7 @@ mobs:
     name: uma raposa magra
     label: Raposa
     keywords: [raposa, magra]
-    room: Uma raposa magra observa você de trás de uma moita, pronta para correr.
+    room: Uma raposa magra observa você de longe, com uma pata no ar, pronta para correr.
     desc: Ruiva, de costela à mostra e rabo cheio. Vive de roubar galinha na beira da cidade e sabe muito bem o que é gente. Não procura briga.
     level: 1
     flags: [wander, wimpy]
@@ -506,7 +660,7 @@ mobs:
     name: um cervo
     label: Cervo
     keywords: [cervo, veado]
-    room: Um cervo pasta entre as ervas e levanta a cabeça a cada estalo.
+    room: Um cervo para de mastigar e levanta a cabeça a cada estalo.
     desc: Alto, pardo, de galhada larga. Tolera gente enquanto a gente fica longe. Acuado, dá coice e chifrada, e depois some no mato.
     level: 2
     flags: [wander, wimpy]
@@ -519,7 +673,7 @@ mobs:
     name: um lobo novo
     label: Lobo novo
     keywords: [lobo, novo, lobinho]
-    room: Um lobo novo fareja a trilha, de orelha em pé.
+    room: Um lobo novo fareja o chão, de orelha em pé e rabo baixo.
     desc: Ainda não tem um ano. As patas são grandes demais para o corpo e a coragem também. Não ataca gente sozinho, mas nunca está tão sozinho quanto parece.
     level: 2
     flags: [wander, assist]
@@ -643,7 +797,7 @@ mobs:
     label: Caçador furtivo
     keywords: [cacador, furtivo, homem]
     room: Um caçador furtivo levanta do fogo com a lança na mão e nenhum bom-dia.
-    desc: Um sujeito magro, de roupa remendada com pele crua e cara de quem deve em todas as tavernas de Valdoren. Caça onde o Conselho proíbe e não quer testemunha.
+    desc: Um sujeito magro, de capuz puxado até os olhos, roupa remendada com pele crua e cara de quem deve em todas as tavernas de Valdoren. Caça onde o Conselho proíbe e não quer testemunha.
     level: 4
     flags: [sentinel, aggressive]
     align: -200
@@ -698,7 +852,7 @@ mobs:
     name: um batedor goblin
     label: Batedor goblin
     keywords: [batedor, goblin]
-    room: Um batedor goblin agacha junto à trilha, de faca na mão e olho em tudo.
+    room: Um batedor goblin se agacha, de faca na mão e olho em tudo, pronto para gritar.
     desc: Bate na cintura de um homem, tem a pele cor de limo, orelhas compridas e dentes de quem nunca viu boticário. Veste retalhos de couro roubado. O serviço dele é ver, contar e voltar para avisar. Você acaba de virar notícia.
     level: 4
     flags: [aggressive, assist, wimpy]
@@ -745,8 +899,8 @@ objects:
   wolf-fang:
     name: uma presa de lobo
     keywords: [presa, lobo, dente]
-    room: Uma presa de lobo ficou largada aqui.
-    desc: Comprida como um dedo, amarelada, com a ponta ainda afiada. Odran paga por elas, e ninguém pergunta por quê.
+    room: Uma presa de lobo, amarelada e comprida como um dedo, ficou largada aqui.
+    desc: Curva, com a raiz ainda escura de sangue e a ponta afiada o bastante para furar couro. Odran paga por elas, e ninguém pergunta por quê.
     type: treasure
     weight: 0.1
     value: 8
@@ -755,7 +909,7 @@ objects:
     name: um couro de javali
     keywords: [couro, javali, pele]
     room: Um couro de javali, grosso e cerdoso, ficou largado aqui.
-    desc: Grosso como um dedo e duro de cortar. Bem curtido, vira colete que segura faca.
+    desc: Grosso como um dedo, duro de cortar e coberto de cerda preta que espeta a mão. Cheira a lama e a bicho. Bem curtido, vira colete que segura faca.
     type: treasure
     weight: 3
     value: 12
@@ -773,7 +927,7 @@ objects:
     name: um rabo de raposa
     keywords: [rabo, raposa, cauda]
     room: Um rabo de raposa, ruivo e cheio, ficou largado aqui.
-    desc: Ruivo, de ponta branca. Vira gola de casaco ou enfeite de chapéu.
+    desc: Ruivo, cheio, de ponta branca, mais comprido do que a raposa parecia ter. Vira gola de casaco ou enfeite de chapéu, e em Valdoren sempre há quem compre.
     type: treasure
     weight: 0.2
     value: 5
@@ -781,8 +935,8 @@ objects:
   antler:
     name: uma galhada de cervo
     keywords: [galhada, chifre, cervo]
-    room: Uma galhada de cervo ficou largada aqui.
-    desc: Seis pontas de cada lado, lisa e pesada. Os artesãos da Rua dos Ofícios fazem botão, pente e cabo de faca com isto.
+    room: Uma galhada de cervo, de seis pontas, ficou largada aqui.
+    desc: Seis pontas de cada lado, lisa, pesada e fria como pedra de rio. Os artesãos da Rua dos Ofícios fazem botão, pente e cabo de faca com isto.
     type: treasure
     weight: 2
     value: 12
@@ -808,8 +962,8 @@ objects:
   venison:
     name: um naco de carne de cervo
     keywords: [naco, carne, cervo]
-    room: Um naco de carne de cervo ficou largado aqui.
-    desc: Carne escura e magra. Crua não é nenhum banquete, mas mata a fome.
+    room: Um naco de carne de cervo, escura e magra, ficou largado aqui.
+    desc: Um pedaço do quarto, de carne escura e magra, quase sem gordura. Crua não é nenhum banquete, mas mata a fome.
     type: food
     fill: 10
     weight: 1
@@ -829,7 +983,7 @@ objects:
   wolf-pelt-cloak:
     name: uma capa de pele de lobo
     keywords: [capa, pele, lobo]
-    room: Uma capa de pele de lobo ficou largada aqui.
+    room: Uma capa de pele de lobo, cinzenta e pesada, ficou largada aqui.
     desc: Uma pele cinzenta inteira, com as patas dianteiras fazendo de fecho. Esquenta, protege um pouco e impressiona quem nunca viu um lobo de perto.
     type: armor
     wear: back
@@ -841,7 +995,7 @@ objects:
   boar-hide-vest:
     name: um colete de couro de javali
     keywords: [colete, couro, javali]
-    room: Um colete de couro de javali ficou largado aqui.
+    room: Um colete de couro de javali, rebitado nos ombros, ficou largado aqui.
     desc: Couro de javali curtido em três camadas e rebitado nos ombros. Duro de vestir no primeiro dia. Depois não se quer outra coisa.
     type: armor
     wear: body

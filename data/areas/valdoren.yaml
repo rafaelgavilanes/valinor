@@ -9,11 +9,11 @@ rooms:
   temple:
     name: Templo da Fonte
     desc: >
-      Uma nave de pedra clara, fresca mesmo ao meio-dia. No centro, a água brota de um veio
-      de lume e enche uma bacia rasa, lançando reflexos dourados no teto. É aqui que os
-      viajantes acordam quando a sorte acaba. A porta ao sul dá para a praça; uma porta
-      lateral, a oeste, leva ao Pátio dos Aprendizes. Ao norte, um arco baixo abre para o
-      claustro.
+      Uma nave de mármore claro, fresca mesmo ao meio-dia. Perto do meio, a água brota ao pé de
+      um cristal de lume e enche a bacia da FONTE, que espalha reflexos dourados pelas colunas.
+      Bancos compridos olham para o altar, onde três velas ardem sem pressa. É aqui que os
+      viajantes acordam quando a sorte acaba. A praça fica ao sul, o Pátio dos Aprendizes a
+      oeste, e um arco ao norte abre para o claustro.
     exits:
       south: square
       west: school:arch
@@ -25,21 +25,35 @@ rooms:
         text: >-
           Pelo vão da torre dá para ver o sino do templo, de bronze escuro, grande como um barril. Uma racha fina
           desce da boca ao ombro dele. Dizem que tocava sozinho quando o vale corria perigo. Faz tempo que está mudo.
+      - keywords: [fonte, bacia, veio, cristal, lume]
+        text: >-
+          Uma bacia de pedra gasta por mãos e canecas. A água sai fria, com um fio de luz dourada dentro, e o
+          cristal ao lado pulsa devagar, como quem respira. Dá para BEBER, e ninguém cobra.
     scene:
       kind: temple
+      seed: 101
+      walls: marble
+      floor: pale
+      air: [dust]
       props:
-        - { piece: fountain, at: [0, -1.6], scale: 1.2 }
-        - { piece: altar, at: [-3.2, -3.0] }
-        - { piece: banner, at: [2.8, -3.9], color: '#2e6a8a' }
-        - { piece: torch, at: [-4.9, 1.8], rot: 90 }
+        - { piece: fountain, at: [-1.8, -1.3], scale: 1.25, tap: olhar fonte }
+        - { piece: crystal, at: [-0.5, -2.3], color: '#f0c860', scale: 0.8 }
+        - { piece: altar, at: [2.6, -3.0] }
+        - { piece: candles, at: [1.3, -3.0] }
+        - { piece: pew, at: [3.1, -0.9] }
+        - { piece: pew, at: [3.1, 0.5] }
+        - { piece: pew, at: [3.1, 1.9] }
+        - { piece: banner, at: [-2.4, -3.9], color: '#c9a24a' }
+        - { piece: lectern, at: [-3.6, 2.2], rot: 90 }
 
   square:
     name: Praça do Poço
     desc: >
-      Uma praça calçada de pedra, com um velho poço no centro. O templo fica ao norte, a
-      taverna a oeste e a ferraria solta fumaça a leste. Ao sul, a Rua do Portão desce até
-      a muralha. Ao lado do poço, um MURAL de avisos coberto de papéis diz onde fica cada
-      coisa e quem anda precisando de ajuda.
+      Uma praça calçada de pedra, com um anel de lajes no meio e, ao lado dele, o velho POÇO de
+      roldana que deu nome ao lugar. Uma carroça carregada espera dono, e o banco serve a quem
+      só veio olhar o movimento. O MURAL de avisos, coberto de papéis, diz onde fica cada coisa
+      e quem anda precisando de ajuda. O templo fica ao norte, a taverna a oeste, a ferraria a
+      leste, e a Rua do Portão desce ao sul.
     exits:
       north: temple
       west: tavern
@@ -65,50 +79,79 @@ rooms:
     water: true
     scene:
       kind: square
+      seed: 102
       props:
-        - { piece: well, at: [-2.0, -1.0] }
-        - { piece: sign, at: [2.2, -2.0], rot: -10, tap: olhar mural }
-        - { piece: lamp-post, at: [3.6, 2.6] }
-        - { piece: bench, at: [-3.2, 2.4] }
+        - { piece: well, at: [-1.7, -1.2], tap: olhar poco }
+        - { piece: sign, at: [2.4, -2.2], rot: -10, tap: olhar mural }
+        - { piece: lamp-post, at: [-3.7, 1.7] }
+        - { piece: bench, at: [-2.2, 2.9] }
+        - { piece: cart, at: [3.1, 2.4], rot: 20 }
+        - { piece: barrel, at: [3.6, -2.8] }
+        - { piece: flowers, at: [-2.9, -0.6], color: '#e8c060' }
 
   tavern:
     name: Taverna do Javali Dourado
     desc: >
-      O calor da lareira abraça você. Mesas de carvalho, barris empilhados e o cheiro de
-      ensopado enchem o salão. Uma escada estreita sobe para os quartos, que são de quem
-      pagou: ALUGAR resolve isso com a dona da casa. LISTA mostra o que sai da cozinha. Nos
-      fundos, ao norte, uma porta de serviço dá para um beco. A porta lateral, a oeste, abre
-      para a Rua do Mercado.
+      O calor da lareira abraça você logo na porta. Paredes de madeira escura, mesas de
+      carvalho, tonéis deitados no cavalete e o balcão de onde saem o ensopado e a cerveja. A
+      escada do canto sobe para os quartos, que são de quem pagou: ALUGAR resolve isso com a
+      dona da casa, e LISTA mostra o que sai da cozinha. A praça fica a leste, a Rua do Mercado
+      a oeste, e a porta de serviço, ao norte, dá num beco.
     exits:
       east: square
       up: tavern-rooms
       north: alley
       west: market-street
     safe: true
-    scene: { kind: tavern }
+    scene:
+      kind: tavern
+      seed: 103
+      walls: timber
+      floor: wood
+      props:
+        - { piece: fireplace, at: [-2.5, -3.5] }
+        - { piece: keg-rack, at: [1.9, -3.3] }
+        - { piece: counter, at: [-3.3, 2.0], rot: 90 }
+        - { piece: barrel, at: [-4.2, 3.3] }
+        - { piece: table, at: [-2.2, -1.4] }
+        - { piece: stool, at: [-3.2, -1.3] }
+        - { piece: stool, at: [-1.3, -1.9] }
+        - { piece: table, at: [2.6, 1.9] }
+        - { piece: bench, at: [2.6, 2.8] }
 
   tavern-rooms:
     name: Quartos do Javali Dourado
     desc: >
-      Um corredor de tábuas que rangem, com meia dúzia de portas baixas. Pelo cheiro de
-      lavanda, Brenna trocou os lençóis hoje. Aqui o sono rende o dobro.
+      Um quarto comprido debaixo do telhado, de tábuas que rangem, com três camas em fila, uma
+      arca e um guarda-roupa que já viu dias melhores. Pelo cheiro de lavanda, Brenna trocou os
+      lençóis hoje, e o castiçal fica aceso para quem chega tarde. Aqui o sono rende o dobro. O
+      alçapão desce para o salão.
     exits:
       down: tavern
     safe: true
     inn: true
     scene:
       kind: house
+      seed: 104
+      walls: plaster
+      floor: planks
       props:
-        - { piece: bed, at: [-3.2, -2.4] }
-        - { piece: bed, at: [-0.8, -2.4] }
-        - { piece: rug, at: [0.2, 0.8], color: '#7a4a6a' }
+        - { piece: bed, at: [-3.4, -2.8] }
+        - { piece: bed, at: [-1.2, -2.8] }
+        - { piece: bed, at: [1.0, -2.8] }
+        - { piece: chest, at: [3.0, -3.2] }
+        - { piece: cupboard, at: [-4.3, 1.8], rot: 90 }
+        - { piece: rug, at: [0.2, 0.6], color: '#7a5a8a' }
+        - { piece: candles, at: [3.9, -1.2] }
 
   forge:
     name: Ferraria do Odran
     desc: >
-      A forja ruge e faíscas saltam da bigorna. Espadas e cotas pendem das paredes, à
-      espera de dono. Uma porta de ferro, ao norte, dá no Cofre do Vale. O galpão é aberto
-      dos dois lados: a praça fica a oeste, e a Rua dos Ofícios, a leste.
+      A forja ruge debaixo da coifa de ferro, e faíscas saltam da bigorna a cada golpe. Contra a
+      parede de tijolo escurecido, um cavalete de espadas e uma armadura montada esperam dono; o
+      barril ao lado do fogo é onde o ferro quente vai chiar. O galpão é aberto dos dois lados:
+      a praça fica a oeste, e a Rua dos Ofícios, a leste. Uma porta de ferro, ao norte, dá no
+      Cofre do Vale.
     exits:
       west: square
       north: bank
@@ -116,50 +159,80 @@ rooms:
     safe: true
     scene:
       kind: shop
+      seed: 105
+      walls: brick
+      floor: slab
+      tint: '#5a3a32'
+      air: [embers]
       props:
-        - { piece: forge, at: [-3.4, -2.6] }
-        - { piece: anvil, at: [-1.4, -1.6] }
-        - { piece: weapon-rack, at: [3.2, -3.2] }
+        - { piece: forge, at: [-2.8, -2.9] }
+        - { piece: anvil, at: [-2.2, -0.8] }
+        - { piece: barrel, at: [-1.0, -2.7] }
+        - { piece: weapon-rack, at: [2.2, -3.3] }
+        - { piece: armor-stand, at: [3.8, -2.9] }
+        - { piece: sacks, at: [-3.9, 2.2] }
+        - { piece: crate, at: [3.2, 2.5], scale: 1.1 }
+        - { piece: shield, at: [1.3, -3.9], color: '#8a5a2a' }
 
   bank:
     name: Cofre do Vale
     desc: >
-      Uma sala estreita de pedra, sem janela, com uma grade de ferro de parede a parede.
-      Atrás dela, livros de contas empilhados até o teto e um cofre do tamanho de um
-      armário. Ouro guardado aqui não se perde quando você cai. A ferraria fica ao sul.
+      Uma sala fria de mármore, com frisos dourados na parede e uma grade de ferro de ponta a
+      ponta. Do lado de cá, só o balcão. Do lado de lá, estantes de livros de contas, a
+      escrivaninha do tesoureiro e um cofre do tamanho de um armário. Ouro guardado aqui não se
+      perde quando você cai. A ferraria fica ao sul.
     exits:
       south: forge
     safe: true
     scene:
-      kind: shop
+      kind: guild
+      seed: 106
+      walls: marble
+      floor: slab
       props:
-        - { piece: bars, at: [0.4, -2.0] }
-        - { piece: chest, at: [-2.6, -3.0], scale: 1.3 }
-        - { piece: bookshelf, at: [2.8, -3.5] }
-        - { piece: torch, at: [-4.9, 1.6], rot: 90 }
+        - { piece: bars, at: [-3.6, -1.9] }
+        - { piece: bars, at: [-1.2, -1.9] }
+        - { piece: bars, at: [1.2, -1.9] }
+        - { piece: bars, at: [3.6, -1.9] }
+        - { piece: chest, at: [3.3, -3.0], scale: 1.4 }
+        - { piece: bookshelf, at: [-1.6, -3.5] }
+        - { piece: bookshelf, at: [0.6, -3.5] }
+        - { piece: desk, at: [-3.5, -3.0] }
+        - { piece: counter, at: [0.2, -1.2] }
 
   south-gate:
     name: Portão Sul
     desc: >
-      Duas torres de pedra guardam a saída da cidade. Além do portão, uma trilha de terra
-      some entre as árvores do Bosque Velho. O portão está aberto, e a guarda olha bem para
-      quem sai. Encostada à muralha, a oeste, fica a casa dos batedores; a leste, num
-      terreiro de chão batido, alguém armou uma tenda de peles. A estrada segue ao sul.
+      Duas torres de pedra e um arco, com panos vermelhos pendurados nas ameias. O portão está
+      aberto, e a guarda olha bem para quem sai: o braseiro fica aceso, as lanças esperam no
+      cavalete e uma carroça aguarda a vistoria. Encostada à muralha, a oeste, fica a casa dos
+      batedores; a leste, alguém armou uma tenda de peles. A Rua do Portão fica ao norte. Ao
+      sul, a estrada de terra some entre as árvores do Bosque Velho.
     exits:
       north: gate-street
       south: oldwood:south-road
       west: scouts-house
       east: bear-tent
     safe: true
-    scene: { kind: gate }
+    scene:
+      kind: gate
+      seed: 107
+      floor: cobble
+      props:
+        - { piece: weapon-rack, at: [-3.4, -1.6] }
+        - { piece: brazier, at: [2.6, -1.9] }
+        - { piece: cart, at: [-2.9, 2.5] }
+        - { piece: barrel, at: [3.6, 2.3] }
+        - { piece: crate, at: [2.8, 2.9] }
 
   gate-street:
     name: Rua do Portão
     desc: >
-      Uma rua larga de pedra gasta, entre a praça, ao norte, e o portão, ao sul. A oeste,
-      o portão de carvalho do Quartel da Muralha, sempre aberto e sempre vigiado. A leste,
-      uma torre fina de pedra clara, com uma luz dourada na janela mais alta: a Torre do
-      Lume.
+      Uma rua larga de pedra gasta, entre a praça, ao norte, e o portão, ao sul. No meio dela, a
+      ESTÁTUA de um vigia antigo, de braço erguido, confere o movimento com cara de quem não
+      aprova. A oeste, debaixo do estandarte vermelho, abre-se o portão do Quartel da Muralha,
+      sempre vigiado; a leste fica a porta estreita da Torre do Lume. Uma PLACA aponta o caminho
+      das guildas.
     exits:
       north: square
       south: south-gate
@@ -168,11 +241,15 @@ rooms:
     safe: true
     scene:
       kind: street
+      seed: 108
       props:
-        - { piece: lamp-post, at: [-3.4, -2.6] }
-        - { piece: lamp-post, at: [3.4, 2.4] }
-        - { piece: banner, at: [-4.6, 1.0], color: '#8a2a2a' }
-        - { piece: sign, at: [3.6, -1.6], tap: olhar placa }
+        - { piece: statue, at: [-2.4, -1.7], tap: olhar estatua }
+        - { piece: sign, at: [2.6, -2.0], tap: olhar placa }
+        - { piece: lamp-post, at: [3.6, 2.6] }
+        - { piece: lamp-post, at: [-3.6, 2.4] }
+        - { piece: banner, at: [-4.6, 1.4], rot: 90, color: '#8a2a2a' }
+        - { piece: flowers, at: [-2.3, -0.8], color: '#e8c060' }
+        - { piece: barrel, at: [3.7, -2.9] }
     extras:
       - keywords: [placa, tabuleta]
         text: |
@@ -181,52 +258,76 @@ rooms:
           Clérigos, paladinos e druidas: atrás do templo.
           Batedores e a gente do norte: junto ao portão.
           (Alguém riscou a faca, embaixo: "e o Gato, nos fundos do Javali".)
+      - keywords: [estatua, vigia, pedestal, flores]
+        text: >-
+          Um vigia de pedra num pedestal, com o nariz gasto de tanto recruta passar a mão para dar sorte. Na
+          base, a inscrição: "Quarenta invernos de muralha. Não dormiu em nenhum." Alguém deixa flores amarelas
+          ao pé dele, e ninguém na guarda admite que é.
 
   barracks:
     name: Quartel da Muralha
     desc: >
-      Um pátio de terra batida cercado de alojamentos. Bonecos de palha em fila, um cavalete
-      de armas e o cheiro de óleo de couro. É aqui que os guerreiros de Valdoren aprendem o
-      ofício: PRATICAR mostra o que a capitã ensina. A rua fica a leste.
+      Um pátio de terra batida ao pé da muralha. Bonecos de treino em fila levam pancada o dia
+      inteiro, e junto ao muro ficam o cavalete de armas, uma armadura montada e o cheiro de
+      óleo de couro. É aqui que os guerreiros de Valdoren aprendem o ofício: PRATICAR mostra o
+      que a capitã ensina. A rua fica a leste.
     exits:
       east: gate-street
     safe: true
     scene:
-      kind: guild
+      kind: camp
+      seed: 109
+      rim: wall
+      floor: dirt
+      paths: [east]
       props:
-        - { piece: weapon-rack, at: [-3.4, -3.2] }
-        - { piece: target, at: [3.0, -2.6] }
-        - { piece: target, at: [1.2, -3.0] }
-        - { piece: banner, at: [-1.0, -3.9], color: '#8a2a2a' }
-        - { piece: bench, at: [-3.2, 2.2] }
+        - { piece: dummy, at: [-2.6, -2.0] }
+        - { piece: dummy, at: [-1.0, -2.5] }
+        - { piece: dummy, at: [0.6, -3.0] }
+        - { piece: target, at: [2.8, -3.0] }
+        - { piece: weapon-rack, at: [-3.8, 0.4], rot: 90 }
+        - { piece: armor-stand, at: [-3.9, -1.4] }
+        - { piece: bench, at: [-2.8, 2.7] }
+        - { piece: barrel, at: [3.4, 2.6] }
 
   lume-tower:
     name: Torre do Lume
     desc: >
-      O térreo da torre é uma sala redonda, forrada de estantes até onde a vista alcança.
-      No centro, sobre um tripé de ferro, um cristal de lume do tamanho de um punho dá luz
-      bastante para ler em qualquer canto. É aqui que os magos aprendem: PRATICAR mostra o
-      que o mestre ensina. A rua fica a oeste.
+      O térreo da torre é um salão de pedra, com pilares grossos, um tapete azul e estantes que
+      cobrem a parede do fundo. Perto do meio, um CRISTAL de lume da altura de um aprendiz dá
+      luz bastante para ler em qualquer canto, e ciscos dourados sobem dele devagar. É aqui que
+      os magos aprendem: PRATICAR mostra o que o mestre ensina. A rua fica a oeste.
     exits:
       west: gate-street
     safe: true
+    extras:
+      - keywords: [cristal, lume, ciscos]
+        text: >-
+          Não está preso a nada: brotou do piso, dizem, no dia em que assentaram a primeira pedra da torre. É
+          morno ao toque e zumbe numa nota que só os aprendizes novos ainda escutam.
     scene:
-      kind: guild
+      kind: hall
+      seed: 110
+      walls: stone
+      tint: '#3a4a8a'
+      air: [fireflies]
       props:
-        - { piece: bookshelf, at: [-3.2, -3.5] }
+        - { piece: crystal, at: [-1.7, -1.5], color: '#f0c860', scale: 1.3, tap: olhar cristal }
+        - { piece: bookshelf, at: [-2.4, -3.5] }
         - { piece: bookshelf, at: [0.0, -3.5] }
-        - { piece: bookshelf, at: [3.2, -3.5] }
-        - { piece: table, at: [-2.4, 1.6] }
-        - { piece: rug, at: [0.4, 0.6], color: '#3a4a8a' }
-        - { piece: torch, at: [4.9, 1.6], rot: -90 }
+        - { piece: bookshelf, at: [2.4, -3.5] }
+        - { piece: desk, at: [3.3, -1.2] }
+        - { piece: lectern, at: [-3.4, 2.0], rot: 90 }
+        - { piece: candles, at: [3.6, 2.2] }
 
   cloister:
     name: Claustro da Fonte
     desc: >
-      Um pátio quadrado atrás do templo, com arcadas de pedra dos quatro lados e um canteiro
-      de ervas no meio. O silêncio aqui tem peso. É onde os clérigos aprendem: PRATICAR
-      mostra o que a irmã ensina. A leste, uma porta de bronze dá na Capela da Vigília; a
-      oeste, um portãozinho abre para o Bosque do Carvalho. O templo fica ao sul.
+      Um pátio gramado atrás do templo, fechado por muros altos, com uma fila de colunas ao
+      fundo e caminhos de laje entre os canteiros de ervas. Um poço de telhadinho dá a água das
+      regas, e o silêncio aqui tem peso. É onde os clérigos aprendem: PRATICAR mostra o que a
+      irmã ensina. A leste, uma porta de bronze dá na Capela da Vigília; a oeste, um portãozinho
+      abre para o Bosque do Carvalho. O templo fica ao sul.
     exits:
       south: temple
       east: chapel
@@ -234,143 +335,208 @@ rooms:
     safe: true
     water: true
     scene:
-      kind: temple
+      kind: garden
+      seed: 111
+      rim: wall
+      trees: none
       props:
-        - { piece: well, at: [0.2, -1.4] }
-        - { piece: bench, at: [-3.2, -2.8] }
-        - { piece: bench, at: [3.2, 2.2] }
-        - { piece: bush, at: [-2.4, 1.8] }
-        - { piece: bush, at: [2.6, -2.6] }
+        - { piece: well, at: [-2.0, -1.6] }
+        - { piece: pillar, at: [-3.6, -3.2] }
+        - { piece: pillar, at: [-1.2, -3.2] }
+        - { piece: pillar, at: [1.2, -3.2] }
+        - { piece: pillar, at: [3.6, -3.2] }
+        - { piece: flowers, at: [2.2, -1.4], color: '#8ab86a' }
+        - { piece: flowers, at: [2.8, 2.0], color: '#b8a0d8' }
+        - { piece: bench, at: [-3.2, 2.2], rot: 90 }
 
   chapel:
     name: Capela da Vigília
     desc: >
-      Uma capela estreita e alta, sem bancos: aqui se fica de pé ou de joelhos. Escudos
-      antigos cobrem as paredes, cada um com o nome de quem o carregou. Uma lamparina arde
-      diante do altar, e nunca se apaga. É onde os paladinos fazem os votos e aprendem:
-      PRATICAR mostra o que o cavaleiro ensina. O claustro fica a oeste.
+      Uma capela estreita de pedra cinzenta, sem bancos: aqui se fica de pé, ou de joelhos no
+      tapete. ESCUDOS antigos cobrem as paredes, cada um com o nome de quem o carregou, e uma
+      armadura vazia monta guarda ao lado de um cavaleiro de pedra. Diante do altar arde um
+      braseiro que nunca se apaga. É onde os paladinos fazem os votos e aprendem: PRATICAR
+      mostra o que o cavaleiro ensina. O claustro fica a oeste.
     exits:
       west: cloister
     safe: true
+    extras:
+      - keywords: [escudos, escudo, nomes]
+        text: >-
+          "Rhosyn da Ponte. Segurou." "Dom Teobald. Segurou duas vezes." O último é um escudo sem nome, com as
+          espadas cruzadas atrás, e alguém escreveu a giz embaixo: "este também".
     scene:
       kind: temple
+      seed: 112
+      walls: stone
+      floor: slab
       props:
         - { piece: altar, at: [0.2, -3.0] }
-        - { piece: banner, at: [-2.6, -3.9], color: '#c9a24a' }
-        - { piece: banner, at: [3.0, -3.9], color: '#c9a24a' }
-        - { piece: weapon-rack, at: [3.6, -1.0] }
-        - { piece: torch, at: [4.9, 1.8], rot: -90 }
+        - { piece: brazier, at: [0.2, -1.6] }
+        - { piece: statue, at: [-2.5, -2.5] }
+        - { piece: armor-stand, at: [3.4, -2.8] }
+        - { piece: shield, at: [-1.2, -3.9], color: '#8a2a2a', tap: olhar escudos }
+        - { piece: shield, at: [2.0, -3.9], color: '#2e4a8a' }
+        - { piece: shield, at: [-4.9, -1.8], rot: 90, color: '#3a6a3a' }
+        - { piece: shield, at: [-4.9, 2.2], rot: 90, color: '#c9a24a' }
+        - { piece: rug, at: [0.2, 0.4], color: '#6a2a3a' }
 
   grove:
     name: Bosque do Carvalho
     desc: >
-      Dentro dos muros da cidade, um pedaço de mata que ninguém teve coragem de cortar. No
-      meio dele, um carvalho mais velho que Valdoren, com raízes da grossura de um homem. O
-      barulho da praça não chega aqui. É onde os druidas aprendem: PRATICAR mostra o que a
-      guardiã ensina. O claustro fica a leste.
+      Dentro dos muros da cidade, um pedaço de mata que ninguém teve coragem de cortar. No meio
+      dele, um carvalho mais velho que Valdoren, com raízes da grossura de um homem; à sombra,
+      uma pedra de pé com uma RUNA verde acesa e um tronco caído que serve de banco. O barulho
+      da praça não chega aqui, só o das folhas. É onde os druidas aprendem: PRATICAR mostra o
+      que a guardiã ensina. O claustro fica a leste.
     exits:
       east: cloister
     safe: true
+    extras:
+      - keywords: [runa, pedra, menir]
+        text: >-
+          Uma pedra de pé, mais alta que um homem, com uma runa que brilha verde mesmo de dia. Mãe Brionne diz
+          que a pedra já estava aqui antes do carvalho. O carvalho, pelo jeito, discorda.
     scene:
-      kind: clearing
-      seed: 7
+      kind: forest
+      seed: 113
+      trees: oak
+      rim: wall
+      floor: moss
+      growth: 0.7
       paths: [east]
+      air: [leaves]
       props:
-        - { piece: tree, at: [-0.6, -2.2], scale: 1.8 }
-        - { piece: rock, at: [-3.2, 1.6] }
-        - { piece: log, at: [2.4, 2.0] }
-        - { piece: pond, at: [-2.6, -0.6] }
+        - { piece: oak, at: [-1.8, -1.8], scale: 2.2 }
+        - { piece: standing-stone, at: [-3.5, -0.3], color: '#7ad06a', tap: olhar runa }
+        - { piece: stump, at: [-3.2, 2.4] }
+        - { piece: mushrooms, at: [-2.2, 0.5] }
+        - { piece: fern, at: [-3.6, -2.4] }
+        - { piece: log, at: [2.4, 2.6] }
 
   alley:
     name: Beco do Gato
     desc: >
-      Um beco estreito atrás da taverna, entre barris vazios e roupa no varal. Sempre há
-      alguém encostado na parede sem fazer nada, e sempre é alguém diferente. É onde os
-      ladrões de Valdoren aprendem o ofício: PRATICAR mostra o que a mestra ensina. No chão,
-      um alçapão com cadeado leva ao depósito da taverna. A porta de serviço fica ao sul.
+      Um beco de chão de terra atrás da taverna, onde o sol desiste antes de chegar. Barris
+      vazios, caixotes e sacas se empilham junto às paredes, e sempre há alguém encostado sem
+      fazer nada, e sempre é alguém diferente. É onde os ladrões de Valdoren aprendem o ofício:
+      PRATICAR mostra o que a mestra ensina. No chão, um alçapão com cadeado leva ao depósito da
+      taverna. A porta de serviço fica ao sul.
     exits:
       south: tavern
       down: { to: storeroom, door: true, locked: true, key: storeroom-key }
     safe: true
     scene:
       kind: street
+      seed: 114
+      floor: dirt
+      mood: overcast
       paths: [south]
+      tint: '#5a5048'
       props:
-        - { piece: barrel, at: [-3.4, -2.4] }
-        - { piece: barrel, at: [-2.4, -3.0] }
-        - { piece: crate, at: [3.2, -2.6] }
-        - { piece: crate, at: [2.2, 1.9] }
-        - { piece: lamp-post, at: [-3.8, 2.2] }
+        - { piece: barrel, at: [-3.4, -2.6] }
+        - { piece: barrel, at: [-2.5, -3.1] }
+        - { piece: barrel, at: [-3.6, -1.5], scale: 0.9 }
+        - { piece: crate, at: [2.6, -2.8] }
+        - { piece: crate, at: [3.4, -2.0], scale: 0.8 }
+        - { piece: sacks, at: [3.8, 0.4] }
+        - { piece: lamp-post, at: [-3.8, 2.8] }
 
   storeroom:
     name: Depósito do Javali
     desc: >
-      Um porão baixo, de teto em arco, onde Brenna guarda o que não cabe na cozinha: barris
-      de cerveja, sacas de farinha, réstias de cebola. Cheira a malte e a poeira. O alçapão
-      fica lá em cima. Atrás dos barris, ao sul, uma portinhola de ferro com a mesma
-      fechadura dá para algum lugar mais fundo e mais frio.
+      Um porão de tijolo, de teto em arco, onde Brenna guarda o que não cabe na cozinha: tonéis
+      de cerveja no cavalete, barris, sacas de farinha e uma prateleira de potes. Cheira a malte
+      e a poeira. A escada sobe para o alçapão do beco. No lado sul, uma portinhola de ferro com
+      a mesma fechadura dá para algum lugar mais fundo e mais frio.
     exits:
       up: { to: alley, door: true, locked: true, key: storeroom-key }
       south: { to: cask-gallery, door: true, locked: true, key: storeroom-key }
     safe: true
     dark: true
     scene:
-      kind: house
+      kind: vault
+      seed: 115
       props:
-        - { piece: barrel, at: [-3.4, -2.8] }
-        - { piece: barrel, at: [-2.2, -3.0] }
-        - { piece: barrel, at: [-3.2, -1.4] }
-        - { piece: crate, at: [3.0, -2.8] }
-        - { piece: crate, at: [3.4, -1.4] }
-        - { piece: chest, at: [0.6, -3.0] }
+        - { piece: keg-rack, at: [-3.2, -3.2] }
+        - { piece: keg-rack, at: [-0.6, -3.2] }
+        - { piece: barrel, at: [-4.0, -1.2] }
+        - { piece: barrel, at: [-3.9, 1.6] }
+        - { piece: sacks, at: [1.6, -3.0] }
+        - { piece: shelf, at: [-4.4, 0.2], rot: 90 }
+        - { piece: crate, at: [3.6, 0.6] }
+        - { piece: crate, at: [3.8, 1.6], scale: 0.8 }
 
   scouts-house:
     name: Casa dos Batedores
     desc: >
-      Uma casa comprida de troncos, encostada à muralha. Mapas do vale cobrem uma parede
-      inteira, riscados e corrigidos a carvão; na outra, arcos sem corda, peles esticadas e
-      um par de botas enlameadas para cada gancho. É onde os patrulheiros aprendem:
-      PRATICAR mostra o que a batedora ensina. O portão fica a leste.
+      Uma casa comprida de troncos, encostada à muralha. Na parede do fundo, um MAPA do vale
+      pintado em pano, riscado e corrigido a carvão; em volta, o cavalete das armas, um boneco
+      de palha crivado de furos e uma esteira de dormir ainda enrolada pela metade. É onde os
+      patrulheiros aprendem: PRATICAR mostra o que a batedora ensina. O portão fica a leste.
     exits:
       east: south-gate
     safe: true
+    extras:
+      - keywords: [mapa, mapas, pano]
+        text: >-
+          O vale inteiro num pano: Valdoren no meio, o Bosque Velho ao sul, o Brejo da Garoa a leste, a serra
+          e as minas velhas ao norte. Há trilhas riscadas e refeitas a carvão, e a mesma anotação em três
+          lugares: "aqui não".
     scene:
-      kind: guild
+      kind: house
+      seed: 116
+      walls: log
+      floor: wood
       props:
-        - { piece: table, at: [-2.2, -1.4] }
-        - { piece: weapon-rack, at: [3.4, -3.2] }
-        - { piece: crate, at: [-3.6, -3.0] }
-        - { piece: bench, at: [2.6, 2.0] }
-        - { piece: rug, at: [0.2, 0.8], color: '#4a6a3a' }
+        - { piece: tapestry, at: [-1.6, -3.7], color: '#c8b078', tap: olhar mapa }
+        - { piece: table, at: [-1.8, -1.8] }
+        - { piece: stool, at: [-2.8, -1.4] }
+        - { piece: weapon-rack, at: [2.6, -3.3] }
+        - { piece: chest, at: [-3.9, -3.0] }
+        - { piece: target, at: [-4.2, 2.2], rot: 90 }
+        - { piece: rug, at: [0.4, 0.8], color: '#7a5a3a' }
+        - { piece: bedroll, at: [3.2, 2.4] }
 
   bear-tent:
     name: Tenda do Urso
     desc: >
-      Um terreiro de chão batido junto à muralha, onde a gente do norte acampa quando desce
-      ao vale. Uma tenda de peles do tamanho de uma casa, uma fogueira que nunca apaga e um
-      crânio de urso num mastro. É onde os bárbaros aprendem o que há para aprender:
-      PRATICAR mostra o que a chefe ensina. O portão fica a oeste.
+      Por dentro, a tenda de peles é do tamanho de uma casa: é aqui que a gente do norte acampa
+      quando desce ao vale. Uma fogueira que nunca apaga, esteiras de dormir pelos cantos, um
+      tambor de guerra e um MASTRO enfeitado de crânios. Cheira a fumaça e a couro curtido. É
+      onde os bárbaros aprendem o que há para aprender: PRATICAR mostra o que a chefe ensina. O
+      portão fica a oeste.
     exits:
       west: south-gate
     safe: true
+    extras:
+      - keywords: [mastro, cranio, cranios, urso]
+        text: >-
+          O crânio do alto é de urso, largo como um escudo. Os de baixo são de coisas menores, que também
+          acharam boa ideia entrar na tenda sem pedir.
     scene:
-      kind: street
-      paths: [west]
+      kind: tent
+      seed: 117
       props:
-        - { piece: tent, at: [1.6, -2.4], scale: 1.4, color: '#6a4a2a' }
-        - { piece: campfire, at: [-1.6, -0.4] }
-        - { piece: log, at: [-3.0, 1.4] }
-        - { piece: bones, at: [3.6, 1.6] }
+        - { piece: campfire, at: [-1.8, -1.2] }
+        - { piece: skull-pole, at: [1.8, -2.8], tap: olhar mastro }
+        - { piece: drum, at: [3.4, -1.6] }
+        - { piece: bedroll, at: [-3.4, -3.0] }
+        - { piece: bedroll, at: [-3.6, 2.4] }
+        - { piece: rug, at: [0.6, 0.9], color: '#5a3a22' }
+        - { piece: log, at: [-2.8, 0.9] }
+        - { piece: bones, at: [3.2, 2.4] }
 
   # ---------------------------------------------------------------- lado oeste: mercado
 
   market-street:
     name: Rua do Mercado
     desc: >
-      Uma rua estreita para o tanto de gente que passa. Toldos listrados, cestos de nabo e
-      um afiador de facas que canta desafinado. A porta lateral da taverna fica a leste e,
-      a oeste, a fachada larga do armazém. Ao sul, o cheiro de pão quente denuncia a
-      padaria. Ao norte a rua aperta e vira uma travessa onde o sol não entra.
+      Uma rua estreita para o tanto de gente que passa. Duas barracas de toldo, uma vermelha e
+      uma azul, disputam freguês no grito, entre sacas, caixotes e uma carroça de nabos; em
+      algum lugar, um afiador de facas canta desafinado. A porta lateral da taverna fica a leste
+      e a fachada larga do armazém, a oeste. Ao sul, o cheiro de pão quente denuncia a padaria.
+      Ao norte a rua aperta e vira uma travessa onde o sol não entra.
     exits:
       east: tavern
       west: general-store
@@ -379,19 +545,23 @@ rooms:
     safe: true
     scene:
       kind: street
+      seed: 118
+      tint: '#c8a070'
       props:
-        - { piece: stall, at: [-2.6, -1.9], color: '#b23a2e' }
-        - { piece: stall, at: [2.8, -2.0], color: '#2e6a8a' }
-        - { piece: barrel, at: [3.6, 2.6] }
-        - { piece: lamp-post, at: [-3.6, 2.6] }
+        - { piece: stall, at: [-2.6, -2.2], color: '#b23a2e' }
+        - { piece: stall, at: [2.6, -2.3], color: '#2e6a8a' }
+        - { piece: cart, at: [3.0, 2.3] }
+        - { piece: sacks, at: [-3.4, 1.9] }
+        - { piece: barrel, at: [-3.8, 2.9] }
+        - { piece: crate, at: [-3.9, -1.2] }
 
   general-store:
     name: Armazém do Torben
     desc: >
-      Um galpão de teto alto, entulhado com método. Sacas, rolos de corda, lamparinas
-      penduradas em fieira, botas de três tamanhos. Se serve para a estrada e não corta
-      nem fura, está aqui; o que corta e fura é com o Odran. Uma PLACA de giz dá os
-      recados do dia. A rua fica a leste.
+      Um galpão de tábuas, entulhado com método. Prateleiras de potes atrás do balcão, sacas,
+      caixotes, tonéis no cavalete e um armário que só o dono sabe abrir. Se serve para a
+      estrada e não corta nem fura, está aqui; o que corta e fura é com o Odran. Uma PLACA de
+      giz dá os recados do dia. A rua fica a leste.
     exits:
       east: market-street
     extras:
@@ -403,38 +573,52 @@ rooms:
     safe: true
     scene:
       kind: shop
+      seed: 119
+      walls: timber
+      floor: planks
       props:
-        - { piece: counter, at: [0.6, -1.9] }
-        - { piece: crate, at: [-3.6, -2.8] }
-        - { piece: crate, at: [-3.4, -1.5], scale: 0.8 }
-        - { piece: barrel, at: [-3.8, 2.4] }
-        - { piece: barrel, at: [3.4, -2.9] }
-        - { piece: sign, at: [2.6, 2.0], rot: -15, tap: olhar placa }
+        - { piece: counter, at: [-0.6, -1.8] }
+        - { piece: shelf, at: [-3.2, -3.4] }
+        - { piece: shelf, at: [-0.6, -3.4] }
+        - { piece: sacks, at: [-4.0, 1.4] }
+        - { piece: barrel, at: [-4.1, 2.7] }
+        - { piece: crate, at: [3.2, -2.9] }
+        - { piece: sign, at: [2.6, 2.2], rot: -15, tap: olhar placa }
+        - { piece: cupboard, at: [-4.3, -1.2], rot: 90 }
+        - { piece: keg-rack, at: [2.2, -3.3] }
 
   bakery:
     name: Padaria da Fenna
     desc: >
-      O forno ocupa meia parede e não esfria desde antes de você nascer. Pães em pilhas,
-      tortas esfriando na janela e farinha em tudo, inclusive em você daqui a pouco. Quem
-      vai passar o dia longe de casa costuma começar por aqui. A rua fica ao norte.
+      O forno de tijolo ocupa o canto e não esfria desde antes de você nascer. No chão de
+      ladrilho, sacas de farinha, um balcão comprido e a mesa onde as tortas esfriam; há farinha
+      em tudo, inclusive em você daqui a pouco. Quem vai passar o dia longe de casa costuma
+      começar por aqui. A rua fica ao norte.
     exits:
       north: market-street
     safe: true
     scene:
-      kind: shop
+      kind: house
+      seed: 120
+      walls: plaster
+      floor: tiles
       props:
-        - { piece: fireplace, at: [-3.2, -3.5] }
-        - { piece: counter, at: [2.6, -1.2], rot: 90 }
-        - { piece: table, at: [-2.8, 1.6] }
-        - { piece: barrel, at: [3.8, 2.6] }
+        - { piece: oven, at: [-2.8, -3.0] }
+        - { piece: counter, at: [2.6, -0.6], rot: 90 }
+        - { piece: table, at: [-3.2, 1.8] }
+        - { piece: sacks, at: [-4.1, -0.6] }
+        - { piece: shelf, at: [2.6, -3.4] }
+        - { piece: barrel, at: [-4.1, 3.0] }
 
   grate-lane:
     name: Travessa da Grade
     desc: >
-      Uma travessa úmida entre fundos de casas, onde a água da chuva escorre para uma
-      GRADE de ferro no chão. A grade tem dobradiça e não tem cadeado: quem quiser descer,
-      desce. De lá de baixo sobe um ar frio e, de vez em quando, um guincho. A Rua do
-      Mercado fica ao sul. Ao norte, um portão baixo de ferro dá para o campo das lápides.
+      Uma travessa úmida entre fundos de casas, onde o sol não entra e a água da chuva
+      escorre de poça em poça até uma GRADE de ferro no chão. A grade tem dobradiça e não
+      tem cadeado: quem quiser descer, desce. Ao lado dela, um CAIXOTE virado serve de
+      banco; no canto, barris de aparar goteira e um lampião que passa o dia aceso. De lá
+      de baixo sobe um ar frio e, de vez em quando, um guincho. A Rua do Mercado fica ao
+      sul. Ao norte, a travessa acaba na cerca do campo das lápides.
     exits:
       south: market-street
       north: graveyard
@@ -442,22 +626,34 @@ rooms:
     extras:
       - keywords: [grade, ferro, bueiro]
         text: Ferro grosso, comido de ferrugem, com marcas de dentes pelo lado de dentro. ABRIR BAIXO levanta a grade. Lá embaixo é escuro, então leve luz.
+      - keywords: [caixote, banco]
+        text: Um caixote de nabo, virado de boca para baixo e gasto no meio de tanto servir de assento. Dali se vigia a grade sem precisar ficar de pé, o que interessa a quem tem uma perna ruim.
+      - keywords: [barris, barril, goteira, poca, pocas]
+        text: Dois barris debaixo da calha, cheios até a borda de uma água cor de chá. O que transborda vai de poça em poça até a grade, e da grade para onde ninguém olha.
     safe: true
     scene:
       kind: street
+      seed: 31
+      mood: overcast
+      tint: '#8f8a7c'
       props:
-        - { piece: barrel, at: [-3.6, -2.4] }
-        - { piece: crate, at: [-2.8, 2.4] }
-        - { piece: crate, at: [3.4, -2.2], scale: 0.8 }
-        - { piece: lamp-post, at: [-3.8, 0.9] }
+        - { piece: barrel, at: [-3.7, -2.3], tap: olhar barris }
+        - { piece: barrel, at: [-2.9, -2.8], scale: 0.85 }
+        - { piece: sacks, at: [-3.6, 1.9] }
+        - { piece: pond, at: [1.6, -1.3], scale: 0.5 }
+        - { piece: crate, at: [2.4, 2.0], tap: olhar caixote }
+        - { piece: crate, at: [3.5, -2.5], scale: 0.8 }
+        - { piece: lamp-post, at: [-3.8, 0.4] }
 
   graveyard:
     name: Campo das Lápides
     desc: >
-      Um terreno de grama alta encostado à muralha oeste, atrás do bosque dos druidas.
-      Lápides tortas, um JAZIGO de pedra com a tampa trincada e um silêncio que não é o
-      do claustro. Quem cai lá fora e cansa de voltar acaba aqui. Dá para ler uma ou
-      outra LÁPIDE. O portão de ferro fica ao sul.
+      Um terreno de grama alta encostado à muralha oeste, atrás do bosque dos druidas,
+      onde a névoa chega cedo e não tem pressa de sair. Lápides tortas em fileiras, uma
+      COVA recente com cruz de madeira e, no meio, um JAZIGO de pedra com a tampa
+      trincada. O lampião junto à cerca não espanta o silêncio, que não é o do claustro.
+      Quem cai lá fora e cansa de voltar acaba aqui. Dá para ler uma ou outra LÁPIDE. O
+      portão da cerca fica ao sul.
     exits:
       south: grate-lane
     extras:
@@ -468,49 +664,74 @@ rooms:
           "Um aprendiz. Desceu sem tocha."
       - keywords: [jazigo, tampa]
         text: A tampa trincou de dentro para fora, há muito tempo. O coveiro jura que foi a geada.
+      - keywords: [cova, cruz]
+        text: Terra ainda escura, um contorno de pedras e uma cruz de madeira sem nome. O coveiro diz que o nome vem depois, quando tiver certeza de que o morador fica.
     safe: true
     scene:
-      kind: clearing
-      seed: 3
-      paths: [south]
+      kind: graveyard
+      seed: 33
+      mood: mist
+      rim: wall
+      trees: dead
+      air: [mist]
       props:
-        - { piece: sarcophagus, at: [-2.4, -1.4] }
-        - { piece: rock, at: [2.2, -2.0] }
-        - { piece: rock, at: [3.2, -0.6], scale: 0.8 }
-        - { piece: rock, at: [1.5, -0.5], scale: 0.9 }
-        - { piece: lamp-post, at: [-3.6, 2.2] }
+        - { piece: sarcophagus, at: [-1.7, -1.7], rot: 12, tap: olhar jazigo }
+        - { piece: tombstone, at: [1.5, -0.7], scale: 1.25, tap: olhar lapide }
+        - { piece: grave, at: [0.9, -2.6], tap: olhar cova }
+        - { piece: tall-grass, at: [-1.4, 0.2] }
+        - { piece: tall-grass, at: [1.9, 1.2] }
+        - { piece: lamp-post, at: [-1.7, 2.6] }
+        - { piece: fence, at: [-2.5, 3.7] }
+        - { piece: fence, at: [2.5, 3.7] }
 
   # ---------------------------------------------------------------- lado leste: ofícios e muralha
 
   crafts-street:
     name: Rua dos Ofícios
     desc: >
-      Aqui a cidade trabalha. O martelo do Odran marca o compasso a oeste, um curtidor
-      estica couro num cavalete e alguém, num andar de cima, ensaia a mesma nota de flauta
-      há uma semana. Ao sul, uma porta verde com um ramo de arruda pendurado é a botica.
-      A leste a rua desce até o Portão Leste. Ao norte, a Rua da Balança contorna o Cofre
-      do Vale.
+      Aqui a cidade trabalha. O martelo do Odran marca o compasso a oeste, onde um
+      cavalete de espadas novas espera comprador à porta da ferraria. Sob um toldo pardo,
+      a BANCA do curtidor cheira a couro e a tanino, e uma carroça carregada atravanca
+      meia rua. Num andar de cima, alguém ensaia a mesma nota de flauta há uma semana. Uma
+      PLACA aponta os caminhos: a botica ao sul, o Portão Leste a leste, a Rua da Balança
+      ao norte.
     exits:
       west: forge
       east: east-gate
       south: apothecary
       north: scale-street
+    extras:
+      - keywords: [placa, tabuleta, caminhos]
+        text: |
+          FERRARIA DO ODRAN e Cofre do Vale, a oeste.
+          BOTICA DA MAEVRA, ao sul. É a porta verde com o ramo de arruda.
+          PORTÃO LESTE e estrebaria, a leste.
+          RUA DA BALANÇA, pergaminhos e Casa do Conselho, ao norte.
+      - keywords: [banca, curtidor, toldo, barrica, peles]
+        text: Peles esticadas para secar, uma faca de raspar e uma barrica de tanino que se sente da esquina. O curtidor nunca está. O couro, pelo visto, se curte sozinho.
     safe: true
     scene:
       kind: street
+      seed: 35
+      tint: '#d4b08a'
       props:
-        - { piece: weapon-rack, at: [-3.0, -2.0] }
-        - { piece: crate, at: [3.2, -2.4] }
-        - { piece: barrel, at: [-3.6, 2.6] }
-        - { piece: lamp-post, at: [3.6, 2.6] }
+        - { piece: stall, at: [-2.7, -2.1], color: '#8a5a2e', tap: olhar banca }
+        - { piece: barrel, at: [-1.2, -2.4] }
+        - { piece: cart, at: [2.9, -2.2], rot: -20 }
+        - { piece: weapon-rack, at: [-3.6, 1.6], rot: 90 }
+        - { piece: crate, at: [3.7, -1.2], scale: 0.8 }
+        - { piece: lamp-post, at: [3.9, 2.7] }
+        - { piece: sign, at: [1.8, 2.7], rot: -20, tap: olhar placa }
 
   apothecary:
     name: Botica da Maevra
     desc: >
-      Uma sala comprida e fresca que cheira a hortelã, a enxofre e a alguma coisa que é
-      melhor não perguntar. FRASCOS de todas as cores sobem pelas prateleiras, cada um com
-      uma etiqueta numa letra miúda e impaciente. Poção se toma com TOMAR, de preferência
-      antes de precisar muito. A rua fica ao norte.
+      Uma sala comprida e fresca, de ladrilho em xadrez, que cheira a hortelã, a enxofre
+      e a alguma coisa que é melhor não perguntar. Um CALDEIRÃO resmunga sobre as brasas,
+      e FRASCOS de todas as cores sobem pelas prateleiras, cada um com uma etiqueta numa
+      letra miúda e impaciente. O que é caro ou perigoso mora no ARMÁRIO, com chave.
+      Poção se toma com TOMAR, de preferência antes de precisar muito. A rua fica ao
+      norte.
     exits:
       north: crafts-street
     extras:
@@ -521,57 +742,100 @@ rooms:
           "Clareza. Devolve a mana."
           "Fôlego. Devolve as pernas."
           "Contra veneno. EM FALTA. Não insista."
+      - keywords: [caldeirao, panela, brasas]
+        text: Um caldo verde-escuro que borbulha devagar e muda de cheiro conforme o lado de onde se chega. Maevra mexe sem olhar. Não é sopa.
+      - keywords: [armario, fechadura]
+        text: Carvalho escuro e fechadura nova. Pelas frestas se vê vidro grosso e um rótulo com uma caveira desenhada às pressas.
     safe: true
     scene:
       kind: shop
+      seed: 37
+      walls: plaster
+      floor: tiles
+      tint: '#c4cdb0'
       props:
-        - { piece: counter, at: [-1.2, -1.6] }
-        - { piece: bookshelf, at: [-3.4, -3.5] }
-        - { piece: table, at: [3.0, 1.8] }
-        - { piece: bush, at: [-3.8, 2.6], scale: 0.7 }
-        - { piece: rug, at: [0.4, 1.0], color: '#3a6a4a' }
+        - { piece: shelf, at: [-3.2, -3.4], tap: olhar frascos }
+        - { piece: shelf, at: [3.2, -3.4], tap: olhar frascos }
+        - { piece: cupboard, at: [-4.3, 1.8], rot: 90, tap: olhar armario }
+        - { piece: cauldron, at: [-2.6, -1.0], tap: olhar caldeirao }
+        - { piece: counter, at: [2.5, -1.7] }
+        - { piece: sacks, at: [4.1, -0.2], scale: 0.8 }
+        - { piece: fern, at: [4.2, 2.6] }
+        - { piece: rug, at: [0.3, 1.0], color: '#3a6a4a' }
 
   east-gate:
     name: Portão Leste
     desc: >
-      O portão mais baixo da cidade, virado para onde o chão desce e a manhã chega
-      embrulhada em névoa. Além dele, a leste, a estrada de pedra some no Brejo da Garoa.
-      As folhas de carvalho estão abertas, e um aviso pregado nelas pede que ninguém passe
-      sozinho. Uma escada de pedra sobe para o adarve da muralha. A estrebaria fica ao sul,
-      e a Rua dos Ofícios, a oeste.
+      O portão mais baixo da cidade: um pátio de pedra apertado entre muros, virado para
+      onde o chão desce e a manhã chega embrulhada em névoa. A leste, entre dois pilares,
+      as folhas de carvalho estão abertas e a estrada some no Brejo da Garoa; um AVISO
+      fincado ali pede que ninguém passe sozinho. Um braseiro aquece a guarda, e uma
+      escada de pedra sobe pelo muro até o adarve. A estrebaria fica ao sul, e a Rua dos
+      Ofícios, a oeste.
     exits:
       west: crafts-street
       east: marsh:causeway
       south: stables
       up: wall-walk
+    extras:
+      - keywords: [aviso, placa]
+        text: |
+          POR ORDEM DO CONSELHO, o Portão Leste está aberto a quem sai por conta própria.
+          Adiante fica o Brejo da Garoa. Bandoleiro, cobra e névoa.
+          Abaixo do nível 5, não passe. Acima, não passe sozinho.
+          (Embaixo, em outra letra: "a sopa da guarda é às seis".)
     safe: true
-    scene: { kind: gate, seed: 5 }
+    scene:
+      kind: street
+      seed: 39
+      mood: overcast
+      rim: wall
+      air: [mist]
+      props:
+        - { piece: pillar, at: [4.3, -1.7], scale: 1.15 }
+        - { piece: pillar, at: [4.3, 1.7], scale: 1.15 }
+        - { piece: sign, at: [2.8, 1.5], rot: -40, tap: olhar aviso }
+        - { piece: brazier, at: [-3.2, -2.4] }
+        - { piece: barrel, at: [-1.6, -2.8] }
+        - { piece: banner, at: [0.6, -3.3], color: '#8a2a2a' }
+        - { piece: weapon-rack, at: [-3.8, 2.2], rot: 90 }
 
   stables:
     name: Estrebaria do Portão
     desc: >
-      Seis baias, quatro vazias. Cheiro de feno, de couro e de mula, nessa ordem. Desde
-      que os portões fecharam, os animais dos mercadores comem de graça, e o cavalariço
-      reclama em nome deles. O portão fica ao norte.
+      Um galpão de troncos, com palha até o tornozelo. As baias de varas correm pela
+      parede oeste, quase todas vazias, e o feno que não coube nelas faz um monte no
+      canto. Uma carroça de mercador espera carregada desde que os portões fecharam; os
+      animais comem de graça enquanto isso, e o cavalariço reclama em nome deles. Cheira
+      a feno, a couro e a mula, nessa ordem. O portão fica ao norte.
     exits:
       north: east-gate
     safe: true
     scene:
       kind: house
+      seed: 41
+      walls: log
+      floor: straw
       props:
-        - { piece: crate, at: [-3.6, -2.8] }
-        - { piece: crate, at: [-2.5, -3.0], scale: 0.8 }
-        - { piece: barrel, at: [3.6, -2.6] }
-        - { piece: bench, at: [-3.2, 2.2] }
-        - { piece: log, at: [2.8, 2.2] }
+        - { piece: fence, at: [-3.7, -1.8] }
+        - { piece: fence, at: [-3.7, 0.3] }
+        - { piece: fence, at: [-3.7, 2.4] }
+        - { piece: haystack, at: [3.3, -2.9], scale: 1.2 }
+        - { piece: cart, at: [3.0, -0.4], rot: 30 }
+        - { piece: sacks, at: [1.7, -3.2] }
+        - { piece: barrel, at: [-1.6, -3.2] }
+        - { piece: haystack, at: [-3.9, -0.8], scale: 0.7 }
+        - { piece: bench, at: [-1.8, 3.1] }
 
   wall-walk:
     name: Adarve da Muralha
     desc: >
       O caminho de ronda, no alto da muralha, com ameias de um lado e os telhados de
-      Valdoren do outro. Venta. Daqui a VISTA alcança longe, e é por isso que sempre há
-      alguém de olho. O adarve segue para o norte até a torre de vigia. A escada desce
-      para o Portão Leste.
+      Valdoren do outro. Venta sempre, e o vento traz folha do bosque até aqui em cima.
+      Armas no cavalete, caixotes de setas, sacas de areia e um banco para a troca da
+      guarda. Daqui a VISTA alcança longe, e é por isso que sempre há alguém de olho. O
+      adarve segue para o norte até a torre de vigia, que já se vê no canto. A escada
+      desce para o Portão Leste.
     exits:
       down: east-gate
       north: watchtower
@@ -580,131 +844,221 @@ rooms:
         text: A leste, o Brejo da Garoa fumega como panela esquecida no fogo. Ao sul, as copas do Bosque Velho. Para dentro dos muros, os telhados, a fumaça da ferraria e o poço no meio da praça, pequeno como um botão.
     safe: true
     scene:
-      kind: street
+      kind: rampart
+      seed: 43
+      mood: overcast
+      air: [leaves]
       props:
-        - { piece: banner, at: [-4.4, 1.4], rot: 90, color: '#8a2a2a' }
-        - { piece: crate, at: [-3.4, 2.6] }
-        - { piece: barrel, at: [-3.6, -2.2] }
-        - { piece: weapon-rack, at: [2.8, -2.4] }
+        - { piece: weapon-rack, at: [-1.9, -2.8] }
+        - { piece: crate, at: [2.4, -2.8] }
+        - { piece: barrel, at: [3.3, -2.7] }
+        - { piece: sacks, at: [1.4, -2.9] }
+        - { piece: bench, at: [-3.8, 1.2], rot: 90 }
+        - { piece: crate, at: [-3.7, 2.9], scale: 0.8 }
 
   watchtower:
     name: Torre de Vigia
     desc: >
-      Uma sala redonda no alto da torre do canto, com seteiras para os quatro lados. Um
-      braseiro, uma mesa com dados e canecas, lanças no cavalete. Num canto, uma cela de
-      grade para quem bebe mais do que aguenta. O adarve fica ao sul.
+      O adarve acaba numa plataforma de tábuas ao pé da torre do canto, o ponto mais alto
+      da muralha. Fica virada para o nascente, e a luz aqui é sempre a da primeira hora,
+      rasa e cor de cobre. Um braseiro, uma mesa com dados e canecas, armas no cavalete
+      e a seteira da torre de olho no brejo. Encostada às ameias, uma CELA de grade para
+      quem bebe mais do que aguenta. O adarve fica ao sul.
     exits:
       south: wall-walk
+    extras:
+      - keywords: [cela, jaula, grade]
+        text: Ferro grosso, um cadeado do tamanho de um punho e, lá dentro, uma caneca e um osso roído. Cabe um bêbado sentado ou dois arrependidos de pé.
     safe: true
     scene:
-      kind: dungeon
+      kind: rampart
+      seed: 45
+      mood: dawn
+      floor: planks
+      tint: '#9a9088'
       props:
-        - { piece: weapon-rack, at: [-3.2, -3.2] }
-        - { piece: table, at: [2.2, -1.6] }
-        - { piece: bench, at: [3.2, 1.6], rot: 90 }
-        - { piece: campfire, at: [-1.6, -1.2], scale: 0.7 }
-        - { piece: bars, at: [-3.4, 2.4] }
+        - { piece: brazier, at: [-1.6, -1.7] }
+        - { piece: table, at: [2.0, -2.2] }
+        - { piece: stool, at: [3.1, -1.4] }
+        - { piece: bench, at: [2.0, -3.0] }
+        - { piece: weapon-rack, at: [-0.2, -2.9] }
+        - { piece: cage, at: [-3.3, 1.9], tap: olhar cela }
 
   scale-street:
     name: Rua da Balança
     desc: >
-      Uma rua curta e limpa que contorna os fundos do Cofre do Vale. Ganhou o nome da
-      balança de bronze pintada na parede do banco, do tamanho de uma carroça. A leste,
-      uma loja estreita com uma pena de ganso na tabuleta. Ao norte a rua se abre no Largo
-      do Conselho. Ao sul fica a Rua dos Ofícios.
+      Uma rua curta e limpa, de laje bem assentada, que contorna os fundos do Cofre do
+      Vale. Ganhou o nome da BALANÇA que a mulher de bronze do pedestal erguia: os pratos
+      sumiram numa noite de festa, o braço continua no alto, e alguém ainda põe flores
+      aos pés dela. A leste, uma loja estreita com uma pena de ganso na TABULETA. Ao norte
+      a rua se abre no Largo do Conselho. Ao sul fica a Rua dos Ofícios.
     exits:
       south: crafts-street
       east: scroll-shop
       north: council-square
+    extras:
+      - keywords: [balanca, estatua, mulher, pedestal]
+        text: Uma mulher de bronze, verde de azinhavre, com o braço erguido e a mão fechada em volta de coisa nenhuma. No pedestal, quase apagado, "peso justo, conta certa". O banco manda polir a frase todo ano. A estátua, não.
+      - keywords: [tabuleta, pena, loja]
+        text: |
+          PENA E PERGAMINHO
+          Mestre Quillon, escriba. Magia por escrito, cobrada por letra.
+          Não se aceita fiado nem verso.
     safe: true
     scene:
       kind: street
+      seed: 47
+      floor: slab
+      tint: '#c7c2b0'
       props:
-        - { piece: lamp-post, at: [-3.6, -2.4] }
-        - { piece: bench, at: [-3.0, 2.4] }
-        - { piece: bush, at: [3.6, 2.6] }
-        - { piece: banner, at: [-4.6, 0.8], color: '#c9a24a' }
+        - { piece: statue, at: [-2.4, -1.7], color: '#5f8f7f', tap: olhar balanca }
+        - { piece: flowers, at: [-2.4, -0.5], color: '#f4d35e' }
+        - { piece: bench, at: [-3.7, 1.7], rot: 90 }
+        - { piece: lamp-post, at: [2.2, -2.8] }
+        - { piece: sign, at: [3.5, -1.5], rot: -30, tap: olhar tabuleta }
+        - { piece: hedge, at: [3.2, 2.9] }
 
   scroll-shop:
     name: Pena e Pergaminho
     desc: >
-      Uma loja da largura de um corredor, forrada de escaninhos do chão ao teto. Em cada
-      um, um rolo lacrado. Cheira a tinta, a cera e a gato, embora não se veja gato
-      nenhum. Pergaminho se usa com RECITAR e serve uma vez só. A rua fica a oeste.
+      Uma loja da largura de um corredor, com a parede do fundo forrada de escaninhos do
+      chão ao teto. Em cada um, um rolo lacrado ou um livro de fórmulas. A escrivaninha
+      fica ao pé de um candelabro de ferro, e junto à porta um ATRIL mostra o pergaminho
+      do dia a quem quiser admirar sem tocar. Cheira a tinta, a cera e a gato, embora não
+      se veja gato nenhum. Pergaminho se usa com RECITAR e serve uma vez só. A rua fica a
+      oeste.
     exits:
       west: scale-street
+    extras:
+      - keywords: [atril, amostra, folha]
+        text: Uma folha grossa, presa por duas fitas, com sete linhas em tinta dourada. Embaixo, na letra do escriba, "Amostra. Ler em voz alta sai pelo preço de comprar."
     safe: true
     scene:
       kind: shop
+      seed: 49
+      walls: timber
+      floor: wood
       props:
-        - { piece: bookshelf, at: [-3.0, -3.5] }
-        - { piece: bookshelf, at: [-0.4, -3.5] }
-        - { piece: counter, at: [2.4, -1.4], rot: 90 }
-        - { piece: table, at: [-2.6, 1.8] }
+        - { piece: bookshelf, at: [-3.5, -3.5] }
+        - { piece: bookshelf, at: [-1.5, -3.5] }
+        - { piece: bookshelf, at: [0.5, -3.5] }
+        - { piece: bookshelf, at: [2.5, -3.5] }
+        - { piece: desk, at: [2.2, -1.5] }
+        - { piece: stool, at: [2.2, -2.3] }
+        - { piece: lectern, at: [-2.8, 2.0], rot: 30, tap: olhar atril }
+        - { piece: candles, at: [4.1, -0.6] }
         - { piece: rug, at: [0.2, 1.0], color: '#4a3a6a' }
 
   council-square:
     name: Largo do Conselho
     desc: >
-      Um largo calçado de pedra clara, com um chafariz baixo no meio e bancos onde os
-      velhos da cidade discutem o preço do trigo e o fim do mundo. A leste fica a Casa do
-      Conselho, com o estandarte de Valdoren na sacada. Ao norte, o Portão Norte. Ao sul,
-      a Rua da Balança.
+      Um largo calçado de pedra clara, com um CHAFARIZ baixo no meio e bancos onde os
+      velhos da cidade discutem o preço do trigo e o fim do mundo. A água cai num fio só,
+      e dá para ouvi-la da esquina. Um estandarte azul de Valdoren pende de uma fachada,
+      por cima de uma sebe aparada com régua. A leste fica a Casa do Conselho. Ao norte, o
+      Portão Norte. Ao sul, a Rua da Balança.
     exits:
       south: scale-street
       east: council-house
       north: north-gate
+    extras:
+      - keywords: [chafariz, bica]
+        text: Pedra clara, gasta nas bordas por gerações de cotovelos. A água é boa de beber, e os velhos garantem que já foi melhor.
+      - keywords: [estandarte, bandeira]
+        text: Pano azul com uma fonte dourada no meio. É trocado todo ano, por voto do Conselho, e o voto demora mais do que o pano.
     safe: true
     water: true
     scene:
       kind: square
+      seed: 51
+      floor: pale
+      tint: '#b9c2cc'
       props:
-        - { piece: fountain, at: [-2.2, -1.0] }
-        - { piece: bench, at: [2.4, 2.4], rot: 90 }
-        - { piece: bench, at: [-3.4, 2.2] }
-        - { piece: lamp-post, at: [3.4, -2.4] }
-        - { piece: banner, at: [2.0, -3.6], color: '#2e6a8a' }
+        - { piece: fountain, at: [-2.3, -1.3], scale: 1.1, tap: olhar chafariz }
+        - { piece: bench, at: [-3.7, 1.6], rot: 90 }
+        - { piece: bench, at: [2.2, 2.8] }
+        - { piece: lamp-post, at: [1.9, -2.8] }
+        - { piece: banner, at: [3.2, -3.3], color: '#2e6a8a', tap: olhar estandarte }
+        - { piece: flowers, at: [-3.6, -0.2], color: '#9a8ae0' }
+        - { piece: hedge, at: [3.4, -1.9] }
 
   council-house:
     name: Casa do Conselho
     desc: >
-      Um salão de lambris escuros, com uma mesa comprida e doze cadeiras, onze delas
-      vazias a esta hora. Mapas do vale, o livro de registro e uma pilha de petições que
-      cresce mais depressa do que alguém consegue ler. É aqui que se decide quando os
-      portões abrem. O largo fica a oeste.
+      Um salão de lambris de madeira e pilares de pedra, com um tapete vermelho que vai
+      da porta ao fundo. A mesa do Conselho tem mais cadeiras do que conselheiros a esta
+      hora; as tapeçarias e a estátua de um fundador de quem ninguém lembra o nome
+      assistem a tudo sem dar palpite. Num atril, o LIVRO de registro. Na escrivaninha,
+      uma pilha de petições que cresce mais depressa do que alguém consegue ler. É aqui
+      que se decide quando os portões abrem. O largo fica a oeste.
     exits:
       west: council-square
+    extras:
+      - keywords: [livro, registro, atril]
+        text: |
+          A última página, numa letra de quem tem pressa:
+          "Portões Sul e Leste: abertos, por maioria.
+          Portão Norte: adiado.
+          Ratos nas galerias: adiado.
+          Almoço: aprovado por unanimidade."
+      - keywords: [peticoes, peticao, pilha, escrivaninha]
+        text: Pedidos de calçamento, queixas contra o galo do vizinho e onze cartas de mercadores perguntando quando o Portão Norte abre. A de cima tem um carimbo. As outras esperam a vez.
     safe: true
     scene:
-      kind: guild
+      kind: hall
+      seed: 53
+      walls: timber
       props:
-        - { piece: table, at: [0.4, -1.6], scale: 1.3 }
-        - { piece: bench, at: [0.4, -2.9] }
-        - { piece: bookshelf, at: [-3.0, -3.5] }
-        - { piece: banner, at: [3.4, -3.9], color: '#2e6a8a' }
-        - { piece: rug, at: [0.2, 1.0], color: '#6a2a3a' }
-        - { piece: chest, at: [3.6, 2.4] }
+        - { piece: table, at: [0.4, -2.0], scale: 1.3 }
+        - { piece: chair, at: [-0.4, -2.9] }
+        - { piece: chair, at: [1.2, -2.9] }
+        - { piece: chair, at: [2.2, -2.0], rot: -90 }
+        - { piece: statue, at: [3.9, -1.9], color: '#b8b0a0' }
+        - { piece: tapestry, at: [0, -3.9], color: '#2e6a8a' }
+        - { piece: tapestry, at: [2.45, -3.9], color: '#8a6a2e' }
+        - { piece: lectern, at: [-2.9, 2.3], rot: 20, tap: olhar livro }
+        - { piece: desk, at: [2.8, 2.4], tap: olhar peticoes }
 
   north-gate:
     name: Portão Norte
     desc: >
       O portão mais velho de Valdoren e o menos usado. A estrada que saía daqui subia a
-      serra até as minas velhas, e faz tempo que ninguém tem motivo para ir lá. As folhas
-      estão fechadas, a tranca tem ferrugem e a guarda prefere assim. A oeste, um
-      portãozinho de madeira dá para um jardim. O Largo do Conselho fica ao sul.
+      serra até as minas velhas, e faz tempo que ninguém tem motivo para ir lá: as folhas
+      estão fechadas, a tranca tem ferrugem, e o mato cresce ao pé delas sem que ninguém
+      pise. A guarda prefere assim, e deixa as armas no cavalete. A oeste, uma cerca com
+      um portãozinho de madeira dá para um jardim. O Largo do Conselho fica ao sul.
     exits:
       south: council-square
       west: garden
+    extras:
+      - keywords: [tranca, folhas, ferrugem, mato, hera]
+        text: Carvalho cinzento com três cintas de ferro, e uma tranca que já não se distingue da ferrugem. A hera e a samambaia fizeram o resto. Para abrir isto seria preciso primeiro podar.
     safe: true
-    scene: { kind: gate, seed: 9 }
+    scene:
+      kind: gate
+      seed: 55
+      tint: '#7f8478'
+      trees: autumn
+      growth: 1.6
+      props:
+        - { piece: fern, at: [-1.0, -2.6], scale: 1.3 }
+        - { piece: bush, at: [1.1, -2.6] }
+        - { piece: tall-grass, at: [0.1, -1.7] }
+        - { piece: tall-grass, at: [-1.6, -0.9] }
+        - { piece: weapon-rack, at: [3.1, -1.8] }
+        - { piece: barrel, at: [3.8, -1.0] }
+        - { piece: fence, at: [-4.0, 1.8], rot: 90 }
+        - { piece: fence, at: [-4.0, -1.8], rot: 90 }
+        - { piece: stump, at: [2.6, 1.8] }
 
   garden:
     name: Jardim das Lanternas
     desc: >
-      Um jardim murado, de canteiros simples e um laguinho de carpas. Em cada galho há
-      uma LANTERNA de papel, e cada lanterna leva um nome. É costume da cidade acender uma
-      para quem saiu pelos portões e ainda não voltou. Algumas estão acesas há muito
-      tempo. O portão fica a leste.
+      Um jardim murado, de canteiros simples e um LAGUINHO de carpas, onde parece ser
+      sempre fim de tarde. Dos galhos dos chorões e dos postes pendem LANTERNAS de papel,
+      e cada lanterna leva um nome. É costume da cidade acender uma para quem saiu pelos
+      portões e ainda não voltou. Algumas estão acesas há muito tempo. Há um banco para
+      quem veio esperar. O portão fica a leste.
     exits:
       east: north-gate
     extras:
@@ -714,15 +1068,20 @@ rooms:
         text: Carpas gordas, cor de cobre, que sobem à tona quando alguma sombra passa. Estão acostumadas a ganhar migalha.
     safe: true
     scene:
-      kind: clearing
-      seed: 11
-      paths: [east]
+      kind: garden
+      seed: 57
+      mood: dusk
+      rim: wall
+      trees: willow
+      air: [fireflies]
       props:
-        - { piece: pond, at: [-2.2, -0.8] }
-        - { piece: bench, at: [-2.4, 2.2] }
-        - { piece: lamp-post, at: [1.6, -2.4] }
-        - { piece: lamp-post, at: [-3.8, -2.0] }
-        - { piece: bush, at: [2.6, 2.4] }
+        - { piece: pond, at: [-1.7, -1.5], scale: 1.3, tap: olhar laguinho }
+        - { piece: lilypads, at: [-1.7, -1.5] }
+        - { piece: lamp-post, at: [0.8, -2.7], tap: olhar lanterna }
+        - { piece: lamp-post, at: [-3.7, 1.0], tap: olhar lanterna }
+        - { piece: bench, at: [-1.6, 2.6] }
+        - { piece: willow, at: [-3.5, -2.6] }
+        - { piece: flowers, at: [2.6, 2.2], color: '#f28ea0' }
 
   # ---------------------------------------------------------------- Galerias do Poço
   # Debaixo da cidade. É onde um grupo novo luta junto antes de os portões abrirem.
@@ -731,129 +1090,169 @@ rooms:
   gallery-mouth:
     name: Boca das Galerias
     desc: >
-      Degraus de ferro descem da grade até um túnel de tijolo, baixo e molhado. São as
+      Degraus gastos descem da grade até um túnel de tijolo, baixo e molhado. São as
       galerias que escoam a água da cidade para o fundo do poço, mais velhas do que
-      qualquer casa lá em cima. O chão está coberto de palha roída e de coisa pior. O
-      túnel segue para o sul. A grade fica logo acima.
+      qualquer casa lá em cima. O chão está coberto de palha roída e de coisa pior;
+      correntes enferrujadas pendem da parede, e um ralo gradeado deixa entrar o cheiro
+      da rua. O túnel segue para o sul. A grade fica logo acima.
     exits:
       up: { to: grate-lane, door: true }
       south: market-gallery
     dark: true
     scene:
-      kind: cave
-      seed: 21
+      kind: dungeon
+      seed: 61
+      walls: brick
+      floor: straw
+      tint: '#6a4a40'
       props:
-        - { piece: bones, at: [-2.6, 1.8] }
-        - { piece: barrel, at: [-3.4, -2.2] }
-        - { piece: crate, at: [2.4, 2.4], scale: 0.8 }
+        - { piece: bones, at: [-2.4, 1.9] }
+        - { piece: rubble, at: [-3.6, -2.7] }
+        - { piece: chains, at: [-1.4, -3.9] }
+        - { piece: barrel, at: [1.6, -2.9] }
+        - { piece: crate, at: [-3.6, 0.9], scale: 0.8, rot: 20 }
+        - { piece: mushrooms, at: [3.4, 1.0] }
 
   market-gallery:
     name: Galeria do Mercado
     desc: >
-      O túnel alarga debaixo da Rua do Mercado. Pelos ralos do teto caem cascas de nabo,
-      água suja e, de vez em quando, uma moeda que alguém lá em cima vai procurar em vão.
-      As ratazanas daqui são do tamanho de um cachorro pequeno e andam em bando. A boca
-      das galerias fica ao norte. A leste o túnel desce.
+      O túnel alarga debaixo da Rua do Mercado, numa abóbada de tijolo verde de limo.
+      Pelos ralos do teto caem cascas de nabo, água suja e, de vez em quando, uma moeda
+      que alguém lá em cima vai procurar em vão. O que cai fica na lama, entre caixotes
+      rachados e sacas roídas. As ratazanas daqui são do tamanho de um cachorro pequeno e
+      andam em bando. A boca das galerias fica ao norte. A leste o túnel desce.
     exits:
       north: gallery-mouth
       east: cask-gallery
     dark: true
     scene:
-      kind: cave
-      seed: 22
+      kind: vault
+      seed: 63
+      tint: '#5f6a55'
+      floor: mud
       props:
-        - { piece: crate, at: [-3.2, -1.8] }
-        - { piece: bones, at: [2.4, -2.2] }
-        - { piece: rock, at: [-2.8, 2.4] }
+        - { piece: crate, at: [-3.4, -2.6] }
+        - { piece: crate, at: [-2.4, -3.0], scale: 0.7, rot: 25 }
+        - { piece: sacks, at: [-3.6, 1.7] }
+        - { piece: pond, at: [1.9, -1.7], scale: 0.8 }
+        - { piece: bones, at: [3.2, -2.9] }
+        - { piece: mushrooms, at: [3.0, 2.6] }
 
   cask-gallery:
     name: Galeria dos Tonéis
     desc: >
       Este trecho passa por baixo da taverna, e o ar cheira a malte azedo. Tonéis podres,
-      largados aqui há gerações, viraram casa de besouro. Na parede norte, uma portinhola
-      de ferro com fechadura dá para o depósito do Javali Dourado. O túnel continua a
-      oeste e a leste, de onde vem um barulho de água.
+      largados nos cavaletes há gerações, viraram casa de besouro, e uma teia do tamanho
+      de um lençol fecha meio caminho. Na parede norte, uma portinhola de ferro com
+      fechadura dá para o depósito do Javali Dourado. O túnel continua a oeste e a leste,
+      de onde vem um barulho de água.
     exits:
       west: market-gallery
       east: well-bottom
       north: { to: storeroom, door: true, locked: true, key: storeroom-key }
     dark: true
     scene:
-      kind: cave
-      seed: 23
+      kind: vault
+      seed: 65
       props:
-        - { piece: barrel, at: [-3.0, -2.4], scale: 1.3 }
-        - { piece: barrel, at: [2.6, -2.6], scale: 1.2 }
-        - { piece: barrel, at: [-2.6, 2.4] }
-        - { piece: stalagmite, at: [3.0, 2.4] }
+        - { piece: keg-rack, at: [-3.0, -3.1] }
+        - { piece: keg-rack, at: [3.0, -3.1] }
+        - { piece: barrel, at: [-1.5, -2.5], scale: 1.2 }
+        - { piece: barrel, at: [-3.5, 2.3] }
+        - { piece: web, at: [3.4, 2.4] }
+        - { piece: mushrooms, at: [1.6, -2.7] }
 
   well-bottom:
     name: Fundo do Poço
     desc: >
-      O túnel desemboca numa câmara redonda, e você reconhece o lugar ao olhar para cima:
+      O túnel desemboca numa câmara de rocha, e você reconhece o lugar ao olhar para cima:
       um círculo de céu, lá no alto, e a corda do balde. É o poço da praça, visto de
-      baixo. A água aqui é limpa e fria, e a luz que desce basta para enxergar. Uma
-      galeria vem do oeste. Outra, mais larga, segue para o sul.
+      baixo. A água aqui é limpa e fria; no fundo dela, uma LASCA de lume devolve a
+      claridade que desce, e isso basta para enxergar e para a samambaia crescer na
+      pedra. Um BALDE furado ficou na beira. Uma galeria vem do oeste. Outra, mais larga,
+      segue para o sul.
     exits:
       west: cask-gallery
       south: cistern
+    extras:
+      - keywords: [balde]
+        text: Aduelas inchadas e o fundo furado. Caiu lá de cima há anos, e a corda nunca veio buscar.
+      - keywords: [lasca, claridade, brilho]
+        text: Uma lasca clara, do comprimento de um dedo, presa entre as pedras do fundo. A água que desce do templo passa por ela antes de seguir para a cisterna, e sai um pouco mais fria do que entrou.
     water: true
     scene:
       kind: cave
-      seed: 24
+      seed: 67
+      air: [dust]
       props:
-        - { piece: pond, at: [0.4, -1.6], scale: 1.4 }
-        - { piece: rock, at: [-3.0, -2.4] }
-        - { piece: rock, at: [3.2, 2.2], scale: 0.8 }
-        - { piece: reeds, at: [2.4, -2.6] }
+        - { piece: pond, at: [0.6, -1.9], scale: 1.6, tap: olhar lasca }
+        - { piece: crystal, at: [0.6, -2.1], scale: 0.5, color: '#eaf6ff' }
+        - { piece: boulder, at: [-3.2, -2.5] }
+        - { piece: barrel, at: [2.4, -0.9], scale: 0.5, tap: olhar balde }
+        - { piece: fern, at: [-2.2, -0.9] }
+        - { piece: mushrooms, at: [3.2, 2.2] }
 
   cistern:
     name: Cisterna Velha
     desc: >
-      Um salão de abóbadas baixas, com água parada até o tornozelo. As colunas estão
-      cobertas de um limo grosso que, olhando bem, se mexe. Alguém ergueu uma barricada
-      de caixotes na passagem do leste, e alguém, do lado de lá, roeu um buraco nela. O
-      fundo do poço fica ao norte.
+      Um salão baixo, metade obra e metade rocha, com água parada até o tornozelo. As
+      colunas que sobraram de pé estão cobertas de um limo grosso que, olhando bem, se
+      mexe, e uns cristais pálidos dão à água uma luz de peixe. Alguém ergueu uma
+      barricada de caixotes na passagem do leste, e alguém, do lado de lá, roeu um buraco
+      nela. O fundo do poço fica ao norte.
     exits:
       north: well-bottom
       east: rat-court
     dark: true
     scene:
-      kind: cave
-      seed: 25
+      kind: grotto
+      seed: 69
+      tint: '#3e5048'
       props:
-        - { piece: pond, at: [-1.8, 1.6], scale: 1.5 }
-        - { piece: stalagmite, at: [-3.2, -2.0] }
-        - { piece: stalagmite, at: [2.2, -2.6], scale: 1.2 }
-        - { piece: crate, at: [3.4, 1.6] }
-        - { piece: crate, at: [3.2, -1.6], scale: 0.8 }
+        - { piece: pillar, at: [-2.6, -2.4], color: '#5a6a50' }
+        - { piece: pillar, at: [2.0, -2.7], color: '#5a6a50' }
+        - { piece: broken-pillar, at: [-3.3, 1.0] }
+        - { piece: pond, at: [-1.0, 2.6], scale: 1.2 }
+        - { piece: crate, at: [3.8, -1.5] }
+        - { piece: crate, at: [3.2, -2.1], scale: 0.8, rot: 20 }
+        - { piece: crate, at: [3.9, 1.5] }
 
   rat-court:
     name: Corte de Dente-Torto
     desc: >
-      O fim das galerias. Um salão desabado pela metade, forrado de trapos, ossos e tudo
-      o que brilha e cabe na boca de um rato. No meio, sobre um monte de sucata, uma
-      cadeira de espaldar alto que já foi de alguém importante. Quem senta nela agora não
-      gosta de visita. A única saída é a oeste.
+      O fim das galerias. Um salão desabado pela metade, forrado de ossos, entulho e tudo
+      o que brilha e cabe na boca de um rato. No fundo, sobre um estrado de sucata, uma
+      CADEIRA de espaldar alto que já foi de alguém importante, com o tesouro amontoado
+      aos pés e uma estaca de caveiras ao lado. Um braseiro roubado arde perto de um
+      NINHO de trapos. Quem senta na cadeira agora não gosta de visita. A única saída é a
+      oeste.
     exits:
       west: cistern
+    extras:
+      - keywords: [cadeira, trono, espaldar, estrado]
+        text: Carvalho entalhado, com um brasão raspado a dente no espaldar. Alguém em Valdoren deu por falta dela há muito tempo e culpou os criados.
+      - keywords: [ninho, trapos, ovos]
+        text: Trapos, palha e meia cortina, arrumados em roda com capricho. No meio, três ovos de galinha roubados de alguma cozinha. Ninguém aqui sabe chocar, mas todo mundo sabe guardar.
     dark: true
     scene:
       kind: cave
-      seed: 26
+      seed: 71
       props:
-        - { piece: throne, at: [1.4, -2.2] }
-        - { piece: bones, at: [-2.4, -2.2] }
-        - { piece: bones, at: [3.2, 1.8] }
-        - { piece: chest, at: [3.4, -1.6] }
-        - { piece: barrel, at: [-2.8, 2.4] }
+        - { piece: throne, at: [1.2, -2.4], tap: olhar cadeira }
+        - { piece: loot-pile, at: [2.8, -1.8] }
+        - { piece: skull-pole, at: [-0.4, -2.7] }
+        - { piece: rubble, at: [3.8, -3.0] }
+        - { piece: nest, at: [-2.9, -2.2], tap: olhar ninho }
+        - { piece: bones, at: [-1.6, 2.7] }
+        - { piece: bones, at: [3.3, 1.5] }
+        - { piece: brazier, at: [-3.1, 2.0] }
 
 mobs:
   smith:
     name: Odran
     keywords: [odran, ferreiro]
-    room: Odran, o ferreiro, bate o ferro sem tirar os olhos da brasa.
-    desc: Um anão de braços grossos como toras e barba chamuscada nas pontas. Fala pouco e cobra o justo.
+    room: Odran, o ferreiro, bate o ferro na bigorna sem tirar os olhos da brasa.
+    desc: Um anão calvo, de braços grossos como toras, avental de couro e barba chamuscada nas pontas. Fala pouco, cobra o justo e não larga o martelo nem para coçar o nariz.
     level: 14
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a4a3a', accent: '#2a2a30', skin: '#a8a29a', hat: none, held: hammer, scale: 0.9 }
@@ -864,8 +1263,8 @@ mobs:
   innkeeper:
     name: Brenna
     keywords: [brenna, estalajadeira, dona]
-    room: Brenna, a dona do Javali Dourado, enxuga canecas e vigia a escada.
-    desc: Uma mulher de riso fácil e braço firme. Ninguém sobe aquela escada sem pagar, e ninguém desce com fome.
+    room: Brenna, a dona do Javali Dourado, prova o ensopado na concha e vigia a escada.
+    desc: Uma mulher de riso fácil e braço firme, de vestido cor de vinho e coque já branco. Ninguém sobe aquela escada sem pagar, e ninguém desce com fome.
     level: 9
     flags: [npc, sentinel, innkeeper]
     mini: { body: humanoid, color: '#8a3a4a', accent: '#f1ead8', hat: bun, held: ladle }
@@ -876,8 +1275,8 @@ mobs:
   banker:
     name: Corvin
     keywords: [corvin, tesoureiro]
-    room: Corvin, o tesoureiro, confere uma coluna de números pela terceira vez.
-    desc: Um homem seco, de dedos manchados de tinta e óculos de aro fino. Sabe o saldo de cada alma de Valdoren, e não comenta.
+    room: Corvin, o tesoureiro, confere uma coluna de números no livro, pela terceira vez.
+    desc: Um homem seco, de casaco azul-escuro, cabelo cor de palha, dedos manchados de tinta e óculos de aro fino. Sabe o saldo de cada alma de Valdoren, e não comenta.
     level: 10
     flags: [npc, sentinel, banker]
     mini: { body: humanoid, color: '#2e3a4a', accent: '#c9a24a', hat: hair, held: book }
@@ -889,8 +1288,8 @@ mobs:
     name: a capitã Maera
     label: Capitã Maera
     keywords: [maera, capita, mestra]
-    room: A capitã Maera observa os recrutas de braços cruzados, e nada lhe escapa.
-    desc: Uma mulher alta, de cabelo raspado dos lados e uma cicatriz que desce da orelha ao queixo. Trinta anos de muralha, e nunca perdeu uma noite de sono por isso.
+    room: A capitã Maera confere a fila de bonecos de treino, de espada na mão, e nada lhe escapa.
+    desc: Uma mulher alta, de elmo amassado e túnica vermelha da guarda, com uma cicatriz que desce da orelha ao queixo. Trinta anos de muralha, e nunca perdeu uma noite de sono por isso.
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a2a2a', accent: '#8a8f98', hat: helm, held: sword }
@@ -903,10 +1302,10 @@ mobs:
     name: Mestre Orvalen
     keywords: [orvalen, mestre]
     room: Mestre Orvalen lê três livros ao mesmo tempo, e reclama dos três.
-    desc: Um elfo de idade impossível de adivinhar, com os dedos manchados de tinta e de fuligem. Fala baixo. As chamas das velas se inclinam para ouvir.
+    desc: Um elfo de idade impossível de adivinhar, de manto azul e chapéu pontudo, com os dedos manchados de tinta e de fuligem. Fala baixo. As chamas das velas se inclinam para ouvir.
     level: 30
     flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#3a4a8a', accent: '#c9a24a', skin: '#e8dcc8', hat: wizard, held: staff }
+    mini: { body: humanoid, color: '#3a4a8a', accent: '#c9a24a', skin: '#e8dcc8', hat: wizard, held: book }
     teaches: { classes: [mage] }
     talk:
       - O lume está em toda pedra deste vale. Um mago só aprende a pedir com educação. PRATICAR mostra o que eu ensino.
@@ -917,7 +1316,7 @@ mobs:
     label: Irmã Aldith
     keywords: [aldith, irma, mestra]
     room: A irmã Aldith cuida do canteiro de ervas, sem pressa nenhuma.
-    desc: Uma senhora pequena, de mãos calejadas e olhos muito claros. Dizem que já fechou mais feridas do que a muralha tem pedras.
+    desc: Uma senhora pequena, de hábito claro e capuz, com as mãos calejadas e os olhos muito claros. Leva uma maça curta, que nunca ninguém viu descer com força. Dizem que já fechou mais feridas do que a muralha tem pedras.
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#f1ead8', accent: '#2e6a8a', hat: hood, held: mace }
@@ -945,7 +1344,7 @@ mobs:
     name: Dom Averil
     keywords: [averil, dom, mestre, cavaleiro]
     room: Dom Averil vela diante do altar, com a espada apoiada no chão.
-    desc: Um cavaleiro grisalho de armadura gasta e polida. Fez o voto há tanto tempo que já não lembra como era a vida sem ele, e não parece sentir falta.
+    desc: Um cavaleiro de barba grisalha, de elmo e armadura dourada, gasta e polida. Fez o voto há tanto tempo que já não lembra como era a vida sem ele, e não parece sentir falta.
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#c9a24a', accent: '#f1ead8', hat: helm, held: sword }
@@ -958,8 +1357,8 @@ mobs:
     name: a batedora Lysa
     label: Batedora Lysa
     keywords: [lysa, batedora, mestra]
-    room: A batedora Lysa corrige um mapa a carvão, com lama fresca nas botas.
-    desc: Uma meia-elfa magra e queimada de sol, que anda sem fazer barulho até em chão de tábua. Conhece cada trilha do vale e metade das tocas.
+    room: A batedora Lysa confere o mapa da parede, apoiada na lança, com lama fresca nas botas.
+    desc: Uma meia-elfa magra e queimada de sol, de capuz verde e lança de caça, que anda sem fazer barulho até em chão de tábua. Conhece cada trilha do vale e metade das tocas.
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a6a3a', accent: '#6a4a2a', hat: hood, held: spear }
@@ -972,10 +1371,10 @@ mobs:
     name: Mãe Brionne
     keywords: [brionne, mae, mestra, guardia]
     room: Mãe Brionne conversa baixinho com o carvalho, e parece ouvir a resposta.
-    desc: Uma gnoma de cabelo cor de musgo, descalça, com um cajado que ainda dá folha. Ninguém sabe se ela guarda o bosque ou se é o bosque que a guarda.
+    desc: Uma gnoma de cabelo cor de musgo e túnica cor de casca, descalça, com um cajado que ainda dá folha. Ninguém sabe se ela guarda o bosque ou se é o bosque que a guarda.
     level: 30
     flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#3a5a3a', accent: '#8a6a3a', hat: hair, held: staff, scale: 0.8 }
+    mini: { body: humanoid, color: '#5a4a32', accent: '#6a9a4a', hat: hair, held: staff, scale: 0.8 }
     teaches: { classes: [druid] }
     talk:
       - Tudo o que cresce sabe se defender e sabe se curar. O druida só lembra a ele como. PRATICAR mostra o que eu ensino.
@@ -985,11 +1384,11 @@ mobs:
     name: Hroda, a Ursa
     label: Hroda
     keywords: [hroda, ursa, mestra]
-    room: Hroda, a Ursa, afia um machado junto ao fogo, e a pedra é que parece sofrer.
-    desc: Uma meia-orc de ombros largos como uma porta, coberta por uma pele de urso com a cabeça ainda no lugar. Ri alto, bate forte e não confia em quem cochicha.
+    room: Hroda, a Ursa, gira um malho de guerra junto ao fogo, como quem espanta mosca.
+    desc: Uma meia-orc de ombros largos como uma porta, coberta por uma pele de urso com a cabeça ainda no lugar, servindo de capuz. Ri alto, bate forte e não confia em quem cochicha.
     level: 30
     flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#6a4a2a', accent: '#3a2a1a', skin: '#8fa56c', hat: hair, held: hammer, scale: 1.15 }
+    mini: { body: humanoid, color: '#6a4a2a', accent: '#3a2a1a', skin: '#8fa56c', hat: hood, held: hammer, scale: 1.15 }
     teaches: { classes: [barbarian] }
     talk:
       - No norte ninguém ensina. A gente apanha até aprender. Aqui eu facilito. PRATICAR mostra o que eu ensino.
@@ -1001,8 +1400,8 @@ mobs:
     name: o sacerdote-mor Caldren
     label: Caldren
     keywords: [caldren, sacerdote, prior]
-    room: O sacerdote-mor Caldren caminha sob as arcadas, de mãos às costas, e observa quem passa.
-    desc: Um homem alto e curvado, de túnica clara e voz de quem nunca precisou gritar. Já viu gente acordar na nave do templo mais vezes do que consegue contar, e recebe cada um como se fosse o primeiro.
+    room: O sacerdote-mor Caldren caminha devagar entre as colunas, apoiado no cajado, e observa quem passa.
+    desc: Um homem alto e curvado, de túnica clara e capuz, com voz de quem nunca precisou gritar. Já viu gente acordar na nave do templo mais vezes do que consegue contar, e recebe cada um como se fosse o primeiro.
     level: 25
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#f1ead8', accent: '#c9a24a', hat: hood, held: staff }
@@ -1016,7 +1415,7 @@ mobs:
     label: Sargento Raddock
     keywords: [raddock, sargento, guarda]
     room: O sargento Raddock monta guarda ao lado do portão aberto, de lança na mão.
-    desc: Um homem largo, de bigode ruivo e cota de malha remendada. Tem a paciência de quem responde à mesma pergunta quarenta vezes por dia.
+    desc: Um homem largo, de bigode ruivo, elmo de ferro e cota de malha remendada. Tem a paciência de quem responde à mesma pergunta quarenta vezes por dia.
     level: 16
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
@@ -1029,7 +1428,7 @@ mobs:
     name: Torben
     keywords: [torben, armazeneiro, dono]
     room: Torben, o dono do armazém, pesa um saco de feijão e desconta o peso do saco.
-    desc: Um homem redondo, de avental de couro e lápis atrás da orelha. Honesto até o último grão, e faz questão de que você saiba disso.
+    desc: Um homem redondo, de avental de couro, boné claro e lápis atrás da orelha. Honesto até o último grão, e faz questão de que você saiba disso.
     level: 8
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#7a5a3a', accent: '#d8d0c0', hat: cap }
@@ -1042,7 +1441,7 @@ mobs:
     name: Maevra
     keywords: [maevra, boticaria]
     room: Maevra, a boticária, mói alguma coisa num almofariz e não levanta os olhos.
-    desc: Uma elfa de mangas arregaçadas e dedos verdes até a segunda junta. Fala depressa, mede devagar e não erra dose.
+    desc: Uma elfa de cabelo prateado, mangas arregaçadas e dedos verdes até a segunda junta. Fala depressa, mede devagar e não erra dose.
     level: 12
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a6a4a', accent: '#f1ead8', skin: '#e8dcc8', hat: hair, held: ladle }
@@ -1055,7 +1454,7 @@ mobs:
     name: Mestre Quillon
     keywords: [quillon, mestre, escriba]
     room: Mestre Quillon copia um pergaminho com a língua entre os dentes.
-    desc: Um gnomo de óculos grossos e dedos pretos de tinta, empoleirado num banco alto demais para ele. Escreve magia para quem não sabe fazer, e cobra por letra.
+    desc: Um gnomo de óculos grossos, gorro cor de ouro velho e dedos pretos de tinta, que só alcança a escrivaninha empoleirado no banco. Escreve magia para quem não sabe fazer, e cobra por letra.
     level: 12
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a3a6a', accent: '#c9a24a', hat: cap, held: book, scale: 0.8 }
@@ -1068,7 +1467,7 @@ mobs:
     name: Fenna
     keywords: [fenna, padeira]
     room: Fenna, a padeira, tira uma fornada com uma pá mais comprida que ela.
-    desc: Uma anã de braços enfarinhados e cara vermelha de forno. Acorda antes dos galos e acha isso uma virtude.
+    desc: Uma anã de braços enfarinhados, coque ruivo e cara vermelha de forno. Acorda antes dos galos e acha isso uma virtude.
     level: 5
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#d8c8a8', accent: '#b0563a', skin: '#a8a29a', hat: bun, held: ladle, scale: 0.9 }
@@ -1079,8 +1478,8 @@ mobs:
   rat-catcher:
     name: Jorren
     keywords: [jorren, caca-ratos, rateiro, velho]
-    room: Jorren, o caça-ratos, está sentado num caixote ao lado da grade, com a perna enfaixada.
-    desc: Um velho magro, de casaco remendado, com uma coleção de ratoeiras pendurada no cinto e uma atadura fresca na canela. O cachimbo está apagado. Ele não parece ter notado.
+    room: Jorren, o caça-ratos, está sentado num caixote ao lado da grade, de bordão na mão e perna enfaixada.
+    desc: Um velho magro, de boné e casaco remendado, com uma coleção de ratoeiras pendurada no cinto e uma atadura fresca na canela. O cachimbo está apagado. Ele não parece ter notado.
     level: 6
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a5a3a', accent: '#3a3a44', hat: cap, held: staff }
@@ -1095,7 +1494,7 @@ mobs:
     label: Ulric
     keywords: [ulric, coveiro]
     room: O coveiro Ulric apoia o queixo no cabo da pá e conta as lápides, por garantia.
-    desc: Um meio-orc calado, de mãos enormes e gestos delicados. Conhece cada morto pelo nome e trata todos de senhor.
+    desc: Um meio-orc calado, de capuz escuro, mãos enormes e gestos delicados. Conhece cada morto pelo nome e trata todos de senhor.
     level: 7
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a3a44', accent: '#6a5a4a', skin: '#8fa56c', hat: hood, held: broom, scale: 1.1 }
@@ -1107,7 +1506,7 @@ mobs:
     name: o guarda Hesk
     label: Guarda Hesk
     keywords: [hesk, guarda]
-    room: O guarda Hesk boceja encostado numa das folhas do portão.
+    room: O guarda Hesk boceja encostado num dos pilares do portão.
     desc: Um rapaz comprido, de elmo grande demais e lança maior ainda. Entrou para a guarda pelo soldo e ficou pela sopa.
     level: 9
     flags: [npc, sentinel]
@@ -1119,7 +1518,7 @@ mobs:
   stablehand:
     name: Tolen
     keywords: [tolen, cavalarico]
-    room: Tolen, o cavalariço, escova uma mula que finge não gostar.
+    room: Tolen, o cavalariço, varre palha de um lado para o outro e resmunga sozinho.
     desc: Um halfling de botas enormes e palha no cabelo. Conversa com os bichos o dia inteiro e estranha quando gente responde.
     level: 3
     flags: [npc, sentinel]
@@ -1133,7 +1532,7 @@ mobs:
     label: Vigia Irsa
     keywords: [irsa, vigia]
     room: A vigia Irsa mantém um olho na seteira e outro nos dados.
-    desc: Uma mulher atarracada, de cabelo grisalho cortado rente e um olho de vidro que ela jura enxergar melhor que o outro.
+    desc: Uma mulher atarracada, de elmo e cota cinzenta, com um olho de vidro que ela jura enxergar melhor que o outro. Conta tudo o que se mexe lá fora, por hábito, e raramente erra.
     level: 14
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#3a3a44', hat: helm, held: spear }
@@ -1146,7 +1545,7 @@ mobs:
     label: Corisande
     keywords: [corisande, intendente]
     room: A intendente Corisande carimba uma petição sem ler e lê a seguinte sem carimbar.
-    desc: Uma meia-elfa de coque apertado e tinta nos punhos. É ela quem faz o Conselho funcionar, e o Conselho prefere não saber como.
+    desc: Uma meia-elfa de coque louro apertado, casaco azul e tinta nos punhos. É ela quem faz o Conselho funcionar, e o Conselho prefere não saber como.
     level: 11
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#2e4a6a', accent: '#c9a24a', hat: bun, held: book }
@@ -1158,8 +1557,8 @@ mobs:
     name: a guarda Dalla
     label: Guarda Dalla
     keywords: [dalla, guarda]
-    room: A guarda Dalla tira ferrugem da tranca com a ponta da faca, por falta do que fazer.
-    desc: Uma anã de tranças curtas e cara fechada. Pegou o posto mais parado da muralha e desconfia que foi de propósito.
+    room: A guarda Dalla tira ferrugem da tranca com a ponta da lança, por falta do que fazer.
+    desc: Uma anã de tranças curtas, elmo enterrado até as sobrancelhas e cara fechada. Pegou o posto mais parado da muralha e desconfia que foi de propósito.
     level: 10
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', skin: '#a8a29a', hat: helm, held: spear, scale: 0.9 }
@@ -1174,7 +1573,7 @@ mobs:
     label: Ratazana
     keywords: [ratazana, rato, poco]
     room: Uma ratazana-do-poço fareja o ar, de pé nas patas de trás.
-    desc: Do tamanho de um cachorro pequeno, de pelo ensebado e olhos que brilham na luz da tocha. Sozinha, hesita. Em bando, não.
+    desc: Do tamanho de um cachorro pequeno, de pelo pardo e ensebado, rabo pelado e olhos vermelhos que brilham na luz da tocha. Sozinha, hesita. Em bando, não.
     level: 2
     flags: [wander, assist]
     gold: [0, 3]
@@ -1198,7 +1597,7 @@ mobs:
     name: uma cobra-d'água
     label: Cobra
     keywords: [cobra, agua]
-    room: Uma cobra-d'água desliza pela beira do poço, sem pressa.
+    room: Uma cobra-d'água desliza pela beira da água, sem pressa.
     desc: Comprida, cinzenta e grossa como um pulso. Não tem veneno, e não precisa. Se ninguém a incomoda, ela não incomoda ninguém.
     level: 3
     flags: [sentinel]
@@ -1224,7 +1623,7 @@ mobs:
     name: um rato-guarda
     label: Rato-guarda
     keywords: [rato-guarda, rato, guarda]
-    room: Um rato-guarda anda de pé, com uma tampa de panela amarrada no peito.
+    room: Um rato-guarda anda de pé, de espeto em punho, com uma tampa de panela amarrada no peito.
     desc: Maior que os outros, e mais esperto do que um rato tem direito de ser. Usa uma tampa de panela de couraça e um espeto de assar de lança, e leva o serviço a sério.
     level: 4
     flags: [sentinel, aggressive, assist]
@@ -1268,6 +1667,7 @@ objects:
   spring-flask:
     name: um cantil de água da fonte
     keywords: [cantil, agua, fonte]
+    room: Um cantil de couro claro ficou aqui, suado de água fria.
     desc: Um cantil de couro claro, cheio de água fresca. Veio de uma prece, e mata a sede do mesmo jeito.
     type: drink
     sips: 4
@@ -1285,16 +1685,16 @@ objects:
   storeroom-key:
     name: uma chave de ferro com um javali gravado
     keywords: [chave, ferro, javali]
-    room: Uma chave de ferro ficou esquecida debaixo de uma das camas.
-    desc: Uma chave pesada, com um javali gravado no cabo. Deve abrir alguma coisa da taverna que não é quarto.
+    room: Uma chave de ferro, com um javali gravado no cabo, ficou esquecida aqui.
+    desc: Uma chave pesada, de ferro escuro, com um javali gravado no cabo e os dentes gastos de tanto uso. Deve abrir alguma coisa da taverna que não é quarto.
     type: key
     weight: 0.2
 
   ale-keg:
     name: um barrilete de cerveja escura
     keywords: [barrilete, cerveja, barril]
-    room: Um barrilete de cerveja escura está separado dos outros, com um laço de fita.
-    desc: Cerveja escura do Javali Dourado, da boa, que Brenna guarda para as festas. Mata a sede e levanta o ânimo.
+    room: Um barrilete de cerveja escura, enfeitado com um laço de fita, espera por uma festa.
+    desc: Um barrilete de carvalho que se leva debaixo do braço, com um laço de fita na torneira. É cerveja escura do Javali Dourado, da boa, que Brenna guarda para as festas. Mata a sede e levanta o ânimo.
     type: drink
     sips: 8
     weight: 3
@@ -1303,8 +1703,8 @@ objects:
   stiletto:
     name: um estilete de cabo de osso
     keywords: [estilete, osso, cabo]
-    room: Um estilete de cabo de osso está fincado numa saca de farinha.
-    desc: Lâmina fina de três quinas, feita para entrar onde a adaga não passa. Alguém o esqueceu aqui, ou o escondeu.
+    room: Um estilete de cabo de osso está fincado aqui, até o meio da lâmina.
+    desc: Lâmina fina de três quinas, presa a um cabo de osso amarelado, feita para entrar onde a adaga não passa. Alguém o perdeu, ou o escondeu.
     type: weapon
     wear: wield
     weapon: { dice: [2, 4], kind: pierce }
@@ -1317,7 +1717,8 @@ objects:
   short-sword:
     name: uma espada curta
     keywords: [espada, curta]
-    desc: Dois palmos e meio de aço bem temperado, com a marca de Odran junto ao punho.
+    room: Uma espada curta está largada aqui, com a marca do ferreiro virada para cima.
+    desc: Dois palmos e meio de aço bem temperado, com a marca de Odran junto ao punho. Curta o bastante para brigar em corredor, comprida o bastante para o resto.
     type: weapon
     wear: wield
     weapon: { dice: [2, 4], kind: slash }
@@ -1330,7 +1731,8 @@ objects:
   iron-mace:
     name: uma maça de ferro
     keywords: [maca, ferro]
-    desc: Cabo de carvalho e uma cabeça de ferro com seis arestas. Dispensa explicação.
+    room: Uma maça de ferro descansa aqui, pesada até de olhar.
+    desc: Cabo de carvalho do comprimento de um braço e uma cabeça de ferro com seis arestas. Dispensa explicação.
     type: weapon
     wear: wield
     weapon: { dice: [2, 3], kind: blunt }
@@ -1344,7 +1746,8 @@ objects:
   steel-dagger:
     name: uma adaga de aço
     keywords: [adaga, aco]
-    desc: Fina, equilibrada e reta. Ao contrário da de treino.
+    room: Uma adaga de aço brilha aqui, fina como um risco.
+    desc: Um palmo e meio de aço, fino, equilibrado e reto, ao contrário da adaga de treino. Some na manga e aparece na hora certa.
     type: weapon
     wear: wield
     weapon: { dice: [1, 6], kind: pierce }
@@ -1357,6 +1760,7 @@ objects:
   oak-staff:
     name: um cajado de carvalho ferrado
     keywords: [cajado, carvalho, ferrado]
+    room: Um cajado de carvalho, com ponteiras de ferro, está caído aqui.
     desc: Carvalho velho com ponteiras de ferro. Serve de apoio na subida e de argumento na descida.
     type: weapon
     wear: wield
@@ -1370,6 +1774,7 @@ objects:
   leather-jerkin:
     name: um gibão de couro
     keywords: [gibao, couro]
+    room: Um gibão de couro rebitado ficou jogado aqui, duro como se ainda vestisse alguém.
     desc: Couro grosso, fervido e rebitado. Cheira a curtume e vale cada moeda.
     type: armor
     wear: body
@@ -1381,6 +1786,7 @@ objects:
   wooden-shield:
     name: um escudo de madeira
     keywords: [escudo, madeira]
+    room: Um escudo de madeira com aro de ferro está caído aqui, de alça para cima.
     desc: Tábuas de tília com aro de ferro e uma alça de couro. Já veio com alguns talhos, de teste.
     type: armor
     wear: shield
@@ -1392,6 +1798,7 @@ objects:
   iron-helm:
     name: um elmo de ferro
     keywords: [elmo, ferro]
+    room: Um elmo de ferro ficou aqui, emborcado como uma panela.
     desc: Um casco de ferro batido com proteção para o nariz. Esquenta no sol e salva no aperto.
     type: armor
     wear: head
@@ -1404,6 +1811,7 @@ objects:
   leather-boots:
     name: um par de botas de couro
     keywords: [botas, bota, par]
+    room: Um par de botas de cano alto ficou aqui, uma de pé e a outra tombada.
     desc: Cano alto, sola grossa, costura dupla. Aguentam o bosque e o brejo.
     type: armor
     wear: feet
@@ -1417,6 +1825,7 @@ objects:
   oil-lamp:
     name: uma lamparina de azeite
     keywords: [lamparina, azeite, lampiao]
+    room: Uma lamparina de latão ficou pousada aqui, com o vidro ainda limpo.
     desc: Latão, vidro grosso e um pavio que não acaba nunca, desde que ninguém pergunte como. Ilumina tanto quanto uma tocha e não fede.
     type: light
     wear: light
@@ -1426,6 +1835,7 @@ objects:
   burlap-sack:
     name: um saco de estopa
     keywords: [saco, estopa]
+    room: Um saco de estopa vazio está amontoado aqui.
     desc: Um saco grosseiro com uma corda na boca. Não vai nas costas nem na cintura, mas guarda muita coisa.
     type: container
     capacity: 20
@@ -1435,6 +1845,7 @@ objects:
   belt-pouch:
     name: uma bolsa de cinto
     keywords: [bolsa, cinto]
+    room: Uma bolsa de cinto, de couro macio, ficou caída aqui.
     desc: Couro macio, um cordão e um botão de osso. Vai presa à cintura e guarda o que precisa ficar à mão.
     type: container
     wear: waist
@@ -1445,6 +1856,7 @@ objects:
   tin-canteen:
     name: um cantil de estanho
     keywords: [cantil, estanho]
+    room: Um cantil bojudo de estanho ficou esquecido aqui.
     desc: Um cantil bojudo, com tampa de rosca e alça de couro. Cabe quase o dobro de um odre.
     type: drink
     sips: 10
@@ -1454,7 +1866,7 @@ objects:
   dried-meat:
     name: uma tira de carne-seca
     keywords: [carne, carne-seca, tira]
-    room: Uma tira de carne-seca ficou esquecida aqui.
+    room: Uma tira de carne-seca, dura como sola, ficou esquecida aqui.
     desc: Salgada, dura e escura. Dura um mês na mochila e meia hora nos dentes.
     type: food
     fill: 24
@@ -1464,7 +1876,7 @@ objects:
   hard-cheese:
     name: um queijo curado
     keywords: [queijo, curado]
-    room: Um queijo curado espera por alguém com fome.
+    room: Um queijo curado, de casca dura, anuncia daqui o próprio cheiro.
     desc: Um queijo pequeno, de casca dura e cheiro que anuncia a chegada. Alimenta de verdade.
     type: food
     fill: 28
@@ -1474,6 +1886,7 @@ objects:
   leather-gloves:
     name: um par de luvas de couro
     keywords: [luvas, luva, par]
+    room: Um par de luvas de couro ficou aqui, uma enfiada na outra.
     desc: Couro de cabra, costura por fora e palma reforçada. Protegem os dedos de corda, de espinho e de dente pequeno.
     type: armor
     wear: hands
@@ -1484,6 +1897,7 @@ objects:
   wool-leggings:
     name: um par de calças de lã grossa
     keywords: [calcas, calca, la, par]
+    room: Um par de calças de lã grossa ficou dobrado aqui.
     desc: Lã batida, forrada nos joelhos. Esquentam no inverno, e seguram um arranhão em qualquer estação.
     type: armor
     wear: legs
@@ -1496,7 +1910,7 @@ objects:
   honey-cake:
     name: um bolo de mel
     keywords: [bolo, mel]
-    room: Um bolo de mel ficou esquecido aqui.
+    room: Um bolo de mel, pequeno e pegajoso, ficou esquecido aqui.
     desc: Pequeno, dourado e pegajoso. Não mata a fome de ninguém, mas melhora o dia.
     type: food
     fill: 10
@@ -1506,7 +1920,7 @@ objects:
   rye-loaf:
     name: um pão de centeio
     keywords: [pao, centeio]
-    room: Um pão de centeio espera por alguém com fome.
+    room: Um pão de centeio, escuro e pesado, ficou esquecido aqui.
     desc: Escuro, pesado e de casca grossa. Aguenta uma semana na mochila sem reclamar.
     type: food
     fill: 20
@@ -1536,6 +1950,7 @@ objects:
   ale-mug:
     name: uma caneca de cerveja
     keywords: [caneca, cerveja]
+    room: Uma caneca de barro com um javali estampado ficou aqui, ainda com espuma.
     desc: Cerveja clara, da casa, numa caneca de barro com o javali estampado. Mata a sede e solta a língua.
     type: drink
     sips: 3
@@ -1547,6 +1962,7 @@ objects:
   healing-potion:
     name: uma poção de cura
     keywords: [pocao, cura]
+    room: Um frasco bojudo de líquido vermelho-escuro, lacrado com cera, ficou aqui.
     desc: Um frasco bojudo, de líquido vermelho-escuro, lacrado com cera. Fecha em instantes o que o corpo levaria uma semana para fechar.
     type: potion
     use: { heal: 40 }
@@ -1556,6 +1972,7 @@ objects:
   antidote:
     name: um frasco de antídoto
     keywords: [antidoto, frasco]
+    room: Um frasquinho de barro, arrolhado e sujo de carvão, ficou esquecido aqui.
     desc: Um frasquinho de barro com um caldo cinzento e amargo, de raiz de travo e carvão moído. Tira do sangue o veneno de aranha, de cobra e de lâmina.
     type: potion
     use: { cure: [poison] }
@@ -1565,7 +1982,8 @@ objects:
   clarity-tonic:
     name: um tônico de clareza
     keywords: [tonico, clareza]
-    desc: Azul, ralo e com gosto de moeda. Devolve a quem conjura parte do que a magia levou.
+    room: Um frasco de líquido azul e ralo ficou esquecido aqui.
+    desc: Um frasco estreito de líquido azul, ralo e com gosto de moeda. Devolve a quem conjura parte do que a magia levou.
     type: potion
     use: { mana: 35 }
     weight: 0.3
@@ -1574,7 +1992,8 @@ objects:
   stamina-elixir:
     name: um elixir de fôlego
     keywords: [elixir, folego]
-    desc: Um caldo verde de ervas amargas. Depois de um gole, as pernas esquecem que estavam cansadas.
+    room: Um frasco de caldo verde, turvo de ervas, ficou esquecido aqui.
+    desc: Um frasco atarracado com um caldo verde de ervas amargas. Depois de um gole, as pernas esquecem que estavam cansadas.
     type: potion
     use: { move: 60 }
     weight: 0.3
@@ -1585,6 +2004,7 @@ objects:
   mending-scroll:
     name: um pergaminho de alento
     keywords: [pergaminho, alento]
+    room: Um pergaminho enrolado, com letras douradas à mostra, ficou caído aqui.
     desc: Uma prece curta do templo, copiada em tinta dourada. Quem a recita sente os ferimentos fecharem.
     type: scroll
     use: { heal: 30 }
@@ -1594,6 +2014,7 @@ objects:
   clarity-scroll:
     name: um pergaminho de clareza
     keywords: [pergaminho, clareza]
+    room: Um pergaminho de sete linhas, enrolado às pressas, ficou caído aqui.
     desc: Sete linhas que não rimam e não fazem sentido. Quem as recita em voz alta sente a mana voltar.
     type: scroll
     use: { mana: 50 }
@@ -1603,6 +2024,7 @@ objects:
   march-scroll:
     name: um pergaminho de marcha
     keywords: [pergaminho, marcha]
+    room: Um pergaminho com a marca de um sapato na margem ficou caído aqui.
     desc: Uma cantiga de estrada, com a marca de um sapato na margem. Quem a recita anda como se tivesse acabado de acordar.
     type: scroll
     use: { move: 100 }
@@ -1614,8 +2036,8 @@ objects:
   well-rat-pelt:
     name: uma pele de ratazana-do-poço
     keywords: [pele, ratazana]
-    room: Uma pele de ratazana ficou largada aqui.
-    desc: Pelo curto, grosso e ensebado. Não é bonita, mas a botica paga por ela.
+    room: Uma pele de ratazana, ensebada e ainda inteira, ficou largada aqui.
+    desc: Pelo curto, grosso e ensebado, cinza-escuro no lombo e amarelado na barriga. Não é bonita, mas a botica paga por ela.
     type: treasure
     weight: 0.5
     value: 6
