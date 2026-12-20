@@ -11,9 +11,11 @@ rooms:
   entrance:
     name: Portão dos Aprendizes
     desc: >
-      Um portão de madeira escura, aberto de par em par, com um sino de bronze pendurado
-      no alto. Daqui para dentro fica a escola onde Valdoren ensina os recém-chegados a
-      não morrer na primeira semana. Uma PLACA está pregada no batente. O pátio fica ao norte.
+      Um portão de pedra cinzenta: duas torres com flâmulas azuis e, entre elas, a passagem
+      sempre aberta. À esquerda, a sineta de bronze da portaria pende de um cavalete; do outro
+      lado do caminho, uma carroça espera quem a descarregue. Daqui para dentro fica a escola
+      onde Valdoren ensina os recém-chegados a não morrer na primeira semana. Uma PLACA está
+      fincada junto ao batente, e o pátio fica ao norte.
     exits:
       north: courtyard
     extras:
@@ -22,21 +24,31 @@ rooms:
           "Bem-vindo ao Pátio dos Aprendizes."
           "OLHAR descreve onde você está. NORTE, SUL, LESTE e OESTE levam você adiante."
           "Tem pressa? O Arco da Formatura fica três salas ao norte."
+      - keywords: [sino, sineta, cavalete]
+        text: Bronze do tamanho de um balde, com a corda gasta de tanto puxão. Halrik toca quando chega gente nova. Hoje já tocou uma vez, e foi por você.
+      - keywords: [carroca, bagagem]
+        text: Dois caixotes e uns sacos mal amarrados. Bagagem de aprendiz, que chega sempre com coisa demais e sai só com o que importa.
     safe: true
     scene:
       kind: gate
+      seed: 3
+      trees: oak
       props:
-        - { piece: sign, at: [1.9, 1.4], rot: -20, tap: olhar placa }
-        - { piece: bell, at: [-3.9, 1.2] }
-        - { piece: bush, at: [3.8, 2.6] }
-        - { piece: barrel, at: [-3.6, 2.9] }
+        - { piece: sign, at: [-1.3, -2.2], rot: 15, tap: olhar placa }
+        - { piece: bell, at: [-3.5, -1.5], tap: olhar sino }
+        - { piece: bench, at: [-3.4, 1.2], rot: 90 }
+        - { piece: cart, at: [3.3, 1.2], rot: 25, tap: olhar carroca }
+        - { piece: flowers, at: [3.3, -1.6], color: '#f4d35e' }
+        - { piece: hedge, at: [-3.8, 3.5] }
+        - { piece: hedge, at: [3.8, 3.5] }
 
   courtyard:
     name: Pátio Central
     desc: >
-      Um quadrado de lajes gastas por gerações de botas novas. No meio, um chafariz baixo
-      borbulha água do lume, clara e morna. Corredores saem para os quatro lados e uma
-      escada em caracol sobe para a torre do sino. Há uma PLACA de madeira junto ao chafariz.
+      Um quadrado de lajes gastas por gerações de botas novas, fechado por casas caiadas de
+      vigas à mostra e telhado de barro. Um chafariz baixo borbulha água do lume, clara e
+      morna, e um carvalho velho faz sombra no canto. Caminhos saem para os quatro lados e
+      uma escada de pedra sobe para a torre do sino. Há uma PLACA de madeira perto do chafariz.
     exits:
       south: entrance
       north: fellowship
@@ -52,25 +64,32 @@ rooms:
           "SAIDAS mostra para onde cada caminho leva."
       - keywords: [chafariz, agua, fonte]
         text: A água sai morna da pedra e tem um brilho dourado bem fraco. É o lume do vale, manso como um gato dormindo. Dá para BEBER e para ENCHER o odre.
+      - keywords: [carvalho, arvore, tronco]
+        text: Mais velho que a escola. Tem um coração riscado a faca no tronco, com duas iniciais dentro. Uma delas foi raspada depois, com capricho.
     safe: true
     water: true
     scene:
       kind: square
+      seed: 11
+      floor: slab
       props:
-        - { piece: fountain, at: [-2.2, -1.2] }
-        - { piece: sign, at: [-0.9, -2.2], rot: 15, tap: olhar placa }
-        - { piece: bench, at: [2.4, 2.4], rot: 90 }
-        - { piece: lamp-post, at: [-4.2, 2.8] }
-        - { piece: tree, at: [-4.1, -2.9], scale: 1.1 }
-        - { piece: banner, at: [1.8, -3.6], color: '#b23a2e' }
+        - { piece: fountain, at: [1.2, -1.1], tap: olhar chafariz }
+        - { piece: sign, at: [-1.0, -2.0], rot: 15, tap: olhar placa }
+        - { piece: bench, at: [-3.3, 1.3], rot: 90 }
+        - { piece: bench, at: [2.8, 2.7] }
+        - { piece: lamp-post, at: [-3.9, 3.1] }
+        - { piece: oak, at: [-3.6, -2.6], scale: 1.1, tap: olhar carvalho }
+        - { piece: flowers, at: [-2.6, -1.6], color: '#f28ea0' }
+        - { piece: barrel, at: [-4.0, -0.9] }
 
   belfry:
     name: Torre do Sino
     desc: >
-      O topo da torre é um terraço de pedra batido pelo vento. Daqui se vê Valdoren inteira:
-      o poço no meio da praça, a fumaça da ferraria, a muralha, e além dela o Bosque Velho
-      subindo a serra de granito. O sino da escola pende de uma trave. Uma INSCRIÇÃO corre
-      pela borda do bronze.
+      O topo da torre é um terraço de pedra batido pelo vento, cercado de ameias, com uma
+      guarita no canto e a luz rosada do amanhecer. O sino da escola pende de uma trave
+      grossa, e um braseiro aquece quem fica de vigia. Daqui se vê Valdoren inteira: o poço
+      no meio da praça, a fumaça da ferraria, a muralha, e além dela o Bosque Velho subindo
+      a serra de granito. Uma INSCRIÇÃO corre pela borda do bronze.
     exits:
       down: courtyard
     extras:
@@ -81,19 +100,23 @@ rooms:
         text: Ao sul, depois do portão, a trilha some no Bosque Velho. A leste o chão baixa e vira névoa. É o Brejo da Garoa. Ao norte ficam as minas velhas, onde ninguém mais vai.
     safe: true
     scene:
-      kind: street
+      kind: rampart
+      seed: 31
+      mood: dawn
       props:
-        - { piece: bell, at: [-1.8, -1.6], scale: 1.5 }
-        - { piece: crate, at: [-3.6, 2.6] }
-        - { piece: banner, at: [-4.4, 1.5], rot: 90, color: '#2e6a8a' }
-        - { piece: bench, at: [1.6, -2.9] }
+        - { piece: bell, at: [0.0, -2.2], scale: 1.6, tap: olhar sino }
+        - { piece: brazier, at: [-2.5, -0.5] }
+        - { piece: bench, at: [-3.6, 1.7], rot: 90 }
+        - { piece: crate, at: [-3.5, 3.2] }
+        - { piece: stool, at: [3.5, -2.6] }
 
   lane:
     name: Alameda dos Passos
     desc: >
-      Um corredor a céu aberto, com pegadas pintadas no chão em três cores. Alguém teve
-      paciência. Uma PLACA explica o que elas significam. A despensa fica a oeste, o
-      refeitório ao sul, a sala da conversa ao norte e o pátio a leste.
+      Uma alameda calçada, a céu aberto, ao pé do muro de ameias da escola, entre duas
+      bétulas e um lampião. No chão há pegadas pintadas em três cores. Alguém teve paciência.
+      Uma PLACA ensina a andar depressa. A despensa fica a oeste, o refeitório ao sul, a sala
+      da conversa ao norte e o pátio a leste.
     exits:
       east: courtyard
       west: storeroom
@@ -106,23 +129,32 @@ rooms:
           "OLHAR LESTE espia o que há para aquele lado, sem sair do lugar."
           "No celular, toque nas setas douradas do chão."
       - keywords: [pegadas, chao, cores]
-        text: As vermelhas vão para a despensa, as azuis para o refeitório e as amarelas andam em círculo. Ninguém confessa ter pintado as amarelas.
+        text: Redondas, do tamanho de uma sola. As vermelhas vão para a despensa, as azuis para o refeitório e as amarelas andam em círculo. Ninguém confessa ter pintado as amarelas.
     safe: true
     scene:
       kind: street
+      seed: 14
+      rim: wall
       props:
-        - { piece: sign, at: [1.7, -1.8], rot: -10, tap: olhar placa }
-        - { piece: bush, at: [-3.4, -2.8] }
-        - { piece: bush, at: [3.6, 2.7] }
-        - { piece: lamp-post, at: [-3.8, 2.6] }
-        - { piece: crate, at: [3.3, -2.9] }
+        - { piece: sign, at: [1.6, -1.9], rot: -10, tap: olhar placa }
+        - { piece: birch, at: [-3.3, -2.9] }
+        - { piece: birch, at: [3.2, -3.0], scale: 1.1 }
+        - { piece: lamp-post, at: [-3.7, 2.8] }
+        - { piece: rug, at: [-1.6, 0.25], scale: 0.3, color: '#c8402e', tap: olhar pegadas }
+        - { piece: rug, at: [-3.0, -0.25], scale: 0.3, color: '#c8402e', tap: olhar pegadas }
+        - { piece: rug, at: [-0.45, 2.75], scale: 0.3, color: '#3a6ac0', tap: olhar pegadas }
+        - { piece: rug, at: [0.45, 1.75], scale: 0.3, color: '#3a6ac0', tap: olhar pegadas }
+        - { piece: rug, at: [2.5, 1.0], scale: 0.3, color: '#e8c040', tap: olhar pegadas }
+        - { piece: rug, at: [3.5, 1.9], scale: 0.3, color: '#e8c040', tap: olhar pegadas }
+        - { piece: rug, at: [2.3, 2.7], scale: 0.3, color: '#e8c040', tap: olhar pegadas }
 
   storeroom:
     name: Despensa de Bramor
     desc: >
-      Prateleiras até o teto, caixotes empilhados e um cheiro bom de couro e de óleo de
-      lamparina. Tudo aqui tem etiqueta, até a escada. Um alçapão no chão desce para o
-      porão. A alameda fica a leste.
+      Prateleiras carregadas pelas paredes de tábua, caixotes empilhados, sacos, um cabide
+      de armas de treino e uma armadura velha de pé no canto, como se vigiasse. O ar cheira
+      a couro e a óleo de lamparina. Tudo aqui tem etiqueta, até a escada. Um alçapão no chão
+      desce para o porão, e a alameda fica a leste.
     exits:
       east: lane
       down: cellar
@@ -132,61 +164,95 @@ rooms:
           "Mochilas: cabem coisas dentro." "Tochas: acenda antes de descer." "Escada: é a escada."
           "INVENTARIO: o que você carrega. EQUIPAMENTO: o que você veste."
           "VESTIR, EMPUNHAR, SEGURAR: põem no corpo. REMOVER: tira."
+      - keywords: [armadura]
+        text: |
+          Placas amassadas, penacho vermelho e uma etiqueta amarrada no peito:
+          "Armadura. Não é aprendiz. Não cumprimentar."
+      - keywords: [armas, cabide]
+        text: |
+          Espadas, maças e adagas sem fio, cada uma no seu gancho. A etiqueta diz:
+          "Devolver no mesmo lugar. Bramor sabe quem pegou."
     safe: true
     scene:
       kind: shop
+      seed: 22
+      walls: timber
+      floor: planks
       props:
-        - { piece: crate, at: [-3.6, -2.6] }
-        - { piece: crate, at: [-3.5, -1.4], scale: 0.8 }
-        - { piece: barrel, at: [-4.1, 1.8] }
-        - { piece: chest, at: [0.6, -2.9] }
-        - { piece: weapon-rack, at: [-4.6, 0.2], rot: 90 }
+        - { piece: shelf, at: [-4.4, -1.7], rot: 90, tap: olhar etiquetas }
+        - { piece: shelf, at: [-4.4, 0.7], rot: 90, tap: olhar etiquetas }
+        - { piece: weapon-rack, at: [-2.9, -3.5], tap: olhar armas }
+        - { piece: crate, at: [-1.2, -3.2] }
+        - { piece: crate, at: [-0.4, -2.7], scale: 0.8 }
+        - { piece: ladder, at: [1.4, -3.6], tap: olhar etiquetas }
+        - { piece: sacks, at: [4.0, -2.4] }
+        - { piece: armor-stand, at: [-3.8, 2.9], tap: olhar armadura }
+        - { piece: barrel, at: [-2.4, 3.1] }
 
   cellar:
     name: Porão da Despensa
     desc: >
-      Úmido, baixo e escuro. Barris velhos dormem encostados na parede e alguma coisa
-      pequena corre para longe da sua luz. Lugares assim pedem uma tocha na mão. A escada
-      sobe para a despensa.
+      Um porão baixo e escuro, de tijolo úmido, com um nicho em arco no fundo e uma teia do
+      tamanho de um lençol no canto. Pipas dormem num cavalete, barris velhos se encostam ao
+      pé da escada, e alguma coisa pequena corre para longe da sua luz. Lugares assim pedem
+      uma tocha na mão: a da parede só pega fogo da sua. A escada sobe para a despensa.
     exits:
       up: storeroom
+    extras:
+      - keywords: [teia, aranha]
+        text: Velha, empoeirada e sem dona à vista. A aranha deve ter se formado e ido embora para o Bosque Velho.
+      - keywords: [barris, barril, pipas]
+        text: Vinagre, na maior parte. Um dos barris tem marcas de unha na tampa e pelos pretos grudados. É o trono do gato.
+      - keywords: [ossos, ossinhos]
+        text: Ossinhos finos, roídos e limpos. De ratazana. O gato trabalha, quando quer.
     dark: true
     scene:
-      kind: cave
+      kind: vault
       seed: 12
       props:
-        - { piece: barrel, at: [-3.2, -2.2] }
-        - { piece: barrel, at: [-2.2, -2.7] }
-        - { piece: crate, at: [2.2, 2.3] }
-        - { piece: bones, at: [2.9, -1.2] }
+        - { piece: keg-rack, at: [-2.8, -3.2], tap: olhar pipas }
+        - { piece: barrel, at: [3.1, -1.5], tap: olhar barris }
+        - { piece: barrel, at: [3.6, -0.6], scale: 0.9, tap: olhar barris }
+        - { piece: crate, at: [-4.1, -0.3] }
+        - { piece: sacks, at: [-3.9, 2.8] }
+        - { piece: web, at: [-4.2, -3.1], tap: olhar teia }
+        - { piece: bones, at: [2.8, 1.6], tap: olhar ossos }
 
   refectory:
     name: Refeitório
     desc: >
-      Mesas compridas, bancos tortos e um caldeirão do tamanho de uma banheira fumegando
-      sobre o fogo. O cheiro de ensopado de abóbora lembra que aventureiro também sente
-      fome. Há pão na mesa para quem quiser PEGAR, e Maelis dá outro a quem FALAR com ela. O dormitório fica a oeste e a alameda ao norte.
+      Mesas de tábua, bancos tortos e um caldeirão preto fumegando sobre as brasas. Ao fundo,
+      o forno de pão ainda está morno, ao lado das pipas, e o cheiro de ensopado de abóbora
+      lembra que aventureiro também sente fome. Há pão para quem quiser PEGAR, e Maelis dá
+      outro a quem FALAR com ela. O dormitório fica a oeste e a alameda ao norte.
     exits:
       north: lane
       west: dormitory
     extras:
       - keywords: [caldeirao, ensopado, panela]
         text: Abóbora, cebola e alguma coisa que Maelis jura que é carne. Cheira melhor do que parece.
+      - keywords: [forno, fornalha]
+        text: Tijolo vermelho, boca preta de fuligem e uma pá encostada do lado. É daqui que sai o pão da escola, que já nasce dormido.
     safe: true
     scene:
       kind: tavern
+      seed: 8
       props:
-        - { piece: table, at: [-2.6, 1.9] }
-        - { piece: table, at: [2.4, 2.1] }
-        - { piece: barrel, at: [4.2, -3.2] }
-        - { piece: bench, at: [0.2, -0.6] }
+        - { piece: cauldron, at: [3.2, -2.3], tap: olhar caldeirao }
+        - { piece: oven, at: [-2.6, -3.2], tap: olhar forno }
+        - { piece: long-table, at: [-2.6, 2.3] }
+        - { piece: table, at: [3.4, 0.9], rot: 90 }
+        - { piece: bench, at: [2.5, 0.9], rot: 90 }
+        - { piece: keg-rack, at: [-4.3, -1.9], rot: 90 }
+        - { piece: sacks, at: [1.1, -3.3] }
 
   dormitory:
     name: Dormitório
     desc: >
-      Duas fileiras de camas estreitas com cobertores cinzentos, todas arrumadas com
-      capricho militar. O silêncio aqui é lei. Uma PLACA pede, em letras bordadas, que
-      você descanse. O refeitório fica a leste.
+      Duas fileiras de beliches estreitos, de dois andares, com cobertores vermelhos e
+      cinzentos esticados com capricho militar. O silêncio aqui é lei, e o tapete do meio
+      ajuda a cumprir. Na parede do fundo, por cima de um baú, uma PLACA de pano azul pede,
+      em letras bordadas, que você descanse. O refeitório fica a leste.
     exits:
       east: refectory
     extras:
@@ -198,21 +264,25 @@ rooms:
     safe: true
     scene:
       kind: house
+      seed: 17
       props:
-        - { piece: bed, at: [-3.4, -2.4] }
-        - { piece: bed, at: [-1.2, -2.4] }
-        - { piece: bed, at: [1.0, -2.4] }
-        - { piece: bed, at: [-3.4, 2.4] }
-        - { piece: bed, at: [3.2, 2.4] }
-        - { piece: rug, at: [0, 0.6], color: '#5a6a8a' }
-        - { piece: sign, at: [3.4, -3.3], tap: olhar placa }
+        - { piece: bunk, at: [-3.6, -3.1] }
+        - { piece: bunk, at: [-1.4, -3.1] }
+        - { piece: bunk, at: [0.8, -3.1] }
+        - { piece: bunk, at: [-4.2, 0.2], rot: 90 }
+        - { piece: bunk, at: [-4.2, 2.5], rot: 90 }
+        - { piece: rug, at: [0, 0.9], color: '#5a6a8a' }
+        - { piece: tapestry, at: [3.2, -3.9], color: '#3f5a7a', tap: olhar placa }
+        - { piece: chest, at: [3.6, -3.1] }
+        - { piece: candles, at: [3.9, 3.0] }
 
   yard:
     name: Terreiro dos Espantalhos
     desc: >
-      Um terreiro de chão batido, cercado de estacas. Alvos de palha e bonecos de treino
-      aguentam calados o que os aprendizes têm a dizer com espada, maça e adaga. Uma PLACA
-      numa estaca resume a lição. A lojinha fica a leste e o pátio a oeste.
+      Um terreiro de chão batido, cercado de estacas pontudas. Alvos de palha e bonecos de
+      treino, de braços abertos, aguentam calados o que os aprendizes têm a dizer com espada,
+      maça e adaga. Há um cabide de armas junto à cerca e um monte de feno para remendar quem
+      não aguentou. Uma PLACA numa estaca resume a lição. A lojinha fica a leste e o pátio a oeste.
     exits:
       west: courtyard
       east: shop
@@ -224,24 +294,26 @@ rooms:
           "CONSIDERAR <alvo> mede o tamanho da encrenca. FUGIR tira você dela."
           "COVARDIA <vida> faz você fugir por conta própria quando a vida baixa demais."
       - keywords: [alvo, alvos, boneco, bonecos, palha]
-        text: Remendados tantas vezes que já são mais remendo que palha. Um deles tem um balde na cabeça e um sorriso pintado.
+        text: Remendados tantas vezes que já são mais remendo que palha. Um deles tem um balde na cabeça e um sorriso pintado. O de casaco azul e chapéu veio de uma roça e não entra na briga. Só assiste.
     scene:
-      kind: clearing
+      kind: camp
       seed: 5
       props:
         - { piece: sign, at: [1.7, 2.8], rot: -15, tap: olhar placa }
-        - { piece: target, at: [-2.8, -2.2] }
-        - { piece: target, at: [0.4, -2.9] }
-        - { piece: weapon-rack, at: [3.4, -2.8] }
-        - { piece: log, at: [-3.4, 2.6], rot: 30 }
-        - { piece: crate, at: [3.5, 2.5] }
+        - { piece: dummy, at: [-3.5, -2.6], tap: olhar alvos }
+        - { piece: dummy, at: [-1.2, -3.2], rot: 20, tap: olhar alvos }
+        - { piece: target, at: [1.3, -3.1], tap: olhar alvos }
+        - { piece: weapon-rack, at: [3.8, -2.6], rot: -90 }
+        - { piece: haystack, at: [-3.7, 2.8] }
+        - { piece: scarecrow, at: [-3.8, 1.4], tap: olhar alvos }
 
   shop:
     name: Lojinha de Vessa
     desc: >
-      Um balcão, três prateleiras e uma vendedora que conhece cada moeda pelo nome. Tudo
-      aqui é barato e quase tudo presta. Uma PLACA no balcão explica o negócio. O terreiro
-      fica a oeste.
+      Um balcão comprido, três prateleiras e uma vendedora que conhece cada moeda pelo nome.
+      O chão de ladrilhos em xadrez é a única vaidade da casa; o resto é barril, caixote e
+      mercadoria. Tudo aqui é barato e quase tudo presta. Uma PLACA na ponta do balcão explica
+      o negócio, e o terreiro fica a oeste.
     exits:
       west: yard
     extras:
@@ -255,19 +327,26 @@ rooms:
     safe: true
     scene:
       kind: shop
+      seed: 9
+      walls: plaster
+      floor: tiles
       props:
-        - { piece: counter, at: [2.9, -1.6], rot: 90 }
-        - { piece: crate, at: [-3.6, -2.7] }
-        - { piece: barrel, at: [-4.2, 2.2] }
-        - { piece: rug, at: [-0.4, 0.8], color: '#8a4b2a' }
+        - { piece: counter, at: [2.1, -1.0], tap: olhar balcao }
+        - { piece: sign, at: [0.5, -1.3], rot: 10, tap: olhar placa }
+        - { piece: shelf, at: [-4.4, -2.2], rot: 90, tap: olhar prateleiras }
+        - { piece: shelf, at: [-2.6, -3.5], tap: olhar prateleiras }
+        - { piece: barrel, at: [-4.1, 2.6] }
+        - { piece: crate, at: [-0.8, -3.2] }
+        - { piece: rug, at: [-0.2, 1.1], color: '#8a4b2a' }
 
   fellowship:
     name: Roda dos Companheiros
     desc: >
-      Um círculo de toras em volta de uma fogueira que nunca apaga. É aqui que os aprendizes
-      aprendem a coisa mais importante da escola: ninguém desce uma caverna sozinho. A sala
-      da conversa fica a oeste, o salão de prática a leste, o pátio ao sul e o Arco da
-      Formatura ao norte.
+      Um jardim fechado por sebes, com duas bétulas e um lampião, onde parece ser sempre fim
+      de tarde. Toras deitadas fazem roda em volta de uma fogueira que nunca apaga, e os
+      vaga-lumes já saíram. É aqui que os aprendizes aprendem a coisa mais importante da
+      escola: ninguém desce uma caverna sozinho. A sala da conversa fica a oeste, o salão de
+      prática a leste, o pátio ao sul e o Arco da Formatura ao norte.
     exits:
       south: courtyard
       north: arch
@@ -275,26 +354,33 @@ rooms:
       east: practice-hall
     extras:
       - keywords: [fogueira, fogo]
-        text: Lenha nenhuma, fumaça nenhuma. Só uma pedra do tamanho de um pão, brilhando como brasa. Lume do bom.
+        text: A lenha está ali por costume e não queima. No meio dela, sem fumaça nenhuma, uma pedra do tamanho de um pão brilha como brasa. Lume do bom.
       - keywords: [toras, circulo, roda]
         text: Nomes riscados a faca cobrem as toras. Alguns têm uma cruz ao lado. A maioria, não.
     safe: true
     scene:
-      kind: clearing
+      kind: garden
       seed: 21
+      mood: dusk
+      trees: none
+      air: [fireflies]
       props:
-        - { piece: campfire, at: [-0.6, -1.4] }
-        - { piece: log, at: [-2.6, -1.0], rot: 80 }
-        - { piece: log, at: [1.2, -2.6], rot: 10 }
-        - { piece: log, at: [1.6, -0.2], rot: 110 }
-        - { piece: tent, at: [-3.5, 2.4], color: '#7a5a3a' }
+        - { piece: campfire, at: [2.0, -1.0], tap: olhar fogueira }
+        - { piece: log, at: [0.9, -1.2], rot: 80, scale: 0.7, tap: olhar toras }
+        - { piece: log, at: [2.1, -3.0], rot: 5, scale: 0.7, tap: olhar toras }
+        - { piece: log, at: [3.3, -1.3], rot: 100, scale: 0.7, tap: olhar toras }
+        - { piece: birch, at: [-3.7, -2.9], scale: 1.1 }
+        - { piece: birch, at: [-1.9, -3.2] }
+        - { piece: stump, at: [-2.6, -1.6] }
+        - { piece: lamp-post, at: [-3.8, 2.6] }
 
   parlor:
     name: Sala da Conversa
     desc: >
-      Almofadas pelo chão, um tapete redondo e paredes forradas de cortiça, para o barulho
-      não vazar. Não adianta. Uma PLACA resume as maneiras de se fazer ouvir. A biblioteca
-      fica a oeste, a roda dos companheiros a leste e a alameda ao sul.
+      Paredes forradas de cortiça, para o barulho não vazar. Não adianta. Uma lareira acesa,
+      um tapete redondo, um banco comprido e almofadas pelo chão convidam a sentar e a falar,
+      de preferência um de cada vez. Uma PLACA resume as maneiras de se fazer ouvir. A
+      biblioteca fica a oeste, a roda dos companheiros a leste e a alameda ao sul.
     exits:
       east: fellowship
       west: library
@@ -306,22 +392,33 @@ rooms:
           "CONVERSA <texto> fala com todos os jogadores. O atalho é um ponto no começo da linha."
           "SUSSURRAR <nome> <texto> fala só com uma pessoa. RESPONDER devolve o último sussurro."
           "GRITAR é ouvido na área inteira. EMOTE descreve um gesto: EMOTE coça a cabeça."
+      - keywords: [lareira, fogo]
+        text: Lenha de verdade, que estala e cospe faísca. É a única coisa nesta sala que Elowen não consegue interromper.
+      - keywords: [cortica, paredes, parede]
+        text: Placas de cortiça pregadas do rodapé ao teto, cheias de furinhos de alfinete. São recados antigos, do tempo em que ninguém aqui conhecia SUSSURRAR.
     safe: true
     scene:
       kind: house
+      seed: 26
+      walls: timber
+      tint: '#a8845a'
       props:
-        - { piece: rug, at: [0.2, 0.4], scale: 1.4, color: '#a0492e' }
-        - { piece: bench, at: [-3.6, -2.6] }
-        - { piece: table, at: [3.0, -2.2] }
-        - { piece: sign, at: [-1.6, -3.3], tap: olhar placa }
-        - { piece: banner, at: [1.4, -3.9], color: '#c9a24a' }
+        - { piece: rug, at: [0.1, 0.7], scale: 1.4, color: '#a0492e' }
+        - { piece: fireplace, at: [2.2, -3.6], tap: olhar lareira }
+        - { piece: sign, at: [-0.7, -3.1], tap: olhar placa }
+        - { piece: bench, at: [-3.0, -3.2] }
+        - { piece: chair, at: [3.6, -1.3], rot: -90 }
+        - { piece: stool, at: [-2.9, -1.2] }
+        - { piece: cushions, at: [-2.6, 2.2], color: '#c9a24a' }
+        - { piece: cushions, at: [2.8, 2.3], rot: 140, color: '#3f7a6a' }
 
   library:
     name: Biblioteca dos Aprendizes
     desc: >
-      Estantes tortas de tanto peso, uma mesa coberta de tinta e o silêncio mais bem
-      guardado de Valdoren. O livro maior, preso por uma corrente, chama-se AJUDA. A sala
-      da conversa fica a leste.
+      Um salão de pilares de pedra, com estantes tortas de tanto peso entre um pilar e outro
+      e o silêncio mais bem guardado de Valdoren. Uma passadeira azul atravessa a sala até o
+      atril onde fica aberto o livro maior, preso por uma corrente: chama-se AJUDA. Num canto,
+      uma escrivaninha coberta de tinta. A sala da conversa fica a leste.
     exits:
       east: parlor
     extras:
@@ -334,21 +431,26 @@ rooms:
         text: Bestiários, mapas do vale, um tratado sobre a pedra de lume e doze cópias de "Como Não Morrer no Bosque Velho". Todas emprestadas e devolvidas.
     safe: true
     scene:
-      kind: guild
+      kind: hall
+      seed: 4
+      floor: wood
+      tint: '#3a5270'
       props:
-        - { piece: bookshelf, at: [-3.2, -3.5] }
-        - { piece: bookshelf, at: [-1.0, -3.5] }
-        - { piece: bookshelf, at: [1.2, -3.5] }
-        - { piece: bookshelf, at: [-4.5, 1.2], rot: 90 }
-        - { piece: table, at: [1.8, 1.6] }
-        - { piece: rug, at: [-1.2, 0.6], color: '#3f5a7a' }
+        - { piece: bookshelf, at: [-2.45, -3.5], tap: olhar estantes }
+        - { piece: bookshelf, at: [0, -3.5], tap: olhar estantes }
+        - { piece: bookshelf, at: [2.45, -3.5], tap: olhar estantes }
+        - { piece: lectern, at: [-3.3, 0.2], rot: 90, tap: olhar livro }
+        - { piece: desk, at: [4.0, -2.3], rot: -90 }
+        - { piece: stool, at: [3.2, -2.9] }
+        - { piece: candles, at: [-3.4, 2.4] }
 
   practice-hall:
     name: Salão de Prática
     desc: >
-      Um salão alto, de chão riscado de giz. Numa parede, armas de madeira; na outra,
-      círculos de conjuração desenhados com régua. É numa sala assim, em cada guilda, que
-      se aprende e se melhora uma perícia. A roda dos companheiros fica a oeste.
+      Um salão alto de pedra azulada, de chão riscado de giz, com o escudo da escola entre
+      duas tochas. De um lado, armas de madeira, uma armadura de treino e um boneco que já
+      levou de tudo; do outro, círculos de conjuração desenhados com régua. É numa sala assim,
+      em cada guilda, que se aprende e se melhora uma perícia. A roda dos companheiros fica a oeste.
     exits:
       west: fellowship
     extras:
@@ -357,34 +459,44 @@ rooms:
     safe: true
     scene:
       kind: guild
+      seed: 19
       props:
-        - { piece: weapon-rack, at: [-4.6, -1.0], rot: 90 }
-        - { piece: target, at: [3.2, -2.6] }
-        - { piece: rug, at: [0.4, 0.8], scale: 1.5, color: '#4a4f6a' }
+        - { piece: weapon-rack, at: [-4.6, -2.2], rot: 90 }
+        - { piece: dummy, at: [3.3, -2.5] }
+        - { piece: armor-stand, at: [-4.2, 2.6], rot: 90 }
+        - { piece: shield, at: [0, -3.9], color: '#6a3d8a' }
+        - { piece: bench, at: [0.2, -3.4] }
+        - { piece: circle, at: [-1.9, -1.6], scale: 1.1, tap: olhar circulos }
+        - { piece: circle, at: [2.6, 1.9], scale: 0.9, color: '#b8c4f0', tap: olhar circulos }
         - { piece: torch, at: [-2.6, -3.9] }
         - { piece: torch, at: [2.6, -3.9] }
-        - { piece: banner, at: [0, -3.9], color: '#6a3d8a' }
 
   arch:
     name: Arco da Formatura
     desc: >
-      Um arco de pedra clara, coberto de nomes entalhados por quem passou antes de você.
-      Do outro lado, a leste, uma porta dá no Templo da Fonte e, dali, na praça de
-      Valdoren. A escola fica para trás, ao sul, e você pode voltar quando quiser.
+      Uma sala de pedra clara, toda colunas e vitrais, onde uma estátua ergue a mão no canto.
+      O Arco da Formatura fica a leste: um arco de pedra coberto de nomes entalhados por quem
+      passou antes de você, com a flâmula dourada da escola num mastro ao lado. Do outro
+      lado, uma porta dá no Templo da Fonte e, dali, na praça de Valdoren. A escola fica para
+      trás, ao sul, e você pode voltar quando quiser.
     exits:
       south: fellowship
       east: valdoren:temple
     extras:
-      - keywords: [arco, nomes, entalhes]
-        text: Centenas de nomes. Os mais antigos quase sumiram. Há um canto ainda liso, à altura da sua mão.
+      - keywords: [arco, nomes, entalhes, colunas, flamula]
+        text: Centenas de nomes, de um pé do arco ao outro, passando pela pedra do meio. Os mais antigos quase sumiram. Há um canto ainda liso, à altura da sua mão.
+      - keywords: [estatua, formando, pedestal]
+        text: O primeiro formando, dizem, de espada apoiada no chão e uma pedra de lume erguida na outra mão. O nome no pedestal gastou-se. A escola o chama de Primeiro e não se fala mais nisso.
     safe: true
     scene:
       kind: temple
+      seed: 33
       props:
-        - { piece: banner, at: [-2.6, -3.9], color: '#c9a24a' }
-        - { piece: banner, at: [2.6, -3.9], color: '#c9a24a' }
-        - { piece: altar, at: [0, -2.8] }
-        - { piece: torch, at: [-4.9, 1.6], rot: 90 }
+        - { piece: arch, at: [3.3, 0], rot: 90, color: '#e6dfcc', tap: olhar arco }
+        - { piece: flagpole, at: [2.4, -2.9], color: '#c9a24a' }
+        - { piece: statue, at: [-2.9, -2.6], color: '#e0d8c4', tap: olhar estatua }
+        - { piece: candles, at: [-4.0, 1.9] }
+        - { piece: rug, at: [0.2, 0.8], scale: 1.2, color: '#c9a24a' }
 
 mobs:
   gatekeeper:
@@ -392,8 +504,8 @@ mobs:
     keywords: [halrik, porteiro]
     room: Halrik, o porteiro, masca um talo de capim encostado no portão.
     desc: >
-      Magro, comprido e sem pressa nenhuma. Diz que já viu entrar por este portão todo
-      herói de Valdoren, e a maioria dos que não chegaram a ser.
+      Magro, comprido e sem pressa nenhuma, de gorro, gibão verde desbotado e lança. Diz que já viu
+      entrar por este portão todo herói de Valdoren, e a maioria dos que não chegaram a ser.
     level: 5
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a7a4a', accent: '#4a3a22', hat: cap, held: spear }
@@ -406,7 +518,7 @@ mobs:
     name: Dovan
     keywords: [dovan, zelador]
     room: Dovan, o zelador, varre um chão que já está limpo.
-    desc: Baixinho, de avental, com uma vassoura mais alta que ele. Fala sussurrando, por hábito.
+    desc: Baixinho, de avental claro sobre a roupa azul, com uma vassoura mais alta que ele. Fala sussurrando, por hábito, até quando reclama.
     level: 3
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a6a8a', accent: '#d8d0c0', hat: hair, held: broom, scale: 0.9 }
@@ -418,8 +530,8 @@ mobs:
   quartermaster:
     name: Bramor
     keywords: [bramor, almoxarife]
-    room: Bramor confere uma lista comprida, lambendo a ponta do lápis.
-    desc: Um anão de bigode branco e óculos na ponta do nariz. Sabe de cor onde está cada prego da escola.
+    room: Bramor confere uma lista comprida no caderno, lambendo a ponta do lápis.
+    desc: Um anão de bigode branco, colete de couro e óculos na ponta do nariz. Sabe de cor onde está cada prego da escola, e quem pegou emprestado o que falta.
     level: 6
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#7a5a3a', accent: '#e8e0cc', skin: '#a8a29a', hat: none, held: book, scale: 0.88 }
@@ -432,7 +544,7 @@ mobs:
     name: Maelis
     keywords: [maelis, cozinheira]
     room: Maelis mexe o caldeirão com uma colher do tamanho de um remo.
-    desc: Redonda, corada e armada de colher. Ninguém sai do refeitório dela com fome, queira ou não.
+    desc: Redonda, corada, de coque firme e avental por cima do vestido cor de tijolo. Anda armada de colher, e ninguém sai do refeitório dela com fome, queira ou não.
     level: 4
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#b0563a', accent: '#f1ead8', hat: bun, held: ladle }
@@ -448,7 +560,7 @@ mobs:
     label: Kelda
     keywords: [kelda, sargento]
     room: A sargento Kelda anda entre os alvos de braços cruzados, procurando um defeito.
-    desc: Uma anã de ombros largos e cabelo raspado dos lados. A voz dela atravessa o pátio, a muralha e possivelmente o bosque.
+    desc: Uma anã de ombros largos, elmo amassado e espada sempre à mão. A voz dela atravessa o pátio, a muralha e possivelmente o bosque.
     level: 12
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a94a4', accent: '#b23a2e', skin: '#a8a29a', hat: helm, held: sword, scale: 0.9 }
@@ -462,7 +574,7 @@ mobs:
     name: Vessa
     keywords: [vessa, vendedora]
     room: Vessa, a vendedora, empilha moedas em torrinhas iguais atrás do balcão.
-    desc: Uma halfling, de dedos rápidos e olhos mais rápidos ainda. Sorri para você e para a sua bolsa, nessa ordem.
+    desc: Uma halfling de vestido verde, que mal aparece por cima do balcão. Tem dedos rápidos e olhos mais rápidos ainda, e sorri para você e para a sua bolsa, nessa ordem.
     level: 4
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a8a6a', accent: '#e8c170', hat: hair, scale: 0.8 }
@@ -475,7 +587,7 @@ mobs:
     label: Garrem
     keywords: [garrem, velho, veterano]
     room: O velho Garrem aquece as mãos na fogueira e guarda um lugar vago ao lado.
-    desc: Um homem de barba cinzenta, sem dois dedos da mão esquerda e com história para cada um deles.
+    desc: Um homem de barba cinzenta e capuz puído, apoiado num cajado. Faltam-lhe dois dedos da mão esquerda, e ele tem uma história para cada um.
     level: 14
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a4a3a', accent: '#8a8f9a', hat: hood, held: staff }
@@ -487,8 +599,8 @@ mobs:
   chatterbox:
     name: Elowen
     keywords: [elowen, tagarela]
-    room: Elowen fala com três aprendizes ao mesmo tempo e ainda sobra assunto.
-    desc: Uma elfa alta, de olhos claros enormes, que gesticula como quem rege uma orquestra.
+    room: Elowen fala sem parar, de costas para a lareira, e ainda sobra assunto.
+    desc: Uma elfa alta, de olhos claros enormes, que gesticula como quem rege uma orquestra. Veste roxo, para ser vista de longe, como se a voz não bastasse.
     level: 3
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#9a52c2', accent: '#f1ead8', skin: '#cfd8e0', hat: hair, scale: 1.08 }
@@ -521,7 +633,7 @@ mobs:
     name: Tavian
     keywords: [tavian, bibliotecario]
     room: Tavian, o bibliotecário, lê em pé, sem tirar os olhos do livro.
-    desc: Um elfo magro de túnica azul, com um dedo eternamente marcando a página. Responde antes de você terminar a pergunta.
+    desc: Um elfo magro de túnica azul e chapéu pontudo, com um dedo eternamente marcando a página. Responde antes de você terminar a pergunta.
     level: 8
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a5a9a', accent: '#c9a24a', skin: '#cfd8e0', hat: wizard, held: book, scale: 1.06 }
@@ -533,7 +645,7 @@ mobs:
     name: Mestre Aldric
     keywords: [aldric, mestre]
     room: Mestre Aldric corrige a postura de um boneco de treino, por princípio.
-    desc: Um homem grisalho, reto como uma régua. Foi guerreiro, estudou com os magos e desistiu de ser ladrão por falta de paciência.
+    desc: Um homem grisalho, reto como uma régua, de gibão azul-escuro e bastão de instrutor. Foi guerreiro, estudou com os magos e desistiu de ser ladrão por falta de paciência.
     level: 15
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a4f6a', accent: '#c9a24a', hat: hair, held: staff }
@@ -548,7 +660,7 @@ mobs:
   headmistress:
     name: Mestra Ilvara
     keywords: [ilvara, mestra]
-    room: Mestra Ilvara espera ao lado do arco, com um cinzel na mão e um quase sorriso.
+    room: Mestra Ilvara espera ao lado do arco, apoiada no cajado, com um cinzel no cinto e um quase sorriso.
     desc: >
       A diretora da escola. Cabelo branco preso num coque, manto dourado desbotado e o
       olhar de quem já entalhou muitos nomes neste arco, e riscou alguns.
@@ -565,7 +677,7 @@ mobs:
     label: Orlen
     keywords: [orlen, sineiro]
     room: Orlen, o sineiro, lustra o bronze com a manga da camisa.
-    desc: Um rapaz sardento, meio surdo de um ouvido e muito orgulhoso do outro.
+    desc: Um rapaz sardento, de gorro enterrado até as orelhas. É meio surdo de um ouvido e muito orgulhoso do outro.
     level: 2
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a5a36', accent: '#e8c170', hat: cap, scale: 0.92 }
@@ -577,8 +689,8 @@ mobs:
     name: um gato preto
     label: Gato
     keywords: [gato, preto]
-    room: Um gato preto observa você de cima de um barril, sem piscar.
-    desc: Gordo, lustroso e dono do porão. As ratazanas discordam, mas de longe.
+    room: Um gato preto observa você ao pé dos barris, sem piscar.
+    desc: Gordo, lustroso, de olhos amarelos, e dono do porão. As ratazanas discordam, mas de longe.
     level: 1
     flags: [npc, sentinel]
     mini: { body: quadruped, color: '#26232b', accent: '#e8c170', scale: 0.6 }
@@ -595,14 +707,14 @@ mobs:
     xp: 20
     death: O espantalho se desmancha num monte de palha. Alguém vai ter de remontar.
     loot: [{ item: straw, chance: 50 }]
-    mini: { body: humanoid, color: '#c9a24a', accent: '#8a5a36', skin: '#d8c48a', hat: cap }
+    mini: { body: humanoid, color: '#c9a24a', accent: '#8a5a36', skin: '#d8c48a', hat: helm }
 
   cellar-rat:
     name: uma ratazana
     label: Ratazana
     keywords: [ratazana, rato]
-    room: Uma ratazana do tamanho de um gato pequeno rói alguma coisa num canto.
-    desc: Pelo arrepiado, dentes amarelos e nenhum medo de aprendiz.
+    room: Uma ratazana do tamanho de um gato pequeno rói alguma coisa no chão, sem pressa.
+    desc: Pelo arrepiado, dentes amarelos e nenhum medo de aprendiz. O rabo pelado arrasta atrás dela como uma corda molhada.
     level: 1
     hp: 12
     gold: [0, 2]
@@ -632,7 +744,7 @@ objects:
   torch:
     name: uma tocha
     keywords: [tocha]
-    desc: Um pau com estopa embebida em sebo. Fede, mas ilumina.
+    desc: Um pau da grossura de um pulso, com estopa embebida em sebo enrolada na ponta. Fede, mas ilumina.
     type: light
     wear: light
     ticks: 30
@@ -699,7 +811,7 @@ objects:
   training-staff:
     name: um cajado de treino
     keywords: [cajado, treino]
-    desc: Um bordão de carvalho da sua altura, liso de tanto uso.
+    desc: Um bordão de carvalho da sua altura, liso de tanto uso. Perto da ponta, alguém riscou um círculo de conjuração e errou a conta dos traços.
     type: weapon
     wear: wield
     weapon: { dice: [1, 4], kind: blunt }
@@ -730,7 +842,7 @@ objects:
   sandals:
     name: um par de sandálias reforçadas
     keywords: [sandalias, sandalia, par]
-    desc: Sola de couro dobrado e tiras largas. Feitas para andar muito.
+    desc: Sola de couro dobrado e tiras largas, com tachas de ferro no calcanhar. Feitas para andar muito e reclamar pouco.
     type: armor
     wear: feet
     armor: 1

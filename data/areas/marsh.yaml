@@ -13,9 +13,10 @@ rooms:
     name: Calçada do Brejo
     desc: >
       A estrada que sai do Portão Leste vira aqui uma calçada de pedras largas, erguida um
-      palmo acima da água. De um lado e de outro, juncos, lama e uma garoa fina que não cai
-      nem para. Uma PLACA torta foi pregada num mourão. A muralha de Valdoren fica a oeste.
-      A leste a calçada acaba, e começam as tábuas.
+      palmo acima da água. Em volta há taboa, aguapé, uma árvore morta de pé no raso e uma
+      garoa fina que não cai nem para. Uma PLACA torta foi pregada num mourão, e um resto de
+      cerca marca onde a pedra acaba. A muralha de Valdoren fica a oeste. A leste a calçada
+      termina, e começam as tábuas.
     exits:
       west: valdoren:east-gate
       east: plank-walk
@@ -28,267 +29,387 @@ rooms:
           O eremita mora ao norte do Mourão, duas passarelas adiante. Ele vende e ele compra.
           (Embaixo, riscado a faca: "os bandoleiros ficam no fim do leste. melhor não achar.")
     scene:
-      kind: marsh
+      kind: street
       seed: 101
-      paths: [west, east]
+      mood: overcast
+      rim: water
+      air: [rain]
       props:
-        - { piece: sign, at: [1.8, 1.6], rot: -15, tap: olhar placa }
-        - { piece: reeds, at: [-3.2, -2.6] }
-        - { piece: reeds, at: [3.2, -2.4] }
-        - { piece: rock, at: [-2.8, 2.6], scale: 0.8 }
-        - { piece: pond, at: [2.6, -1.4], scale: 0.9 }
+        - { piece: sign, at: [1.9, 1.7], rot: -15, tap: olhar placa }
+        - { piece: dead-tree, at: [-2.7, -1.9], scale: 1.1 }
+        - { piece: reeds, at: [-1.6, -2.1], scale: 1.2 }
+        - { piece: reeds, at: [2.4, -2.0] }
+        - { piece: reeds, at: [-3.0, 2.2], scale: 1.1 }
+        - { piece: lilypads, at: [2.0, -3.2] }
+        - { piece: boulder, at: [3.7, -1.9], scale: 0.7 }
+        - { piece: fence, at: [-2.2, 3.5] }
 
   plank-walk:
     name: Passarela de Tábuas
     desc: >
-      Tábuas pretas de umidade, pregadas sobre estacas, seguem por cima do charco. Algumas
-      cedem debaixo do pé, outras já não estão mais lá. Os sapos-boi daqui têm o tamanho
-      de um leitão e o ronco de um bezerro. A calçada de pedra fica a oeste. A passarela
-      continua a leste, e um ramal desce ao sul, para uma lagoa.
+      Tábuas pretas de umidade, pregadas sobre estacas, seguem por cima do charco debaixo da
+      garoa. Algumas cedem debaixo do pé, e outras já não estão mais lá: pelos buracos vê-se
+      a água parada. Do corrimão sobrou um lance só. Os sapos-boi daqui têm o tamanho de um
+      leitão e o ronco de um bezerro. A calçada de pedra fica a oeste. A passarela continua
+      a leste, e um ramal desce ao sul, para uma lagoa.
     exits:
       west: causeway
       east: fork
       south: frog-pond
     scene:
-      kind: marsh
+      kind: dock
       seed: 102
-      paths: [west, east, south]
+      mood: overcast
+      rim: reeds
+      air: [rain]
       props:
-        - { piece: log, at: [-2.6, -2.2], rot: 20 }
-        - { piece: reeds, at: [3.0, -2.6] }
-        - { piece: reeds, at: [-3.2, 2.4] }
-        - { piece: pond, at: [2.8, 2.0] }
+        - { piece: pond, at: [-2.2, -0.9], scale: 0.5, color: '#2c4a56' }
+        - { piece: pond, at: [2.7, 1.9], scale: 0.4, color: '#2c4a56' }
+        - { piece: fence, at: [2.3, -2.2] }
+        - { piece: dead-tree, at: [-1.6, -3.2] }
+        - { piece: lilypads, at: [1.2, -3.3] }
+        - { piece: lilypads, at: [-4.3, 1.9] }
+        - { piece: log, at: [-2.6, 2.6], rot: 15 }
 
   frog-pond:
     name: Lagoa dos Sapos
     desc: >
-      Uma lagoa rasa, verde de lentilha-d'água, cercada de taboa. O coro dos sapos-boi
-      para quando você chega e recomeça um instante depois, mais perto. Nuvens de mutuca
-      zunem rente à água. A passarela fica ao norte. A leste, uma língua de terra firme
-      acompanha os juncos.
+      Uma lagoa rasa, coberta de aguapé e cercada de taboa, que o fim da tarde pinta de
+      cobre. O coro dos sapos-boi para quando você chega e recomeça um instante depois, mais
+      perto. Um chorão molha a ponta dos ramos na margem, vaga-lumes acendem entre os
+      juncos, e nuvens de mutuca zunem rente à água. A passarela fica ao norte. A leste,
+      depois de um tronco caído, uma língua de terra firme acompanha os juncos.
     exits:
       north: plank-walk
       east: reed-bank
     scene:
-      kind: marsh
+      kind: shore
       seed: 103
+      mood: dusk
+      floor: moss
+      rim: water
+      trees: willow
+      air: [fireflies]
       props:
-        - { piece: pond, at: [-1.6, -1.6], scale: 1.6 }
-        - { piece: reeds, at: [-3.4, 1.8] }
-        - { piece: reeds, at: [2.6, -2.6] }
-        - { piece: log, at: [2.6, 2.4], rot: -30 }
-        - { piece: rock, at: [-3.2, -2.8], scale: 0.7 }
+        - { piece: pond, at: [-1.9, -1.2], scale: 1.5, color: '#4f7a4a' }
+        - { piece: lilypads, at: [-2.3, -1.5], scale: 1.2 }
+        - { piece: lilypads, at: [-1.0, -0.6] }
+        - { piece: lilypads, at: [-4.2, 2.2] }
+        - { piece: willow, at: [3.7, -2.6], scale: 1.2 }
+        - { piece: reeds, at: [-3.5, 0.6], scale: 1.2 }
+        - { piece: reeds, at: [1.4, -2.4], scale: 1.1 }
+        - { piece: fallen-tree, at: [2.6, 2.6], rot: -20 }
 
   fork:
     name: Encruzilhada do Mourão
     desc: >
-      Quatro passarelas se encontram em volta de um mourão grosso, fincado fundo na lama.
-      Alguém amarrou nele trapos de cor, um para cada caminho: branco para o norte, onde
-      sobe uma fumaça fina; verde para o sul; cinza para o leste, onde a névoa engrossa.
-      O caminho de volta, a oeste, não tem trapo nenhum.
+      Quatro passarelas se encontram em cruz ao pé de um MOURÃO grosso, fincado fundo na
+      lama, com um lampião aceso no alto e farrapos de névoa passando por baixo. Alguém
+      amarrou nele trapos de cor, um para cada caminho: branco para o norte, onde sobe uma
+      fumaça fina; verde para o sul; cinza para o leste, onde a névoa engrossa. O caminho de
+      volta, a oeste, não tem trapo nenhum.
     exits:
       west: plank-walk
       east: mist-flats
       north: hermit-hut
       south: reed-bank
     extras:
-      - keywords: [mourao, trapos, trapo, panos]
-        text: Um tronco de aroeira da grossura de um homem. Os trapos estão desbotados, mas alguém os troca de tempos em tempos. No pé do mourão, riscos de faca contam as cheias, uma por ano. São muitos riscos.
+      - keywords: [mourao, trapos, trapo, panos, lampiao]
+        text: Um tronco de aroeira da grossura de um homem, com um lampião de ferro no alto. Os trapos estão desbotados, mas alguém os troca de tempos em tempos, e deve ser o mesmo alguém que põe azeite no lampião. No pé do mourão, riscos de faca contam as cheias, uma por ano. São muitos riscos.
     scene:
       kind: marsh
       seed: 104
-      paths: [west, east, north, south]
+      mood: mist
+      rim: reeds
+      trees: none
+      paths: []
       props:
-        - { piece: lamp-post, at: [1.6, -1.4] }
-        - { piece: reeds, at: [-3.2, -2.6] }
-        - { piece: reeds, at: [3.2, 2.6] }
-        - { piece: rock, at: [-3.0, 2.4] }
+        - { piece: boardwalk, at: [-3.3, 0], scale: 1.3 }
+        - { piece: boardwalk, at: [3.3, 0], scale: 1.3 }
+        - { piece: boardwalk, at: [0, -2.5], rot: 90, scale: 1.3 }
+        - { piece: boardwalk, at: [0, 2.5], rot: 90, scale: 1.3 }
+        - { piece: boardwalk, at: [0, 0], scale: 1.3 }
+        - { piece: stump, at: [-1.5, -1.4], scale: 1.1 }
+        - { piece: lamp-post, at: [-1.5, -1.4], tap: olhar mourao }
+        - { piece: dead-tree, at: [-3.6, -2.9] }
+        - { piece: boulder, at: [3.2, -2.6], scale: 0.7 }
 
   hermit-hut:
     name: Cabana do Eremita
     desc: >
-      Uma cabana de pau a pique erguida sobre estacas, com teto de taboa e uma varanda onde
-      secam enguias, ervas e meias. Dentro cabem um catre, um fogão de barro, uma mesa e
-      mais prateleiras do que as paredes aguentam. Um barril junta a água da chuva, que é
-      a única do brejo que se pode beber. Aqui ninguém levanta a mão contra ninguém. A
-      escada desce ao sul, para a encruzilhada.
+      Um estrado de tábuas sobre estacas e, em cima dele, uma CABANA redonda de pau a pique,
+      com teto de palha. O eremita vive mais do lado de fora: o FOGÃO de barro fica na
+      varanda, sempre com brasa e um fio de fumaça, perto da mesa onde ele limpa enguia, e a
+      CANOA dorme encostada na beira. Um BARRIL junta a água da chuva, que é a única do
+      brejo que se pode beber. Aqui ninguém levanta a mão contra ninguém. A escada desce ao
+      sul, para a encruzilhada.
     exits:
       south: fork
     safe: true
     water: true
+    extras:
+      - keywords: [barril, agua, chuva]
+        text: Um barril de carvalho debaixo da beira do teto, com uma caneca de chifre pendurada num prego. A água é limpa e tem gosto de palha. Dá para BEBER dela à vontade e ENCHER o odre antes de voltar ao brejo.
+      - keywords: [fogao, forno, brasa]
+        text: Barro batido à mão, rachado e remendado com mais barro. Em cima da brasa o eremita defuma enguia e ferve a casca amarga do chá que vende. O cheiro dos dois se mistura, e ele garante que é assim que tem de ser.
+      - keywords: [canoa, barco, bote]
+        text: Uma canoa de fundo chato, calafetada com breu e teimosia. É com ela que o eremita arma os covos de enguia. Os remos ficam guardados dentro, que por aqui até remo some.
+      - keywords: [cabana, porta, teto]
+        text: Redonda e baixa, de barro sobre trançado de vara, com um teto de palha que ele refaz todo ano. Lá dentro cabem um catre, um baú e o cheiro de enguia defumada. Mais nada, e ele não convida.
     scene:
-      kind: house
+      kind: dock
+      seed: 105
+      mood: dusk
+      rim: reeds
+      air: [smoke]
       props:
-        - { piece: fireplace, at: [-3.4, -3.2] }
-        - { piece: bed, at: [3.2, -2.6] }
-        - { piece: table, at: [-2.4, 1.6] }
-        - { piece: bookshelf, at: [1.6, -3.5] }
-        - { piece: barrel, at: [3.6, 2.2] }
-        - { piece: rug, at: [0.4, 0.2] }
+        - { piece: hut, at: [-1.6, -1.6], scale: 1.15, tap: olhar cabana }
+        - { piece: oven, at: [1.8, -1.9], tap: olhar fogao }
+        - { piece: barrel, at: [3.6, -1.7], tap: olhar barril }
+        - { piece: table, at: [3.0, 1.4] }
+        - { piece: stool, at: [1.9, 1.6] }
+        - { piece: boat, at: [-4.2, 1.6], rot: 80, tap: olhar canoa }
+        - { piece: sacks, at: [-2.6, 2.8] }
+        - { piece: lilypads, at: [3.0, -3.3] }
 
   # ---------------------------------------------------------------- O miolo do brejo
 
   reed-bank:
     name: Margem dos Juncos
     desc: >
-      Uma faixa de terra que quase merece o nome, coberta de juncos mais altos que um
-      homem. O chão balança, mas aguenta. Entre as hastes, sapos-boi esperam mosca, e
-      alguma coisa maior espera sapo. A encruzilhada fica ao norte e a lagoa a oeste. Ao
-      sul, raízes saem da água como dedos. A leste o chão some num poço escuro.
+      Uma faixa de terra que quase merece o nome, coberta de juncos mais altos que um homem
+      e molhada de garoa. O chão é de musgo, balança, mas aguenta. Alguém anda cortando
+      junco por aqui: há uma MEDA secando, com o forcado ainda espetado. Entre as hastes,
+      sapos-boi esperam mosca, e alguma coisa maior espera sapo. A encruzilhada fica ao
+      norte e a lagoa a oeste. Ao sul, raízes saem da água como dedos. A leste o chão some
+      num poço largo.
     exits:
       north: fork
       west: frog-pond
       south: snake-roots
       east: leech-pool
+    extras:
+      - keywords: [meda, feixes, junco, forcado]
+        text: 'Junco cortado rente e empilhado para secar, com o forcado ainda espetado em cima. É do eremita: o teto da cabana dele pede palha nova todo ano. Enquanto ele não vem buscar, os sapos-boi usam a meda de guarda-chuva.'
     scene:
-      kind: marsh
-      seed: 105
+      kind: clearing
+      seed: 106
+      mood: overcast
+      floor: moss
+      rim: reeds
+      trees: none
+      growth: 0.4
+      air: [rain]
       props:
-        - { piece: reeds, at: [-3.0, -2.6], scale: 1.3 }
-        - { piece: reeds, at: [3.0, -2.6], scale: 1.2 }
-        - { piece: reeds, at: [-3.2, 2.6], scale: 1.3 }
-        - { piece: reeds, at: [2.8, 2.4] }
-        - { piece: log, at: [-1.8, -1.8], rot: 40 }
+        - { piece: reeds, at: [-3.4, -2.8], scale: 2.2 }
+        - { piece: reeds, at: [-1.9, -3.2], scale: 1.9 }
+        - { piece: reeds, at: [2.2, -3.1], scale: 2.1 }
+        - { piece: reeds, at: [3.7, -2.1], scale: 1.8 }
+        - { piece: reeds, at: [-4.0, 1.8], scale: 1.9 }
+        - { piece: reeds, at: [-2.6, 2.9], scale: 1.4 }
+        - { piece: reeds, at: [3.6, 2.6], scale: 1.3 }
+        - { piece: tall-grass, at: [2.6, 1.5] }
+        - { piece: haystack, at: [-2.3, -1.6], tap: olhar meda }
 
   snake-roots:
     name: Raízes Afogadas
     desc: >
-      Árvores de mangue velho se equilibram em raízes arqueadas, e a água parada por baixo
-      delas é morna e cor de chá. O que parece raiz às vezes se desenrola e muda de lugar.
-      Num toco seco, fora do alcance da água, cresce uma erva de folha prateada. A margem
-      dos juncos fica ao norte. A leste a água escurece.
+      Árvores de mangue velho, de copa larga, se equilibram em raízes arqueadas com a água
+      pela canela, e a névoa fica presa entre os troncos. A água parada por baixo delas é
+      morna. O que parece raiz às vezes se desenrola e muda de lugar. Num toco seco, fora do
+      alcance da água, cresce uma erva de folha prateada. A margem dos juncos fica ao norte.
+      A leste, depois de um tronco caído, a água escurece.
     exits:
       north: reed-bank
       east: black-water
     scene:
-      kind: marsh
-      seed: 106
+      kind: forest
+      seed: 107
+      mood: mist
+      floor: mud
+      rim: water
+      trees: oak
+      growth: 0.8
       props:
-        - { piece: tree, at: [-3.0, -2.4], scale: 1.1 }
-        - { piece: tree, at: [3.0, -2.6] }
-        - { piece: log, at: [-2.6, 2.2], rot: 15 }
-        - { piece: pond, at: [2.2, 1.8], scale: 1.2 }
-        - { piece: bush, at: [-1.8, -2.8], scale: 0.7 }
+        - { piece: oak, at: [-4.0, -2.9], scale: 1.3 }
+        - { piece: oak, at: [-0.9, -3.3], scale: 1.1 }
+        - { piece: oak, at: [3.9, -3.2], scale: 1.2 }
+        - { piece: oak, at: [-4.2, 1.2] }
+        - { piece: stump, at: [-1.9, -1.5], scale: 1.2 }
+        - { piece: flowers, at: [-1.3, -0.8], color: '#cfdcd6' }
+        - { piece: fallen-tree, at: [2.3, 2.2], rot: 25 }
+        - { piece: pond, at: [2.7, -1.6], scale: 1.1, color: '#6a5a3a' }
+        - { piece: pond, at: [-3.0, 1.9], scale: 0.9, color: '#6a5a3a' }
 
   leech-pool:
     name: Poço das Sanguessugas
     desc: >
-      A passarela atravessa um poço largo de água parda, e metade das tábuas ficou debaixo
-      dela. Não há outro caminho: é andar com água pelo joelho e não parar. Coisas moles e
-      compridas se soltam do fundo quando sentem calor. Os juncos ficam a oeste, o baixio
-      da névoa ao norte e um bosque alagado a leste. Ao sul a água fica preta.
+      A passarela atravessa aqui um poço largo de água turva, e metade das tábuas ficou
+      debaixo dela. Só o lance do norte, uma ponte com corrimão, ainda passa enxuto. Para os
+      outros lados é andar com água pelo joelho, na garoa, e não parar: coisas moles e
+      compridas se soltam do fundo quando sentem calor, e alguém já deixou os ossos na
+      margem. Os juncos ficam a oeste, o baixio da névoa ao norte e um bosque alagado a
+      leste. Ao sul a água fica preta.
     exits:
       west: reed-bank
       north: mist-flats
       east: drowned-grove
       south: black-water
     scene:
-      kind: marsh
-      seed: 107
+      kind: bridge
+      seed: 108
+      mood: overcast
+      floor: mud
+      rim: reeds
+      trees: dead
+      tint: '#5a4630'
+      air: [rain]
       props:
-        - { piece: pond, at: [-1.8, -1.4], scale: 1.7 }
-        - { piece: pond, at: [2.4, 1.8], scale: 1.2 }
-        - { piece: reeds, at: [-3.4, 2.6] }
-        - { piece: reeds, at: [3.2, -2.6] }
-        - { piece: log, at: [-2.4, 2.0], rot: 70 }
+        - { piece: pond, at: [-2.9, 0.4], scale: 1.4, color: '#6a5e44' }
+        - { piece: pond, at: [3.0, 1.3], scale: 1.3, color: '#6a5e44' }
+        - { piece: boardwalk, at: [-3.1, 0], rot: 4 }
+        - { piece: boardwalk, at: [3.2, 0.2], rot: -6 }
+        - { piece: boardwalk, at: [0.1, 2.9], rot: 90 }
+        - { piece: lilypads, at: [-2.6, 1.4] }
+        - { piece: dead-tree, at: [-3.9, -1.2] }
+        - { piece: bones, at: [2.2, -0.9] }
 
   black-water:
     name: Água Preta
     desc: >
-      Um remanso onde a água não reflete nada. O fundo é de folha podre, funda de um braço,
-      e cada passo solta bolhas que cheiram a ovo. Às vezes a lama se levanta sozinha, do
-      tamanho de um homem, e fica olhando sem olho nenhum. As raízes afogadas ficam a
-      oeste, o poço das sanguessugas ao norte e, a leste, uma ilhota redonda.
+      Um remanso onde a água não reflete nada, nem a noite, que parece morar aqui. A única
+      luz vem de uns COGUMELOS pálidos, o maior da altura de um homem, que soltam um pó fino
+      no ar parado. O fundo é de folha podre, e cada passo solta bolhas que cheiram a ovo.
+      Às vezes a lama se levanta sozinha, do tamanho de um homem, e fica olhando sem olho
+      nenhum. As raízes afogadas ficam a oeste, o poço das sanguessugas ao norte e, a leste,
+      uma ilhota redonda.
     exits:
       west: snake-roots
       north: leech-pool
       east: toad-mound
+    extras:
+      - keywords: [cogumelos, cogumelo, esporos]
+        text: Chapéus moles e frios, que brilham por conta própria com uma luz de fundo de poço. O pó que soltam gruda na roupa e continua brilhando por um tempo. Os sapos não chegam perto deles, e sapo come qualquer coisa.
     scene:
       kind: marsh
-      seed: 108
+      seed: 109
+      mood: night
+      rim: trees
+      trees: dead
+      air: [spores]
       props:
-        - { piece: pond, at: [-2.0, -1.6], scale: 1.8, color: '#1a1e22' }
-        - { piece: pond, at: [2.2, 2.0], scale: 1.3, color: '#1a1e22' }
-        - { piece: bones, at: [-3.0, 2.4] }
-        - { piece: log, at: [2.8, -2.4], rot: -25 }
-        - { piece: reeds, at: [-3.4, -2.8] }
+        - { piece: pond, at: [-2.2, -1.6], scale: 1.7, color: '#161c2a' }
+        - { piece: pond, at: [2.7, 2.0], scale: 1.2, color: '#161c2a' }
+        - { piece: giant-mushroom, at: [-4.0, -2.6], scale: 0.9, color: '#9ad8b0', tap: olhar cogumelos }
+        - { piece: giant-mushroom, at: [2.6, -2.7], scale: 0.6, color: '#9ad8b0' }
+        - { piece: mushrooms, at: [3.6, -1.2] }
+        - { piece: bones, at: [-3.2, 2.4] }
+        - { piece: fallen-tree, at: [-1.9, -2.6], rot: 15 }
 
   mist-flats:
     name: Baixio da Névoa
     desc: >
       Um lamaçal raso e aberto, onde a garoa engrossa e vira névoa. Enxerga-se até a ponta
-      do braço e, mais longe, só vultos: um toco, uma garça, uma coisa de casco que anda de
-      lado. As passarelas se cruzam aqui. A encruzilhada do mourão fica a oeste, um poço de
-      água parda ao sul e, ao norte, o contorno de uma construção afundada. A leste, luzes
-      pequenas piscam na névoa.
+      do braço e, mais longe, só vultos: um toco, uma pedra, uma coisa de casco que anda de
+      lado. O vulto de braços abertos é um ESPANTALHO, e ninguém sabe o que ele espanta.
+      Lances soltos de passarela apontam os caminhos. A encruzilhada do mourão fica a oeste,
+      um poço de água turva ao sul e, ao norte, o contorno de uma construção afundada. A
+      leste, luzes pequenas piscam na névoa.
     exits:
       west: fork
       south: leech-pool
       north: old-shrine
       east: wisp-hollow
+    extras:
+      - keywords: [espantalho, boneco, palha]
+        text: 'Palha, um casaco azul que já foi de alguém e um chapéu que o vento não leva porque está pregado. Num dos braços há um trapo cinza, igual ao do mourão: quem marcou os caminhos fincou também o espantalho. O braço do trapo aponta para o leste. O outro aponta para o caminho de volta.'
     scene:
-      kind: marsh
-      seed: 109
-      paths: [west, east]
+      kind: shore
+      seed: 110
+      mood: mist
+      floor: mud
+      rim: none
+      trees: none
+      growth: 0.6
+      paths: []
       props:
-        - { piece: rock, at: [-3.0, -2.4] }
-        - { piece: rock, at: [2.8, 2.4], scale: 0.8 }
-        - { piece: log, at: [2.6, -2.2], rot: 35 }
-        - { piece: reeds, at: [-3.2, 2.6] }
-        - { piece: pond, at: [-1.8, 1.9], scale: 0.9 }
+        - { piece: boardwalk, at: [-3.3, 0] }
+        - { piece: boardwalk, at: [3.2, 0.1], rot: 5 }
+        - { piece: boardwalk, at: [0, -2.6], rot: 90 }
+        - { piece: scarecrow, at: [-2.8, -2.3], rot: 20, tap: olhar espantalho }
+        - { piece: stump, at: [2.5, -2.2] }
+        - { piece: pond, at: [-2.8, 2.3], color: '#3d6a66' }
+        - { piece: boulder, at: [3.5, 2.5], scale: 0.7 }
 
   old-shrine:
     name: Oratório Afundado
     desc: >
-      Um oratório de pedra, de antes do brejo, afundou até a cintura das colunas. O teto
-      caiu para dentro, e no altar torto, onde a luz ainda entra, a erva de folha prateada
-      tomou conta. As jararacas gostam da pedra morna e não gostam de visita. A única
-      saída seca é ao sul.
+      Um oratório de pedra, de antes do brejo, afundou até a cintura das colunas. Só uma
+      ficou inteira. Do teto sobrou o entulho, e as paredes param em alturas diferentes,
+      como dentes. No ALTAR torto alguém ainda acende velas, e ao pé dele a erva de folha
+      prateada tomou conta. As jararacas gostam da pedra morna e não gostam de visita. A
+      única saída seca é ao sul.
     exits:
       south: mist-flats
     extras:
-      - keywords: [altar, oratorio, inscricao, colunas]
-        text: 'A pedra do altar tem um sulco redondo, onde algum dia correu água de fonte. A inscrição quase sumiu: "...que a água lembre o caminho de volta". O resto o limo comeu.'
+      - keywords: [altar, oratorio, inscricao, colunas, velas]
+        text: 'A pedra do altar tem um sulco redondo, onde algum dia correu água de fonte. A inscrição quase sumiu: "...que a água lembre o caminho de volta". O resto o limo comeu. As velas são de sebo, novas, e ninguém no brejo admite que sobe aqui para acendê-las.'
     scene:
-      kind: marsh
-      seed: 110
+      kind: ruins
+      seed: 111
+      mood: overcast
+      floor: mud
+      rim: ruin
+      air: [dust]
       props:
-        - { piece: altar, at: [-1.6, -2.4], rot: 8 }
-        - { piece: rock, at: [-3.4, -1.4], scale: 1.3 }
-        - { piece: rock, at: [3.2, -2.4], scale: 1.4 }
-        - { piece: rock, at: [3.0, 1.8] }
-        - { piece: bush, at: [1.4, -2.8], scale: 0.7, color: '#b8c8c0' }
-        - { piece: pond, at: [-2.6, 2.0] }
+        - { piece: altar, at: [-1.5, -2.2], rot: 8, tap: olhar altar }
+        - { piece: pillar, at: [-3.7, -3.0] }
+        - { piece: broken-pillar, at: [1.4, -3.0] }
+        - { piece: broken-pillar, at: [-3.9, -0.4] }
+        - { piece: rubble, at: [3.0, -1.3] }
+        - { piece: pond, at: [3.0, 1.7], scale: 1.1, color: '#3d6a66' }
+        - { piece: lilypads, at: [3.1, 1.8] }
+        - { piece: flowers, at: [-0.5, -1.4], color: '#cfdcd6' }
 
   wisp-hollow:
     name: Covão das Luzes
     desc: >
-      O chão desce para um covão onde a névoa fica parada como água num prato. Dentro dela,
-      luzes azuladas acendem, apagam e acendem mais adiante, sempre um pouco fora da
-      passarela. Quem olha demais esquece para que lado ia. O baixio fica a oeste. A leste
-      se erguem troncos mortos, e ao sul há copas de árvore saindo da água.
+      O chão desce para um covão onde a névoa fica parada como água num prato e onde parece
+      ser sempre noite. Dentro dela, luzes miúdas acendem, apagam e acendem mais adiante,
+      sempre um pouco fora da passarela. A única que não sai do lugar é o risco azul de uma
+      PEDRA fincada no lodo. Quem olha demais esquece para que lado ia. O baixio fica a
+      oeste. A leste se erguem troncos mortos, e ao sul há copas de árvore saindo da água.
     exits:
       west: mist-flats
       east: dead-trees
       south: drowned-grove
+    extras:
+      - keywords: [pedra, risco, marco]
+        text: Uma laje em pé, mais alta que um homem, de uma pedra que não existe no brejo. O risco gravado nela brilha azul e frio, sem pavio e sem azeite. As luzes do covão rodam em volta dela como mariposa em volta de vela. Perto dali alguém deixou os ossos, ou alguém ficou.
     scene:
       kind: marsh
-      seed: 111
+      seed: 112
+      mood: night
+      rim: none
+      air: [fireflies, mist]
+      paths: []
       props:
-        - { piece: pond, at: [-2.2, -1.6], scale: 1.4 }
-        - { piece: rock, at: [3.0, -2.6], scale: 0.7 }
-        - { piece: reeds, at: [-3.2, 2.6] }
-        - { piece: reeds, at: [3.0, 2.4] }
-        - { piece: bones, at: [-3.0, -2.8] }
+        - { piece: standing-stone, at: [-2.2, -2.2], color: '#7ac8e8', tap: olhar pedra }
+        - { piece: boardwalk, at: [-3.3, 0] }
+        - { piece: boardwalk, at: [3.3, 0] }
+        - { piece: boardwalk, at: [0, 2.9], rot: 90 }
+        - { piece: pond, at: [2.6, -2.2], scale: 1.2, color: '#1c2a3c' }
+        - { piece: pond, at: [-2.9, 2.4], color: '#1c2a3c' }
+        - { piece: bones, at: [1.7, 2.3] }
 
   drowned-grove:
     name: Bosque Afogado
     desc: >
-      Um bosque que o brejo engoliu. Os troncos saem direto da água, cobertos de barba-de-
-      velho, e as copas fecham o céu. As passarelas aqui são mais novas e mais bem feitas
-      que as outras, e há marca de bota na lama. O covão das luzes fica ao norte e o poço
-      das sanguessugas a oeste. Ao sul há uma ilhota. A leste, uma trilha batida segue por
-      terra firme.
+      Um bosque que o brejo engoliu. Os chorões saem direto da água, cobertos de
+      barba-de-velho, e as copas fecham o céu e largam folha o ano inteiro. A passarela aqui
+      é nova, reta e bem pregada, coisa de quem passa muito e com carga, e há marca de bota
+      na lama. O covão das luzes fica ao norte e o poço das sanguessugas a oeste. Ao sul há
+      uma ilhota. A leste, uma trilha batida segue por terra firme.
     exits:
       north: wisp-hollow
       west: leech-pool
@@ -296,192 +417,288 @@ rooms:
       east: bandit-trail
     scene:
       kind: forest
-      seed: 112
-      paths: [west, east]
+      seed: 113
+      mood: overcast
+      floor: mud
+      trees: willow
+      growth: 1.2
+      air: [leaves]
+      paths: []
       props:
-        - { piece: tree, at: [-3.2, -2.6], scale: 1.2 }
-        - { piece: tree, at: [3.0, -2.6], scale: 1.1 }
-        - { piece: tree, at: [-3.0, 2.4] }
-        - { piece: pond, at: [2.4, 2.0], scale: 1.2 }
-        - { piece: log, at: [-1.8, -1.8], rot: 60 }
+        - { piece: boardwalk, at: [-3.3, 0] }
+        - { piece: boardwalk, at: [-1.1, 0] }
+        - { piece: boardwalk, at: [1.1, 0] }
+        - { piece: boardwalk, at: [3.3, 0] }
+        - { piece: pond, at: [-2.4, -2.0], scale: 1.2, color: '#3d6a66' }
+        - { piece: pond, at: [2.6, 2.3], scale: 1.1, color: '#3d6a66' }
+        - { piece: fern, at: [3.0, -1.6] }
+        - { piece: mushrooms, at: [-3.4, 1.6] }
 
   toad-mound:
     name: Ilhota do Sapo Velho
     desc: >
-      Um monte de terra preta no meio da água, redondo como as costas de um bicho. No alto
-      dele mora um sapo-boi tão velho que tem musgo no lombo, e ele não divide a ilhota. A
-      erva de folha prateada cresce na beira, onde ele não pisa. A água preta fica a oeste
-      e o bosque afogado ao norte.
+      Um monte de terra escura no meio da água, redondo como as costas de um bicho, com uma
+      PEDRA musgosa no alto. Mora ali um sapo-boi tão velho que tem musgo no lombo, e ele
+      não divide a ilhota: os ossos na beira são de quem tentou. A erva de folha prateada
+      cresce na margem, onde ele não pisa e onde bate a primeira luz do dia. A água preta
+      fica a oeste e o bosque afogado ao norte.
     exits:
       west: black-water
       north: drowned-grove
+    extras:
+      - keywords: [pedra, alto, musgo]
+        text: Uma pedra cinzenta, rachada em três, com musgo em cima e lama pisada em volta. De um lado ela está lisa, gasta na medida exata de um sapo muito grande que se encosta ali há muito tempo.
     scene:
       kind: clearing
-      seed: 113
+      seed: 114
+      mood: dawn
+      floor: moss
+      rim: water
+      trees: none
+      growth: 0.4
+      paths: []
       props:
-        - { piece: rock, at: [-2.8, -2.4], scale: 1.3 }
-        - { piece: reeds, at: [3.2, -2.6] }
-        - { piece: reeds, at: [-3.2, 2.6] }
-        - { piece: bush, at: [2.6, 2.2], scale: 0.7, color: '#b8c8c0' }
-        - { piece: bones, at: [2.2, -1.6] }
+        - { piece: boulder, at: [-2.3, -1.6], scale: 1.5, tap: olhar pedra }
+        - { piece: flowers, at: [2.8, 2.2], color: '#cfdcd6' }
+        - { piece: flowers, at: [3.6, 0.9], color: '#cfdcd6', scale: 0.8 }
+        - { piece: reeds, at: [2.6, -2.0], scale: 1.2 }
+        - { piece: reeds, at: [-3.0, 2.6] }
+        - { piece: lilypads, at: [1.6, -3.2] }
+        - { piece: lilypads, at: [-4.3, 1.6] }
+        - { piece: bones, at: [1.9, -1.2] }
 
   # ---------------------------------------------------------------- O fundo do brejo
 
   dead-trees:
     name: Paliteiro
     desc: >
-      Um trecho onde a água subiu depressa e matou tudo de pé. Sobraram os troncos, brancos
-      e sem casca, espetados na lama como palitos num prato. Não há sombra, não há folha e
-      não há passarela inteira. O covão das luzes fica a oeste. Ao norte, um amontoado de
-      galhos secos fervilha. A leste, o chão afunda num buraco.
+      Um trecho onde a água subiu depressa e matou tudo de pé. Sobraram os troncos, sem
+      casca e sem galho que preste, espetados na lama como palitos num prato. Não há sombra,
+      não há folha e não há passarela inteira, só dois lances tortos que não se encontram. O
+      covão das luzes fica a oeste. Ao norte, um amontoado de galhos secos fervilha. A
+      leste, o chão afunda num buraco.
     exits:
       west: wisp-hollow
       north: viper-nest
       east: sinkhole
     scene:
       kind: marsh
-      seed: 114
+      seed: 115
+      mood: overcast
+      rim: none
+      trees: dead
+      growth: 1.6
+      paths: []
       props:
-        - { piece: log, at: [-3.0, -2.4], rot: 80 }
-        - { piece: log, at: [2.8, 2.4], rot: 10 }
-        - { piece: tree, at: [-3.2, 2.4], scale: 0.9, color: '#c8c4b8' }
-        - { piece: tree, at: [2.6, -2.6], scale: 1.0, color: '#c8c4b8' }
-        - { piece: bones, at: [-1.8, -2.6] }
+        - { piece: dead-tree, at: [-3.8, -3.0], scale: 1.5 }
+        - { piece: dead-tree, at: [-1.9, -2.4], scale: 1.2 }
+        - { piece: dead-tree, at: [2.2, -3.0], scale: 1.4 }
+        - { piece: dead-tree, at: [-3.9, 1.4], scale: 1.1 }
+        - { piece: fallen-tree, at: [2.6, 2.3], rot: -15 }
+        - { piece: stump, at: [3.4, -1.5] }
+        - { piece: boardwalk, at: [-3.2, 0.1], rot: -7 }
+        - { piece: boardwalk, at: [2.4, -0.2], rot: 9 }
+        - { piece: bones, at: [-1.8, 2.6] }
 
   viper-nest:
     name: Ninho das Jararacas
     desc: >
-      Galhos secos, trazidos pela cheia, juntaram-se aqui numa ilha de gravetos do tamanho
-      de uma casa. Está morna de sol e cheia de frestas, e de cada fresta sai uma cabeça
-      chata. No meio dos gravetos, a erva de folha prateada cresce farta, como se soubesse
-      que ninguém vem buscar. A única saída é ao sul.
+      Troncos e galhos secos, trazidos pela cheia, juntaram-se aqui numa ilha de gravetos do
+      tamanho de uma casa. Está morna de sol, coisa rara no brejo, e cheia de frestas, e de
+      cada fresta sai uma cabeça chata. No meio ficou um NINHO de garça, com ovos e sem
+      garça. Em volta dele a erva de folha prateada cresce farta, como se soubesse que
+      ninguém vem buscar. A única saída é ao sul.
     exits:
       south: dead-trees
+    extras:
+      - keywords: [ninho, ovos, gravetos]
+        text: Um ninho de garça, largo como uma roda de carroça, com três ovos frios. A garça não voltou. As jararacas se enrolam em volta dele para pegar o sol que bate na palha e parecem achar que o ninho é delas.
     scene:
-      kind: marsh
-      seed: 115
+      kind: clearing
+      seed: 116
+      mood: day
+      floor: straw
+      rim: reeds
+      trees: none
+      growth: 0.2
       props:
-        - { piece: log, at: [-2.6, -2.4], rot: 30 }
-        - { piece: log, at: [2.4, -2.6], rot: -40 }
-        - { piece: log, at: [-3.0, 1.8], rot: 100 }
-        - { piece: bush, at: [1.8, -1.4], scale: 0.7, color: '#b8c8c0' }
-        - { piece: bush, at: [-1.6, -1.6], scale: 0.6, color: '#b8c8c0' }
-        - { piece: bones, at: [3.2, 2.2] }
+        - { piece: fallen-tree, at: [-2.4, -2.3], rot: 20 }
+        - { piece: fallen-tree, at: [2.5, -2.6], rot: -35 }
+        - { piece: fallen-tree, at: [-3.4, 1.4], rot: 80 }
+        - { piece: nest, at: [1.9, -0.9], scale: 1.1, tap: olhar ninho }
+        - { piece: log, at: [3.4, 1.6], rot: 50 }
+        - { piece: flowers, at: [-1.3, -1.2], color: '#cfdcd6' }
+        - { piece: flowers, at: [2.4, 2.6], color: '#cfdcd6', scale: 0.8 }
+        - { piece: bones, at: [-2.4, 2.9] }
 
   sinkhole:
     name: Sumidouro
     desc: >
-      A água de meio brejo escorre para cá e desce, girando devagar, por um buraco que
-      ninguém mediu. Em volta dele a lama é funda, lisa e viva. O que cai aqui não volta, a
-      não ser as botas, que a lama cospe de vez em quando. O paliteiro fica a oeste. Ao
-      sul, por trás de uns arbustos, vê-se uma paliçada.
+      A água de meio brejo escorre para cá e desce, girando devagar, por um BURACO preto,
+      orlado de pedras, que ninguém mediu. Em volta dele a lama é funda, lisa e viva. O que
+      cai aqui não volta, a não ser os ossos e uma ou outra bota, que a lama cospe de vez em
+      quando. O paliteiro fica a oeste. Ao sul, por trás de uns arbustos, aparecem as pontas
+      de uma paliçada.
     exits:
       west: dead-trees
       south: camp-gate
+    extras:
+      - keywords: [buraco, sumidouro, pedras]
+        text: A água dá duas voltas e some sem barulho nenhum. Uma pedra jogada lá dentro não devolve som de fundo. As pedras da beira estão lisas como as de um poço muito usado, só que ninguém nunca tirou água daqui.
     scene:
       kind: marsh
-      seed: 116
+      seed: 117
+      mood: mist
+      rim: reeds
+      trees: dead
+      growth: 0.7
       props:
-        - { piece: pond, at: [-1.4, -1.6], scale: 2.0, color: '#2a2a26' }
-        - { piece: rock, at: [3.2, -2.6] }
-        - { piece: bones, at: [-3.2, 2.2] }
-        - { piece: bush, at: [2.8, 2.4] }
-        - { piece: bush, at: [-2.6, 2.8], scale: 0.8 }
+        - { piece: pond, at: [-1.7, -1.7], scale: 1.4, color: '#3d6a66' }
+        - { piece: pit, at: [-1.7, -1.7], scale: 1.9, tap: olhar buraco }
+        - { piece: bones, at: [1.7, -2.7] }
+        - { piece: bush, at: [2.4, 2.9] }
+        - { piece: bush, at: [-2.2, 3.1], scale: 0.9 }
+        - { piece: bush, at: [-3.6, 2.5], scale: 0.8 }
+        - { piece: palisade, at: [3.6, 3.7] }
+        - { piece: rock, at: [3.4, -1.6] }
 
   # ---------------------------------------------------------------- O acampamento dos bandoleiros
 
   bandit-trail:
     name: Trilha Batida
     desc: >
-      O chão firma, e uma trilha larga, pisada por muita bota e por alguma carroça, corta o
-      mato alto. Tocos de árvore recém-cortada, um laço de arame que alguém esqueceu de
-      armar, um resto de fogueira. Quem mora adiante não está se escondendo. O bosque
-      afogado fica a oeste. A leste, a trilha chega a uma paliçada.
+      O chão firma, e uma trilha larga, pisada por muita bota e marcada de roda de carroça,
+      corta um bosque de troncos brancos. Há tocos de árvore recém-cortada, um tronco
+      derrubado ainda por rachar e uma FOGUEIRA acesa à beira do caminho, à vista de quem
+      quiser ver. Quem mora adiante não está se escondendo. O bosque afogado fica a oeste. A
+      leste, a trilha chega a uma paliçada.
     exits:
       west: drowned-grove
       east: camp-gate
+    extras:
+      - keywords: [fogueira, fogo, cinza]
+        text: Lenha boa, cortada daqui mesmo, e um espeto esquecido com um osso de coelho. A cinza de baixo é de muitos dias. Acendem este fogo sempre no mesmo lugar e não se importam com quem vê a fumaça.
     scene:
-      kind: forest
-      seed: 117
-      paths: [west, east]
+      kind: road
+      seed: 118
+      mood: overcast
+      floor: dirt
+      rim: trees
+      trees: birch
       props:
-        - { piece: log, at: [-2.6, -2.4], rot: 15 }
-        - { piece: campfire, at: [2.2, 2.0], scale: 0.8 }
-        - { piece: bush, at: [3.0, -2.6] }
-        - { piece: tree, at: [-3.2, 2.4] }
-        - { piece: rock, at: [1.6, -2.6], scale: 0.7 }
+        - { piece: stump, at: [-2.9, -2.2] }
+        - { piece: stump, at: [-1.3, -2.9], scale: 0.8 }
+        - { piece: stump, at: [2.9, -2.3], scale: 1.1 }
+        - { piece: fallen-tree, at: [-2.6, 2.6], rot: 8 }
+        - { piece: campfire, at: [2.3, 2.1], scale: 0.8, tap: olhar fogueira }
+        - { piece: log, at: [3.5, 2.6], rot: 60 }
+        - { piece: tall-grass, at: [0.9, -2.6] }
+        - { piece: tall-grass, at: [-3.8, 1.6] }
 
   camp-gate:
     name: Paliçada dos Bandoleiros
     desc: >
-      Troncos afiados, fincados lado a lado, fecham uma ilha de terra seca. O portão é uma
-      carroça virada, e por cima dela alguém sempre está olhando. Penduraram nas estacas o
-      que sobrou de quem veio cobrar alguma coisa. A trilha batida fica a oeste. Ao norte,
-      um caminho de fuga leva ao sumidouro. O acampamento fica a leste.
+      Troncos afiados, fincados lado a lado, fecham uma ilha de terra seca. O portão, a
+      leste, é uma CARROÇA atravessada na passagem, com um braseiro ao lado para a sentinela
+      enxergar quem chega ao cair da tarde. Penduraram em ESTACAS o que sobrou de quem veio
+      cobrar alguma coisa e espalharam estrepes no chão para quem vier correndo. A trilha
+      batida fica a oeste. Ao norte, um caminho de fuga leva ao sumidouro. O acampamento
+      fica a leste.
     exits:
       west: bandit-trail
       north: sinkhole
       east: camp-yard
+    extras:
+      - keywords: [carroca, portao]
+        text: Uma carroça de mascate, ainda com a carga de alguém em cima, atravessada na passagem. Para entrar é preciso espremer-se entre a roda e a paliçada, de lado e devagar, que é como os de dentro gostam que se entre.
+      - keywords: [estacas, caveiras, cranios]
+        text: Duas varas com caveiras amarradas, penas e um trapo vermelho. Numa delas penduraram também a bolsa vazia de um cobrador de imposto. É um aviso, e é a única contabilidade que o bando mantém em dia.
     scene:
-      kind: gate
+      kind: camp
+      seed: 119
+      mood: dusk
+      rim: palisade
       props:
-        - { piece: bars, at: [-2.6, -3.2] }
-        - { piece: bars, at: [2.6, -3.2] }
-        - { piece: crate, at: [-3.2, 2.2] }
-        - { piece: barrel, at: [3.2, 2.4] }
-        - { piece: bones, at: [-2.2, -1.8] }
-        - { piece: torch, at: [4.9, -2.0], rot: -90 }
+        - { piece: cart, at: [3.2, -1.7], rot: 75, tap: olhar carroca }
+        - { piece: palisade, at: [4.5, -2.9], rot: 90 }
+        - { piece: skull-pole, at: [-2.6, -2.7], tap: olhar estacas }
+        - { piece: skull-pole, at: [1.6, -3.0], rot: 30, tap: olhar estacas }
+        - { piece: spikes, at: [1.3, 2.8] }
+        - { piece: brazier, at: [3.4, 1.5] }
+        - { piece: bones, at: [-3.2, 1.9] }
+        - { piece: crate, at: [-3.6, -1.4] }
 
   camp-yard:
     name: Acampamento dos Bandoleiros
     desc: >
-      Um terreiro de chão batido, com tendas remendadas em volta de uma fogueira que nunca
-      apaga. Há um alvo de palha crivado de flechas, um varal de roupa que foi de outra
-      gente e panelas maiores do que um bando pequeno precisaria. A paliçada fica a oeste.
-      Um barracão de tábuas fecha o lado norte, e a tenda maior, a leste, tem um guarda na
-      porta.
+      Um terreiro de chão batido, cercado de paliçada, com tendas remendadas em volta de uma
+      fogueira que nunca apaga. Na noite fechada, a luz do fogo alcança um banco, esteiras
+      de dormir, um CALDEIRÃO maior do que um bando pequeno precisaria e um ALVO de palha
+      crivado de flechas. A paliçada fica a oeste. Um barracão de tábuas fecha o lado norte,
+      e a tenda maior, a leste, tem um guarda na porta.
     exits:
       west: camp-gate
       north: camp-stores
       east: chief-tent
+    extras:
+      - keywords: [alvo, boneco, flechas]
+        text: Um boneco de palha, vestido com o casaco e o gorro de um guarda da estrada. As flechas estão todas juntas, num espaço do tamanho de um punho, no lugar do coração. A arqueira treina pouco porque não precisa.
+      - keywords: [caldeirao, panela, ensopado]
+        text: Ensopado de enguia, sapo e o que mais caiu dentro, fervendo desde antes de você chegar ao brejo. Cabe comida para vinte. Conte as esteiras e as tendas e faça a conta.
     scene:
-      kind: clearing
-      seed: 119
+      kind: camp
+      seed: 120
+      mood: night
+      rim: palisade
+      air: [embers]
       props:
-        - { piece: campfire, at: [-1.6, -1.2] }
-        - { piece: tent, at: [-3.2, -2.6] }
-        - { piece: tent, at: [3.0, -2.8], rot: 180 }
-        - { piece: target, at: [3.2, 2.4], rot: -60 }
-        - { piece: bench, at: [-2.8, 2.0], rot: 30 }
-        - { piece: weapon-rack, at: [-3.8, 2.9], rot: 90 }
+        - { piece: campfire, at: [-1.6, -1.4] }
+        - { piece: tent, at: [-3.4, -2.7] }
+        - { piece: tent, at: [2.5, -2.9], rot: -20 }
+        - { piece: cauldron, at: [-0.2, -2.3], tap: olhar caldeirao }
+        - { piece: target, at: [3.5, 2.3], rot: -60, tap: olhar alvo }
+        - { piece: bench, at: [-3.0, 0.9], rot: 70 }
+        - { piece: bedroll, at: [-3.4, 2.7], rot: 20 }
+        - { piece: bedroll, at: [-1.9, 3.1], rot: -10 }
+        - { piece: weapon-rack, at: [3.9, -1.5], rot: -90 }
 
   camp-stores:
     name: Barracão do Saque
     desc: >
       Um barracão baixo, de tábua roubada de passarela, abarrotado do que o bando tirou da
-      estrada: fardos de lã, barris com a marca de taverna alheia, selas, um relógio de
-      parede parado. Tudo empilhado sem ordem e vigiado com ciúme. A porta dá para o
-      terreiro, ao sul.
+      estrada: caixotes, sacas de lã, barris com a marca de taverna alheia e uma armadura
+      inteira, posta de pé como se o dono ainda estivesse dentro. No meio do chão, uma PILHA
+      de moedas e miudezas espera a partilha. Tudo amontoado sem ordem e vigiado com ciúme.
+      A porta dá para o terreiro, ao sul.
     exits:
       south: camp-yard
+    extras:
+      - keywords: [pilha, moedas, saque, partilha]
+        text: 'Moedas de cunho variado, colheres de prata, fivelas, um castiçal. Tudo contado: há um risco de carvão na tábua para cada peça, e o chefe confere os riscos toda noite. Mexer aqui é a maneira mais rápida de conhecer o capanga.'
     scene:
       kind: shop
+      seed: 121
+      walls: timber
+      floor: planks
       props:
-        - { piece: crate, at: [-3.2, -2.6], scale: 1.2 }
-        - { piece: crate, at: [-2.2, -3.0] }
-        - { piece: barrel, at: [3.0, -2.6] }
-        - { piece: barrel, at: [3.6, -1.6], scale: 0.9 }
-        - { piece: chest, at: [-3.4, 2.0] }
-        - { piece: weapon-rack, at: [2.6, 2.6], rot: 180 }
+        - { piece: crate, at: [-3.6, -2.9], scale: 1.2 }
+        - { piece: crate, at: [-2.4, -3.1] }
+        - { piece: shelf, at: [0.9, -3.5] }
+        - { piece: keg-rack, at: [3.2, -3.0] }
+        - { piece: sacks, at: [-3.9, 0.4] }
+        - { piece: loot-pile, at: [1.6, -1.6], tap: olhar pilha }
+        - { piece: chest, at: [3.9, -0.6], rot: -90 }
+        - { piece: armor-stand, at: [-1.0, -3.2] }
+        - { piece: weapon-rack, at: [-4.4, 2.4], rot: 90 }
 
   chief-tent:
     name: Tenda do Chefe
     desc: >
       Uma tenda de lona grossa, grande o bastante para um homem ficar de pé e andar de um
-      lado para o outro, que é o que o dono dela faz. Tapetes roubados cobrem a lama. Há
-      uma mesa com um mapa do vale preso por facas, um baú de ferragem pesada e, num canto,
-      embrulhado num cobertor, um volume comprido de bronze que não combina com o resto. A
-      única saída é a oeste.
+      lado para o outro, que é o que o dono dela faz. Tapetes roubados cobrem o chão de
+      terra, e um braseiro esquenta a cama de campanha. Há uma MESA com um mapa do vale
+      preso por facas, um baú de ferragem pesada e, num canto, embrulhado num cobertor, um
+      VOLUME comprido de bronze que não combina com o resto. A única saída é a oeste.
     exits:
       west: camp-yard
     extras:
@@ -490,14 +707,18 @@ rooms:
       - keywords: [volume, bronze, cobertor, embrulho]
         text: Por uma ponta do cobertor aparece bronze velho, bem polido. É comprido como um braço e grosso numa das pontas. O chefe não deixa ninguém chegar perto dele.
     scene:
-      kind: house
+      kind: tent
+      seed: 122
       props:
-        - { piece: rug, at: [0.2, 0.2], color: '#7a2e2e' }
-        - { piece: table, at: [-2.6, -2.4] }
-        - { piece: chest, at: [3.2, -2.6] }
-        - { piece: bed, at: [2.8, 2.2], rot: 90 }
-        - { piece: banner, at: [-0.2, -3.9], color: '#3a3a30' }
-        - { piece: torch, at: [-4.9, -2.2], rot: 90 }
+        - { piece: rug, at: [0.3, 0.5], scale: 1.3, color: '#7a2e2e' }
+        - { piece: rug, at: [2.9, -2.0], color: '#2e5a6a' }
+        - { piece: table, at: [-0.2, -2.7], tap: olhar mapa }
+        - { piece: chair, at: [1.2, -2.9], rot: -30 }
+        - { piece: chest, at: [3.6, -2.8] }
+        - { piece: bedroll, at: [3.9, 2.7], rot: 70, tap: olhar volume }
+        - { piece: bed, at: [-3.3, 2.5], rot: 90 }
+        - { piece: brazier, at: [-3.6, -1.6] }
+        - { piece: banner, at: [2.0, -3.9], color: '#3a3a30' }
 
 mobs:
   # ---------------------------------------------------------------- Quem mora
@@ -507,7 +728,7 @@ mobs:
     label: Olmar
     keywords: [olmar, eremita, velho]
     room: Olmar, o eremita, remenda uma rede de pesca sentado junto ao fogão.
-    desc: Um velho seco e queimado de sol, de barba amarrada com barbante e pés descalços que já não sentem a lama. Fala pouco, como quem perdeu o costume, e olha para a porta antes de responder qualquer coisa.
+    desc: Um velho seco e queimado de sol, de barba amarrada com barbante e pés descalços que já não sentem a lama. Fala pouco, como quem perdeu o costume, e olha para a escada antes de responder qualquer coisa.
     level: 14
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a6a4a', accent: '#8a7a5a', skin: '#b08a6a', hat: cap, held: staff }
@@ -539,7 +760,7 @@ mobs:
     name: uma nuvem de mutucas
     label: Mutucas
     keywords: [mutucas, mutuca, nuvem, moscas]
-    room: Uma nuvem de mutucas zune em círculos, rente à água.
+    room: Uma nuvem de mutucas zune em círculos, à altura do seu rosto.
     desc: Milhares de moscas gordas, que voam juntas como se fossem um bicho só. Cada uma tira um pedacinho. É difícil acertar um golpe com os olhos fechados.
     level: 5
     flags: [wander, aggressive, nocorpse]
@@ -637,7 +858,7 @@ mobs:
     name: um fogo-fátuo
     label: Fogo-fátuo
     keywords: [fogo-fatuo, fogo, fatuo, luz]
-    room: Um fogo-fátuo paira sobre a água, azul e sem calor.
+    room: Um fogo-fátuo paira a um palmo do chão, azul e sem calor.
     desc: Uma chama do tamanho de um punho, que não queima nada e não ilumina nada. Parece estar sempre um passo mais longe do que está. Olhar muito para ela dá sono e uma vontade estranha de sair da passarela.
     level: 8
     flags: [wander, nocorpse]
@@ -765,7 +986,7 @@ mobs:
     label: Capanga
     keywords: [capanga, brutamontes, guarda]
     room: Um capanga do chefe, largo como a porta, cruza os braços e espera um motivo.
-    desc: Dois homens de largura e um de altura, com nariz quebrado em mais de um lugar e uma clava de carvalho que ele trata pelo nome. É pago para ficar entre o chefe e o resto do mundo.
+    desc: Dois homens de largura e um de altura, com um capacete amassado, o nariz quebrado em mais de um lugar e uma clava de carvalho que ele trata pelo nome. É pago para ficar entre o chefe e o resto do mundo.
     level: 9
     flags: [sentinel, aggressive, assist]
     align: -350
@@ -864,6 +1085,7 @@ objects:
   bitter-tea:
     name: um frasco de chá de casca amarga
     keywords: [cha, frasco, casca, amarga]
+    room: Um frasco de barro, arrolhado com cera, ficou esquecido aqui.
     desc: Um frasco de barro com um chá escuro e grosso, que o eremita ferve da casca de uma árvore do brejo. O gosto é de castigo. Fecha corte e baixa febre.
     type: potion
     use: { heal: 28 }

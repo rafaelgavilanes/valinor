@@ -105,7 +105,7 @@ inn: { costPerLevel: 2, minCost: 5, ticks: 30 }
 # Ticks que um objeto largado no chão dura.
 litterTicks: 30
 # Pontos de movimento que um passo custa, pelo cenário da sala de destino. O que não está aqui custa 1.
-moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2 }
+moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2, field: 2, shore: 2, ruins: 2, graveyard: 2, cliff: 3, mine: 2, grotto: 2, vault: 2 }
 
 # Aprender: cada prática soma `gain` + `perInt` por ponto de bônus de INT, até `masterCap`.
 # Daí até 100 a perícia sobe com o uso: `improveChance` % a cada uso que dá certo.

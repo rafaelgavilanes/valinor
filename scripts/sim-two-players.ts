@@ -339,9 +339,9 @@ async function run(): Promise<void> {
     await ana.cmd('sul');
     await ana.room('valdoren:south-gate');
     await ana.cmd('sul');
-    await ana.expect('atravessa o Portão Sul e recebe a cena da estrada', (m) => m.t === 'room' && m.id === 'oldwood:south-road' && m.scene.kind === 'clearing');
+    await ana.expect('atravessa o Portão Sul e recebe a cena da estrada', (m) => m.t === 'room' && m.id === 'oldwood:south-road' && m.scene.kind === 'road');
     await ana.cmd('sul');
-    await ana.expect('entra no Bosque Velho', (m) => m.t === 'room' && m.id === 'oldwood:wood-edge' && m.scene.kind === 'forest');
+    await ana.expect('entra no Bosque Velho', (m) => m.t === 'room' && m.id === 'oldwood:wood-edge' && m.scene.kind === 'clearing');
     await mestre.cmd('ir ana');
     await mestre.room('oldwood:wood-edge');
     await ana.text('vê o administrador chegar', 'Caio surge num clarão.');

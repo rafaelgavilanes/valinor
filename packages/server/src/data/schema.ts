@@ -1,4 +1,4 @@
-import { DIRECTIONS, FLOOR, ITEM_ICONS, MINI_BODIES, MINI_HATS, MINI_HELD, PIECES, SCENE_KINDS } from '@aurinor/shared';
+import { DIRECTIONS, FLOOR, ITEM_ICONS, MINI_BODIES, MINI_HATS, MINI_HELD, PIECES, SCENE_AIR, SCENE_FLOORS, SCENE_KINDS, SCENE_MOODS, SCENE_RIMS, SCENE_TREES, SCENE_WALLS } from '@aurinor/shared';
 import { z } from 'zod';
 
 const slug = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use letras minúsculas, números e hífen');
@@ -33,6 +33,14 @@ export const sceneSchema = z
           .strict(),
       )
       .optional(),
+    mood: z.enum(SCENE_MOODS).optional(),
+    floor: z.enum(SCENE_FLOORS).optional(),
+    walls: z.enum(SCENE_WALLS).optional(),
+    tint: hex.optional(),
+    trees: z.enum(SCENE_TREES).optional(),
+    rim: z.enum(SCENE_RIMS).optional(),
+    growth: z.number().min(0).max(2).optional(),
+    air: z.array(z.enum(SCENE_AIR)).max(3).optional(),
   })
   .strict();
 
