@@ -3,7 +3,7 @@ import { createAuth, type Auth } from './auth';
 import { highlight, renderCard } from './card';
 import { MapView } from './mapview';
 import { drawMinimap } from './minimap';
-import { cleanPad, loadPad, padSteps, pathSteps, renderPad, renderPadEditor, savePad } from './pad';
+import { cleanPad, loadPad, padSteps, pathSteps, renderPad, renderPadEditor, savePad, WALKS } from './pad';
 import { play, renderInstallPanel, renderSoundPanel, setSound, setVibrate, soundPrefs, unlockSound } from './sound';
 import type { Stage } from './scene/stage';
 import { GameSocket, type LinkStatus } from './net';
@@ -127,13 +127,18 @@ let socket: GameSocket;
 let room: RoomMsg | null = null;
 const entities = new Map<string, EntityView>();
 
-function command(text: string, echo = true): void {
+function command(text: string, echo = true, step?: number): boolean {
   const clean = text.trim();
-  if (!clean) return;
+  if (!clean) return false;
   if (echo) print({ c: 'echo', s: `> ${clean}` });
-  if (!socket.send({ t: 'cmd', text: clean })) print({ c: 'system', s: 'Sem conexão. O comando não foi enviado.' });
+  const sent = socket.send(step === undefined ? { t: 'cmd', text: clean } : { t: 'cmd', text: clean, step });
+  if (!sent) print({ c: 'system', s: 'Sem conexão. O comando não foi enviado.' });
   log.scrollTop = log.scrollHeight;
+  return sent;
 }
+
+/** Set by the input code: hears the server's answer to a step of a path. */
+let onStep: (n: number, moved: boolean) => void = () => {};
 
 // ---------------------------------------------------------------- 3D stage
 
@@ -523,6 +528,9 @@ function onMessage(msg: ServerMsg): void {
       else if (msg.fx === 'heal' && mine) play('heal');
       break;
     }
+    case 'step':
+      onStep(msg.n, msg.moved);
+      break;
     case 'prefs':
       applyPrefs(msg.prefs);
       break;
@@ -633,7 +641,7 @@ function setupInput(): void {
     cursor = history.length;
     // A path typed the short way ("n n l b s") is walked step by step.
     const path = pathSteps(text);
-    if (!path) return command(text);
+    if (!path) return void command(text);
     sequence.push(...path.map((step) => ({ text: step })));
     runSequence();
   };
@@ -673,8 +681,35 @@ function setupInput(): void {
   });
   // Commands of a sequence leave one at a time, with a short pause, so that the server takes them in order
   // and does not mistake a button for a flood.
+  // A step that walks waits for the server to say whether it moved. When it did not (a shut door, no exit, no
+  // breath left), the rest is called off: walking on from the wrong room would end somewhere else.
   const sequence: Array<{ text?: string; fill?: string }> = [];
+  const GAP = 260;
+  const PATIENCE = 5000;
   let sequenceBusy = false;
+  let stepCount = 0;
+  let waiting: { n: number; sentAt: number; timer: number } | null = null;
+  const callOff = (why: string): void => {
+    const left = sequence.splice(0).flatMap((item) => (item.text ? [item.text] : []));
+    sequenceBusy = false;
+    print({ c: 'system', s: left.length ? `${why} Ficou sem fazer: ${left.join(', ')}.` : why });
+    log.scrollTop = log.scrollHeight;
+  };
+  const resume = (after: number): void => {
+    sequenceBusy = true;
+    setTimeout(() => {
+      sequenceBusy = false;
+      runSequence();
+    }, after);
+  };
+  onStep = (n, moved) => {
+    if (!waiting || waiting.n !== n) return;
+    clearTimeout(waiting.timer);
+    const spent = Date.now() - waiting.sentAt;
+    waiting = null;
+    if (moved) resume(Math.max(0, GAP - spent));
+    else callOff('O caminho parou aqui.');
+  };
   const runSequence = (): void => {
     if (sequenceBusy) return;
     const next = sequence.shift();
@@ -682,13 +717,21 @@ function setupInput(): void {
     if (next.fill !== undefined) {
       input.value = next.fill;
       input.focus();
+    } else if (next.text && sequence.length && WALKS.has(next.text)) {
+      const n = ++stepCount;
+      if (!command(next.text, true, n)) return callOff('O caminho parou aqui.');
+      sequenceBusy = true;
+      waiting = {
+        n,
+        sentAt: Date.now(),
+        timer: window.setTimeout(() => {
+          waiting = null;
+          callOff('O jogo demorou a responder e o caminho parou.');
+        }, PATIENCE),
+      };
+      return;
     } else if (next.text) command(next.text);
-    if (!sequence.length) return;
-    sequenceBusy = true;
-    setTimeout(() => {
-      sequenceBusy = false;
-      runSequence();
-    }, 260);
+    if (sequence.length) resume(GAP);
   };
   // The two rows of buttons can be put away to leave more room for the text; the choice stays on this device.
   const setPad = (closed: boolean): void => {

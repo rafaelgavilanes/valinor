@@ -20,7 +20,8 @@ export class Player {
   /** Timestamp of the connection drop, while the character waits in the world for the player to return. */
   linkDeadAt: number | null = null;
   /** Commands waiting for their pulse. */
-  queue: string[] = [];
+  /** What the player sent and has not run yet. `step` marks a step of a path, which is answered. */
+  queue: Array<{ text: string; step?: number }> = [];
   /** Name of whoever last whispered to this player, for `responder`. */
   lastTell: string | null = null;
   /** Next line each talkative creature will say to this player, by creature definition. */

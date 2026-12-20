@@ -38,6 +38,8 @@ export interface HelloMsg {
 export interface CmdMsg {
   t: 'cmd';
   text: string;
+  /** Set on a step of a path: the server answers with `step`, saying whether the character changed rooms. */
+  step?: number;
 }
 
 export interface PingMsg {
@@ -367,6 +369,13 @@ export interface QuestsMsg {
 }
 
 /** Something that happened to an entity, for the scene to animate. Text lines tell the same story in words. */
+/** The answer to a command sent with `step`: whether it took the character to another room. */
+export interface StepMsg {
+  t: 'step';
+  n: number;
+  moved: boolean;
+}
+
 /** The preferences saved with the character, sent on entering the world. Null when none were ever saved. */
 export interface PrefsStateMsg {
   t: 'prefs';
@@ -442,6 +451,7 @@ export type ServerMsg =
   | MapMsg
   | WhoMsg
   | PrefsStateMsg
+  | StepMsg
   | PongMsg
   | ByeMsg;
 

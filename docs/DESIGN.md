@@ -489,7 +489,7 @@ quests:                        # missões: quem dá, o que pede em cada passo e 
 - **Som e vibração:** sons curtos feitos no próprio aparelho (WebAudio, sem arquivo de áudio) para golpe recebido, cura, sussurro, subir de nível e morte, com vibração junto onde o navegador permite (o Safari do iPhone não permite). Cada um se desliga na aba Aparelho. O som só toca depois do primeiro toque na tela, como o navegador exige.
 - **Tela inicial:** o jogo tem ícones PNG e manifesto para ser instalado. No iPhone: Safari → Compartilhar → "Adicionar à Tela de Início"; abre em tela cheia, sem as barras do navegador.
 
-- **Botões de comando:** o jogador escolhe quais aparecem (até 12, mais a fileira de direções) na tela de configurações, a engrenagem no topo. Pode usar os prontos ou escrever o próprio comando. Um botão pode mandar vários comandos em sequência, separados por ponto e vírgula (`abrir porta; norte; fechar porta`), ou um caminho escrito com as letras das direções (`n n l b s`, `3n 2l`); o caminho curto vale também no campo de digitação. São no máximo 16 comandos por toque, enviados um a um com uma pausa curta, dentro do limite de comandos por segundo do servidor.
+- **Botões de comando:** o jogador escolhe quais aparecem (até 12, mais a fileira de direções) na tela de configurações, a engrenagem no topo. Pode usar os prontos ou escrever o próprio comando. Um botão pode mandar vários comandos em sequência, separados por ponto e vírgula (`abrir porta; norte; fechar porta`), ou um caminho escrito com as letras das direções (`n n l b s`, `3n 2l`); o caminho curto vale também no campo de digitação. São no máximo 16 comandos por toque, enviados um a um com uma pausa curta, dentro do limite de comandos por segundo do servidor. **Um caminho para no primeiro passo que não andou** (porta fechada, sem saída, sem fôlego, luta): cada passo de andar vai marcado com `step`, o servidor responde se o personagem mudou de sala, e quando não mudou o cliente desiste do resto e escreve o que ficou sem fazer. Sem isso, os passos seguintes sairiam da sala errada.
 
 - **Botão OK e teclado:** no celular, o OK não tira o foco do campo. O toque envia o comando e o teclado continua aberto para o próximo. Quando o campo perde o foco, a tela espera um instante antes de se rearrumar, para o toque que fechou o teclado ainda acertar o botão. Um botão só digita o que o jogador poderia digitar.
 - **Ajustes guardados com o personagem:** a lista de botões, botões recolhidos ou não, a nota da missão aberta ou não, som e vibração são guardados no aparelho e também no personagem (`prefs`), então valem no outro celular e depois de limpar o navegador. Ao entrar, o servidor manda o que tem guardado; se não tem nada, o cliente manda o que está no aparelho. O servidor limpa e limita o que recebe (até 12 botões, rótulo de 9 e comando de 160 caracteres) e nunca executa nada disso: só guarda e devolve.
@@ -506,7 +506,7 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 | Tipo | Campos | Uso |
 |---|---|---|
 | `hello` | `protocol`, `token` | Primeiro quadro. `token` é o JWT do Supabase |
-| `cmd` | `text` (até 300 caracteres) | Um comando digitado ou tocado |
+| `cmd` | `text` (até 300 caracteres), `step?` | Um comando digitado ou tocado. `step` é um número que o cliente põe nos passos de um caminho, para receber a resposta `step` |
 | `prefs` | `prefs` | Os ajustes de tela do personagem (botões, recolhidos, som, vibração). Só vale com o personagem já no mundo |
 | `ping` | `ts` | Medir latência e manter a conexão |
 
@@ -527,6 +527,7 @@ JSON sobre WebSocket, com versão. Uma mensagem por quadro. Todo texto é puro; 
 | `fx` | animação: `{ fx: 'hit' \| 'miss' \| 'die' \| 'heal' \| 'level' \| 'cast', id, by? }`. `id` é quem sofre, `by` é quem causa |
 | `map` | salas visitadas da área e a sala atual |
 | `prefs` | os ajustes guardados com o personagem, ou `null` se ele ainda não tem nenhum |
+| `step` | resposta a um `cmd` que veio com `step`: `{ n, moved }`, se o comando levou o personagem a outra sala. Sai depois do texto do mesmo comando |
 | `who` | contagem de jogadores on-line |
 | `pong` | resposta ao `ping` |
 | `bye` | motivo do desligamento (expulso, servidor reiniciando, login em outro aparelho) |
@@ -535,7 +536,7 @@ O `cmd` é o único caminho de entrada do jogo. Botão, toque na cena e opção 
 
 **Reconexão.** Queda de conexão não tira o personagem do mundo: ele fica "sem conexão" por 3 minutos, e a luta continua, como na família Diku. Ao voltar, o servidor reconhece a conta pelo login, devolve o personagem que ficou no mundo e reenvia sala, estado e as últimas 50 linhas. Não há token de retomada separado: a identidade é a conta. Login em outro aparelho assume a sessão e derruba a antiga.
 
-Versão atual do protocolo: **5** (M5). Existem `hello`, `cmd`, `prefs`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `group`, `quests`, `fx`, `map`, `prefs`, `who`, `pong` e `bye`. Os pedaços coloridos (`r`) e o `prefs` entraram sem mudar a versão: cliente antigo ignora o que não conhece. Conversa de grupo e notícias de missão vêm no `text` com as classes `gchat` e `quest`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
+Versão atual do protocolo: **5** (M5). Existem `hello`, `cmd`, `prefs`, `ping` e, do servidor, `welcome`, `menu`, `text`, `room`, `entities`, `entity`, `vitals`, `skills`, `group`, `quests`, `fx`, `map`, `prefs`, `step`, `who`, `pong` e `bye`. Os pedaços coloridos (`r`), o `prefs` e o `step` entraram sem mudar a versão: cliente antigo ignora o que não conhece. Conversa de grupo e notícias de missão vêm no `text` com as classes `gchat` e `quest`. A linha de prompt vem no `text` com a classe `prompt`. Cliente e servidor de versões diferentes não conversam: o cliente antigo recebe o aviso para recarregar a página.
 
 ---
 

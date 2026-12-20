@@ -10,7 +10,7 @@ import type { AuthProvider, Identity } from './auth';
 
 const clientMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('hello'), protocol: z.number().int(), token: z.string().min(1).max(4096) }),
-  z.object({ t: z.literal('cmd'), text: z.string().max(LIMITS.commandLength * 2) }),
+  z.object({ t: z.literal('cmd'), text: z.string().max(LIMITS.commandLength * 2), step: z.number().int().min(0).max(1_000_000).optional() }),
   z.object({ t: z.literal('ping'), ts: z.number() }),
   z.object({
     t: z.literal('prefs'),
@@ -194,7 +194,7 @@ export class Gateway {
       case 'playing': {
         const p = conn.player!;
         if (p.queue.length >= LIMITS.commandQueue) return conn.send({ t: 'text', lines: [{ c: 'system', s: 'Fila de comandos cheia. Espere um instante.' }] });
-        p.queue.push(text);
+        p.queue.push(msg.step === undefined ? { text } : { text, step: msg.step });
         return;
       }
       case 'account':

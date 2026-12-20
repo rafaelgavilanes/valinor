@@ -20,6 +20,9 @@ export const MAX_STEPS = 16;
 
 const STEP: Record<string, string> = { n: 'norte', s: 'sul', l: 'leste', e: 'leste', o: 'oeste', w: 'oeste', c: 'cima', u: 'cima', b: 'baixo', d: 'baixo' };
 
+/** The words that walk. In a sequence, one of these that does not change rooms calls off what comes after it. */
+export const WALKS: ReadonlySet<string> = new Set(Object.values(STEP));
+
 /**
  * A path written the short way, "n n e d s" or "3n 2l b": the steps it stands for, or null when the text is
  * something else. One letter alone is left to the server, where it may be the start of another command.

@@ -113,6 +113,7 @@ export class Game {
 
   /** One command per player per pulse, then everything said during the pulse goes out. */
   private pulse(): void {
+    const steps: Array<[Player, number, boolean]> = [];
     for (const p of [...this.world.players.values()]) {
       // A skill or spell takes its time: what was typed meanwhile waits in line.
       if (p.wait > 0) {
@@ -120,11 +121,17 @@ export class Game {
         continue;
       }
       const input = p.queue.shift();
-      if (input !== undefined) this.execute(p, input);
+      if (input === undefined) continue;
+      const from = p.room.id;
+      this.execute(p, input.text);
+      // A step of a path: the client waits to hear whether it moved before sending the next one.
+      if (input.step !== undefined) steps.push([p, input.step, p.room.id !== from]);
     }
     this.dropLinkDead();
     this.countdown();
     this.world.flushAll();
+    // After the text, so that the reason a step failed is on the screen before the path is called off.
+    for (const [p, n, moved] of steps) if (!p.gone) p.send({ t: 'step', n, moved });
   }
 
   /** One round: blows are traded, creatures pick their prey, and every skill used is a round closer to ready. */
