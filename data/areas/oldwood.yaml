@@ -591,12 +591,11 @@ rooms:
     name: Boca da Caverna
     desc: >
       O bosque acaba num paredão de granito, e nele abre-se a boca da caverna: uma fenda
-      preta, mais alta que um homem, com musgo por cima e o chão pisado na soleira. Logo
-      adiante, um BURACO desce para dentro da pedra. Os goblins acampam bem na entrada: uma
-      tenda de couro, um TAMBOR de guerra, um assado no espeto, lanças num cavalete. Do buraco sobe um ar frio que
-      cheira a fumaça e a muita gente junta: o que mora lá embaixo não é serviço para um
-      viajante só, nem para dois, é para grupo calejado. A trilha pisada fica ao norte, o
-      posto dos batedores a oeste.
+      preta, mais alta que um homem, com musgo por cima. Logo adiante, um BURACO desce para
+      dentro da pedra. Os goblins acampam bem na entrada: uma tenda de couro, um TAMBOR de
+      guerra, um assado no espeto, lanças num cavalete. Do buraco sobe um ar frio que cheira
+      a fumaça e a muita gente junta: o que mora lá embaixo é serviço para grupo calejado.
+      A trilha pisada fica ao norte, o posto dos batedores a oeste.
     exits:
       down: furnas:entrance
       north: goblin-trail
