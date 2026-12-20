@@ -526,7 +526,10 @@ export class Stage {
     if (view.self) return SELF_SPOT;
     const taken = [...this.actors.values()].map((a) => a.slot);
     const ok = (s: [number, number]): boolean =>
-      taken.every((t) => Math.hypot(t[0] - s[0], t[1] - s[1]) > 0.9) && this.blocked.every(([bx, bz, br]) => Math.hypot(bx - s[0], bz - s[1]) > br + 0.35);
+      taken.every((t) => Math.hypot(t[0] - s[0], t[1] - s[1]) > 0.9) &&
+      this.blocked.every(([bx, bz, br]) => Math.hypot(bx - s[0], bz - s[1]) > br + 0.35) &&
+      // Nobody stands on the arrow of a way out: a tap there has to mean "go".
+      this.exits.every((e) => Math.hypot(ARROWS[e.dir].x - s[0], ARROWS[e.dir].z - s[1]) > 0.8);
     const order = isThing(view) ? [...SLOTS_FLOOR, ...SLOTS_FRONT] : view.kind === 'player' ? [...SLOTS_FRONT, ...SLOTS_BACK] : [...SLOTS_BACK, ...SLOTS_FRONT];
     const found = order.find(ok);
     if (found) return found;
