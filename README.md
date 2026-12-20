@@ -77,31 +77,41 @@ O cliente não conhece regra nem mapa. Tudo o que o jogador faz chega ao servido
 
 ## Publicar
 
-Produção usa o Supabase para o login e o banco, e o Fly.io para o servidor. O projeto no Supabase existe; a conta no Fly.io ainda não.
+Produção usa o Supabase para o login e o banco, e o **EasyPanel** do servidor do Rafael para rodar o jogo (decidido em 20/12/2026, no lugar do Fly.io). O jogo é um contêiner só, feito pelo `Dockerfile` da raiz: ele serve a página e a conexão do jogo na porta 8080.
 
 ### Supabase
 
-1. Projeto criado em 19/12/2026: **Aurinor**, na organização Jogos (plano gratuito, região `ca-central-1`). O endereço já está em `fly.toml`.
+1. Projeto criado em 19/12/2026: **Aurinor**, na organização Jogos (plano gratuito, região `ca-central-1`).
 2. Tabelas criadas em 19/12/2026 com `supabase/migrations/20261219000000_init.sql` (migração `init`). Conferido: quem não está logado não lê nem grava nenhuma tabela.
 3. Em Authentication → Emails, configurar o SMTP próprio. O envio embutido só entrega para membros da organização.
 4. No modelo de e-mail "Magic Link", incluir o código além do link: `{{ .Token }}`.
-5. Em Authentication → URL Configuration, pôr o endereço do jogo em Site URL.
+5. Em Authentication → URL Configuration, pôr o endereço do jogo (o domínio do passo 4 abaixo, com `https://`) em Site URL.
 
-### Fly.io
+### EasyPanel
 
-1. Criar a conta e o aplicativo (`fly apps create aurinor`; se o nome estiver ocupado, trocar também em `fly.toml`).
-2. Guardar os segredos no Fly, nunca no repositório. A chave publicável não é segredo e já está em `fly.toml`; a chave secreta (`sb_secret_...`, em Settings → API Keys) é:
+1. **Serviço.** No projeto, criar um serviço do tipo App, com o nome `aurinor`.
+2. **Código.** Enviar o zip do jogo e escolher a construção por Dockerfile. O zip sai com `npm run pack` (arquivo `aurinor-easypanel.zip`, com o `Dockerfile` na raiz). Quem preferir ligar o serviço ao GitHub aponta para `rafaelgavilanes/valinor`, ramo `main`, pasta `/`; como o repositório é privado, o EasyPanel precisa de um token do GitHub nas configurações dele.
+3. **Variáveis de ambiente** (aba Environment). Só a chave secreta é segredo; ela fica em Supabase → Settings → API Keys (`sb_secret_...`) e é colada direto no painel, nunca no repositório nem em conversa:
 
-```bash
-fly secrets set SUPABASE_SECRET_KEY=... ADMIN_EMAILS=...
+```
+AUTH_MODE=supabase
+SUPABASE_URL=https://nbfzwjntmoyswfndqpdg.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_4quhTuxdx0hfDR46N7CMyw_y2trcSn7
+SUPABASE_SECRET_KEY=cole-aqui-a-chave-secreta
+ADMIN_EMAILS=seu-email
+TRUST_PROXY=1
 ```
 
-3. Gerar um token de publicação (`fly tokens create deploy`) e salvá-lo no GitHub em Settings → Secrets → Actions, com o nome `FLY_API_TOKEN`.
+4. **Domínio** (aba Domains). Um domínio seu ou o que o EasyPanel oferece, com HTTPS ligado e apontando para a porta **8080**. A conexão do jogo (WebSocket) passa pelo mesmo endereço, sem configuração a mais.
+5. **Uma cópia só.** Réplicas em 1. Se o painel tiver a opção de trocar de versão sem parada (zero downtime), deixar desligada: o mundo vive na memória do contêiner, e duas cópias ao mesmo tempo seriam dois mundos.
+6. **Deploy.** O log deve terminar com `[aurinor] ouvindo em http://0.0.0.0:8080 — login supabase, 122 salas`. `https://<domínio>/healthz` responde `ok`.
 
-A partir daí, cada envio para a `main` que passa nas conferências é publicado sozinho. Enquanto o segredo não existir, o fluxo de publicação termina sem fazer nada.
+**Quem entra.** Os e-mails de `ADMIN_EMAILS` entram sempre e são administradores. Os outros precisam de convite: no jogo, `convidar <e-mail>`. Para liberar a qualquer e-mail, acrescentar `OPEN_SIGNUP=1`.
 
-O servidor é uma máquina só, de propósito: o mundo vive na memória dela. Ela dorme quando não há ninguém conectado e acorda na primeira visita.
+**Atualizar.** Gerar o zip novo, enviar e dar Deploy. O servidor salva todos os personagens ao receber a ordem de parar, e quem estava jogando reconecta sozinho em alguns segundos. Para avisar antes, `desligar 2` no jogo dá dois minutos de contagem (e `desligar cancelar` desfaz).
+
+**Conferido em 20/12/2026**, com a imagem construída do `Dockerfile` e rodando em modo de produção: carrega as 122 salas, serve a página, responde ao `/healthz`, fica "healthy" no Docker, recusa o modo de desenvolvimento, recusa conexão vinda de outro endereço de página e sai limpo ao receber a ordem de parar. As colunas das tabelas no Supabase batem com o que o servidor grava. **Não conferido:** o login de verdade pelo Supabase, que depende da chave secreta e do SMTP.
 
 ## Segredos
 
-Ficam em `.env` (local) e nos segredos do Fly e do GitHub (produção). O `.env` está no `.gitignore`. A chave secreta do Supabase só existe no servidor; a página recebe apenas a chave publicável.
+Ficam em `.env` (local) e nas variáveis de ambiente do serviço no EasyPanel (produção). O `.env` está no `.gitignore`. A chave secreta do Supabase só existe no servidor; a página recebe apenas a chave publicável.

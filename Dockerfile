@@ -29,4 +29,9 @@ COPY data data
 COPY package.json ./
 USER node
 EXPOSE 8080
+# The panel only sends visitors here once the world is loaded and answering.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- "http://127.0.0.1:${PORT}/healthz" || exit 1
+# Docker asks nicely first (SIGTERM): the server saves every character and leaves on its own.
+STOPSIGNAL SIGTERM
 CMD ["node", "--enable-source-maps", "packages/server/dist/main.js"]

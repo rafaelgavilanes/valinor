@@ -21,10 +21,11 @@ const TYPES: Record<string, string> = {
 
 function clientIp(req: IncomingMessage, trustProxy: boolean): string {
   if (trustProxy) {
-    const fly = req.headers['fly-client-ip'];
-    if (typeof fly === 'string' && fly) return fly;
+    // The last entry is the one written by the proxy right in front of the server (Traefik, on EasyPanel);
+    // anything before it came from the visitor and proves nothing.
     const fwd = req.headers['x-forwarded-for'];
-    if (typeof fwd === 'string' && fwd) return fwd.split(',')[0]!.trim();
+    const last = (Array.isArray(fwd) ? fwd.join(',') : (fwd ?? '')).split(',').pop()!.trim();
+    if (last) return last;
   }
   return req.socket.remoteAddress ?? 'unknown';
 }

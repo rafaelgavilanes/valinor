@@ -14,7 +14,7 @@ Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou ass
 
 | # | Assunto | Decisão | Situação |
 |---|---|---|---|
-| 1 | Servidor | Fly.io em São Paulo, uma máquina de 256 MB | Arquivos prontos (`Dockerfile`, `fly.toml`, fluxo de publicação). Falta a conta e o token, que só o Rafael pode criar |
+| 1 | Servidor | EasyPanel no servidor do Rafael (decidido em 20/12/2026; antes, Fly.io em São Paulo) | `Dockerfile` pronto e testado. O Rafael cria o serviço no painel, cola as variáveis e dá Deploy (passo a passo no README) |
 | 2 | Supabase | Projeto novo só do jogo, em `sa-east-1`, cerca de US$ 10 por mês. Nunca dentro do projeto do Gestudo | Migração escrita. O projeto ainda não existe: a criação foi recusada na tela de confirmação de custo |
 | 3 | E-mail do login | Mesmo provedor de SMTP do Gestudo. O e-mail leva o link e um código de 6 dígitos | Depende do projeto (item 2) |
 | 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
@@ -542,7 +542,7 @@ Tabelas no schema `public` de um projeto usado só pelo jogo (`supabase/migratio
 
 ---
 
-## 12. Hospedagem: duas opções
+## 12. Hospedagem
 
 O jogo precisa de um processo Node ligado o tempo todo, com WebSocket e HTTPS. Para quatro amigos, 256 MB de memória bastam.
 
@@ -555,7 +555,7 @@ O jogo precisa de um processo Node ligado o tempo todo, com WebSocket e HTTPS. P
 | Trabalho para você | Criar a conta, cadastrar o cartão e gerar um token, que você mesmo guarda como segredo no GitHub (`FLY_API_TOKEN`) | Criar a conta, cadastrar o cartão e autorizar o repositório |
 | Risco | Configuração um pouco mais manual | Banco e servidor em continentes diferentes: cada salvamento cruza o oceano. Funciona, mas é mais lento e mais sujeito a falha |
 
-**Escolhida a A** (19/12/2026): mais barata, no Brasil e ao lado do banco. A máquina dorme quando não há ninguém conectado e acorda na primeira visita; o mundo é remontado dos arquivos e os personagens vêm do banco.
+A A foi escolhida em 19/12/2026. **Em 20/12/2026 o Rafael trocou as duas pelo EasyPanel do servidor que ele já tem**: sem conta nova e sem custo a mais. O jogo roda lá como um contêiner só, feito pelo `Dockerfile` da raiz, atrás do proxy do painel (HTTPS e WebSocket no mesmo endereço). O arquivo `fly.toml` e o fluxo de publicação no Fly.io saíram do repositório. O mundo é remontado dos arquivos a cada início, e os personagens vêm do banco.
 
 Descartei: Render gratuito (dorme depois de 15 minutos parado e derruba o mundo), Oracle gratuito (custo zero, mas cadastro difícil e servidor para você manter) e VPS comum (mais barato por recurso, mas sem publicação automática).
 
@@ -600,6 +600,5 @@ Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo n
 ## 15. O que ainda não sei
 
 - Qual provedor de SMTP o Gestudo usa. Preciso dele para o e-mail de login chegar aos amigos.
-- O preço exato do Fly.io em São Paulo. As fontes dão cerca de US$ 3,54 por mês para 256 MB, mas não achei o número na página oficial. Confirmo antes de o cartão ser cadastrado.
 - Se o login por e-mail e a gravação no Supabase funcionam de ponta a ponta. O código está escrito, mas só foi exercitado com o login de desenvolvimento e o arquivo local, porque o projeto ainda não existe.
 - Os valores de equilíbrio. A seção 5 é ponto de partida, e só o simulador e vocês jogando dizem se o ritmo está bom.

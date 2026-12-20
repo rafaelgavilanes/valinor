@@ -21,6 +21,7 @@
     "sim": "tsx scripts/sim-two-players.ts",
     "sim:combat": "tsx scripts/sim-combat.ts",
     "sim:areas": "tsx scripts/sim-areas.ts",
+    "pack": "git archive --format=zip -o aurinor-easypanel.zip HEAD . \":(exclude)prototipo\" \":(exclude).github\" \":(exclude)docs\"",
     "check": "npm run typecheck && npm run validate && npm run test"
   },
   "devDependencies": {
