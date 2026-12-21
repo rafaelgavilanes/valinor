@@ -50,10 +50,10 @@ rooms:
     name: Praça do Poço
     desc: >
       Uma praça calçada de pedra, com um anel de lajes no meio e, ao lado dele, o velho POÇO de
-      roldana que deu nome ao lugar. Uma carroça carregada espera dono, e o banco serve a quem
-      só veio olhar o movimento. O MURAL de avisos, coberto de papéis, diz onde fica cada coisa
-      e quem anda precisando de ajuda. O templo fica ao norte, a taverna a oeste, a ferraria a
-      leste, e a Rua do Portão desce ao sul.
+      roldana que deu nome ao lugar. Uma carroça carregada espera dono, e o banco serve a quem só
+      veio olhar o movimento. O MURAL de avisos, coberto de papéis, diz onde fica cada coisa e
+      quem anda precisando de ajuda. O templo fica ao norte; daqui saem a Rua do Mercado, a oeste,
+      a Rua dos Ofícios, a leste, e a Rua do Portão, que desce ao sul.
     exits:
       north: temple
       south: gate-street
@@ -63,9 +63,12 @@ rooms:
       - keywords: [mural, avisos, aviso, quadro, papeis]
         text: |
           VALDOREN, PARA QUEM CHEGOU AGORA
-          Pela taverna, a oeste: Rua do Mercado, armazém, padaria.
-          Pela ferraria, a leste: Rua dos Ofícios, botica, pergaminhos, Casa do Conselho.
-          Ao sul: guildas dos guerreiros e dos magos, e o portão.
+          A oeste, Rua do Mercado: armazém, Beco do Gato e, no fim da rua, a taverna.
+          Atrás da taverna, Travessa da Grade: padaria e o quartel dos guerreiros.
+          A leste, Rua dos Ofícios: ferraria, botica e Portão Leste.
+          Do Portão Leste, ao norte: Rua da Balança, pergaminhos, Largo do Conselho, Cofre do Vale,
+          Casa do Conselho e, junto ao Portão Norte, a torre dos magos.
+          Ao sul, Rua do Portão: Portão Sul, batedores e a gente do norte.
           Atrás do templo: clérigos, paladinos e druidas.
           POR ORDEM DO CONSELHO: os portões Sul e Leste estão abertos a quem sai por conta própria.
           Bosque Velho pelo sul, para quem começa. Brejo da Garoa pelo leste, do nível 5 em diante.
@@ -92,11 +95,11 @@ rooms:
   tavern:
     name: Taverna do Javali Dourado
     desc: >
-      O calor da lareira abraça você logo na porta. Paredes de madeira escura, mesas de
-      carvalho, tonéis deitados no cavalete e o balcão de onde saem o ensopado e a cerveja. A
-      escada do canto sobe para os quartos, que são de quem pagou: ALUGAR resolve isso com a
-      dona da casa, e LISTA mostra o que sai da cozinha. A praça fica a leste, a Rua do Mercado
-      a oeste, e a porta de serviço, ao norte, dá num beco.
+      O calor da lareira abraça você logo na porta. Paredes de madeira escura, mesas de carvalho,
+      tonéis deitados no cavalete e o balcão de onde saem o ensopado e a cerveja. A escada do
+      canto sobe para os quartos, que são de quem pagou: ALUGAR resolve isso com a dona da casa, e
+      LISTA mostra o que sai da cozinha. A porta da frente, a leste, dá na Rua do Mercado, que
+      acaba aqui; a de serviço, ao norte, sai na Travessa da Grade.
     exits:
       east: market-street
       up: tavern-rooms
@@ -148,9 +151,8 @@ rooms:
     desc: >
       A forja ruge debaixo da coifa de ferro, e faíscas saltam da bigorna a cada golpe. Contra a
       parede de tijolo escurecido, um cavalete de espadas e uma armadura montada esperam dono; o
-      barril ao lado do fogo é onde o ferro quente vai chiar. O galpão é aberto dos dois lados:
-      a praça fica a oeste, e a Rua dos Ofícios, a leste. Uma porta de ferro, ao norte, dá no
-      Cofre do Vale.
+      barril ao lado do fogo é onde o ferro quente vai chiar. A oficina tem uma porta só, larga e
+      sempre aberta, que é por onde o calor sai: ao sul, a Rua dos Ofícios.
     exits:
       south: crafts-street
     safe: true
@@ -177,7 +179,7 @@ rooms:
       Uma sala fria de mármore, com frisos dourados na parede e uma grade de ferro de ponta a
       ponta. Do lado de cá, só o balcão. Do lado de lá, estantes de livros de contas, a
       escrivaninha do tesoureiro e um cofre do tamanho de um armário. Ouro guardado aqui não se
-      perde quando você cai. A ferraria fica ao sul.
+      perde quando você cai. A porta, a leste, dá no Largo do Conselho.
     exits:
       east: council-square
     safe: true
@@ -225,10 +227,10 @@ rooms:
   gate-street:
     name: Rua do Portão
     desc: >
-      Uma rua larga de pedra gasta, entre a praça, ao norte, e o portão, ao sul. A oeste, debaixo
-      do estandarte vermelho, abre-se o portão do Quartel da Muralha, sempre vigiado, com um
-      barril e um caixote de mantimentos à espera de quem os carregue. A leste, um MARCO de pedra
-      com um anel de lume aceso indica a porta estreita da Torre do Lume. Uma PLACA aponta o
+      Uma rua larga de pedra gasta, que desce da praça, ao norte, até o Portão Sul. Não tem porta
+      de loja nem de guilda: só fachadas, os sulcos que as carroças cavaram na laje e um bebedouro
+      de madeira onde as mulas matam a sede antes da subida, com o balde ao lado. Do MARCO de
+      pedra, com um anel de lume aceso, contam-se as léguas da estrada do sul. Uma PLACA aponta o
       caminho das guildas.
     exits:
       north: square
@@ -241,31 +243,30 @@ rooms:
         - { piece: obelisk, at: [2.9, -2.5], color: '#f0c860', tap: olhar marco }
         - { piece: sign, at: [1.5, -2.7], tap: olhar placa }
         - { piece: lamp-post, at: [-3.6, 2.4] }
-        - { piece: banner, at: [-4.6, 1.4], rot: 90, color: '#8a2a2a' }
-        - { piece: barrel, at: [-3.7, -1.7] }
-        - { piece: crate, at: [-2.9, -2.4] }
+        - { piece: trough, at: [-2.8, -2.2] }
+        - { piece: bucket, at: [-1.4, -1.7] }
         - { piece: bench, at: [2.6, 2.6] }
     extras:
       - keywords: [placa, tabuleta]
         text: |
-          QUARTEL DA MURALHA, a oeste: guerreiros.
-          TORRE DO LUME, a leste: magos.
+          QUARTEL DA MURALHA, guerreiros: no fim da Travessa da Grade, atrás do Javali Dourado.
+          TORRE DO LUME, magos: junto ao Portão Norte.
           Clérigos, paladinos e druidas: atrás do templo.
-          Batedores e a gente do norte: junto ao portão.
-          (Alguém riscou a faca, embaixo: "e o Gato, nos fundos do Javali".)
+          Batedores e a gente do norte: junto ao Portão Sul, logo abaixo.
+          (Alguém riscou a faca, embaixo: "e o Gato, no beco ao lado do Javali".)
       - keywords: [marco, obelisco, anel, lume]
         text: >-
           Um marco de pedra clara, mais alto que dois homens, com um anel de lume que brilha dourado dia e
-          noite. Os magos dizem que serve para medir o veio que passa debaixo da cidade. A guarda diz que
-          serve para achar a torre na volta da taverna.
+          noite. Os magos dizem que serve para medir o veio que passa debaixo da cidade. Os carroceiros contam
+          dele as léguas da estrada do sul. A guarda diz que serve para achar o portão na volta da taverna.
 
   barracks:
     name: Quartel da Muralha
     desc: >
-      Um pátio de terra batida ao pé da muralha. Bonecos de treino em fila levam pancada o dia
-      inteiro, e junto ao muro ficam o cavalete de armas, uma armadura montada e o cheiro de
-      óleo de couro. É aqui que os guerreiros de Valdoren aprendem o ofício: PRATICAR mostra o
-      que a capitã ensina. A rua fica a leste.
+      Um pátio de terra batida ao pé da muralha oeste, onde a Travessa da Grade acaba. Bonecos de
+      treino em fila levam pancada o dia inteiro, e junto ao muro ficam o cavalete de armas, uma
+      armadura montada e o cheiro de óleo de couro. É aqui que os guerreiros de Valdoren aprendem
+      o ofício: PRATICAR mostra o que a capitã ensina. A travessa fica a leste.
     exits:
       east: grate-lane
     safe: true
@@ -289,9 +290,10 @@ rooms:
     name: Torre do Lume
     desc: >
       O térreo da torre é um salão de pedra, com pilares grossos, um tapete azul e estantes que
-      cobrem a parede do fundo. Perto do meio, um CRISTAL de lume da altura de um aprendiz dá
-      luz bastante para ler em qualquer canto, e ciscos dourados sobem dele devagar. É aqui que
-      os magos aprendem: PRATICAR mostra o que o mestre ensina. A rua fica a oeste.
+      cobrem a parede do fundo. Perto do meio, um CRISTAL de lume da altura de um aprendiz dá luz
+      bastante para ler em qualquer canto, e ciscos dourados sobem dele devagar. É aqui que os
+      magos aprendem: PRATICAR mostra o que o mestre ensina. A porta estreita, a oeste, sai ao pé
+      do Portão Norte.
     exits:
       west: north-gate
     safe: true
@@ -318,11 +320,11 @@ rooms:
   cloister:
     name: Claustro da Fonte
     desc: >
-      Um pátio gramado atrás do templo, fechado por muros altos, com uma fila de colunas ao
-      fundo e caminhos de laje entre os canteiros de ervas. Um poço de telhadinho dá a água das
-      regas, e o silêncio aqui tem peso. É onde os clérigos aprendem: PRATICAR mostra o que a
-      irmã ensina. A leste, uma porta de bronze dá na Capela da Vigília; a oeste, um portãozinho
-      abre para o Bosque do Carvalho. O templo fica ao sul.
+      Um pátio gramado atrás do templo, fechado por muros altos, com uma fila de colunas ao fundo
+      e caminhos de laje entre os canteiros de ervas. Um poço de telhadinho dá a água das regas, e
+      o silêncio aqui tem peso. É onde os clérigos aprendem: PRATICAR mostra o que a irmã ensina.
+      Ao norte, entre as colunas, uma porta de bronze dá na Capela da Vigília; a oeste, um
+      portãozinho abre para o Bosque do Carvalho. O templo fica ao sul.
     exits:
       south: temple
       north: chapel
@@ -350,8 +352,9 @@ rooms:
       Uma capela estreita de pedra cinzenta, sem bancos: aqui se fica de pé, ou de joelhos no
       tapete. ESCUDOS antigos cobrem as paredes, cada um com o nome de quem o carregou, e uma
       armadura vazia monta guarda ao lado de um cavaleiro de pedra. Diante do altar arde um
-      braseiro que nunca se apaga. É onde os paladinos fazem os votos e aprendem: PRATICAR
-      mostra o que o cavaleiro ensina. O claustro fica a oeste.
+      braseiro que nunca se apaga. É onde os paladinos fazem os votos e aprendem: PRATICAR mostra
+      o que o cavaleiro ensina. O claustro fica ao sul; ao norte, uma porta baixa sai para o Campo
+      das Lápides.
     exits:
       south: cloister
       north: graveyard
@@ -367,12 +370,12 @@ rooms:
       walls: stone
       floor: slab
       props:
-        - { piece: altar, at: [0.2, -3.0] }
-        - { piece: brazier, at: [0.2, -1.6] }
-        - { piece: statue, at: [-2.5, -2.5] }
-        - { piece: armor-stand, at: [3.4, -2.8] }
-        - { piece: shield, at: [-1.2, -3.9], color: '#8a2a2a', tap: olhar escudos }
-        - { piece: shield, at: [2.0, -3.9], color: '#2e4a8a' }
+        - { piece: altar, at: [2.5, -3.0] }
+        - { piece: brazier, at: [2.5, -1.6] }
+        - { piece: statue, at: [-2.9, -2.6] }
+        - { piece: armor-stand, at: [-1.6, -2.9] }
+        - { piece: shield, at: [-1.5, -3.9], color: '#8a2a2a', tap: olhar escudos }
+        - { piece: shield, at: [1.6, -3.9], color: '#2e4a8a' }
         - { piece: shield, at: [-4.9, -1.8], rot: 90, color: '#3a6a3a' }
         - { piece: shield, at: [-4.9, 2.2], rot: 90, color: '#c9a24a' }
         - { piece: rug, at: [0.2, 0.4], color: '#6a2a3a' }
@@ -413,11 +416,12 @@ rooms:
   alley:
     name: Beco do Gato
     desc: >
-      Um beco de chão de terra atrás da taverna, onde o sol desiste antes de chegar. Barris
-      vazios, caixotes e sacas se empilham junto às paredes, e sempre há alguém encostado sem
-      fazer nada, e sempre é alguém diferente. É onde os ladrões de Valdoren aprendem o ofício:
-      PRATICAR mostra o que a mestra ensina. No chão, um alçapão com cadeado leva ao depósito da
-      taverna. A porta de serviço fica ao sul.
+      Um beco de chão de terra, espremido contra a parede lateral da taverna, onde o sol desiste
+      antes de chegar. Barris vazios, caixotes e sacas se empilham junto às paredes, e sempre há
+      alguém encostado sem fazer nada, e sempre é alguém diferente. É onde os ladrões de Valdoren
+      aprendem o ofício: PRATICAR mostra o que a mestra ensina. No chão, um alçapão com cadeado
+      leva ao depósito da taverna. A Rua do Mercado fica ao sul; a oeste, o beco dobra para a
+      Travessa da Grade.
     exits:
       south: market-street
       west: grate-lane
@@ -428,7 +432,7 @@ rooms:
       seed: 114
       floor: dirt
       mood: overcast
-      paths: [south]
+      paths: [south, west]
       tint: '#5a5048'
       props:
         - { piece: barrel, at: [-3.4, -2.6] }
@@ -531,11 +535,11 @@ rooms:
   market-street:
     name: Rua do Mercado
     desc: >
-      Uma rua estreita para o tanto de gente que passa. Duas barracas de toldo, uma vermelha e
-      uma azul, disputam freguês no grito, entre sacas, caixotes e uma carroça de nabos; em
-      algum lugar, um afiador de facas canta desafinado. A porta lateral da taverna fica a leste
-      e a fachada larga do armazém, a oeste. Ao sul, o cheiro de pão quente denuncia a padaria.
-      Ao norte a rua aperta e vira uma travessa onde o sol não entra.
+      Uma rua estreita para o tanto de gente que passa. Duas barracas de toldo, uma vermelha e uma
+      azul, disputam freguês no grito, entre sacas, caixotes e uma carroça de nabos; em algum
+      lugar, um afiador de facas canta desafinado. A rua começa na praça, a leste, e acaba a
+      oeste, na porta do Javali Dourado. A fachada larga do armazém toma o lado sul; ao norte,
+      entre as barracas, abre-se um beco onde o sol não entra.
     exits:
       east: square
       west: tavern
@@ -558,9 +562,9 @@ rooms:
     name: Armazém do Torben
     desc: >
       Um galpão de tábuas, entulhado com método. Prateleiras de potes atrás do balcão, sacas,
-      caixotes, tonéis no cavalete e um armário que só o dono sabe abrir. Se serve para a
-      estrada e não corta nem fura, está aqui; o que corta e fura é com o Odran. Uma PLACA de
-      giz dá os recados do dia. A rua fica a leste.
+      caixotes, tonéis no cavalete e um armário que só o dono sabe abrir. Se serve para a estrada
+      e não corta nem fura, está aqui; o que corta e fura é com o Odran. Uma PLACA de giz dá os
+      recados do dia. A porta, ao norte, dá na Rua do Mercado.
     exits:
       north: market-street
     extras:
@@ -576,23 +580,23 @@ rooms:
       walls: timber
       floor: planks
       props:
-        - { piece: counter, at: [-0.6, -1.8] }
-        - { piece: shelf, at: [-3.2, -3.4] }
-        - { piece: shelf, at: [-0.6, -3.4] }
-        - { piece: sacks, at: [-4.0, 1.4] }
-        - { piece: barrel, at: [-4.1, 2.7] }
-        - { piece: crate, at: [3.2, -2.9] }
+        - { piece: counter, at: [-2.6, -1.7] }
+        - { piece: shelf, at: [-3.6, -3.4] }
+        - { piece: shelf, at: [-1.8, -3.4] }
+        - { piece: sacks, at: [-4.0, 1.9] }
+        - { piece: barrel, at: [-4.1, 3.1] }
+        - { piece: crate, at: [3.9, -2.2] }
         - { piece: sign, at: [2.6, 2.2], rot: -15, tap: olhar placa }
-        - { piece: cupboard, at: [-4.3, -1.2], rot: 90 }
-        - { piece: keg-rack, at: [2.2, -3.3] }
+        - { piece: cupboard, at: [-4.3, 0.3], rot: 90 }
+        - { piece: keg-rack, at: [2.6, -3.3] }
 
   bakery:
     name: Padaria da Fenna
     desc: >
       O forno de tijolo ocupa o canto e não esfria desde antes de você nascer. Sacas de farinha,
-      um balcão comprido, uma prateleira de potes e a mesa onde as tortas esfriam; o chão de
-      pedra já foi cinzento, e há farinha em tudo, inclusive em você daqui a pouco. Quem vai
-      passar o dia longe de casa costuma começar por aqui. A rua fica ao norte.
+      um balcão comprido, uma prateleira de potes e a mesa onde as tortas esfriam; o chão de pedra
+      já foi cinzento, e há farinha em tudo, inclusive em você daqui a pouco. Quem vai passar o
+      dia longe de casa costuma começar por aqui. A porta, ao sul, dá na Travessa da Grade.
     exits:
       south: grate-lane
     safe: true
@@ -613,12 +617,12 @@ rooms:
   grate-lane:
     name: Travessa da Grade
     desc: >
-      Uma travessa úmida entre fundos de casas, onde o sol não entra e a água da chuva
-      escorre de poça em poça até uma GRADE de ferro no chão. A grade tem dobradiça e não
-      tem cadeado: quem quiser descer, desce. Ao lado dela, um CAIXOTE virado serve de
-      banco; no canto, barris de aparar goteira e um lampião que passa o dia aceso. De lá
-      de baixo sobe um ar frio e, de vez em quando, um guincho. A Rua do Mercado fica ao
-      sul. Ao norte, a travessa acaba na cerca do campo das lápides.
+      Uma travessa úmida nos fundos da taverna, onde o sol não entra e a água da chuva escorre de
+      poça em poça até uma GRADE de ferro no chão. A grade tem dobradiça e não tem cadeado: quem
+      quiser descer, desce. Ao lado dela, um CAIXOTE virado serve de banco; no canto, barris de
+      aparar goteira e um lampião que passa o dia aceso. De lá de baixo sobe um ar frio e, de vez
+      em quando, um guincho. O Javali fica ao sul, o Beco do Gato a leste, a padaria ao norte e o
+      Quartel a oeste.
     exits:
       south: tavern
       east: alley
@@ -645,17 +649,17 @@ rooms:
         - { piece: pond, at: [1.6, -1.3], scale: 0.5, color: '#6a5a40' }
         - { piece: crate, at: [2.4, 2.0], tap: olhar caixote }
         - { piece: crate, at: [3.5, -2.5], scale: 0.8 }
-        - { piece: lamp-post, at: [-3.8, 0.4] }
+        - { piece: lamp-post, at: [-1.7, -3.1] }
 
   graveyard:
     name: Campo das Lápides
     desc: >
-      Um terreno de grama alta encostado à muralha oeste, atrás do bosque dos druidas,
-      onde a névoa chega cedo e não tem pressa de sair. Lápides tortas em fileiras, uma
-      COVA recente com cruz de madeira e, no meio, um JAZIGO de pedra com a tampa
-      trincada. O lampião junto à cerca não espanta o silêncio, que não é o do claustro.
-      Quem cai lá fora e cansa de voltar acaba aqui. Dá para ler uma ou outra LÁPIDE. O
-      portão da cerca fica ao sul.
+      Um terreno de grama alta nos fundos da Capela da Vigília, ao pé da muralha norte, onde a
+      névoa chega cedo e não tem pressa de sair. Lápides tortas em fileiras, uma COVA recente com
+      cruz de madeira e, no meio, um JAZIGO de pedra com a tampa trincada. O lampião junto à cerca
+      não espanta o silêncio, que não é o do claustro. Quem cai lá fora e cansa de voltar acaba
+      aqui. Dá para ler uma ou outra LÁPIDE. O portão da cerca, ao sul, dá na porta dos fundos da
+      capela.
     exits:
       south: chapel
     extras:
@@ -691,12 +695,12 @@ rooms:
   crafts-street:
     name: Rua dos Ofícios
     desc: >
-      Aqui a cidade trabalha. O martelo do Odran marca o compasso a oeste, onde um
-      cavalete de espadas novas espera comprador à porta da ferraria. Sob um toldo pardo,
-      a BANCA do curtidor cheira a tanino, com dois couros esticados a secar ao lado, e uma carroça carregada atravanca
-      meia rua. Num andar de cima, alguém ensaia a mesma nota de flauta há uma semana. Uma
-      PLACA aponta os caminhos: a botica ao sul, o Portão Leste a leste, a Rua da Balança
-      ao norte.
+      Aqui a cidade trabalha. O martelo do Odran marca o compasso ao norte, onde um cavalete de
+      espadas novas espera comprador à porta da ferraria. Sob um toldo pardo, a BANCA do curtidor
+      cheira a tanino, com dois couros esticados a secar ao lado, e uma carroça carregada
+      atravanca meia rua. Num andar de cima, alguém ensaia a mesma nota de flauta há uma semana.
+      Uma PLACA aponta os caminhos: a ferraria ao norte, a botica ao sul, a praça a oeste, o
+      Portão Leste a leste.
     exits:
       west: square
       east: east-gate
@@ -705,10 +709,11 @@ rooms:
     extras:
       - keywords: [placa, tabuleta, caminhos]
         text: |
-          FERRARIA DO ODRAN e Cofre do Vale, a oeste.
+          FERRARIA DO ODRAN, ao norte. É a porta de onde sai o barulho.
           BOTICA DA MAEVRA, ao sul. É a porta verde com o ramo de arruda.
           PORTÃO LESTE e estrebaria, a leste.
-          RUA DA BALANÇA, pergaminhos e Casa do Conselho, ao norte.
+          RUA DA BALANÇA, pergaminhos, Cofre do Vale e Casa do Conselho: ao norte do Portão Leste.
+          PRAÇA DO POÇO, a oeste.
       - keywords: [banca, curtidor, toldo, barrica, peles]
         text: Peles esticadas para secar, uma faca de raspar e uma barrica de tanino que se sente da esquina. O curtidor nunca está. O couro, pelo visto, se curte sozinho.
     safe: true
@@ -719,8 +724,8 @@ rooms:
       props:
         - { piece: stall, at: [-2.7, -2.1], color: '#8a5a2e', tap: olhar banca }
         - { piece: hides, at: [-1.0, -2.7] }
-        - { piece: cart, at: [2.9, -2.2], rot: -20 }
-        - { piece: weapon-rack, at: [-3.6, 1.6], rot: 90 }
+        - { piece: cart, at: [-2.6, 2.8], rot: -20 }
+        - { piece: weapon-rack, at: [1.7, -3.0] }
         - { piece: crate, at: [3.7, -1.2], scale: 0.8 }
         - { piece: lamp-post, at: [3.9, 2.7] }
         - { piece: sign, at: [1.8, 2.7], rot: -20, tap: olhar placa }
@@ -768,12 +773,12 @@ rooms:
   east-gate:
     name: Portão Leste
     desc: >
-      O portão mais baixo da cidade: um pátio de pedra apertado entre muros, virado para
-      onde o chão desce e a manhã chega embrulhada em névoa. A leste, entre dois pilares,
-      as folhas de carvalho estão abertas e a estrada some no Brejo da Garoa; um AVISO
-      fincado ali pede que ninguém passe sozinho. Um braseiro aquece a guarda, e uma
-      escada de pedra sobe pelo muro até o adarve. A estrebaria fica ao sul, e a Rua dos
-      Ofícios, a oeste.
+      O portão mais baixo da cidade: um pátio de pedra apertado entre muros, virado para onde o
+      chão desce e a manhã chega embrulhada em névoa. A leste, entre dois pilares, as folhas de
+      carvalho estão abertas e a estrada some no Brejo da Garoa; um AVISO fincado ali pede que
+      ninguém passe sozinho. Um braseiro aquece a guarda, e uma escada de pedra sobe pelo muro até
+      o adarve. A estrebaria fica ao sul e a Rua dos Ofícios, a oeste; ao norte começa a Rua da
+      Balança.
     exits:
       west: crafts-street
       east: marsh:causeway
@@ -800,17 +805,17 @@ rooms:
         - { piece: sign, at: [2.8, 1.5], rot: -40, tap: olhar aviso }
         - { piece: brazier, at: [-3.2, -2.4] }
         - { piece: barrel, at: [-1.6, -2.8] }
-        - { piece: banner, at: [0.6, -3.3], color: '#8a2a2a' }
+        - { piece: banner, at: [2.1, -3.3], color: '#8a2a2a' }
         - { piece: weapon-rack, at: [-3.8, 2.2], rot: 90 }
 
   stables:
     name: Estrebaria do Portão
     desc: >
-      Um galpão de troncos, com palha até o tornozelo. As baias de varas correm pela
-      parede oeste, quase todas vazias, e o feno que não coube nelas faz um monte no
-      canto, perto do cocho d'água e do balde. Uma carroça de mercador espera carregada desde que os portões fecharam; os
-      animais comem de graça enquanto isso, e o cavalariço reclama em nome deles. Cheira
-      a feno, a couro e a mula, nessa ordem. O portão fica ao norte.
+      Um galpão de troncos, com palha até o tornozelo. As baias de varas correm pela parede oeste,
+      quase todas vazias, e o feno que não coube nelas faz um monte no canto, perto do cocho
+      d'água e do balde. Uma carroça de mercador espera carregada desde que os portões fecharam;
+      os animais comem de graça enquanto isso, e o cavalariço reclama em nome deles. Cheira a
+      feno, a couro e a mula, nessa ordem. O portão fica ao norte.
     exits:
       north: east-gate
     safe: true
@@ -891,11 +896,11 @@ rooms:
   scale-street:
     name: Rua da Balança
     desc: >
-      Uma rua curta e limpa, de laje bem assentada, que contorna os fundos do Cofre do
-      Vale. Ganhou o nome da BALANÇA que a mulher de bronze do pedestal erguia: os pratos
-      sumiram numa noite de festa, o braço continua no alto, e alguém ainda põe flores
-      aos pés dela. A leste, uma loja estreita com uma pena de ganso na TABULETA. Ao norte
-      a rua se abre no Largo do Conselho. Ao sul fica a Rua dos Ofícios.
+      Uma rua curta e limpa, de laje bem assentada, que sobe do Portão Leste para o Largo do
+      Conselho e o Cofre do Vale. Ganhou o nome da BALANÇA que a mulher de bronze do pedestal
+      erguia: os pratos sumiram numa noite de festa, o braço continua no alto, e alguém ainda põe
+      flores aos pés dela. A leste, uma loja estreita com uma pena de ganso na TABULETA. O largo
+      fica ao norte, e o Portão Leste, ao sul.
     exits:
       south: east-gate
       east: scroll-shop
@@ -956,11 +961,11 @@ rooms:
   council-square:
     name: Largo do Conselho
     desc: >
-      Um largo calçado de pedra clara, com um CHAFARIZ baixo no meio e bancos onde os
-      velhos da cidade discutem o preço do trigo e o fim do mundo. A água cai num fio só,
-      e dá para ouvi-la da esquina. Um estandarte azul de Valdoren pende de uma fachada,
-      por cima de uma sebe aparada com régua. A leste fica a Casa do Conselho. Ao norte, o
-      Portão Norte. Ao sul, a Rua da Balança.
+      Um largo calçado de pedra clara, com um CHAFARIZ baixo no meio e bancos onde os velhos da
+      cidade discutem o preço do trigo e o fim do mundo. A água cai num fio só, e dá para ouvi-la
+      da esquina. Um estandarte azul de Valdoren pende de uma fachada, por cima de uma sebe
+      aparada com régua. A leste fica a Casa do Conselho; a oeste, a porta chapeada do Cofre do
+      Vale. Ao norte, o Portão Norte. Ao sul, a Rua da Balança.
     exits:
       south: scale-street
       east: council-house
@@ -984,7 +989,7 @@ rooms:
         - { piece: bench, at: [2.2, 2.8] }
         - { piece: lamp-post, at: [1.9, -2.8] }
         - { piece: banner, at: [3.2, -3.3], color: '#2e6a8a', tap: olhar estandarte }
-        - { piece: flowers, at: [-3.6, -0.2], color: '#9a8ae0' }
+        - { piece: flowers, at: [-3.9, -2.2], color: '#9a8ae0' }
         - { piece: hedge, at: [3.4, -1.9] }
 
   council-house:
@@ -1027,11 +1032,12 @@ rooms:
   north-gate:
     name: Portão Norte
     desc: >
-      O portão mais velho de Valdoren e o menos usado. A estrada que saía daqui subia a
-      serra até as minas velhas, e faz tempo que ninguém tem motivo para ir lá: as folhas
-      estão fechadas, a tranca tem ferrugem, e o mato cresce ao pé delas sem que ninguém
-      pise. A guarda prefere assim, e deixa as armas no cavalete. A oeste, uma cerca com
-      um portãozinho de madeira dá para um jardim. O Largo do Conselho fica ao sul.
+      O portão mais velho de Valdoren e o menos usado. A estrada que saía daqui subia a serra até
+      as minas velhas, e faz tempo que ninguém tem motivo para ir lá: as folhas estão fechadas, a
+      tranca tem ferrugem, e o mato cresce ao pé delas sem que ninguém pise. A guarda prefere
+      assim, e deixa as armas no cavalete. A oeste, uma cerca com um portãozinho dá para um
+      jardim; a leste, colada à muralha, fica a porta estreita da Torre do Lume. O Largo do
+      Conselho fica ao sul.
     exits:
       south: council-square
       west: garden
@@ -1051,8 +1057,8 @@ rooms:
         - { piece: bush, at: [1.1, -2.6] }
         - { piece: tall-grass, at: [0.1, -1.7] }
         - { piece: tall-grass, at: [-1.6, -0.9] }
-        - { piece: weapon-rack, at: [3.1, -1.8] }
-        - { piece: barrel, at: [3.8, -1.0] }
+        - { piece: weapon-rack, at: [2.5, -2.3] }
+        - { piece: barrel, at: [3.6, -2.4] }
         - { piece: fence, at: [-4.0, 1.8], rot: 90 }
         - { piece: fence, at: [-4.0, -1.8], rot: 90 }
         - { piece: stump, at: [2.6, 1.8] }
@@ -1122,11 +1128,11 @@ rooms:
   market-gallery:
     name: Galeria do Mercado
     desc: >
-      O túnel alarga debaixo da Rua do Mercado, numa abóbada de tijolo verde de limo.
-      Pelos ralos do teto caem cascas de nabo, água suja e, de vez em quando, uma moeda
-      que alguém lá em cima vai procurar em vão. O que cai fica na lama, entre caixotes
-      rachados e sacas roídas. As ratazanas daqui são do tamanho de um cachorro pequeno e
-      andam em bando. A boca das galerias fica ao norte. A leste o túnel desce.
+      O túnel alarga onde deságuam os ralos da Rua do Mercado, numa abóbada de tijolo verde de
+      limo. Pelas bocas do teto caem cascas de nabo, água suja e, de vez em quando, uma moeda que
+      alguém lá em cima vai procurar em vão. O que cai fica na lama, entre caixotes rachados e
+      sacas roídas. As ratazanas daqui são do tamanho de um cachorro pequeno e andam em bando. A
+      boca das galerias fica ao norte. A leste o túnel desce.
     exits:
       north: gallery-mouth
       east: cask-gallery
@@ -1147,11 +1153,11 @@ rooms:
   cask-gallery:
     name: Galeria dos Tonéis
     desc: >
-      Este trecho passa por baixo da taverna, e o ar cheira a malte azedo. Tonéis podres,
-      largados nos cavaletes há gerações, viraram casa de besouro, e uma teia do tamanho
-      de um lençol fecha meio caminho. Na parede norte, uma portinhola de ferro com
-      fechadura dá para o depósito do Javali Dourado. O túnel continua a oeste e a leste,
-      de onde vem um barulho de água.
+      Este trecho corre rente ao porão da taverna, e o ar cheira a malte azedo. Tonéis podres,
+      largados nos cavaletes há gerações, viraram casa de besouro, e uma teia do tamanho de um
+      lençol fecha meio caminho. Na parede norte, uma portinhola de ferro com fechadura dá para o
+      depósito do Javali Dourado. O túnel continua a oeste e a leste, de onde vem um barulho de
+      água.
     exits:
       west: market-gallery
       east: well-bottom
@@ -1427,7 +1433,7 @@ mobs:
     mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
     talk:
       - O portão está aberto, e não fui eu que mandei. Ordem do Conselho. Tem coisa demais andando no Bosque Velho, e alguém precisa ir ver o que é.
-      - Ainda está verde para o bosque? Procure o caça-ratos, na travessa atrás do mercado. O que mora debaixo desta cidade também é problema da guarda, e a guarda não cabe no buraco.
+      - Ainda está verde para o bosque? Procure o caça-ratos, na travessa atrás da taverna. O que mora debaixo desta cidade também é problema da guarda, e a guarda não cabe no buraco.
       - Raposa e cervo ficam perto da estrada. Lobo, javali e aranha, mais para dentro. No fundo, depois das Pedras de Pé, há goblins. Ninguém deveria ir tão longe sozinho, e SEGUIR e AGRUPAR existem para isso.
 
   storekeeper:
@@ -2237,13 +2243,13 @@ quests:
       suba à Torre de Vigia, vá até o Portão Norte e volte para me dizer se está tudo no lugar. De quebra, você
       aprende a andar na cidade.
     steps:
-      - text: Vá até o Portão Leste. Da Praça do Poço, siga para leste pela ferraria e pela Rua dos Ofícios.
+      - text: Vá até o Portão Leste. Da Praça do Poço, siga para leste pela Rua dos Ofícios, até o fim.
         goal: { visit: east-gate }
         done: O Portão Leste está aberto, e a névoa do brejo entra por ele rente ao chão. O guarda Hesk acena com a cabeça.
       - text: Suba ao adarve pela escada do Portão Leste e siga ao norte até a Torre de Vigia.
         goal: { visit: watchtower }
         done: Lá de cima se vê a névoa parada sobre o brejo e a linha escura do Bosque Velho. Nada se mexe. Por enquanto.
-      - text: Desça e vá até o Portão Norte. Da Rua dos Ofícios, siga ao norte pela Rua da Balança e pelo Largo do Conselho.
+      - text: Desça e vá até o Portão Norte. Do Portão Leste, siga ao norte pela Rua da Balança e pelo Largo do Conselho.
         goal: { visit: north-gate }
         done: O Portão Norte continua como sempre esteve, fechado e coberto de hera.
       - text: Volte ao Portão Sul e conte ao sargento Raddock o que viu.
@@ -2258,10 +2264,10 @@ quests:
     giver: herbalist
     intro: >-
       Você tem pernas boas, e o Jorren não. Um dos bichos das galerias abriu a canela dele, e o teimoso não sai do
-      lado daquela grade. Leve este pote até ele, na Travessa da Grade, atrás do mercado, e volte para me dizer se
+      lado daquela grade. Leve este pote até ele, na Travessa da Grade, atrás da taverna, e volte para me dizer se
       ele passou o unguento ou se guardou no bolso.
     steps:
-      - text: Leve o pote de unguento ao Jorren, o caça-ratos, na Travessa da Grade. Da Praça do Poço, vá a oeste pela taverna, siga pela Rua do Mercado e dobre ao norte.
+      - text: Leve o pote de unguento ao Jorren, o caça-ratos, na Travessa da Grade. Da Praça do Poço, vá a oeste pela Rua do Mercado, entre ao norte no Beco do Gato e dobre a oeste.
         goal: { deliver: salve-jar, to: rat-catcher }
         gives: [salve-jar]
         done: >-
@@ -2344,7 +2350,7 @@ quests:
     intro: >-
       A água da Fonte desce daqui para o poço da praça, e do poço para as galerias. Há dias ela chega turva à bacia.
       Desça até o Fundo do Poço e veja com os seus olhos. Se o que turva a água for coisa viva, e eu temo que seja,
-      livre a cisterna dela. A entrada é pela grade da travessa, atrás do mercado.
+      livre a cisterna dela. A entrada é pela grade da travessa, atrás da taverna.
     steps:
       - text: Desça às Galerias do Poço e chegue ao Fundo do Poço. Da Boca das Galerias, siga ao sul e depois duas vezes a leste.
         goal: { visit: well-bottom }
