@@ -336,7 +336,7 @@ describe('shops, the bank and the inn', () => {
     const { c, p } = await hero();
     await run(c, 'lista');
     expect(c.text()).toEqual(['Não há loja aqui.']);
-    await run(c, 'sul', 'leste');
+    await run(c, 'sul', 'leste', 'norte');
     c.clear();
     await run(c, 'lista');
     expect(c.text()[0]).toBe('Odran tem à venda');
@@ -380,7 +380,7 @@ describe('shops, the bank and the inn', () => {
     const { c, p } = await hero();
     await run(c, 'depositar 5');
     expect(c.text()).toEqual(['Não há banco aqui.']);
-    await run(c, 'sul', 'leste', 'norte');
+    await run(c, 'sul', 'leste', 'leste', 'norte', 'norte', 'oeste');
     c.clear();
     await run(c, 'depositar 10', 'depositar 10', 'sacar 4', 'sacar tudo', 'sacar 1', 'depositar x', 'saldo');
     expect(c.text()).toEqual([
@@ -397,7 +397,7 @@ describe('shops, the bank and the inn', () => {
 
   it('rents a room: only who paid goes up, and rest counts double there', async () => {
     const { c, p, game } = await hero();
-    await run(c, 'sul', 'oeste');
+    await run(c, 'sul', 'oeste', 'oeste');
     c.clear();
     await run(c, 'cima');
     expect(c.text()).toEqual(['Os quartos são de quem pagou. Para pagar o seu, ALUGAR.']);

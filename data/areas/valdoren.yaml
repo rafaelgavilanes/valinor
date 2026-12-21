@@ -56,9 +56,9 @@ rooms:
       leste, e a Rua do Portão desce ao sul.
     exits:
       north: temple
-      west: tavern
-      east: forge
       south: gate-street
+      west: market-street
+      east: crafts-street
     extras:
       - keywords: [mural, avisos, aviso, quadro, papeis]
         text: |
@@ -98,10 +98,9 @@ rooms:
       dona da casa, e LISTA mostra o que sai da cozinha. A praça fica a leste, a Rua do Mercado
       a oeste, e a porta de serviço, ao norte, dá num beco.
     exits:
-      east: square
+      east: market-street
       up: tavern-rooms
-      north: alley
-      west: market-street
+      north: grate-lane
     safe: true
     scene:
       kind: tavern
@@ -153,9 +152,7 @@ rooms:
       a praça fica a oeste, e a Rua dos Ofícios, a leste. Uma porta de ferro, ao norte, dá no
       Cofre do Vale.
     exits:
-      west: square
-      north: bank
-      east: crafts-street
+      south: crafts-street
     safe: true
     scene:
       kind: shop
@@ -182,7 +179,7 @@ rooms:
       escrivaninha do tesoureiro e um cofre do tamanho de um armário. Ouro guardado aqui não se
       perde quando você cai. A ferraria fica ao sul.
     exits:
-      south: forge
+      east: council-square
     safe: true
     scene:
       kind: guild
@@ -236,8 +233,6 @@ rooms:
     exits:
       north: square
       south: south-gate
-      west: barracks
-      east: lume-tower
     safe: true
     scene:
       kind: street
@@ -272,7 +267,7 @@ rooms:
       óleo de couro. É aqui que os guerreiros de Valdoren aprendem o ofício: PRATICAR mostra o
       que a capitã ensina. A rua fica a leste.
     exits:
-      east: gate-street
+      east: grate-lane
     safe: true
     scene:
       kind: camp
@@ -298,7 +293,7 @@ rooms:
       luz bastante para ler em qualquer canto, e ciscos dourados sobem dele devagar. É aqui que
       os magos aprendem: PRATICAR mostra o que o mestre ensina. A rua fica a oeste.
     exits:
-      west: gate-street
+      west: north-gate
     safe: true
     extras:
       - keywords: [cristal, lume, ciscos]
@@ -330,7 +325,7 @@ rooms:
       abre para o Bosque do Carvalho. O templo fica ao sul.
     exits:
       south: temple
-      east: chapel
+      north: chapel
       west: grove
     safe: true
     water: true
@@ -358,7 +353,8 @@ rooms:
       braseiro que nunca se apaga. É onde os paladinos fazem os votos e aprendem: PRATICAR
       mostra o que o cavaleiro ensina. O claustro fica a oeste.
     exits:
-      west: cloister
+      south: cloister
+      north: graveyard
     safe: true
     extras:
       - keywords: [escudos, escudo, nomes]
@@ -423,7 +419,8 @@ rooms:
       PRATICAR mostra o que a mestra ensina. No chão, um alçapão com cadeado leva ao depósito da
       taverna. A porta de serviço fica ao sul.
     exits:
-      south: tavern
+      south: market-street
+      west: grate-lane
       down: { to: storeroom, door: true, locked: true, key: storeroom-key }
     safe: true
     scene:
@@ -540,10 +537,10 @@ rooms:
       e a fachada larga do armazém, a oeste. Ao sul, o cheiro de pão quente denuncia a padaria.
       Ao norte a rua aperta e vira uma travessa onde o sol não entra.
     exits:
-      east: tavern
-      west: general-store
-      south: bakery
-      north: grate-lane
+      east: square
+      west: tavern
+      north: alley
+      south: general-store
     safe: true
     scene:
       kind: street
@@ -565,7 +562,7 @@ rooms:
       estrada e não corta nem fura, está aqui; o que corta e fura é com o Odran. Uma PLACA de
       giz dá os recados do dia. A rua fica a leste.
     exits:
-      east: market-street
+      north: market-street
     extras:
       - keywords: [placa, giz, recados]
         text: |
@@ -597,7 +594,7 @@ rooms:
       pedra já foi cinzento, e há farinha em tudo, inclusive em você daqui a pouco. Quem vai
       passar o dia longe de casa costuma começar por aqui. A rua fica ao norte.
     exits:
-      north: market-street
+      south: grate-lane
     safe: true
     scene:
       kind: house
@@ -623,8 +620,10 @@ rooms:
       de baixo sobe um ar frio e, de vez em quando, um guincho. A Rua do Mercado fica ao
       sul. Ao norte, a travessa acaba na cerca do campo das lápides.
     exits:
-      south: market-street
-      north: graveyard
+      south: tavern
+      east: alley
+      north: bakery
+      west: barracks
       down: { to: gallery-mouth, door: true }
     extras:
       - keywords: [grade, ferro, bueiro]
@@ -658,7 +657,7 @@ rooms:
       Quem cai lá fora e cansa de voltar acaba aqui. Dá para ler uma ou outra LÁPIDE. O
       portão da cerca fica ao sul.
     exits:
-      south: grate-lane
+      south: chapel
     extras:
       - keywords: [lapide, lapides, inscricao]
         text: |
@@ -699,10 +698,10 @@ rooms:
       PLACA aponta os caminhos: a botica ao sul, o Portão Leste a leste, a Rua da Balança
       ao norte.
     exits:
-      west: forge
+      west: square
       east: east-gate
+      north: forge
       south: apothecary
-      north: scale-street
     extras:
       - keywords: [placa, tabuleta, caminhos]
         text: |
@@ -779,6 +778,7 @@ rooms:
       west: crafts-street
       east: marsh:causeway
       south: stables
+      north: scale-street
       up: wall-walk
     extras:
       - keywords: [aviso, placa]
@@ -897,7 +897,7 @@ rooms:
       aos pés dela. A leste, uma loja estreita com uma pena de ganso na TABULETA. Ao norte
       a rua se abre no Largo do Conselho. Ao sul fica a Rua dos Ofícios.
     exits:
-      south: crafts-street
+      south: east-gate
       east: scroll-shop
       north: council-square
     extras:
@@ -964,6 +964,7 @@ rooms:
     exits:
       south: scale-street
       east: council-house
+      west: bank
       north: north-gate
     extras:
       - keywords: [chafariz, bica]
@@ -1034,6 +1035,7 @@ rooms:
     exits:
       south: council-square
       west: garden
+      east: lume-tower
     extras:
       - keywords: [tranca, folhas, ferrugem, mato, hera]
         text: Carvalho cinzento com três cintas de ferro, e uma tranca que já não se distingue da ferrugem. A hera e a samambaia fizeram o resto. Para abrir isto seria preciso primeiro podar.

@@ -235,8 +235,12 @@ async function run(): Promise<void> {
     await ana.room('valdoren:square');
 
     console.log('\nGuildas, perícias e portas');
-    await ana.cmd('sul');
-    await ana.room('valdoren:gate-street');
+    await ana.cmd('oeste');
+    await ana.room('valdoren:market-street');
+    await ana.cmd('norte');
+    await ana.room('valdoren:alley');
+    await ana.cmd('oeste');
+    await ana.room('valdoren:grate-lane');
     await ana.cmd('oeste');
     await ana.room('valdoren:barracks');
     await ana.expect('pode tocar na mestra para praticar', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.actions.some((x) => x.cmd === 'praticar')));
@@ -248,12 +252,24 @@ async function run(): Promise<void> {
     await ana.cmd('ajuda chutar');
     await ana.text('lê o que a perícia faz', 'Como usar: CHUTAR <alvo>');
     await ana.cmd('leste');
-    await ana.room('valdoren:gate-street');
-    await ana.cmd('norte');
+    await ana.room('valdoren:grate-lane');
+    await ana.cmd('leste');
+    await ana.room('valdoren:alley');
+    await ana.cmd('sul');
+    await ana.room('valdoren:market-street');
+    await ana.cmd('leste');
     await ana.room('valdoren:square');
 
-    await beto.cmd('sul');
-    await beto.room('valdoren:gate-street');
+    await beto.cmd('leste');
+    await beto.room('valdoren:crafts-street');
+    await beto.cmd('leste');
+    await beto.room('valdoren:east-gate');
+    await beto.cmd('norte');
+    await beto.room('valdoren:scale-street');
+    await beto.cmd('norte');
+    await beto.room('valdoren:council-square');
+    await beto.cmd('norte');
+    await beto.room('valdoren:north-gate');
     await beto.cmd('leste');
     await beto.room('valdoren:lume-tower');
     await beto.cmd('praticar centelha');
@@ -264,23 +280,33 @@ async function run(): Promise<void> {
     await beto.cmd('chutar');
     await beto.text('não usa o que é de outra classe', 'Chutar é coisa de Guerreiro');
     await beto.cmd('oeste');
-    await beto.room('valdoren:gate-street');
-    await beto.cmd('norte');
+    await beto.room('valdoren:north-gate');
+    await beto.cmd('sul');
+    await beto.room('valdoren:council-square');
+    await beto.cmd('sul');
+    await beto.room('valdoren:scale-street');
+    await beto.cmd('sul');
+    await beto.room('valdoren:east-gate');
+    await beto.cmd('oeste');
+    await beto.room('valdoren:crafts-street');
+    await beto.cmd('oeste');
     await beto.room('valdoren:square');
     await beto.cmd('oeste');
-    await beto.room('valdoren:tavern');
+    await beto.room('valdoren:market-street');
     await beto.cmd('norte');
     await beto.expect('vê o alçapão trancado', (m) => m.t === 'room' && m.id === 'valdoren:alley' && m.exits.some((e) => e.dir === 'down' && e.door === 'locked'));
     await beto.cmd('baixo');
     await beto.text('não passa por porta trancada', 'está trancada');
     await beto.cmd('sul');
-    await beto.room('valdoren:tavern');
+    await beto.room('valdoren:market-street');
     await beto.cmd('leste');
     await beto.room('valdoren:square');
 
     console.log('\nConversar');
     await ana.cmd("'Olá, Beto!");
     await beto.text('ouve Ana', "Ana diz: 'Olá, Beto!'");
+    await beto.cmd('oeste');
+    await beto.room('valdoren:market-street');
     await beto.cmd('oeste');
     await beto.room('valdoren:tavern');
     await beto.cmd('sussurrar ana Estou na taverna');
@@ -293,6 +319,8 @@ async function run(): Promise<void> {
     await beto.text('vê os dois em QUEM', '2 on-line.');
 
     console.log('\nGrupo e gestos');
+    await beto.cmd('leste');
+    await beto.room('valdoren:market-street');
     await beto.cmd('leste');
     await beto.room('valdoren:square');
     await beto.cmd('seguir ana');
@@ -370,6 +398,8 @@ async function run(): Promise<void> {
     await ana.room('valdoren:square');
 
     console.log('\nSair e voltar');
+    await ana.cmd('oeste');
+    await ana.room('valdoren:market-street');
     await ana.cmd('oeste');
     await ana.room('valdoren:tavern');
     await ana.cmd('sair');

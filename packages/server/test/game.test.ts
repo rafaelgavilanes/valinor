@@ -224,6 +224,7 @@ describe('connections', () => {
     const { ana, game } = await twoPlayers();
     await ana.cmd('s');
     await ana.cmd('o');
+    await ana.cmd('o');
     await ana.cmd('sair');
     expect(ana.last('menu')).toMatchObject({ id: 'account' });
     expect(game.world.players.size).toBe(1);
