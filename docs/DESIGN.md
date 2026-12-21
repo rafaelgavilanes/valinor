@@ -261,6 +261,28 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 | **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, mutucas, jararacas (veneno), sanguessugas que se curam, caranguejos, fogo-fátuo, vultos de lama. A cabana do eremita Olmar (loja, sala segura), erva-da-lua no chão de quatro salas, e o acampamento dos bandoleiros com Rasco Meia-Orelha (nível 10, para dois ou mais) |
 | **Furnas de Grukk** | 25 | 10 a 15 | Entrada pela Boca da Caverna, no fundo do Bosque Velho. Caverna, masmorra tomada e cripta, quase tudo no escuro. Morcegos, lobos de guerra, goblins, xamãs, esqueletos, carniçais. Um posto de guarda abandonado serve de sala segura. Dois chefes menores (Brugo, o Capataz, nível 14; o Castelão Sem Descanso, nível 15), o Veio Azedo e, no fim, o Trono de Grukk |
 
+**A planta de Valdoren** segue o desenho clássico das cidades do gênero (pedido de 21/12/2026): a **Praça do Poço** no centro, o **Templo da Fonte** ao norte dela (onde se renasce), e uma rua saindo da praça para cada um dos outros lados. As lojas são portas que dão para as ruas; não se atravessa loja para chegar a outra rua.
+
+```
+                        Lápides
+                           |
+                        Capela             Jardim — Portão Norte — Torre do Lume
+                           |                             |
+ Padaria        Bosque — Claustro            Cofre — Largo do Conselho — Casa do Conselho
+    |                      |                             |
+Quartel — Travessa — Beco     Templo                Rua da Balança — Pena e Pergaminho
+              |        |        |                        |
+          Taverna — Rua do Mercado — PRAÇA — Rua dos Ofícios — Portão Leste → Brejo
+                       |               |     (Ferraria ao norte,      |
+                    Armazém      Rua do Portão   Botica ao sul)   Estrebaria
+                                       |
+                    Batedores — Portão Sul — Tenda do Urso
+                                       |
+                                  Bosque Velho
+```
+
+Do Templo, a oeste, sai o arco da escola. Da Taverna sobem os quartos, e a porta de serviço dá na Travessa da Grade. O alçapão do depósito fica no Beco do Gato e a grade das Galerias do Poço, na Travessa. As galerias ficam por baixo da praça e da Rua do Mercado.
+
 **O chefe.** Grukk, o Rei Goblin, nível 17, cerca de 1.600 de vida, sala própria que não deixa fugir nos primeiros instantes. Chama dois guardas a cada quarto da vida, dá um berro que derruba quem está na frente e bate mais forte no fim. Foi feito para quatro jogadores de nível 13 a 15, com alguém resgatando e alguém curando. Sozinho no nível 15 não passa.
 
 No simulador (`npm run sim:areas`), com personagens bem equipados e jogando certo: sozinho ou em dupla no nível 15, Grukk vence sempre; quatro no nível 13 vencem metade das vezes; quatro no nível 15 vencem sempre, com folga. Uma criatura comum do mesmo nível quase não tira vida de quem está bem equipado, mas uma sala com três delas derruba um em cada quatro que entram sozinhos. Caçando só, do nível 1 ao 15 são cerca de 9 a 10 horas de luta e caminhada; com missões, compras, mortes e conversa, a conta fecha nas 12 a 15 horas planejadas.

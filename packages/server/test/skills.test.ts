@@ -590,7 +590,7 @@ describe('doors', () => {
   it('stops whoever walks into a closed door, opens with the key and shuts again with the area', async () => {
     const { c, p, game, ticks } = await hero('warrior', 'valdoren:alley', 1);
     await c.cmd('olhar');
-    expect(c.text()).toContain('[ Saídas: sul, baixo (porta trancada) ]');
+    expect(c.text()).toContain('[ Saídas: sul, oeste, baixo (porta trancada) ]');
     expect(c.last('room')!.exits).toContainEqual({ dir: 'down', door: 'locked' });
     c.clear();
     await c.cmd('baixo');

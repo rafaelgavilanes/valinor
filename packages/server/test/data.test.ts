@@ -27,7 +27,7 @@ describe('game data', () => {
 
   it('warns about a one-way exit and an unreachable room', () => {
     const { broken, city } = loadBroken();
-    delete city.rooms['forge']!.exits.west;
+    delete city.rooms['crafts-street']!.exits.west;
     city.rooms['island'] = { name: 'Ilha', desc: 'Só água em volta.', exits: {}, extras: [], scene: { kind: 'clearing' }, dark: false, safe: false, water: false, inn: false };
     const problems = validateData(broken);
     expect(problems.some((p) => p.level === 'warning' && p.where === 'valdoren:square' && p.message.includes('não há volta'))).toBe(true);
