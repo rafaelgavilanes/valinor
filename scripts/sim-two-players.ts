@@ -245,12 +245,11 @@ async function run(): Promise<void> {
     await ana.room('valdoren:barracks');
     await ana.expect('pode tocar na mestra para praticar', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.actions.some((x) => x.cmd === 'praticar')));
     await ana.cmd('praticar');
-    await ana.text('vê o que a capitã ensina', 'A capitã Maera ensina');
+    await ana.text('vê o que a capitã ensina', 'A capitã Maera ensina armas');
     await ana.cmd('praticar chutar');
-    await ana.text('aprende a chutar', 'ensina você: chutar');
-    await ana.expect('ganha o botão da perícia', (m) => m.t === 'skills' && m.list.some((x) => x.cmd === 'chutar' && x.wait === 0));
-    await ana.cmd('ajuda chutar');
-    await ana.text('lê o que a perícia faz', 'Como usar: CHUTAR <alvo>');
+    await ana.text('a mestra de armas não ensina perícia e diz quem ensina', 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).');
+    await ana.cmd('praticar espadas');
+    await ana.text('pratica a espada com a mestra de armas', 'Você pratica espadas com a capitã Maera. (75%)');
     await ana.cmd('leste');
     await ana.room('valdoren:grate-lane');
     await ana.cmd('leste');
@@ -258,6 +257,26 @@ async function run(): Promise<void> {
     await ana.cmd('sul');
     await ana.room('valdoren:market-street');
     await ana.cmd('leste');
+    await ana.room('valdoren:square');
+    // Skills have a master of their own, by the south gate.
+    await ana.cmd('sul');
+    await ana.room('valdoren:gate-street');
+    await ana.cmd('sul');
+    await ana.room('valdoren:south-gate');
+    await ana.cmd('oeste');
+    await ana.room('valdoren:scouts-house');
+    await ana.cmd('praticar');
+    await ana.text('vê o que a batedora ensina', 'A batedora Lysa ensina perícias');
+    await ana.cmd('praticar chutar');
+    await ana.text('aprende a chutar', 'ensina você: chutar');
+    await ana.expect('ganha o botão da perícia', (m) => m.t === 'skills' && m.list.some((x) => x.cmd === 'chutar' && x.wait === 0));
+    await ana.cmd('ajuda chutar');
+    await ana.text('lê o que a perícia faz', 'Como usar: CHUTAR <alvo>');
+    await ana.cmd('leste');
+    await ana.room('valdoren:south-gate');
+    await ana.cmd('norte');
+    await ana.room('valdoren:gate-street');
+    await ana.cmd('norte');
     await ana.room('valdoren:square');
 
     await beto.cmd('leste');

@@ -2,7 +2,7 @@ import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, t
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { isWarning, needIndex, needName, NEEDS } from '../engine/needs';
-import { xpToNext } from '../engine/rules';
+import { subjectOf, subjectsTaught, xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
 import { OPPOSITE, capitalize, g, normalize, type Gender } from '../text/pt';
 import { groupView } from '../engine/group';
@@ -493,13 +493,19 @@ export class World {
     return actions;
   }
 
+  /** Whether a master has anything for this character: its class, and a subject in which the class has something to learn. */
+  private teachesSomething(mob: Mob, viewer: Player): boolean {
+    const subjects = subjectsTaught(mob.def, viewer.rec.cls);
+    return Object.values(this.data.skills).some((def) => def.classes[viewer.rec.cls] !== undefined && subjects.includes(subjectOf(def)));
+  }
+
   mobView(mob: Mob, viewer?: Player): EntityView {
     const look = { cmd: `olhar ${mob.handle}`, label: 'Olhar' };
     const actions: TapAction[] = [];
     const mark = viewer ? this.questMark?.(viewer, mob.key) : undefined;
     // A resident with a quest for the viewer talks about it before anything else.
     if (mark) actions.push({ cmd: `falar ${mob.handle}`, label: mark === 'offer' ? 'Missão' : 'Falar da missão' });
-    if (mob.def.teaches && (!viewer || mob.def.teaches.classes.includes(viewer.rec.cls))) actions.push({ cmd: 'praticar', label: 'Praticar' });
+    if (mob.def.teaches && (!viewer || this.teachesSomething(mob, viewer))) actions.push({ cmd: 'praticar', label: 'Praticar' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });

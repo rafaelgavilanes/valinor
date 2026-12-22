@@ -1,9 +1,9 @@
-import type { SkillDef } from '../data/schema';
-import { classSkills, findSkill, learned, useSkill } from '../engine/skills';
+import { SUBJECTS, type SkillDef, type Subject } from '../data/schema';
+import { SUBJECT_NAME, classSkills, classSubjects, findSkill, learned, useSkill, whereToLearn } from '../engine/skills';
 import { signed } from '../engine/numbers';
-import { attrBonus, proficiencyBonus } from '../engine/rules';
+import { attrBonus, proficiencyBonus, subjectOf, subjectsTaught } from '../engine/rules';
 import type { Game } from '../game';
-import { capitalize, kindName } from '../text/pt';
+import { capitalize, joinList, kindName } from '../text/pt';
 import { span } from '../text/rich';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
@@ -18,45 +18,48 @@ export function usage(def: SkillDef): string {
   return `${def.kind === 'spell' ? 'CONJURAR ' : ''}${name}${target}`;
 }
 
-/** The guild master in the room that teaches the character's class, if there is one. */
-function masterHere(p: Player): Mob | null {
-  for (const mob of p.room.mobs) if (mob.def.teaches?.classes.includes(p.rec.cls)) return mob;
-  return null;
+/** The masters in the room with something to teach the character's class, each with the subjects it teaches. */
+function mastersHere(game: Game, p: Player): Array<{ mob: Mob; subjects: Subject[] }> {
+  const has = classSubjects(game, p.rec.cls);
+  return [...p.room.mobs].map((mob) => ({ mob, subjects: subjectsTaught(mob.def, p.rec.cls).filter((x) => has.includes(x)) })).filter((m) => m.subjects.length);
 }
 
 /** The list PERICIAS and PRATICAR show: what the class learns, at what level, and how far the character got. */
 /** The skills of the character's class, one tappable line each, in columns that line up. */
-function showSkills(game: Game, p: Player, upTo?: number): void {
+function showSkills(game: Game, p: Player, upTo?: number, subjects: Subject[] = [...SUBJECTS]): void {
   const t = game.data.tables.practice;
   const all = classSkills(game, p.rec.cls).filter((s) => upTo === undefined || s.level <= upTo);
-  // What is done by name first; then the handling of each family of weapons, which works by itself.
-  const weapons = all.filter((s) => s.def.weapon);
-  for (const { id, def, level } of [...all.filter((s) => !s.def.weapon), ...weapons]) {
-    if (def.weapon && id === weapons[0]!.id) p.rich('plain', [span('head', 'Armas'), span('dim', ' · quanto você sabe de cada família')]);
-    const known = learned(p, id);
-    const ahead = level > p.level;
-    const state = ahead ? `nível ${level}` : known <= 0 ? (def.weapon ? 'não praticada' : 'não aprendida') : `${known}%`;
-    // Short enough for one line of a phone: level, name, how well it is known, what it costs.
-    const bonus = proficiencyBonus(game.data.tables, ahead ? 0 : known);
-    const cost = def.weapon ? `ataque ${signed(bonus)}` : def.kind === 'passive' ? 'passiva' : def.cost.mana ? `${def.cost.mana} mana` : def.cost.move ? `${def.cost.move} mov` : '';
-    const costClass = def.weapon ? (bonus > 0 ? 'good' : bonus < 0 ? 'bad' : 'dim') : def.kind === 'passive' ? 'dim' : def.cost.mana ? 'mana' : 'move';
-    const canUse = !ahead && known > 0 && def.kind !== 'passive';
-    const canLearn = !ahead && known < t.masterCap;
-    p.rich(
-      ahead ? 'system' : 'plain',
-      [
-        span('dim', `${String(level).padStart(2)} `),
-        // The families have short names and a longer last column: their own widths, so the line still fits a phone.
-        span(ahead ? 'dim' : known > 0 ? 'value' : 'label', capitalize(def.name).padEnd(def.weapon ? 10 : 18)),
-        span(ahead ? 'dim' : known <= 0 ? 'gold' : known >= t.masterCap ? 'good' : 'value', ` ${state.padEnd(13)}`),
-        ...(cost ? [span(costClass, ` ${cost}`)] : []),
-      ],
-      [
-        ...(canUse && (def.target === 'self' || def.target === 'group' || def.target === 'friend') ? [{ cmd: `${def.kind === 'spell' ? 'conjurar ' : ''}${def.name}`, label: 'Usar' }] : []),
-        ...(canLearn ? [{ cmd: `praticar ${def.name}`, label: 'Praticar' }] : []),
-        { cmd: `ajuda ${def.name}`, label: 'O que faz' },
-      ],
-    );
+  // Three lists, each under its own name: what is done by name, what is cast, and the handling of each family of weapons.
+  for (const subject of subjects) {
+    const rows = all.filter((s) => subjectOf(s.def) === subject);
+    if (!rows.length) continue;
+    p.rich('plain', [span('head', capitalize(SUBJECT_NAME[subject])), ...(subject === 'weapon' ? [span('dim', ' · quanto você sabe de cada família')] : [])]);
+    for (const { id, def, level } of rows) {
+      const known = learned(p, id);
+      const ahead = level > p.level;
+      const state = ahead ? `nível ${level}` : known <= 0 ? (def.weapon ? 'não praticada' : 'não aprendida') : `${known}%`;
+      // Short enough for one line of a phone: level, name, how well it is known, what it costs.
+      const bonus = proficiencyBonus(game.data.tables, ahead ? 0 : known);
+      const cost = def.weapon ? `ataque ${signed(bonus)}` : def.kind === 'passive' ? 'passiva' : def.cost.mana ? `${def.cost.mana} mana` : def.cost.move ? `${def.cost.move} mov` : '';
+      const costClass = def.weapon ? (bonus > 0 ? 'good' : bonus < 0 ? 'bad' : 'dim') : def.kind === 'passive' ? 'dim' : def.cost.mana ? 'mana' : 'move';
+      const canUse = !ahead && known > 0 && def.kind !== 'passive';
+      const canLearn = !ahead && known < t.masterCap;
+      p.rich(
+        ahead ? 'system' : 'plain',
+        [
+          span('dim', `${String(level).padStart(2)} `),
+          // The families have short names and a longer last column: their own widths, so the line still fits a phone.
+          span(ahead ? 'dim' : known > 0 ? 'value' : 'label', capitalize(def.name).padEnd(def.weapon ? 10 : 18)),
+          span(ahead ? 'dim' : known <= 0 ? 'gold' : known >= t.masterCap ? 'good' : 'value', ` ${state.padEnd(13)}`),
+          ...(cost ? [span(costClass, ` ${cost}`)] : []),
+        ],
+        [
+          ...(canUse && (def.target === 'self' || def.target === 'group' || def.target === 'friend') ? [{ cmd: `${def.kind === 'spell' ? 'conjurar ' : ''}${def.name}`, label: 'Usar' }] : []),
+          ...(canLearn ? [{ cmd: `praticar ${def.name}`, label: 'Praticar' }] : []),
+          { cmd: `ajuda ${def.name}`, label: 'O que faz' },
+        ],
+      );
+    }
   }
 }
 
@@ -73,13 +76,15 @@ export const skillCommands: CommandDef[] = [
   },
   {
     name: 'pericias',
-    aliases: ['magias', 'habilidades', 'skills', 'spells'],
+    aliases: ['magias', 'armas', 'habilidades', 'skills', 'spells'],
     whileAsleep: true,
     run({ game, player: p }) {
       const cls = kindName(game.data.classes[p.rec.cls], p.gender, p.rec.cls);
-      p.line('title', `Perícias e magias de ${cls}`);
+      p.line('title', `Perícias, magias e armas de ${cls}`);
       showSkills(game, p);
-      p.line('system', `Práticas: ${p.data.practices}. Para aprender, vá ao mestre da sua guilda e use PRATICAR <nome>. AJUDA <nome> explica cada uma.`);
+      p.line('system', `Práticas: ${p.data.practices}. PRATICAR <nome> diante do mestre de cada coisa gasta uma. AJUDA <nome> explica cada uma.`);
+      const where = whereToLearn(game, p.rec.cls);
+      if (where) p.line('system', where);
     },
   },
   {
@@ -88,26 +93,37 @@ export const skillCommands: CommandDef[] = [
     run({ game, player: p, args }) {
       const { data } = game;
       const t = data.tables.practice;
-      const master = masterHere(p);
-      const guild = data.classes[p.rec.cls]?.guild ?? 'a guilda da sua classe';
-      if (!master) {
+      const cls = p.rec.cls;
+      const masters = mastersHere(game, p);
+      if (!masters.length) {
         const other = [...p.room.mobs].find((m) => m.def.teaches);
-        if (other) return p.line('plain', `${other.Name} não ensina a sua classe. A sua guilda, em Valdoren: ${guild}.`);
-        return p.line('plain', `Aqui não há mestre. A guilda da sua classe, em Valdoren: ${guild}. PERICIAS mostra o que você já sabe.`);
+        const where = whereToLearn(game, cls);
+        if (other) return p.line('plain', `${other.Name} não tem o que ensinar à sua classe. ${where}`);
+        return p.line('plain', `Aqui não há mestre. ${where} PERICIAS mostra o que você já sabe.`);
       }
-      const upTo = master.def.teaches!.upTo;
       if (!args.length) {
-        p.line('title', `${master.Name} ensina`);
-        showSkills(game, p, upTo);
+        for (const { mob, subjects } of masters) {
+          const upTo = mob.def.teaches!.upTo;
+          p.line('title', `${mob.Name} ensina ${joinList(subjects.map((x) => SUBJECT_NAME[x]))}`);
+          showSkills(game, p, upTo, subjects);
+          if (upTo !== undefined && classSkills(game, cls).some((x) => x.level > upTo)) p.line('system', `O que passa do nível ${upTo} se aprende adiante. ${whereToLearn(game, cls)}`);
+        }
         p.line('system', `Práticas: ${p.data.practices}. Cada PRATICAR <nome> gasta uma. O mestre leva você até ${t.masterCap}%; o resto vem com o uso.`);
-        if (upTo !== undefined && classSkills(game, p.rec.cls).some((s) => s.level > upTo)) p.line('system', `O que passa do nível ${upTo} se aprende na sua guilda, em Valdoren: ${guild}.`);
+        // What this room does not teach, and who does.
+        const missing = classSubjects(game, cls).filter((x) => !masters.some((m) => m.subjects.includes(x)));
+        if (missing.length) p.line('system', `O resto é com outro mestre. ${whereToLearn(game, cls, missing)}`);
         return;
       }
       const found = findSkill(game, p, args, ['skill', 'spell', 'passive'], false, true);
-      if (!found) return p.line('plain', `${master.Name} não conhece nada com esse nome que sirva à sua classe. PRATICAR sozinho mostra a lista.`);
+      if (!found) return p.line('plain', `${masters[0]!.mob.Name} não conhece nada com esse nome que sirva à sua classe. PRATICAR sozinho mostra a lista.`);
       const { id, def } = found;
-      const level = def.classes[p.rec.cls]!;
-      if (upTo !== undefined && level > upTo) return p.line('plain', `${master.Name} diz: 'Isso já é coisa para a sua guilda, em Valdoren: ${guild}.'`);
+      const subject = subjectOf(def);
+      const master = masters.find((m) => m.subjects.includes(subject))?.mob;
+      // Each master to its own trade.
+      if (!master) return p.line('plain', `${masters[0]!.mob.Name} diz: 'Isso não é comigo. ${capitalize(whereToLearn(game, cls, [subject]))}'`);
+      const upTo = master.def.teaches!.upTo;
+      const level = def.classes[cls]!;
+      if (upTo !== undefined && level > upTo) return p.line('plain', `${master.Name} diz: 'Isso já passa do que eu ensino. ${capitalize(whereToLearn(game, cls, [subject]))}'`);
       if (level > p.level) return p.line('plain', `${master.Name} diz: 'Volte no nível ${level}. Cada coisa a seu tempo.'`);
       const known = learned(p, id);
       if (known >= t.masterCap) return p.line('plain', `${master.Name} diz: 'O que eu podia ensinar de ${def.name}, você já sabe. Agora é usar.'`);

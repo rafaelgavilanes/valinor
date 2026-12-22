@@ -134,21 +134,22 @@
     Veja também AJUDA MORTE.
 
 - id: pericias
-  title: Perícias e magias
+  title: Perícias, magias e armas
   commands: [pericias, praticar, conjurar, efeitos]
   text: |
-    Cada classe tem as suas perícias e magias, e cada uma se aprende a partir de um nível.
-    PERICIAS (ou MAGIAS) mostra a lista da sua classe e quanto você sabe de cada uma.
-    Para aprender, vá ao mestre da sua guilda, em Valdoren, e use PRATICAR <nome>. Cada vez gasta uma prática.
-    PRATICAR sozinho, diante do mestre, mostra o que ele ensina. Mestre Aldric, na escola, ensina o começo de todas as classes.
+    Há três coisas para aprender, cada uma na sua lista: perícias, magias e armas. Cada classe tem as suas, e cada uma se aprende a partir de um nível.
+    PERICIAS (ou MAGIAS, ou ARMAS) mostra as três listas da sua classe e quanto você sabe de cada coisa.
+    Cada coisa tem o seu mestre, em Valdoren, e ele ensina a todas as classes: armas com a capitã Maera, no Quartel da Muralha; perícias com a batedora Lysa, na Casa dos Batedores; magias com Mestre Orvalen, na Torre do Lume.
+    Diante do mestre, PRATICAR <nome> aprende ou melhora. Cada vez gasta uma prática. PRATICAR sozinho mostra o que ele ensina a você.
+    Mestre Aldric, na escola, ensina o começo das três coisas, até o nível 2.
     O mestre leva você até 75%. Daí até 100% a perícia melhora com o uso.
     Perícia se usa pelo nome: CHUTAR, APUNHALAR RATO, ESCONDER. Gasta movimento.
     Magia se usa com CONJURAR: CONJURAR CENTELHA RATO, CONJURAR ALIVIO. Gasta mana.
     Sem alvo, o ataque vai no seu adversário, e a cura vai em você.
     Algumas demoram umas rodadas para ficar prontas de novo, e algumas só servem para abrir a luta.
     Perícias passivas, como ESQUIVAR, funcionam sozinhas.
-    Proficiências em armas ficam no fim da lista: ESPADAS, ADAGAS, MAÇAS, CAJADOS, LANÇAS e MARTELOS. Valem enquanto uma arma da família está na mão, e quanto mais você sabe, mais ataque: 0% tira 2, 50% não muda, 75% dá +1, 100% dá +2.
-    Você nasce com 50% na arma da sua classe. PRATICAR ESPADAS com o mestre leva até 75%; daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina sempre tira 2 de ataque.
+    Proficiências em armas ficam na terceira lista: ESPADAS, ADAGAS, MAÇAS, CAJADOS, LANÇAS e MARTELOS. Valem enquanto uma arma da família está na mão, e quanto mais você sabe, mais ataque: 0% tira 2, 50% não muda, 75% dá +1, 100% dá +2.
+    Você nasce com 50% na arma da sua classe. PRATICAR ESPADAS com a mestra de armas leva até 75%; daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina sempre tira 2 de ataque.
     EFEITOS mostra o que age sobre você agora: bênçãos, proteções, venenos.
     AJUDA <nome> explica qualquer perícia ou magia: AJUDA CENTELHA.
     No celular, os botões acima do texto usam as perícias que você já aprendeu.

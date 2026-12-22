@@ -265,8 +265,9 @@ rooms:
     desc: >
       Um pátio de terra batida ao pé da muralha oeste, onde a Travessa da Grade acaba. Bonecos de
       treino em fila levam pancada o dia inteiro, e junto ao muro ficam o cavalete de armas, uma
-      armadura montada e o cheiro de óleo de couro. É aqui que os guerreiros de Valdoren aprendem
-      o ofício: PRATICAR mostra o que a capitã ensina. A travessa fica a leste.
+      armadura montada e o cheiro de óleo de couro. É a casa dos guerreiros, e é aqui que gente
+      de toda classe aprende a lidar com arma: PRATICAR mostra o que a capitã ensina. A travessa
+      fica a leste.
     exits:
       east: grate-lane
     safe: true
@@ -291,9 +292,9 @@ rooms:
     desc: >
       O térreo da torre é um salão de pedra, com pilares grossos, um tapete azul e estantes que
       cobrem a parede do fundo. Perto do meio, um CRISTAL de lume da altura de um aprendiz dá luz
-      bastante para ler em qualquer canto, e ciscos dourados sobem dele devagar. É aqui que os
-      magos aprendem: PRATICAR mostra o que o mestre ensina. A porta estreita, a oeste, sai ao pé
-      do Portão Norte.
+      bastante para ler em qualquer canto, e ciscos dourados sobem dele devagar. É a casa dos
+      magos, e é aqui que se aprende magia, seja qual for a classe: PRATICAR mostra o que o
+      mestre ensina. A porta estreita, a oeste, sai ao pé do Portão Norte.
     exits:
       west: north-gate
     safe: true
@@ -322,7 +323,7 @@ rooms:
     desc: >
       Um pátio gramado atrás do templo, fechado por muros altos, com uma fila de colunas ao fundo
       e caminhos de laje entre os canteiros de ervas. Um poço de telhadinho dá a água das regas, e
-      o silêncio aqui tem peso. É onde os clérigos aprendem: PRATICAR mostra o que a irmã ensina.
+      o silêncio aqui tem peso. É a casa dos clérigos de Valdoren, e a irmã recebe quem é da classe.
       Ao norte, entre as colunas, uma porta de bronze dá na Capela da Vigília; a oeste, um
       portãozinho abre para o Bosque do Carvalho. O templo fica ao sul.
     exits:
@@ -352,9 +353,8 @@ rooms:
       Uma capela estreita de pedra cinzenta, sem bancos: aqui se fica de pé, ou de joelhos no
       tapete. ESCUDOS antigos cobrem as paredes, cada um com o nome de quem o carregou, e uma
       armadura vazia monta guarda ao lado de um cavaleiro de pedra. Diante do altar arde um
-      braseiro que nunca se apaga. É onde os paladinos fazem os votos e aprendem: PRATICAR mostra
-      o que o cavaleiro ensina. O claustro fica ao sul; ao norte, uma porta baixa sai para o Campo
-      das Lápides.
+      braseiro que nunca se apaga. É onde os paladinos fazem os votos e velam. O claustro fica ao
+      sul; ao norte, uma porta baixa sai para o Campo das Lápides.
     exits:
       south: cloister
       north: graveyard
@@ -386,8 +386,8 @@ rooms:
       Dentro dos muros da cidade, um pedaço de mata que ninguém teve coragem de cortar. No meio
       dele, um carvalho mais velho que Valdoren, com raízes da grossura de um homem; à sombra,
       uma pedra de pé com uma RUNA verde acesa e um tronco caído que serve de banco. O barulho
-      da praça não chega aqui, só o das folhas. É onde os druidas aprendem: PRATICAR mostra o
-      que a guardiã ensina. O claustro fica a leste.
+      da praça não chega aqui, só o das folhas. É onde os druidas de Valdoren se reúnem, sob o
+      olho da guardiã. O claustro fica a leste.
     exits:
       east: cloister
     safe: true
@@ -419,7 +419,7 @@ rooms:
       Um beco de chão de terra, espremido contra a parede lateral da taverna, onde o sol desiste
       antes de chegar. Barris vazios, caixotes e sacas se empilham junto às paredes, e sempre há
       alguém encostado sem fazer nada, e sempre é alguém diferente. É onde os ladrões de Valdoren
-      aprendem o ofício: PRATICAR mostra o que a mestra ensina. No chão, um alçapão com cadeado
+      se encontram, e onde ninguém pergunta o nome de ninguém. No chão, um alçapão com cadeado
       leva ao depósito da taverna. A Rua do Mercado fica ao sul; a oeste, o beco dobra para a
       Travessa da Grade.
     exits:
@@ -475,8 +475,9 @@ rooms:
     desc: >
       Uma casa comprida de troncos, encostada à muralha. Na parede do fundo, um MAPA do vale
       pintado em pano, riscado e corrigido a carvão; em volta, o cavalete das armas, um boneco
-      de palha crivado de furos e uma esteira de dormir ainda enrolada pela metade. É onde os
-      patrulheiros aprendem: PRATICAR mostra o que a batedora ensina. O portão fica a leste.
+      de palha crivado de furos e uma esteira de dormir ainda enrolada pela metade. É a casa dos
+      patrulheiros, e é aqui que gente de toda classe aprende as perícias: PRATICAR mostra o que
+      a batedora ensina. O portão fica a leste.
     exits:
       east: south-gate
     safe: true
@@ -507,8 +508,7 @@ rooms:
       Por dentro, a tenda de peles é do tamanho de uma casa: é aqui que a gente do norte acampa
       quando desce ao vale. Uma fogueira que nunca apaga, esteiras de dormir pelos cantos, um
       tambor de guerra e um MASTRO enfeitado de crânios. Cheira a fumaça e a couro curtido. É
-      onde os bárbaros aprendem o que há para aprender: PRATICAR mostra o que a chefe ensina. O
-      portão fica a oeste.
+      a casa dos bárbaros em Valdoren, e a chefe recebe quem é do norte. O portão fica a oeste.
     exits:
       west: south-gate
     safe: true
@@ -1305,10 +1305,12 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#8a2a2a', accent: '#8a8f98', hat: helm, held: sword }
-    teaches: { classes: [warrior] }
+    # Mestra de armas: ensina a todas as classes o manejo das famílias de arma que cada uma treina.
+    teaches: { subjects: [weapon] }
     talk:
-      - Guerreiro que não pratica é só alguém segurando ferro. PRATICAR mostra o que eu ensino.
-      - Aprenda a CHUTAR primeiro. Depois a RESGATAR, que um dia alguém vai precisar de você na frente.
+      - Quem não pratica é só alguém segurando ferro, seja qual for a classe. PRATICAR mostra as armas que eu ensino a você.
+      - Espada, adaga, maça, cajado, lança, martelo. Cada família pede uma mão diferente, e arma que a mão não conhece erra mais.
+      - Aqui é só arma. Perícia é com a batedora Lysa, na Casa dos Batedores, ao lado do Portão Sul. Magia é com Mestre Orvalen, na Torre do Lume, ao pé do Portão Norte.
 
   mage-master:
     name: Mestre Orvalen
@@ -1318,10 +1320,12 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a4a8a', accent: '#c9a24a', skin: '#e8dcc8', hat: wizard, held: book }
-    teaches: { classes: [mage] }
+    # Mestre de magias: ensina as magias de todas as classes que conjuram.
+    teaches: { subjects: [spell] }
     talk:
-      - O lume está em toda pedra deste vale. Um mago só aprende a pedir com educação. PRATICAR mostra o que eu ensino.
+      - O lume está em toda pedra deste vale. Quem conjura só aprende a pedir com educação, venha do claustro, do bosque ou desta torre. PRATICAR mostra as magias que eu ensino a você.
       - Magia se usa com CONJURAR e o nome dela. E custa mana, que só volta com descanso. Não gaste tudo no primeiro rato.
+      - Aqui é só magia. Arma é com a capitã Maera, no Quartel da Muralha. Perícia é com a batedora Lysa, na Casa dos Batedores.
 
   cleric-master:
     name: a irmã Aldith
@@ -1332,9 +1336,9 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#f1ead8', accent: '#2e6a8a', hat: hood, held: mace }
-    teaches: { classes: [cleric] }
     talk:
-      - A Fonte dá a quem pede por outro antes de pedir por si. PRATICAR mostra o que eu ensino.
+      - A Fonte dá a quem pede por outro antes de pedir por si. As orações, quem ensina hoje é Mestre Orvalen, na Torre do Lume. Ele reclama, mas ensina direito.
+      - A maça e o cajado se aprendem no Quartel da Muralha, com a capitã Maera.
       - Comece pelo ALÍVIO. Num grupo, é você quem decide quem volta para casa.
 
   thief-master:
@@ -1346,9 +1350,8 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#3a3a44', accent: '#6a4a2a', hat: hood, held: dagger, scale: 0.8 }
-    teaches: { classes: [thief] }
     talk:
-      - Aqui ninguém rouba ninguém. De quem é de casa, quero dizer. PRATICAR mostra o que eu ensino.
+      - Aqui ninguém rouba ninguém. De quem é de casa, quero dizer. O ofício, hoje, se aprende com a batedora Lysa, na Casa dos Batedores. A lâmina, com a capitã Maera, no Quartel.
       - APUNHALAR abre a luta, não continua. E só com arma de ponta. Espada é coisa de quem gosta de barulho.
       - Aquele alçapão? É da Brenna. A chave anda lá pelos quartos dela. Ou então você aprende GAZUA, que é mais elegante.
 
@@ -1360,9 +1363,8 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#c9a24a', accent: '#f1ead8', hat: helm, held: sword }
-    teaches: { classes: [paladin] }
     talk:
-      - Um paladino é uma espada com um voto. Sem o voto, é só mais uma espada. PRATICAR mostra o que eu ensino.
+      - Um paladino é uma espada com um voto. Sem o voto, é só mais uma espada. A espada se afia no Quartel da Muralha, com a capitã Maera; a oração, na Torre do Lume; o resto, na Casa dos Batedores.
       - A IMPOSIÇÃO cura pouco, mas cura na hora em que ninguém mais pode. Use com juízo, que ela demora a voltar.
 
   ranger-master:
@@ -1374,10 +1376,12 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a6a3a', accent: '#6a4a2a', hat: hood, held: spear }
-    teaches: { classes: [ranger] }
+    # Mestra de perícias: ensina as perícias de todas as classes (o que se faz pelo nome, e as passivas).
+    teaches: { subjects: [skill] }
     talk:
-      - O mato não é contra você nem a favor. Ele só não perdoa distração. PRATICAR mostra o que eu ensino.
-      - Quem sabe FORRAGEAR não carrega peso à toa. E um GOLPE CERTEIRO vale por dois apressados.
+      - Perícia é o que o corpo faz sem pedir licença à cabeça. O chute, o bote, o passo que não faz barulho. PRATICAR mostra as que eu ensino a você.
+      - O mato não é contra você nem a favor. Ele só não perdoa distração. O mesmo vale para beco, muralha e porão.
+      - Aqui é só perícia. Arma é com a capitã Maera, no Quartel da Muralha. Magia é com Mestre Orvalen, na Torre do Lume.
 
   druid-master:
     name: Mãe Brionne
@@ -1387,9 +1391,9 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a4a32', accent: '#6a9a4a', hat: hair, held: staff, scale: 0.8 }
-    teaches: { classes: [druid] }
     talk:
-      - Tudo o que cresce sabe se defender e sabe se curar. O druida só lembra a ele como. PRATICAR mostra o que eu ensino.
+      - Tudo o que cresce sabe se defender e sabe se curar. O druida só lembra a ele como. As magias, quem ensina é Mestre Orvalen, na Torre do Lume, por menos que ele entenda de folha.
+      - O cajado, a maça e a lança se aprendem no Quartel da Muralha, com a capitã Maera.
       - ESPINHOS para quem ameaça, SEIVA para quem sangra. O resto vem com as estações.
 
   barbarian-master:
@@ -1401,9 +1405,8 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a4a2a', accent: '#3a2a1a', skin: '#8fa56c', hat: hood, held: hammer, scale: 1.15 }
-    teaches: { classes: [barbarian] }
     talk:
-      - No norte ninguém ensina. A gente apanha até aprender. Aqui eu facilito. PRATICAR mostra o que eu ensino.
+      - No norte ninguém ensina. A gente apanha até aprender. Aqui tem mestre para tudo. Arma no Quartel da Muralha, com a capitã Maera. Perícia na casa ao lado, com a batedora Lysa.
       - Cabeçada primeiro. Pergunta depois. Se sobrar alguém para responder.
 
   # ---------------------------------------------------------------- gente da cidade

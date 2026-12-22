@@ -22,6 +22,8 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **Proficiência em armas:** cada arma é de uma família (espadas, adagas, maças, cajados, lanças, martelos), e cada família é uma perícia passiva em `data/skills.yaml` (`weapon: sword`), com as classes que a treinam. O quanto o personagem sabe vira ataque enquanto uma arma da família está na mão: 0% tira 2, 50% não muda, 75% dá +1, 100% dá +2 (`tables.yaml › weapons`). O personagem nasce com 50% na arma do kit da classe; o mestre leva a 75% com `praticar`, e daí em diante cada golpe que acerta pode ensinar um ponto. Arma de família que a classe não treina fica sempre em −2. A família de uma arma vem do `held` do objeto, ou de `weapon.type` quando a figura na mão é outra. As proficiências aparecem no fim de `pericias`, na `ficha` (linha Arma), em `atributos` e em toda comparação. Personagem salvo antes disso recebe 50% em todas as famílias da classe (versão 5 do save). Os cajados passaram a dar 1 de defesa.
 
+**Um mestre para cada coisa:** o que se aprende vem em três listas (perícias, magias e armas), e em Valdoren cada uma tem o seu mestre, que ensina a todas as classes: armas com a capitã Maera (Quartel da Muralha), perícias com a batedora Lysa (Casa dos Batedores) e magias com Mestre Orvalen (Torre do Lume). Os outros cinco mestres de classe deixaram de ensinar e ficaram como anfitriões das casas. Mestre Aldric, na escola, segue ensinando o começo das três coisas. No arquivo da área, o mestre diz o que ensina em `teaches.subjects`.
+
 Com isso a fase 1 está completa no código. Falta só a publicação (seção Publicar), que depende de contas e chaves que são suas.
 
 ## Rodar no computador

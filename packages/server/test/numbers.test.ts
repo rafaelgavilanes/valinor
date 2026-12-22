@@ -76,7 +76,7 @@ describe('what a piece is worth, before it goes on', () => {
     const dagger = await say(c, 'olhar adaga');
     expect(dagger).toContain('Arma perfurante. Proficiência: adagas. Cada golpe tira de 1 a 4 de vida (1d4), mais o seu bônus de Destreza.');
     expect(dagger.slice(-5)).toEqual([
-      'Você nunca praticou adagas: ataque −2 com esta arma. O mestre da guilda ensina.',
+      'Você nunca praticou adagas: ataque −2 com esta arma. Quem ensina armas resolve isso.',
       'Sua arma agora: uma espada de treino (dano 1 a 6).',
       'Trocando por esta peça: Ataque 4 → 0 · Dano 4 a 9 → 2 a 5',
       'Numa criatura do seu nível, você passa a acertar 51% dos golpes. Eram 63%.',
@@ -196,7 +196,7 @@ describe('the shop shelf', () => {
     // COMPARAR leaves the description out: what is in the hand, what changes, and whether it helps.
     expect(await say(c, 'comparar maca')).toEqual([
       'Uma maça de ferro · dano 3 a 7',
-      'Você nunca praticou maças: ataque −2 com esta arma. O mestre da guilda ensina.',
+      'Você nunca praticou maças: ataque −2 com esta arma. Quem ensina armas resolve isso.',
       'Sua arma agora: uma espada de treino (dano 1 a 6).',
       'Trocando por esta peça: Ataque 5 → 3 · Dano 4 a 9 → 6 a 10',
       'Numa criatura do seu nível, você passa a acertar 57% dos golpes. Eram 63%.',
@@ -334,7 +334,7 @@ describe('proficiency with weapons', () => {
       'Você empunha uma maça de treino.',
       'Ataque 4 → 2 · Dano 4 a 9 → 4 a 8',
       'Numa criatura do seu nível, você passa a acertar 57% dos golpes. Eram 63%.',
-      'Você nunca praticou maças: ataque −2 com esta arma. O mestre da guilda ensina.',
+      'Você nunca praticou maças: ataque −2 com esta arma. Quem ensina armas resolve isso.',
     ]);
     await say(c, 'ficha');
     expect(c.text()).toContain('Arma         maças 0%  ataque −2');

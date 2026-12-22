@@ -4,10 +4,10 @@ import { DIRECTIONS, EXIT_SPOTS, PASSABLE_PIECES, PLAYER_SPOT } from '@aurinor/s
 import { parse } from 'yaml';
 import type { ZodType } from 'zod';
 import { DIR_TEXT, OPPOSITE, normalize } from '../text/pt';
-import { weaponTypeOf } from '../engine/rules';
+import { subjectOf, subjectsTaught, weaponTypeOf } from '../engine/rules';
 import { layoutArea } from '../world/layout';
 import { exitTarget, roomRef } from './refs';
-import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, socialsSchema, tablesSchema, WEAPON_TYPES, type AreaDef, type GameData, type ObjectDef } from './schema';
+import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, socialsSchema, SUBJECTS, tablesSchema, WEAPON_TYPES, type AreaDef, type GameData, type ObjectDef } from './schema';
 
 export interface Problem {
   level: 'error' | 'warning';
@@ -218,7 +218,19 @@ export function validateData(data: GameData): Problem[] {
       for (const cls of mob.teaches?.classes ?? []) {
         if (!data.classes[cls]) problems.push({ level: 'error', where: `${area.id} › mobs.${id}`, message: `ensina a classe "${cls}", que não existe` });
       }
-      if (mob.teaches && !mob.flags.includes('npc')) problems.push({ level: 'warning', where: `${area.id} › mobs.${id}`, message: 'é mestre de guilda, mas não tem a marca npc: alguém pode matá-lo' });
+      if (mob.teaches && !mob.flags.includes('npc')) problems.push({ level: 'warning', where: `${area.id} › mobs.${id}`, message: 'é mestre, mas não tem a marca npc: alguém pode matá-lo' });
+    }
+  }
+  // Whatever a class has to learn, somebody in the world teaches it to the end, and stands somewhere.
+  const standing = new Set(data.areas.flatMap((a) => a.resets.flatMap((r) => ('mob' in r ? [`${a.id}:${r.mob}`] : []))));
+  const masters = data.areas.flatMap((a) => Object.entries(a.mobs).flatMap(([id, mob]) => (mob.teaches && mob.teaches.upTo === undefined && standing.has(`${a.id}:${id}`) ? [mob] : [])));
+  for (const cls of Object.keys(data.classes)) {
+    for (const subject of SUBJECTS) {
+      if (!Object.values(data.skills).some((def) => def.classes[cls] !== undefined && subjectOf(def) === subject)) continue;
+      const who = masters.filter((mob) => subjectsTaught(mob, cls).includes(subject));
+      const what = { skill: 'perícias', spell: 'magias', weapon: 'armas' }[subject];
+      if (!who.length) problems.push({ level: 'error', where: 'mestres', message: `ninguém ensina ${what} à classe "${cls}" até o fim (um morador com \`teaches\` sem \`upTo\`, posto numa sala)` });
+      if (who.length > 1) problems.push({ level: 'warning', where: 'mestres', message: `${who.length} mestres ensinam ${what} à classe "${cls}": ${who.map((m) => m.name).join(', ')}` });
     }
   }
 

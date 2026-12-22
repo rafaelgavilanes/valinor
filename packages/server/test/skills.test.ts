@@ -1,6 +1,7 @@
 import type { EntitiesMsg, FxMsg, SkillsMsg, VitalsMsg } from '@aurinor/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { MobDef } from '../src/data/schema';
+import { SUBJECTS, type MobDef } from '../src/data/schema';
+import { subjectOf, subjectsTaught } from '../src/engine/rules';
 import { join as joinGroup } from '../src/engine/group';
 import { classSkills } from '../src/engine/skills';
 import { PULSES } from '../src/engine/loop';
@@ -66,12 +67,18 @@ describe('the data', () => {
     }
   });
 
-  it('gives every class a master in the city and a start at the school', () => {
-    const teachers = data.areas.flatMap((a) => Object.values(a.mobs).filter((m) => m.teaches).map((m) => ({ area: a.id, ...m.teaches! })));
+  it('gives every subject one master in the city, for every class, and a start at the school', () => {
+    const teachers = data.areas.flatMap((a) => Object.values(a.mobs).filter((m) => m.teaches).map((m) => ({ area: a.id, mob: m })));
     for (const cls of Object.keys(data.classes)) {
-      expect(teachers.some((t) => t.area === 'valdoren' && t.classes.includes(cls) && t.upTo === undefined), cls).toBe(true);
-      expect(teachers.some((t) => t.area === 'school' && t.classes.includes(cls)), cls).toBe(true);
+      for (const subject of SUBJECTS) {
+        if (!Object.values(data.skills).some((def) => def.classes[cls] !== undefined && subjectOf(def) === subject)) continue;
+        const city = teachers.filter((t) => t.area === 'valdoren' && t.mob.teaches!.upTo === undefined && subjectsTaught(t.mob, cls).includes(subject));
+        expect(city.map((t) => t.mob.name), `${cls} ${subject}`).toEqual([{ skill: 'a batedora Lysa', spell: 'Mestre Orvalen', weapon: 'a capitã Maera' }[subject]]);
+        expect(teachers.some((t) => t.area === 'school' && subjectsTaught(t.mob, cls).includes(subject)), `${cls} ${subject}`).toBe(true);
+      }
     }
+    // One master to a subject: nobody in the city teaches a class everything any more.
+    expect(teachers.filter((t) => t.area === 'valdoren').map((t) => t.mob.teaches!.subjects)).toEqual([['weapon'], ['spell'], ['skill']]);
   });
 
   it('keeps skill names apart from command words', () => {
@@ -96,7 +103,7 @@ describe('learning', () => {
     p.data.skills = {};
     p.data.practices = 4;
     await c.cmd('praticar');
-    expect(c.text()[0]).toBe('Mestre Aldric ensina');
+    expect(c.text()[0]).toBe('Mestre Aldric ensina perícias e armas');
     expect(c.text().some((l) => l.includes('Chutar') && l.includes('não aprendida'))).toBe(true);
     // The school only teaches the beginning.
     expect(c.text().some((l) => l.includes('Resgatar'))).toBe(false);
@@ -113,7 +120,7 @@ describe('learning', () => {
     expect(c.text()[0]).toContain('você já sabe');
     expect(p.data.practices).toBe(1);
     await c.cmd('praticar resgatar');
-    expect(c.text().at(-1)).toContain('Isso já é coisa para a sua guilda');
+    expect(c.text().at(-1)).toBe("Mestre Aldric diz: 'Isso já passa do que eu ensino. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'");
     p.data.practices = 0;
     p.data.skills = {};
     c.clear();
@@ -121,11 +128,12 @@ describe('learning', () => {
     expect(c.text()).toEqual(['Você não tem práticas sobrando. Cada nível novo traz mais.']);
   });
 
-  it('needs the master of the right class, and the right level', async () => {
+  it('needs the master of the right subject, and the right level', async () => {
     const { c, p, game } = await hero('mage', 'valdoren:barracks', 1);
     p.data.skills = {};
+    // The master of arms teaches a mage its weapons, and sends it to the tower for the rest.
     await c.cmd('praticar centelha');
-    expect(c.text()[0]).toContain('não ensina a sua classe');
+    expect(c.text()[0]).toBe("A capitã Maera diz: 'Isso não é comigo. Em Valdoren: magias com Mestre Orvalen (Torre do Lume).'");
     game.world.place(p, game.world.rooms.get('valdoren:lume-tower')!);
     c.clear();
     await c.cmd('praticar labareda');
@@ -136,11 +144,58 @@ describe('learning', () => {
     expect(c.text()[0]).toContain('Aqui não há mestre');
   });
 
+  it('has one master for each thing in the city: weapons, skills and spells, whatever the class', async () => {
+    const { c, p, game } = await hero('paladin', 'valdoren:barracks', 4);
+    p.data.skills = { swords: 50 };
+    p.data.practices = 5;
+    const go = (room: string) => game.world.place(p, game.world.rooms.get(room)!);
+    const say = async (cmd: string) => {
+      c.clear();
+      await c.cmd(cmd);
+      return c.text();
+    };
+    // The master of arms lists the weapons only, and says where the rest is taught.
+    const arms = await say('praticar');
+    expect(arms[0]).toBe('A capitã Maera ensina armas');
+    expect(arms.some((l) => l.includes('Espadas'))).toBe(true);
+    expect(arms.some((l) => l.includes('Chutar') || l.includes('Imposição'))).toBe(false);
+    expect(arms.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores) e magias com Mestre Orvalen (Torre do Lume).');
+    expect(await say('praticar espadas')).toEqual(['Você pratica espadas com a capitã Maera. (75%)', 'Com uma arma dessa família na mão: ataque +1.']);
+    expect(await say('praticar chutar')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'"]);
+    expect(await say('praticar imposicao')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: magias com Mestre Orvalen (Torre do Lume).'"]);
+    go('valdoren:scouts-house');
+    expect((await say('praticar'))[0]).toBe('A batedora Lysa ensina perícias');
+    expect(await say('praticar chutar')).toEqual(['A batedora Lysa ensina você: chutar. (25%)', 'Para usar: CHUTAR <alvo>.']);
+    go('valdoren:lume-tower');
+    expect((await say('praticar'))[0]).toBe('Mestre Orvalen ensina magias');
+    expect((await say('praticar imposicao'))[0]).toBe('Mestre Orvalen ensina você: imposição. (25%)');
+    expect(p.data.practices).toBe(2);
+    // The house of the class is still there, and nobody teaches in it.
+    go('valdoren:chapel');
+    expect(await say('praticar')).toEqual([
+      'Aqui não há mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume) e armas com a capitã Maera (Quartel da Muralha). PERICIAS mostra o que você já sabe.',
+    ]);
+  });
+
+  it('offers PRATICAR on a master only to who has something to learn there', async () => {
+    const { c, p, game } = await hero('warrior', 'valdoren:lume-tower', 1);
+    const taps = () => game.world.mobView([...p.room.mobs].find((m) => m.def.teaches)!, p).actions.map((a) => a.cmd);
+    // A warrior casts nothing: the master of spells has no lesson for it.
+    expect(taps()).not.toContain('praticar');
+    c.clear();
+    await c.cmd('praticar');
+    expect(c.text()).toEqual(['Mestre Orvalen não tem o que ensinar à sua classe. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores) e armas com a capitã Maera (Quartel da Muralha).']);
+    game.world.place(p, game.world.rooms.get('valdoren:barracks')!);
+    expect(taps()).toContain('praticar');
+  });
+
   it('lists what the class learns, and explains each skill from its own data', async () => {
     const { c } = await hero('thief', 'valdoren:temple', 3);
     await c.cmd('pericias');
     const lines = c.text();
-    expect(lines[0]).toBe('Perícias e magias de Ladrão');
+    expect(lines[0]).toBe('Perícias, magias e armas de Ladrão');
+    // Each thing in its own list: a thief casts nothing, so there is no list of spells.
+    expect(lines.filter((l) => /^(Perícias|Magias|Armas)( ·|$)/.test(l))).toEqual(['Perícias', 'Armas · quanto você sabe de cada família']);
     expect(lines.some((l) => l.includes('Apunhalar') && l.includes('100%'))).toBe(true);
     expect(lines.some((l) => l.includes('Esconder') && l.includes('nível 4'))).toBe(true);
     c.clear();
@@ -152,7 +207,7 @@ describe('learning', () => {
     expect(c.text()[0]).toBe('Casca de pedra — magia');
     c.clear();
     await c.cmd('ajuda pericias');
-    expect(c.text()[0]).toBe('Perícias e magias');
+    expect(c.text()[0]).toBe('Perícias, magias e armas');
   });
 });
 
@@ -191,7 +246,7 @@ describe('using a skill', () => {
     await c.cmd('conjurar abracadabra');
     await c.cmd('segundo ataque');
     expect(c.text()).toEqual([
-      'Você ainda não aprendeu chutar. Procure um mestre da sua guilda e use PRATICAR CHUTAR.',
+      'Você ainda não aprendeu chutar. Procure quem ensina perícias e use PRATICAR CHUTAR.',
       'Derrubar só se aprende no nível 5.',
       'Apunhalar é coisa de Ladrão.',
       'Centelha é coisa de Mago.',

@@ -3,6 +3,10 @@ import { z } from 'zod';
 
 const slug = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use letras minúsculas, números e hífen');
 
+/** What there is to learn, and so what a master may teach: skills used by name, spells, and the handling of each family of weapons. */
+export const SUBJECTS = ['skill', 'spell', 'weapon'] as const;
+export type Subject = (typeof SUBJECTS)[number];
+
 /** The families of weapons. Each is a proficiency of its own. */
 export const WEAPON_TYPES = ['sword', 'dagger', 'mace', 'staff', 'spear', 'hammer'] as const;
 export type WeaponType = (typeof WEAPON_TYPES)[number];
@@ -210,8 +214,11 @@ const mobSchema = z
      * With `upTo`, only to characters up to that level. `say` is what it says as it hands the thing over.
      */
     gives: z.object({ item: z.string().min(1), upTo: int.positive().optional(), say: z.string().min(1).optional() }).strict().optional(),
-    /** A guild master: the classes it teaches and, when set, the highest skill level it knows. */
-    teaches: z.object({ classes: z.array(slug).min(1), upTo: int.positive().optional() }).strict().optional(),
+    /**
+     * A master: what it teaches (`subjects`: skills, spells, the handling of weapons; every one when left out), to which classes
+     * (every class when left out) and, when set, the highest skill level it knows.
+     */
+    teaches: z.object({ subjects: z.array(z.enum(SUBJECTS)).min(1).optional(), classes: z.array(slug).min(1).optional(), upTo: int.positive().optional() }).strict().optional(),
     /** Blows of its own, beyond the plain attack: a poisoned bite, a web, a curse, a healing chant. At most one a round. */
     attacks: z.array(z.lazy(() => mobAttackSchema)).default([]),
     /** What makes a chief more than a big creature. */
@@ -493,7 +500,6 @@ const classSchema = z
     hp: range,
     mana: range,
     attackFactor: z.number().positive(),
-    guild: z.string(),
     /** Suggested split of the creation points, offered as a one-tap choice. */
     suggested: z.partialRecord(attr, z.number().int().nonnegative()),
   })

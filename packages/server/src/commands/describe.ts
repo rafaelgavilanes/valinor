@@ -140,7 +140,7 @@ export function handlingLine(game: Game, p: Player, item: Item): TextSpan[] | nu
   const attack = span(h.bonus > 0 ? 'good' : h.bonus < 0 ? 'bad' : 'value', `ataque ${signed(h.bonus)}`);
   if (h.level === undefined) return [span('label', `Sua classe não treina ${h.def.name}: `), attack, { s: ' com esta arma.' }];
   if (h.level > p.level) return [span('label', `Você só aprende ${h.def.name} no nível ${h.level}: `), attack, { s: ' com esta arma.' }];
-  if (h.known <= 0) return [span('label', `Você nunca praticou ${h.def.name}: `), attack, { s: ' com esta arma. O mestre da guilda ensina.' }];
+  if (h.known <= 0) return [span('label', `Você nunca praticou ${h.def.name}: `), attack, { s: ' com esta arma. Quem ensina armas resolve isso.' }];
   return [span('label', `Sua proficiência em ${h.def.name}: `), span('value', `${h.known}%`), { s: ', ' }, attack, { s: '.' }];
 }
 

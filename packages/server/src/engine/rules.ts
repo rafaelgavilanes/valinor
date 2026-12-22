@@ -1,4 +1,4 @@
-import { WEAPON_TYPES, type Attrs, type ClassDef, type ObjectDef, type Tables, type WeaponType } from '../data/schema';
+import { SUBJECTS, WEAPON_TYPES, type Attrs, type ClassDef, type MobDef, type ObjectDef, type SkillDef, type Subject, type Tables, type WeaponType } from '../data/schema';
 
 /** A source of numbers in [0, 1). The game uses Math.random; tests and the simulator pass their own. */
 export type Rng = () => number;
@@ -109,4 +109,16 @@ export function weaponTypeOf(def: ObjectDef): WeaponType | null {
 /** The attack a proficiency adds or takes away, from how well the family is known (0 to 100). */
 export function proficiencyBonus(tables: Tables, known: number): number {
   return Math.floor(known / tables.weapons.step) + tables.weapons.base;
+}
+
+/** Which of the three things to learn a skill is: the handling of a weapon, a spell, or a skill used by name (the passive ones with them). */
+export function subjectOf(def: SkillDef): Subject {
+  return def.weapon ? 'weapon' : def.kind === 'spell' ? 'spell' : 'skill';
+}
+
+/** The subjects a master teaches to a class, in the order of the lists. Empty for who teaches that class nothing. */
+export function subjectsTaught(mob: MobDef, cls: string): Subject[] {
+  const t = mob.teaches;
+  if (!t || (t.classes && !t.classes.includes(cls))) return [];
+  return SUBJECTS.filter((s) => !t.subjects || t.subjects.includes(s));
 }

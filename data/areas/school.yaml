@@ -449,8 +449,9 @@ rooms:
     desc: >
       Um salão alto de pedra azulada, de chão riscado de giz, com o escudo da escola entre
       duas tochas. De um lado, armas de madeira, uma armadura de treino e um boneco que já
-      levou de tudo; do outro, círculos de conjuração desenhados com régua. É numa sala assim,
-      em cada guilda, que se aprende e se melhora uma perícia. A roda dos companheiros fica a oeste.
+      levou de tudo; do outro, círculos de conjuração desenhados com régua. Aqui o Mestre Aldric
+      ensina o começo de tudo; na cidade, cada coisa tem o seu mestre: um para as armas, um para
+      as perícias, um para as magias. A roda dos companheiros fica a oeste.
     exits:
       west: fellowship
     extras:
@@ -650,14 +651,14 @@ mobs:
     level: 15
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a4f6a', accent: '#c9a24a', hat: hair, held: staff }
-    # Ensina o começo de todas as classes. O resto fica com os mestres das guildas, em Valdoren.
+    # Ensina o começo de tudo (perícias, magias e armas) a todas as classes. O resto fica com os três mestres de Valdoren.
     teaches: { classes: [warrior, mage, cleric, thief, paladin, ranger, druid, barbarian], upTo: 2 }
     talk:
       - Você chegou com algumas práticas no bolso. PRATICAR mostra o que eu posso ensinar à sua classe, e PRATICAR com o nome da perícia gasta uma delas.
-      - Cada nível que você ganha traz algumas práticas. Práticas se gastam com o mestre da sua guilda, para aprender uma perícia nova ou afiar uma velha.
+      - Cada nível que você ganha traz algumas práticas. Práticas se gastam diante de um mestre, para aprender uma coisa nova ou afiar uma velha.
       - O mestre leva você até certo ponto. Dali em diante, só o uso melhora a mão. Perícia mal praticada falha na hora errada.
-      - Arma também se aprende. Você já sabe o básico da arma com que chegou; as outras famílias que a sua classe treina, eu ensino. PRATICAR ESPADAS, PRATICAR MAÇAS. Arma que a mão não conhece erra mais.
-      - Em Valdoren, procure a guilda da sua classe. Cada classe tem a sua casa e o seu mestre, e você vai saber qual é a sua.
+      - Arma também se aprende. Você já sabe o básico da arma com que chegou; as outras famílias que a sua classe treina, eu ensino, e na cidade a capitã Maera termina o serviço. PRATICAR ESPADAS, PRATICAR MAÇAS. Arma que a mão não conhece erra mais.
+      - Eu ensino o começo de tudo. Em Valdoren, cada coisa tem o seu mestre. Arma, com a capitã Maera, no Quartel da Muralha. Perícia, com a batedora Lysa, na Casa dos Batedores. Magia, com Mestre Orvalen, na Torre do Lume.
 
   headmistress:
     name: Mestra Ilvara

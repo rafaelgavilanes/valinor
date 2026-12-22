@@ -2,7 +2,7 @@ import { barsTheWay } from './specials';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
 import { argWords } from '../commands/parser';
-import type { ObjectDef, SkillDef, SkillEffect, WeaponType } from '../data/schema';
+import type { ObjectDef, SkillDef, SkillEffect, Subject, WeaponType } from '../data/schema';
 import type { Game } from '../game';
 import { DIR_TEXT, capitalize, joinList, normalize } from '../text/pt';
 import type { Affect } from '../world/affects';
@@ -13,7 +13,7 @@ import type { Player } from '../world/player';
 import { addAffect, dropAffects, reveal } from './affects';
 import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { PULSES } from './loop';
-import { attrBonus, between, chance, proficiencyBonus, roll, weaponTypeOf } from './rules';
+import { attrBonus, between, chance, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf } from './rules';
 import { groupHere } from './group';
 
 export interface SkillRef {
@@ -27,6 +27,36 @@ export function classSkills(game: Game, cls: string): Array<SkillRef & { level: 
     .filter(([, def]) => def.classes[cls] !== undefined)
     .map(([id, def]) => ({ id, def, level: def.classes[cls]! }))
     .sort((a, b) => a.level - b.level || a.def.name.localeCompare(b.def.name, 'pt-BR'));
+}
+
+/** The three things to learn, as the lists and the masters call them. */
+export const SUBJECT_NAME: Record<Subject, string> = { skill: 'perícias', spell: 'magias', weapon: 'armas' };
+
+/** The subjects in which a class has anything to learn, in the order of the lists. */
+export function classSubjects(game: Game, cls: string): Subject[] {
+  const has = new Set(classSkills(game, cls).map((s) => subjectOf(s.def)));
+  return (['skill', 'spell', 'weapon'] as const).filter((s) => has.has(s));
+}
+
+/** Who takes a class all the way in a subject, and where: the master with no limit of level, wherever it stands in the world. */
+export function teacherOf(game: Game, cls: string, subject: Subject): { name: string; place: string; area: string } | null {
+  for (const room of game.world.rooms.values()) {
+    for (const mob of room.mobs) {
+      if (mob.def.teaches?.upTo === undefined && subjectsTaught(mob.def, cls).includes(subject)) return { name: mob.name, place: room.name, area: room.areaName };
+    }
+  }
+  return null;
+}
+
+/** Where a class learns each of the subjects asked for, in one sentence: "Em Valdoren: armas com a capitã Maera (Quartel da Muralha) e ...". */
+export function whereToLearn(game: Game, cls: string, subjects: Subject[] = classSubjects(game, cls)): string {
+  const found = subjects.flatMap((s) => {
+    const t = teacherOf(game, cls, s);
+    return t ? [{ ...t, text: `${SUBJECT_NAME[s]} com ${t.name} (${t.place})` }] : [];
+  });
+  if (!found.length) return '';
+  const areas = new Set(found.map((f) => f.area));
+  return `${areas.size === 1 ? `Em ${found[0]!.area}: ` : ''}${joinList(found.map((f) => f.text))}.`;
 }
 
 /** How well the character knows a skill, from 0 to 100. */
@@ -254,7 +284,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   }
   if (level > p.level) return p.line('plain', `${capitalize(def.name)} só se aprende no nível ${level}.`);
   const known = learned(p, id);
-  if (known <= 0) return p.line('plain', `Você ainda não aprendeu ${def.name}. Procure um mestre da sua guilda e use PRATICAR ${NAME}.`);
+  if (known <= 0) return p.line('plain', `Você ainda não aprendeu ${def.name}. Procure quem ensina ${SUBJECT_NAME[subjectOf(def)]} e use PRATICAR ${NAME}.`);
   if (def.kind === 'passive') return p.line('plain', `${capitalize(def.name)} funciona por conta própria: não precisa de comando.`);
   if (p.data.position !== 'standing' && p.data.position !== 'fighting') return p.line('plain', 'Levante-se primeiro.');
   const left = p.cooldowns.get(id) ?? 0;
