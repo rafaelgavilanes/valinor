@@ -368,7 +368,7 @@ describe('spells', () => {
     rounds(1);
     c.clear();
     await c.cmd('efeitos');
-    expect(c.text()).toEqual(['Efeitos sobre você', '  Bênção                 cerca de 8 minutos']);
+    expect(c.text()).toEqual(['Efeitos sobre você', '  Bênção                 cerca de 8 minutos', '    ataque +2, defesa +1']);
     c.clear();
     ticks(8);
     expect(c.text()).toContain('A bênção que acompanhava você se desfaz.');

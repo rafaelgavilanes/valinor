@@ -17,6 +17,7 @@
     OLHAR <alguém> mostra quem é a pessoa ou a criatura.
     OLHAR <coisa> examina um detalhe citado na descrição: OLHAR PLACA.
     OLHAR <objeto> examina o que você carrega, veste ou vê no chão, e mostra o que há dentro de um recipiente.
+    Numa peça de vestir ou numa arma, OLHAR também diz o que ela muda em você: os números de antes e de depois, comparados com o que você usa agora.
     OLHAR <direção> diz o que fica para aquele lado.
     Em sala escura você só enxerga com uma luz acesa na mão. Anões enxergam sem ela.
     Havendo dois iguais, 2.GATO escolhe o segundo.
@@ -44,8 +45,28 @@
   title: Sua ficha
   commands: [ficha, quem]
   text: |
-    FICHA mostra nível, vida, mana, movimento, atributos, ataque, defesa, carga, experiência e ouro.
+    FICHA mostra nível, vida, mana, movimento, atributos, ataque, defesa, dano, carga, experiência e ouro.
+    Ao lado de cada atributo vem o bônus dele e a primeira coisa em que esse bônus entra.
+    ATRIBUTOS abre a conta inteira: veja AJUDA ATRIBUTOS.
     QUEM lista os jogadores que estão on-line.
+
+- id: atributos
+  title: Atributos, ataque e defesa
+  commands: [atributos]
+  text: |
+    ATRIBUTOS mostra o que cada número do seu personagem está dando agora, e de onde vêm o ataque, a defesa e o dano.
+    Cada atributo vale um bônus: +1 a cada 2 pontos acima de 10. Com 12 é +1, com 14 é +2, com 16 é +3. Valor ímpar rende o mesmo que o par de baixo, e abaixo de 10 o bônus tira.
+    Força: ataque e dano com arma de corte, de impacto e com os punhos. Cada ponto de Força também carrega 5 de peso a mais.
+    Destreza: defesa, chance de FUGIR, ataque e dano com arma perfurante, e movimento a cada nível.
+    Constituição: vida a cada nível e vida que volta por minuto.
+    Inteligência: mana a cada nível (magos e as outras classes que não rezam), dano das magias de mago e quanto rende cada PRATICAR.
+    Sabedoria: práticas a cada nível, e mana e dano das magias de clérigos e druidas.
+    Ataque contra defesa decide se o golpe acerta. Com os dois iguais, acerta 60% das vezes; cada ponto de diferença vale 3%, nunca abaixo de 5% nem acima de 95%.
+    O seu ataque é o treino da classe pelo nível, mais o bônus de Força (ou de Destreza, com arma perfurante), mais o que o equipamento e as magias somam.
+    A sua defesa é a soma da armadura que você veste, mais o bônus de Destreza.
+    O dano é o dado da arma mais o bônus do atributo dela. Uma arma 1d6 tira de 1 a 6.
+    Os pontos de atributo vêm da criação do personagem. Equipamento e magias somam por cima.
+    Ao VESTIR, EMPUNHAR ou REMOVER uma peça, o jogo diz na hora o que mudou.
 
 - id: falar
   title: Conversar
@@ -174,6 +195,8 @@
     REMOVER <peça> tira e guarda na bolsa. REMOVER TUDO tira tudo.
     Se o lugar já estiver ocupado, a peça antiga volta para a bolsa.
     Algumas peças pedem um nível mínimo, e algumas classes não usam certas armas.
+    Depois de vestir ou tirar, o jogo mostra o que mudou: defesa, ataque, dano, vida. E diz o que isso vale numa luta.
+    Antes de vestir, OLHAR <peça> mostra a mesma conta. Veja também AJUDA ATRIBUTOS.
 
 - id: comer
   title: Comer, beber e poções
@@ -196,10 +219,12 @@
   commands: [lista, comprar, vender, avaliar]
   text: |
     Onde há um vendedor, LISTA mostra o que ele tem e quanto custa.
+    No fim de cada linha vem o que o objeto faz: numa peça de vestir ou numa arma, o que muda em você comparado com o que você usa agora.
+    LISTA <objeto> mostra o objeto inteiro antes de pagar: descrição, o que faz e os seus números de antes e de depois.
     COMPRAR <objeto> leva um. COMPRAR 3 <objeto> leva três.
     VENDER <objeto> vende o que está na sua bolsa. A loja paga 40% do preço cheio e só compra o tipo de coisa com que trabalha.
     AVALIAR <objeto> diz quanto o vendedor paga, sem vender.
-    Na tela, toque no vendedor para ver a loja e numa linha da lista para comprar.
+    Na tela, toque no vendedor para ver a loja e numa linha da lista para ver o objeto ou comprar.
 
 - id: banco
   title: Banco e estalagem

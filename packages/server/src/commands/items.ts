@@ -3,13 +3,15 @@ import { look } from './look';
 import { dropAffects } from '../engine/affects';
 import { corpseChanged } from '../engine/corpses';
 import { feed } from '../engine/needs';
+import { changeSpans, numbersOf, oddsLines, whyNotWear, type Numbers } from '../engine/numbers';
 import { carryLimit } from '../engine/rules';
 import { recall } from '../engine/skills';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { pickItems, type Room } from '../world/world';
-import { carriedActions, pickOne, pileText, piles, showEquipment } from './describe';
+import { carriedActions, gearTag, pickOne, pileText, piles, showEquipment, wornTotal } from './describe';
+import { span } from '../text/rich';
 import { shareGold } from '../engine/group';
 import type { CommandDef } from './registry';
 
@@ -29,9 +31,18 @@ function remove<T>(list: T[], value: T): void {
   if (i >= 0) list.splice(i, 1);
 }
 
-/** Something about the character's look or numbers changed with what it wears. */
-function equipmentChanged(game: Game, p: Player, lightChanged: boolean): void {
+/**
+ * Something about the character's look or numbers changed with what it wears. `before` is how the numbers read
+ * until then: the character is told what the change was worth, in numbers and in blows.
+ */
+function equipmentChanged(game: Game, p: Player, lightChanged: boolean, before: Numbers): void {
   const d = p.data;
+  const after = numbersOf(game, p);
+  const changed = changeSpans(before, after);
+  if (changed.length) {
+    p.rich('plain', changed);
+    for (const line of oddsLines(game, p.level, before, after)) p.line('plain', line);
+  }
   d.hp = Math.min(d.hp, p.maxHp);
   d.mana = Math.min(d.mana, p.maxMana);
   d.move = Math.min(d.move, p.maxMove);
@@ -144,12 +155,9 @@ function wear(game: Game, p: Player, item: Item): boolean {
     p.line('plain', `${item.Name} não é coisa de vestir nem de empunhar.`);
     return false;
   }
-  if (p.level < item.def.level) {
-    p.line('plain', `${item.Name} pede nível ${item.def.level}. Você está no ${p.level}.`);
-    return false;
-  }
-  if (item.def.notFor.includes(p.rec.cls)) {
-    p.line('plain', `Gente da sua classe não sabe usar ${item.name}.`);
+  const denied = whyNotWear(p, item);
+  if (denied) {
+    p.line('plain', denied);
     return false;
   }
   if (item.def.type === 'light' && !item.shines) {
@@ -177,6 +185,7 @@ function wearCommand(name: string, aliases: string[], verb: string): CommandDef 
       const wanted = pickItems(p.inventory, args[0]!);
       if (!wanted.length) return p.line('plain', 'Você não carrega isso.');
       const all = wanted.length > 1;
+      const before = numbersOf(game, p);
       let light = false;
       let any = false;
       for (const item of wanted) {
@@ -187,7 +196,7 @@ function wearCommand(name: string, aliases: string[], verb: string): CommandDef 
           light ||= item.def.type === 'light';
         }
       }
-      if (any) equipmentChanged(game, p, light);
+      if (any) equipmentChanged(game, p, light, before);
       else if (all) p.line('plain', 'Nada do que você carrega tem lugar livre no corpo.');
     },
   };
@@ -256,7 +265,11 @@ export const itemCommands: CommandDef[] = [
     run({ game, player: p }) {
       p.line('title', `Você carrega (peso ${p.load} de ${limit(game, p)})`);
       if (!p.inventory.length) p.line('plain', '  Nada.');
-      for (const pile of piles(p.inventory)) p.line('item', `  ${pileText(pile)}`, carriedActions(pile.item));
+      for (const pile of piles(p.inventory)) {
+        // A piece that would change the character's numbers says so at the end of its line.
+        const tag = gearTag(game, p, pile.item);
+        p.rich('item', [`  ${pileText(pile)}`, ...(tag.length ? [span('dim', '  '), ...tag] : [])], carriedActions(pile.item));
+      }
       p.line('plain', `Ouro na bolsa: ${p.data.gold}.`);
     },
   },
@@ -264,9 +277,12 @@ export const itemCommands: CommandDef[] = [
     name: 'equipamento',
     aliases: ['eq', 'equip', 'equipment'],
     whileAsleep: true,
-    run({ player: p }) {
+    run({ game, player: p }) {
       p.line('title', 'Você está usando');
-      if (!showEquipment(p, p, true)) p.line('plain', '  Nada. VESTIR <peça> e EMPUNHAR <arma> resolvem isso.');
+      if (!showEquipment(p, p, true)) return p.line('plain', '  Nada. VESTIR <peça> e EMPUNHAR <arma> resolvem isso.');
+      const total = wornTotal(game, p);
+      if (total.length) p.rich('plain', [span('label', 'Tudo isso soma em você: '), ...total]);
+      p.rich('plain', [span('dim', 'OLHAR <peça> mostra o que cada uma dá.')]);
     },
   },
   {
@@ -382,6 +398,7 @@ export const itemCommands: CommandDef[] = [
       const worn = EQUIP_POSITIONS.filter((pos) => p.equipment[pos]);
       const items = pickItems(worn.map((pos) => p.equipment[pos]!), args[0]!);
       if (!items.length) return p.line('plain', 'Você não está usando isso.');
+      const before = numbersOf(game, p);
       let light = false;
       for (const pos of worn) {
         const item = p.equipment[pos]!;
@@ -389,7 +406,7 @@ export const itemCommands: CommandDef[] = [
         light ||= item.def.type === 'light';
         unwear(game, p, pos);
       }
-      equipmentChanged(game, p, light);
+      equipmentChanged(game, p, light, before);
     },
   },
   {

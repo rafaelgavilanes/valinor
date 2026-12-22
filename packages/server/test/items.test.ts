@@ -28,7 +28,8 @@ describe('what a character carries', () => {
     await c.cmd('inventario');
     const text = c.text();
     expect(text[0]).toMatch(/^Você carrega \(peso 7\.5 de \d+\)$/);
-    expect(text).toEqual(expect.arrayContaining(['  um pão dormido', '  um odre de couro', '  uma tocha', '  uma túnica de aprendiz', '  uma espada de treino']));
+    // What would change the character's numbers says so at the end of its line.
+    expect(text).toEqual(expect.arrayContaining(['  um pão dormido', '  um odre de couro', '  uma tocha', '  uma túnica de aprendiz  defesa +1', '  uma espada de treino  dano +1,5']));
     expect(p.inventory.map((i) => i.key)).toContain('school:training-sword');
     // Lines of the bag carry what a tap offers.
     const sword = c.last('text')!.lines.find((l) => l.s.includes('espada'))!;
@@ -339,11 +340,13 @@ describe('shops, the bank and the inn', () => {
     await run(c, 'sul', 'leste', 'norte');
     c.clear();
     await run(c, 'lista');
-    expect(c.text()[0]).toBe('Odran tem à venda');
+    expect(c.text()[0]).toBe('Odran tem à venda · preço em ouro');
     const line = c.last('text')!.lines.find((l) => l.s.includes('escudo de madeira'))!;
-    expect(line.s).toBe('    35 ouro  um escudo de madeira');
-    expect(line.a).toEqual([{ cmd: 'comprar escudo', label: 'Comprar por 35' }]);
-    expect(c.text().some((l) => l.includes('elmo de ferro') && l.endsWith('(pede nível 3)'))).toBe(true);
+    // Each line ends with what the piece would change on this character.
+    expect(line.s).toBe('   35  um escudo de madeira  defesa +2');
+    expect(line.r!.at(-1)).toEqual({ c: 'good', s: 'defesa +2' });
+    expect(line.a).toEqual([{ cmd: 'lista escudo', label: 'Ver' }, { cmd: 'comprar escudo', label: 'Comprar por 35' }]);
+    expect(c.text().some((l) => l.includes('elmo de ferro') && l.endsWith('pede nível 3'))).toBe(true);
     c.clear();
     await run(c, 'comprar escudo', 'comprar dragao');
     expect(c.text()).toEqual(["Odran diz: 'São 35 de ouro, e você tem 15.'", "Odran diz: 'Isso eu não tenho, freguês. Peça a LISTA.'"]);

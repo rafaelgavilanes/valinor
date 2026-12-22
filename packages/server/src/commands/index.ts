@@ -1,4 +1,5 @@
 import { adminCommands } from './admin';
+import { attrCommands } from './attrs';
 import { commCommands } from './comm';
 import { doorCommands } from './doors';
 import { fightCommands } from './fight';
@@ -33,6 +34,7 @@ export function buildCommands(): CommandRegistry {
     ...socialCommands,
     ...positionCommands,
     ...systemCommands,
+    ...attrCommands,
     ...adminCommands,
   );
   return registry;

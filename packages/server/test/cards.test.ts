@@ -38,13 +38,17 @@ describe('long answers as coloured text', () => {
       'Experiência ████░░░░░░  120/300',
       '            faltam 180 para o nível 2',
       'Atributos',
-      'Força          16   Inteligência   10',
-      'Destreza       12   Sabedoria      11',
-      'Constituição   13',
+      'Força          16  +3 ataque e dano',
+      'Destreza       12  +1 defesa e fuga',
+      'Constituição   13  +1 vida por nível',
+      'Inteligência   10  +0 mais por prática',
+      'Sabedoria      11  +0 práticas por nível',
       'Combate',
       'Ataque          4   Abates          0',
       'Defesa          1   Mortes          0',
+      'Dano         4 a 6 por golpe',
       'Carga        7.5 de 100',
+      'De onde vem cada número: ATRIBUTOS',
       'Posses',
       'Ouro           15   No banco        0',
       'Práticas        3',
@@ -66,6 +70,10 @@ describe('long answers as coloured text', () => {
       { c: 'value', s: '  13/20' },
     ]);
     expect(all.find((l) => l.s === 'Atributos')!.r).toEqual([{ c: 'head', s: 'Atributos' }]);
+    // An attribute carries its bonus in the colour of what it is worth, and the line under the numbers opens the whole account.
+    expect(all.find((l) => l.s.startsWith('Força'))!.r!.slice(2)).toEqual([{ c: 'good', s: '  +3' }, { c: 'dim', s: ' ataque e dano' }]);
+    expect(all.find((l) => l.s.startsWith('Sabedoria'))!.r![2]).toEqual({ c: 'dim', s: '  +0' });
+    expect(all.find((l) => l.s.startsWith('De onde vem'))!.a).toEqual([{ cmd: 'atributos', label: 'Ver de onde vem' }]);
     expect(all.find((l) => l.s.startsWith('Fome'))!.r![1]).toEqual({ c: 'good', s: 'bem alimentada' });
   });
 

@@ -1,5 +1,5 @@
 import type { MobDef, Tables } from '../data/schema';
-import { mobDamage, mobHp } from '../engine/rules';
+import { mobAttack, mobDamage, mobDefense, mobHp } from '../engine/rules';
 import { capitalize } from '../text/pt';
 import { affectMod, hasFlag, type Affect } from './affects';
 import type { Being } from './being';
@@ -44,8 +44,8 @@ export class Mob {
   ) {
     this.maxHp = def.hp ?? mobHp(tables, def.level);
     this.hp = this.maxHp;
-    this.baseAttack = def.attack ?? def.level + 1;
-    this.baseDefense = def.defense ?? def.level + 2;
+    this.baseAttack = def.attack ?? mobAttack(def.level);
+    this.baseDefense = def.defense ?? mobDefense(def.level);
     this.baseDamage = def.damage ?? mobDamage(tables, def.level);
   }
 

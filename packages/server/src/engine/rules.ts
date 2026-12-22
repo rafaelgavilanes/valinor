@@ -51,6 +51,16 @@ export function mobDamage(tables: Tables, level: number): [number, number, numbe
   return [1, Math.max(2, Math.round(sides + sidesPerLevel * level)), Math.floor(bonusPerLevel * level)];
 }
 
+/** Attack a creature of the given level is born with, when its area file does not say. */
+export function mobAttack(level: number): number {
+  return level + 1;
+}
+
+/** Defense a creature of the given level is born with, when its area file does not say. */
+export function mobDefense(level: number): number {
+  return level + 2;
+}
+
 /** Attribute bonus: (value - 10) / 2, rounded down. */
 export function attrBonus(value: number): number {
   return Math.floor((value - 10) / 2);

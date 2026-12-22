@@ -1,6 +1,7 @@
 import type { MenuMsg, MenuOption } from '@aurinor/shared';
 import { starterKit } from '../store/migrate';
-import { ATTR_NAME } from '../commands/info';
+import { ATTR_NAME, attrUses, signed } from '../engine/numbers';
+import { attrBonus } from '../engine/rules';
 import { ATTRS, type Attr, type Attrs, type GameData } from '../data/schema';
 import type { CharData } from '../store/types';
 import { capitalize, g, kindName, normalize, type Gender } from '../text/pt';
@@ -151,7 +152,9 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         lines: [
           ...lines,
           left > 0 ? `Pontos para distribuir: ${left}.` : left === 0 ? 'Todos os pontos foram distribuídos.' : `Você passou ${-left} ponto(s) do limite. Tire de algum atributo.`,
-          ATTRS.map((a) => `${ATTR_NAME[a]} (${SHORT[a].toUpperCase()}) ${attrs[a]}`).join(' · '),
+          // One line each: the value, the bonus it is worth and what the bonus goes into for this class.
+          ...ATTRS.map((a) => `${SHORT[a].toUpperCase()} · ${ATTR_NAME[a]} ${attrs[a]} (${signed(attrBonus(attrs[a]))}): ${attrUses(data, c.cls, a).slice(0, 2).join(', ')}.${data.classes[c.cls]?.primary === a ? ' É o principal da classe.' : ''}`),
+          'O que conta é o bônus entre parênteses: +1 a cada 2 pontos acima de 10. Ele vem no 12, no 14, no 16; valor ímpar rende o mesmo que o par de baixo.',
           'Os valores já incluem o ajuste da raça. Cada atributo vai de 8 a 17 antes desse ajuste.',
         ],
         options: [

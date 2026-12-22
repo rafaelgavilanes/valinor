@@ -30,12 +30,18 @@ export function defenseOf(game: Game, b: Being): number {
   return b.mod('armor') + attrBonus(b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0) + needMod(game, b, 'armor');
 }
 
+/** What a character's plain blow is made of: the dice of the weapon, the attribute behind it and what is added to the roll. */
+export function blowOf(game: Game, p: Player): { dice: [number, number]; attr: 'str' | 'dex'; bonus: number } {
+  const weapon = p.equipment.wield?.def.weapon;
+  // A point finds its way by skill, not by weight: piercing weapons take dexterity, like their attack does.
+  const attr = weapon?.kind === 'pierce' ? 'dex' : 'str';
+  return { dice: weapon?.dice ?? game.data.tables.combat.bareHands, attr, bonus: attrBonus(p.attr(attr)) + p.mod('dam') };
+}
+
 export function rollDamage(game: Game, b: Being): number {
   if (!isPlayer(b)) return Math.max(1, Math.round((roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]) * b.rage));
-  const weapon = b.equipment.wield?.def.weapon;
-  const dice = weapon?.dice ?? game.data.tables.combat.bareHands;
-  // A point finds its way by skill, not by weight: piercing weapons take dexterity, like their attack does.
-  return Math.max(1, roll(game.rng, dice[0], dice[1]) + attrBonus(b.attr(weapon?.kind === 'pierce' ? 'dex' : 'str')) + b.mod('dam'));
+  const { dice, bonus } = blowOf(game, b);
+  return Math.max(1, roll(game.rng, dice[0], dice[1]) + bonus);
 }
 
 // ------------------------------------------------------------ who fights whom

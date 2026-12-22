@@ -4,7 +4,7 @@ import type { Game } from '../game';
 import { DIR_TEXT, kindName } from '../text/pt';
 import type { Player } from '../world/player';
 import { positionText } from '../world/world';
-import { findOwned, itemFacts, pickOne, showContents, showEquipment } from './describe';
+import { findOwned, itemFacts, pickOne, showContents, showEquipment, showWorth } from './describe';
 import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
@@ -97,7 +97,8 @@ export const lookCommands: CommandDef[] = [
       const item = findOwned(p, args[0]!) ?? (sees ? pickOne(p.room.items, args[0]!) : null);
       if (item) {
         p.line('item', squash(item.def.desc ?? `Você não vê nada de especial em ${item.name}.`));
-        for (const fact of itemFacts(item)) p.line('plain', fact);
+        for (const fact of itemFacts(game, item)) p.line('plain', fact);
+        showWorth(game, p, item);
         if (item.def.type === 'container') showContents(p, item);
         return;
       }

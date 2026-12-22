@@ -538,6 +538,7 @@ mobs:
     talk:
       - Tudo que você carrega tem peso, e as suas costas têm limite. INVENTARIO mostra a bolsa. O que não couber, guarde numa mochila ou largue.
       - Coisa na bolsa não protege ninguém. VESTIR a túnica, EMPUNHAR a arma, SEGURAR a tocha. Cada pedaço do corpo aguenta uma peça, e EQUIPAMENTO mostra todas.
+      - Quer saber o que uma peça vale antes de pôr no corpo? OLHAR nela. Depois de vestida, o jogo conta o que mudou, e ATRIBUTOS mostra de onde vem cada número seu.
       - Vai descer ao porão? Está escuro lá embaixo, e tem ratazana. SEGURAR TOCHA antes de descer, e leve a arma na mão.
 
   cook:

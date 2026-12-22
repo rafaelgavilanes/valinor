@@ -1,4 +1,8 @@
-import type { TapAction } from '@aurinor/shared';
+import type { TapAction, TextSpan } from '@aurinor/shared';
+import type { AffectFlag, Attr, ObjectDef } from '../data/schema';
+import { ATTR_NAME, changeSpans, changeTag, numbersOf, oddsLines, signed, tryOn, whyNotWear } from '../engine/numbers';
+import type { Affect } from '../world/affects';
+import type { Game } from '../game';
 import { EQUIP_POSITIONS, POSITION_LABEL, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { pickItems } from '../world/world';
@@ -23,8 +27,8 @@ const SLOT_TEXT: Record<string, string> = {
 
 const WEAPON_KIND = { slash: 'cortante', pierce: 'perfurante', blunt: 'de impacto' } as const;
 
-const MOD_TEXT: Record<string, string> = {
-  hit: 'acerto',
+export const MOD_TEXT: Record<string, string> = {
+  hit: 'ataque',
   dam: 'dano',
   armor: 'defesa',
   hp: 'vida',
@@ -76,21 +80,139 @@ export function carriedActions(item: Item): TapAction[] {
   return actions;
 }
 
-/** The facts about an object, after its description. */
-export function itemFacts(item: Item): string[] {
-  const d = item.def;
+const CURES: Record<string, string> = { poison: 'veneno', sleep: 'sono' };
+
+/** What drinking a potion or reciting a scroll does, in words. */
+function useText(game: Game, def: ObjectDef): string[] {
+  const use = def.use ?? {};
+  const verb = def.type === 'scroll' ? 'Recitar' : 'Tomar';
+  const gives = [use.heal ? `${use.heal} de vida` : '', use.mana ? `${use.mana} de mana` : '', use.move ? `${use.move} de movimento` : ''].filter(Boolean);
   const lines: string[] = [];
-  if (d.weapon) lines.push(`Arma ${WEAPON_KIND[d.weapon.kind]}, dano ${d.weapon.dice[0]}d${d.weapon.dice[1]}.`);
-  if (d.armor) lines.push(`Defesa ${d.armor}.`);
-  const mods = Object.entries(d.mods ?? {}).map(([k, v]) => `${MOD_TEXT[k]} ${v! > 0 ? '+' : ''}${v}`);
+  if (gives.length) lines.push(`${verb} devolve ${gives.join(' e ')} na hora.`);
+  if (use.cure) lines.push(`${verb} tira ${use.cure.map((f) => CURES[f] ?? f).join(' e ')} do corpo.`);
+  const temple = game.world.rooms.get(game.data.tables.death.room)?.name;
+  if (use.recall) lines.push(`${verb} leva você de volta ao templo${temple ? ` (${temple})` : ''}, de onde estiver.`);
+  return lines;
+}
+
+/** The facts about an object, after its description: what it is and what it does for whoever uses it. */
+export function itemFacts(game: Game, item: Item): string[] {
+  const d = item.def;
+  const t = game.data.tables;
+  const lines: string[] = [];
+  if (d.weapon) {
+    const [n, sides] = d.weapon.dice;
+    const attr: Attr = d.weapon.kind === 'pierce' ? 'dex' : 'str';
+    lines.push(`Arma ${WEAPON_KIND[d.weapon.kind]}. Cada golpe tira de ${n} a ${n * sides} de vida (${n}d${sides}), mais o seu bônus de ${ATTR_NAME[attr]}.`);
+  }
+  if (d.armor) lines.push(`Defesa ${d.armor}. Cada ponto de defesa tira ${t.combat.hitPerPoint}% da chance de acertarem você.`);
+  const mods = Object.entries(d.mods ?? {}).map(([k, v]) => `${MOD_TEXT[k]} ${v! > 0 ? '+' : '−'}${Math.abs(v!)}`);
   if (mods.length) lines.push(`Enquanto em uso: ${mods.join(', ')}.`);
   if (d.wear) lines.push(`${item.Name} ${SLOT_TEXT[d.wear]}.${d.level > 1 ? ` Pede nível ${d.level}.` : ''}`);
-  if (d.type === 'drink') lines.push(item.charge > 0 ? `Tem ${item.charge} ${item.charge === 1 ? 'gole' : 'goles'}, de ${d.sips}.` : 'Está vazio.');
-  if (d.type === 'light') lines.push(d.ticks === undefined ? 'Não se apaga.' : `Queima por mais ${item.charge} ${item.charge === 1 ? 'minuto' : 'minutos'}.`);
-  if (d.type === 'food') lines.push('Dá para comer.');
+  if (d.type === 'drink') lines.push(`${item.charge > 0 ? `Tem ${item.charge} ${item.charge === 1 ? 'gole' : 'goles'}, de ${d.sips}.` : 'Está vazio.'} Cada gole segura a sede por 10 minutos.`);
+  if (d.type === 'light') lines.push(d.ticks === undefined ? 'Não se apaga.' : `Queima por mais ${item.charge} ${item.charge === 1 ? 'minuto' : 'minutos'}. Na mão, ilumina as salas escuras.`);
+  if (d.type === 'food') lines.push(`Dá para comer. Segura a fome por ${d.fill ?? 1} ${(d.fill ?? 1) === 1 ? 'minuto' : 'minutos'}.`);
+  if (d.type === 'potion' || d.type === 'scroll') lines.push(...useText(game, d));
   if (d.type === 'container' && !item.corpse) lines.push(`Cabem ${d.capacity} de peso.`);
   if (!item.corpse) lines.push(`Peso ${item.weight}.${d.value > 0 ? ` Numa loja, custa ${d.value} de ouro.` : ''}`);
   return lines;
+}
+
+/**
+ * Writes to `p` what a piece does for this character: the numbers that change with it on, against what the
+ * character uses now, and what that means in a fight. Says nothing about what is not worn, wielded or held.
+ */
+export function showWorth(game: Game, p: Player, item: Item): void {
+  const fit = tryOn(game, p, item);
+  if (!fit) return;
+  const denied = fit.worn ? null : whyNotWear(p, item);
+  if (denied) return p.line('plain', denied);
+  const changed = changeSpans(fit.without, fit.with);
+  const lead = fit.worn ? 'Em uso. O que dá a você: ' : fit.replaces ? `No lugar de ${fit.replaces.name}: ` : 'Em você: ';
+  if (!changed.length) {
+    if (fit.worn) return;
+    // A torch, a backpack: worth having for what they do, not for a number.
+    if (item.def.weapon || item.def.armor || item.def.mods) p.rich('plain', [span('label', lead), fit.replaces ? 'não muda nada.' : 'não muda os seus números.']);
+    return;
+  }
+  p.rich('plain', [span('label', lead), ...changed]);
+  for (const line of oddsLines(game, p.level, fit.without, fit.with)) p.line('plain', line);
+}
+
+/** What a piece in the bag would change if it went on, short enough for the end of its line. Nothing for what the character cannot use. */
+export function gearTag(game: Game, p: Player, item: Item): TextSpan[] {
+  if (!item.def.wear || whyNotWear(p, item)) return [];
+  const fit = tryOn(game, p, item);
+  return fit ? changeTag(fit.without, fit.with) : [];
+}
+
+/** Everything worn, put together: the character's numbers with it all on against the same character with nothing on. */
+export function wornTotal(game: Game, p: Player): TextSpan[] {
+  const worn = { ...p.equipment };
+  const now = numbersOf(game, p);
+  // Read with the pieces off for a moment and put back: nothing else sees it.
+  p.equipment = {};
+  const bare = numbersOf(game, p);
+  p.equipment = worn;
+  return changeTag(bare, now);
+}
+
+/** What an object on a shop shelf does, short enough for the end of its line. */
+export function shelfTag(game: Game, p: Player, item: Item): TextSpan[] {
+  const d = item.def;
+  if (d.level > p.level) return [span('dim', `pede nível ${d.level}`)];
+  if (d.wear && d.notFor.includes(p.rec.cls)) return [span('dim', 'não é da sua classe')];
+  const fit = tryOn(game, p, item);
+  const tag = fit ? changeTag(fit.without, fit.with) : [];
+  if (tag.length) return tag;
+  if (fit?.replaces && (d.weapon || d.armor || d.mods)) return [span('dim', 'igual ao seu')];
+  const use = d.use ?? {};
+  switch (d.type) {
+    case 'food':
+      return [span('dim', 'comida')];
+    case 'drink':
+      return [span('dim', `${d.sips} goles`)];
+    case 'light':
+      return [span('dim', 'luz')];
+    case 'container':
+      return [span('dim', `cabem ${d.capacity}`)];
+    case 'potion':
+    case 'scroll':
+      if (use.heal) return [span('dim', `cura ${use.heal}`)];
+      if (use.mana) return [span('dim', `mana ${use.mana}`)];
+      if (use.move) return [span('dim', `fôlego ${use.move}`)];
+      if (use.cure) return [span('dim', `tira ${use.cure.map((f) => CURES[f] ?? f).join(' e ')}`)];
+      if (use.recall) return [span('dim', 'volta ao templo')];
+      return [];
+    default:
+      return [];
+  }
+}
+
+const FLAG_TEXT: Partial<Record<AffectFlag, string>> = {
+  sleep: 'dorme até levar um golpe',
+  poison: 'vida, mana e movimento voltam pela metade',
+  light: 'ilumina as salas escuras',
+  sneak: 'anda sem ser notado',
+  hidden: 'ninguém vê você',
+  venom: 'seus golpes podem envenenar',
+};
+
+/** What an effect in force is doing, as pieces of one line: "ataque +2, defesa +1". */
+export function affectText(a: Affect): TextSpan[] {
+  const out: TextSpan[] = [];
+  const add = (c: 'good' | 'bad' | 'dim', s: string): void => {
+    if (out.length) out.push(span('dim', ', '));
+    out.push(span(c, s));
+  };
+  for (const [k, v] of Object.entries(a.mods ?? {})) {
+    const n = Math.round(v ?? 0);
+    if (n) add(n > 0 ? 'good' : 'bad', `${MOD_TEXT[k]} ${signed(n)}`);
+  }
+  if (a.absorb) add('good', `tira ${a.absorb}% de cada golpe que você leva`);
+  if (a.dot) add('bad', `tira ${a.dot} de vida por minuto`);
+  for (const flag of a.flags ?? []) if (FLAG_TEXT[flag]) add('dim', FLAG_TEXT[flag]);
+  return out;
 }
 
 /** Writes to `p` what is inside a container. */

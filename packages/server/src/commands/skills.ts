@@ -6,8 +6,8 @@ import { capitalize, kindName } from '../text/pt';
 import { span } from '../text/rich';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
+import { affectText } from './describe';
 import type { CommandDef } from './registry';
-
 
 /** How a skill is typed, for the examples the game gives. */
 export function usage(def: SkillDef): string {
@@ -125,7 +125,11 @@ export const skillCommands: CommandDef[] = [
       if (!p.affects.length) return p.line('plain', 'Nenhum efeito age sobre você agora.');
       const left = (ticks: number): string => (ticks <= 1 ? 'menos de 1 minuto' : `cerca de ${ticks} minutos`);
       p.line('title', 'Efeitos sobre você');
-      for (const a of p.affects) p.rich('plain', [span('value', `  ${capitalize(a.name).padEnd(22)}`), span('dim', ` ${left(a.ticks)}`)]);
+      for (const a of p.affects) {
+        p.rich('plain', [span('value', `  ${capitalize(a.name).padEnd(22)}`), span('dim', ` ${left(a.ticks)}`)]);
+        const does = affectText(a);
+        if (does.length) p.rich('plain', ['    ', ...does]);
+      }
     },
   },
   {

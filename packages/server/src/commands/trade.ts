@@ -4,8 +4,10 @@ import type { ObjectDef } from '../data/schema';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import type { Shop } from '../world/world';
+import { span } from '../text/rich';
+import { Item } from '../world/item';
 import { matchesKeywords, parseTarget } from './parser';
-import { pickOne } from './describe';
+import { itemFacts, pickOne, shelfTag, showWorth } from './describe';
 import type { CommandDef } from './registry';
 
 function shopHere(game: Game, p: Player): { shop: Shop; keeper: Mob } | null {
@@ -39,15 +41,36 @@ export const tradeCommands: CommandDef[] = [
   {
     name: 'lista',
     aliases: ['list', 'loja'],
-    run({ game, player: p }) {
+    run({ game, player: p, args }) {
       const here = shopHere(game, p);
       if (!here) return;
-      p.line('title', `${here.keeper.Name} tem à venda`);
-      for (const { def } of stockOf(game, here.shop)) {
-        const need = def.level > p.level ? `  (pede nível ${def.level})` : '';
-        p.line('item', `  ${String(def.value).padStart(4)} ouro  ${def.name}${need}`, [{ cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${def.value}` }]);
+      const stock = stockOf(game, here.shop);
+      if (args.length) {
+        // "lista gorro": one thing off the shelf, turned over in the hand before paying for it.
+        const target = parseTarget(args[0]!);
+        const pick = stock.filter((x) => matchesKeywords(x.def.keywords, [target.keyword]))[target.index - 1];
+        if (!pick) return p.line('npc', `${here.keeper.Name} diz: 'Isso eu não tenho, freguês. Peça a LISTA.'`);
+        const item = new Item(pick.key, pick.def);
+        p.rich('title', [item.Name, span('dim', ` · ${pick.def.value} de ouro`)]);
+        if (pick.def.desc) p.line('item', pick.def.desc.replace(/\s+/g, ' ').trim());
+        // The price is in the title, and the shelf is where it already is.
+        for (const fact of itemFacts(game, item)) p.line('plain', fact.replace(/ Numa loja, custa \d+ de ouro\.$/, ''));
+        showWorth(game, p, item);
+        const short = pick.def.value - p.data.gold;
+        if (short > 0) p.rich('plain', [span('dim', `Custa ${pick.def.value} de ouro. Você tem ${p.data.gold}: faltam ${short}.`)]);
+        else p.rich('item', [span('cmd', `COMPRAR ${pick.def.keywords[0]!.toUpperCase()}`), span('dim', ` leva por ${pick.def.value} de ouro. Você tem ${p.data.gold}.`)], [{ cmd: `comprar ${pick.def.keywords[0]}`, label: `Comprar por ${pick.def.value}` }]);
+        return;
       }
-      p.line('plain', `Você tem ${p.data.gold} de ouro. COMPRAR <objeto> leva; VENDER <objeto> passa adiante o que sobrou.`);
+      p.rich('title', [`${here.keeper.Name} tem à venda`, span('dim', ' · preço em ouro')]);
+      for (const { key, def } of stock) {
+        const item = new Item(key, def);
+        const tag = shelfTag(game, p, item);
+        p.rich('item', [span('gold', `  ${String(def.value).padStart(3)}`), `  ${def.name}`, ...(tag.length ? [span('dim', '  '), ...tag] : [])], [
+          { cmd: `lista ${def.keywords[0]}`, label: 'Ver' },
+          { cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${def.value}` },
+        ]);
+      }
+      p.line('plain', `Você tem ${p.data.gold} de ouro. LISTA <objeto> mostra o que ele faz; COMPRAR <objeto> leva; VENDER <objeto> passa adiante o que sobrou.`);
     },
   },
   {

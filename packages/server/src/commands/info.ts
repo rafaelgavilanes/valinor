@@ -1,21 +1,13 @@
 import type { CardPart } from '@aurinor/shared';
-import { ATTRS, type Attr } from '../data/schema';
 import { attackOf, defenseOf } from '../engine/combat';
 import { isWarning, NEED_LABEL, needEffect, needLevel, needName, NEEDS } from '../engine/needs';
-import { carryLimit, xpToNext } from '../engine/rules';
+import { ATTR_NAME, SHEET_ORDER, attrUses, damageText, numbersOf, signed } from '../engine/numbers';
+import { attrBonus, carryLimit, xpToNext } from '../engine/rules';
 import { findSkill } from '../engine/skills';
 import { usage } from './skills';
 import { capitalize, kindName, normalize } from '../text/pt';
 import { bar, cell, grid, span } from '../text/rich';
 import type { CommandDef } from './registry';
-
-export const ATTR_NAME: Record<Attr, string> = {
-  str: 'Força',
-  int: 'Inteligência',
-  wis: 'Sabedoria',
-  dex: 'Destreza',
-  con: 'Constituição',
-};
 
 function alignText(a: number): string {
   if (a >= 350) return 'bom';
@@ -57,11 +49,16 @@ export const infoCommands: CommandDef[] = [
         p.rich('plain', [span('head', title)]);
         for (const row of grid(cells.map(([label, value]) => cell(label, value, 12, 4)), 2)) p.rich('plain', row);
       };
-      const [str, int, wis, dex, con] = ATTRS.map((a): [string, string] => [ATTR_NAME[a], String(p.attr(a))]);
-      // Down the columns: body on the left, mind on the right.
-      block('Atributos', [str!, int!, dex!, wis!, con!]);
+      // Each attribute with its bonus and the first thing the bonus goes into: body first, then mind.
+      p.rich('plain', [span('head', 'Atributos')]);
+      for (const a of SHEET_ORDER) {
+        const b = attrBonus(p.attr(a));
+        p.rich('plain', [...cell(ATTR_NAME[a], String(p.attr(a)), 12, 4), span(b > 0 ? 'good' : b < 0 ? 'bad' : 'dim', `  ${signed(b)}`), span('dim', ` ${attrUses(game.data, p.rec.cls, a)[0]}`)]);
+      }
       block('Combate', [['Ataque', String(attack)], ['Abates', String(d.kills)], ['Defesa', String(defense)], ['Mortes', String(d.deaths)]]);
+      p.rich('plain', [span('label', 'Dano'.padEnd(12)), span('value', ` ${damageText(numbersOf(game, p).damage)} por golpe`)]);
       p.rich('plain', [span('label', 'Carga'.padEnd(12)), span('value', ` ${p.load} de ${limit}`)]);
+      p.rich('plain', [span('dim', 'De onde vem cada número: '), span('cmd', 'ATRIBUTOS')], [{ cmd: 'atributos', label: 'Ver de onde vem' }]);
       block('Posses', [['Ouro', String(d.gold)], ['No banco', String(d.bank)], ['Práticas', String(d.practices)]]);
       p.rich('plain', [span('label', 'Alinhamento'.padEnd(12)), span('value', ` ${alignText(d.align)}`)]);
       p.rich('plain', [span('head', 'Corpo')]);
