@@ -1,6 +1,7 @@
 import type { SkillDef } from '../data/schema';
 import { classSkills, findSkill, learned, useSkill } from '../engine/skills';
-import { attrBonus } from '../engine/rules';
+import { signed } from '../engine/numbers';
+import { attrBonus, proficiencyBonus } from '../engine/rules';
 import type { Game } from '../game';
 import { capitalize, kindName } from '../text/pt';
 import { span } from '../text/rich';
@@ -27,22 +28,28 @@ function masterHere(p: Player): Mob | null {
 /** The skills of the character's class, one tappable line each, in columns that line up. */
 function showSkills(game: Game, p: Player, upTo?: number): void {
   const t = game.data.tables.practice;
-  for (const { id, def, level } of classSkills(game, p.rec.cls)) {
-    if (upTo !== undefined && level > upTo) continue;
+  const all = classSkills(game, p.rec.cls).filter((s) => upTo === undefined || s.level <= upTo);
+  // What is done by name first; then the handling of each family of weapons, which works by itself.
+  const weapons = all.filter((s) => s.def.weapon);
+  for (const { id, def, level } of [...all.filter((s) => !s.def.weapon), ...weapons]) {
+    if (def.weapon && id === weapons[0]!.id) p.rich('plain', [span('head', 'Armas'), span('dim', ' · quanto você sabe de cada família')]);
     const known = learned(p, id);
     const ahead = level > p.level;
-    const state = ahead ? `nível ${level}` : known <= 0 ? 'não aprendida' : `${known}%`;
+    const state = ahead ? `nível ${level}` : known <= 0 ? (def.weapon ? 'não praticada' : 'não aprendida') : `${known}%`;
     // Short enough for one line of a phone: level, name, how well it is known, what it costs.
-    const cost = def.kind === 'passive' ? 'passiva' : def.cost.mana ? `${def.cost.mana} mana` : def.cost.move ? `${def.cost.move} mov` : '';
+    const bonus = proficiencyBonus(game.data.tables, ahead ? 0 : known);
+    const cost = def.weapon ? `ataque ${signed(bonus)}` : def.kind === 'passive' ? 'passiva' : def.cost.mana ? `${def.cost.mana} mana` : def.cost.move ? `${def.cost.move} mov` : '';
+    const costClass = def.weapon ? (bonus > 0 ? 'good' : bonus < 0 ? 'bad' : 'dim') : def.kind === 'passive' ? 'dim' : def.cost.mana ? 'mana' : 'move';
     const canUse = !ahead && known > 0 && def.kind !== 'passive';
     const canLearn = !ahead && known < t.masterCap;
     p.rich(
       ahead ? 'system' : 'plain',
       [
         span('dim', `${String(level).padStart(2)} `),
-        span(ahead ? 'dim' : known > 0 ? 'value' : 'label', capitalize(def.name).padEnd(18)),
+        // The families have short names and a longer last column: their own widths, so the line still fits a phone.
+        span(ahead ? 'dim' : known > 0 ? 'value' : 'label', capitalize(def.name).padEnd(def.weapon ? 10 : 18)),
         span(ahead ? 'dim' : known <= 0 ? 'gold' : known >= t.masterCap ? 'good' : 'value', ` ${state.padEnd(13)}`),
-        ...(cost ? [span(def.cost.mana && def.kind !== 'passive' ? 'mana' : def.kind === 'passive' ? 'dim' : 'move', ` ${cost}`)] : []),
+        ...(cost ? [span(costClass, ` ${cost}`)] : []),
       ],
       [
         ...(canUse && (def.target === 'self' || def.target === 'group' || def.target === 'friend') ? [{ cmd: `${def.kind === 'spell' ? 'conjurar ' : ''}${def.name}`, label: 'Usar' }] : []),
@@ -112,7 +119,8 @@ export const skillCommands: CommandDef[] = [
       p.dirty = true;
       p.skillsDirty = true;
       p.line('good', known <= 0 ? `${master.Name} ensina você: ${def.name}. (${now}%)` : `Você pratica ${def.name} com ${master.name}. (${now}%)`);
-      if (known <= 0) p.line('system', def.kind === 'passive' ? 'Essa funciona por conta própria: não precisa de comando.' : `Para usar: ${usage(def)}.`);
+      if (def.weapon) p.line('system', `Com uma arma dessa família na mão: ataque ${signed(proficiencyBonus(data.tables, now))}.`);
+      else if (known <= 0) p.line('system', def.kind === 'passive' ? 'Essa funciona por conta própria: não precisa de comando.' : `Para usar: ${usage(def)}.`);
       game.world.toRoom(p.room, 'plain', `${p.name} pratica com ${master.name}.`, [p]);
       game.world.refreshRoom(p.room);
     },

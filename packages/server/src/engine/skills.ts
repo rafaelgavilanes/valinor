@@ -2,7 +2,7 @@ import { barsTheWay } from './specials';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
 import { argWords } from '../commands/parser';
-import type { SkillDef, SkillEffect } from '../data/schema';
+import type { ObjectDef, SkillDef, SkillEffect, WeaponType } from '../data/schema';
 import type { Game } from '../game';
 import { DIR_TEXT, capitalize, joinList, normalize } from '../text/pt';
 import type { Affect } from '../world/affects';
@@ -13,7 +13,7 @@ import type { Player } from '../world/player';
 import { addAffect, dropAffects, reveal } from './affects';
 import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { PULSES } from './loop';
-import { attrBonus, between, chance, roll } from './rules';
+import { attrBonus, between, chance, proficiencyBonus, roll, weaponTypeOf } from './rules';
 import { groupHere } from './group';
 
 export interface SkillRef {
@@ -96,12 +96,48 @@ export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passi
   return false;
 }
 
+/** The proficiency of a family of weapons: the skill whose `weapon` is that family. */
+export function weaponSkill(game: Game, type: WeaponType): SkillRef | null {
+  for (const [id, def] of Object.entries(game.data.skills)) if (def.weapon === type) return { id, def };
+  return null;
+}
+
+/** How a character handles one weapon: the family, how well it is known, the attack that gives, and whether the class trains it at all. */
+export interface Handling extends SkillRef {
+  type: WeaponType;
+  known: number;
+  bonus: number;
+  /** The level at which the class learns the family, or undefined when it never does. */
+  level: number | undefined;
+}
+
+/** How `p` would handle the weapon `def`. Null for what is no weapon. */
+export function handling(game: Game, p: Player, def: ObjectDef | undefined): Handling | null {
+  const type = def ? weaponTypeOf(def) : null;
+  const skill = type ? weaponSkill(game, type) : null;
+  if (!type || !skill) return null;
+  const level = skill.def.classes[p.rec.cls];
+  const known = level === undefined || level > p.level ? 0 : learned(p, skill.id);
+  return { ...skill, type, known, bonus: proficiencyBonus(game.data.tables, known), level };
+}
+
+/** The attack the weapon in the hand gains or loses to how well its family is known. Bare hands are nobody's trade: zero. */
+export function proficiencyMod(game: Game, p: Player): number {
+  return handling(game, p, p.equipment.wield?.def)?.bonus ?? 0;
+}
+
+/** A blow that lands teaches the hand that gave it. */
+export function practiceWeapon(game: Game, p: Player): void {
+  const h = handling(game, p, p.equipment.wield?.def);
+  if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, game.data.tables.weapons.improveChance);
+}
+
 /** Past what a master teaches, a skill grows with use. */
-function improve(game: Game, p: Player, id: string, def: SkillDef): void {
+function improve(game: Game, p: Player, id: string, def: SkillDef, percent = game.data.tables.practice.improveChance): void {
   const t = game.data.tables.practice;
   const known = learned(p, id);
   if (known < t.masterCap || known >= 100) return;
-  if (!chance(game.rng, t.improveChance + 2 * Math.max(0, attrBonus(p.attr('int'))))) return;
+  if (!chance(game.rng, percent + 2 * Math.max(0, attrBonus(p.attr('int'))))) return;
   p.data.skills[id] = known + 1;
   p.dirty = true;
   p.skillsDirty = true;

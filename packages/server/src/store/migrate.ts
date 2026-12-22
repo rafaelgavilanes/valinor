@@ -1,4 +1,5 @@
-import type { Tables } from '../data/schema';
+import type { GameData, Tables } from '../data/schema';
+import { weaponTypeOf } from '../engine/rules';
 import type { SavedItem } from '../world/item';
 import type { CharData } from './types';
 
@@ -8,8 +9,26 @@ export function starterKit(tables: Tables, cls: string): SavedItem[] {
   return [...all, ...(byClass[cls] ?? [])].map((key) => ({ key }));
 }
 
+/** The proficiencies a class trains, by the id of the skill, with the family each one is. */
+function weaponSkills(skills: GameData['skills'], cls: string): Array<{ id: string; type: string; level: number }> {
+  return Object.entries(skills).flatMap(([id, def]) => (def.weapon && def.classes[cls] !== undefined ? [{ id, type: def.weapon, level: def.classes[cls]! }] : []));
+}
+
+/** What a new character already knows: the handling of the weapon it is born with, as far as a first lesson goes. */
+export function starterSkills(data: GameData, cls: string): Record<string, number> {
+  const known: Record<string, number> = {};
+  for (const { key } of starterKit(data.tables, cls)) {
+    const [area, id] = key.split(':');
+    const def = data.areas.find((a) => a.id === area)?.objects[id ?? ''];
+    const type = def ? weaponTypeOf(def) : null;
+    const skill = weaponSkills(data.skills, cls).find((s) => s.type === type && s.level <= 1);
+    if (skill) known[skill.id] = data.tables.weapons.start;
+  }
+  return known;
+}
+
 /** Brings a character saved by an older version of the game up to the current shape. */
-export function upgradeCharData(data: CharData, tables: Tables, cls: string): CharData {
+export function upgradeCharData(data: CharData, tables: Tables, cls: string, skills: GameData['skills'] = {}): CharData {
   const old = data as Omit<Partial<CharData>, 'schemaVersion'> & { schemaVersion: number };
   if (old.schemaVersion < 2) {
     // Version 1 (M1 and M2) knew nothing of objects, hunger or death.
@@ -35,6 +54,12 @@ export function upgradeCharData(data: CharData, tables: Tables, cls: string): Ch
     // Version 3 (M4) had no quests.
     old.quests = {};
     old.schemaVersion = 4;
+  }
+  if (old.schemaVersion < 5) {
+    // Version 4 had no proficiency with weapons. Whoever was already out there fought with whatever came to hand: every family of the class starts as known as a first weapon is.
+    old.skills ??= {};
+    for (const { id } of weaponSkills(skills, cls)) old.skills[id] = Math.max(old.skills[id] ?? 0, tables.weapons.start);
+    old.schemaVersion = 5;
   }
   return data;
 }

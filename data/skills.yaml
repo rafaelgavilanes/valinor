@@ -7,6 +7,58 @@
 # effects: damage · heal · affect · daze · create · cure · recall · rescue · taunt · steal · unlock
 # msg:     $n é quem usa, $N é o alvo. `self` vale quando o alvo é você.
 
+# ------------------------------------------------------------------ Armas
+# Proficiências: uma por família de armas (`weapon`). Não têm comando: valem enquanto uma arma da família está na mão.
+# O quanto se sabe vira ataque (tables.yaml › weapons). Quem não aparece em `classes` nunca aprende a família.
+
+swords:
+  name: espadas
+  aliases: [espada, sword, swords]
+  kind: passive
+  weapon: sword
+  classes: { warrior: 1, paladin: 1, ranger: 1, thief: 1, barbarian: 1 }
+  desc: O manejo de espadas, sabres, alfanjes e cutelos. São armas de corte, que pedem Força.
+
+daggers:
+  name: adagas
+  aliases: [adaga, dagger, daggers]
+  kind: passive
+  weapon: dagger
+  classes: { mage: 1, thief: 1, ranger: 1, warrior: 1 }
+  desc: O manejo de adagas, punhais e estiletes. São armas de ponta, que pedem Destreza em vez de Força.
+
+maces:
+  name: maças
+  aliases: [maça, clava, clavas, mace, maces]
+  kind: passive
+  weapon: mace
+  classes: { cleric: 1, warrior: 1, paladin: 1, druid: 1, barbarian: 1 }
+  desc: O manejo de maças e clavas. São armas de impacto, que pedem Força.
+
+staves:
+  name: cajados
+  aliases: [cajado, cetro, cetros, staff, staves]
+  kind: passive
+  weapon: staff
+  classes: { mage: 1, druid: 1, cleric: 1 }
+  desc: O manejo de cajados e cetros. Batem pouco, mas aparam golpes, e os melhores guardam mana.
+
+spears:
+  name: lanças
+  aliases: [lança, spear, spears]
+  kind: passive
+  weapon: spear
+  classes: { warrior: 1, ranger: 1, druid: 1, barbarian: 1 }
+  desc: O manejo de lanças. São armas de ponta, que pedem Destreza em vez de Força.
+
+hammers:
+  name: martelos
+  aliases: [martelo, malho, malhos, hammer, hammers]
+  kind: passive
+  weapon: hammer
+  classes: { warrior: 1, paladin: 1, cleric: 1, barbarian: 1 }
+  desc: O manejo de martelos e malhos. São as armas mais pesadas, de impacto, e pedem Força.
+
 # ------------------------------------------------------------------ Guerreiro
 
 kick:

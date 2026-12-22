@@ -5,12 +5,12 @@ import { corpseChanged } from '../engine/corpses';
 import { feed } from '../engine/needs';
 import { changeSpans, numbersOf, oddsLines, whyNotWear, type Numbers } from '../engine/numbers';
 import { carryLimit } from '../engine/rules';
-import { recall } from '../engine/skills';
+import { handling, recall } from '../engine/skills';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { pickItems, type Room } from '../world/world';
-import { carriedActions, gearTag, pickOne, pileText, piles, showEquipment, wornTotal } from './describe';
+import { carriedActions, gearTag, handlingLine, pickOne, pileText, piles, showEquipment, wornTotal } from './describe';
 import { span } from '../text/rich';
 import { shareGold } from '../engine/group';
 import type { CommandDef } from './registry';
@@ -35,7 +35,7 @@ function remove<T>(list: T[], value: T): void {
  * Something about the character's look or numbers changed with what it wears. `before` is how the numbers read
  * until then: the character is told what the change was worth, in numbers and in blows.
  */
-function equipmentChanged(game: Game, p: Player, lightChanged: boolean, before: Numbers): void {
+function equipmentChanged(game: Game, p: Player, lightChanged: boolean, before: Numbers, wielded?: Item): void {
   const d = p.data;
   const after = numbersOf(game, p);
   const changed = changeSpans(before, after);
@@ -43,6 +43,9 @@ function equipmentChanged(game: Game, p: Player, lightChanged: boolean, before: 
     p.rich('plain', changed);
     for (const line of oddsLines(game, p.level, before, after)) p.line('plain', line);
   }
+  // A weapon the hand does not know, or knows well: say where the attack went.
+  const skill = wielded && handling(game, p, wielded.def)?.bonus ? handlingLine(game, p, wielded) : null;
+  if (skill) p.rich('plain', skill);
   d.hp = Math.min(d.hp, p.maxHp);
   d.mana = Math.min(d.mana, p.maxMana);
   d.move = Math.min(d.move, p.maxMove);
@@ -186,6 +189,7 @@ function wearCommand(name: string, aliases: string[], verb: string): CommandDef 
       if (!wanted.length) return p.line('plain', 'Você não carrega isso.');
       const all = wanted.length > 1;
       const before = numbersOf(game, p);
+      const held = p.equipment.wield;
       let light = false;
       let any = false;
       for (const item of wanted) {
@@ -196,7 +200,7 @@ function wearCommand(name: string, aliases: string[], verb: string): CommandDef 
           light ||= item.def.type === 'light';
         }
       }
-      if (any) equipmentChanged(game, p, light, before);
+      if (any) equipmentChanged(game, p, light, before, p.equipment.wield !== held ? p.equipment.wield : undefined);
       else if (all) p.line('plain', 'Nada do que você carrega tem lugar livre no corpo.');
     },
   };

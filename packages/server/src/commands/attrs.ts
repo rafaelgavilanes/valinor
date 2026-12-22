@@ -2,10 +2,11 @@ import type { SpanClass } from '@aurinor/shared';
 import type { Attr } from '../data/schema';
 import { blowOf } from '../engine/combat';
 import { needMod } from '../engine/needs';
-import { ATTR_NAME, SHEET_ORDER, damageText, mentalAttr, numbersOf, odds, signed, skillsOn } from '../engine/numbers';
+import { ATTR_NAME, SHEET_ORDER, damageText, mentalAttr, numbersOf, odds, proficiencyScale, signed, skillsOn } from '../engine/numbers';
+import { handling } from '../engine/skills';
 import { attrBonus } from '../engine/rules';
 import type { Game } from '../game';
-import { joinList, kindName } from '../text/pt';
+import { capitalize, joinList, kindName } from '../text/pt';
 import { span } from '../text/rich';
 import { affectMod } from '../world/affects';
 import type { Player } from '../world/player';
@@ -80,12 +81,15 @@ export const attrCommands: CommandDef[] = [
       const dam = affectMod(p, 'dam');
       const blow = blowOf(game, p);
       const weapon = p.equipment.wield;
+      const hand = handling(game, p, weapon?.def);
       const trained = Math.floor(p.level * (cls?.attackFactor ?? 0.5));
       const fight = odds(game, n, p.level);
       p.rich('plain', [span('head', 'Ataque'), span('value', ` ${n.attack}`)]);
       p.rich('plain', [
-        span('dim', sumOf([`${kindName(cls, p.gender, p.rec.cls)} de nível ${p.level}: ${trained}`, [ATTR_NAME[blow.attr], attrBonus(n.attrs[blow.attr])], ['equipamento', p.mod('hit') - hit], ['efeitos', hit], ['fome', needMod(game, p, 'hit')]])),
+        span('dim', sumOf([`${kindName(cls, p.gender, p.rec.cls)} de nível ${p.level}: ${trained}`, [ATTR_NAME[blow.attr], attrBonus(n.attrs[blow.attr])], ...(hand ? [[`proficiência em ${hand.def.name}`, hand.bonus] as [string, number]] : []), ['equipamento', p.mod('hit') - hit], ['efeitos', hit], ['fome', needMod(game, p, 'hit')]])),
       ]);
+      if (hand) p.rich('plain', [span('label', `Proficiência em ${hand.def.name}: `), span('value', `${hand.known}%`), span('dim', `. ${capitalize(proficiencyScale(game.data.tables))}.`)]);
+      else if (!weapon) p.rich('plain', [span('dim', 'De mãos vazias não há proficiência: o ataque não ganha nem perde.')]);
       p.rich('plain', ['Você acerta ', span('value', `${fight.hit}%`), ' dos golpes numa criatura do seu nível. Cada ponto de ataque vale ', span('value', `${game.data.tables.combat.hitPerPoint}%`), '.']);
       p.rich('plain', [span('head', 'Defesa'), span('value', ` ${n.defense}`)]);
       p.rich('plain', [

@@ -1,9 +1,11 @@
 import type { TapAction, TextSpan } from '@aurinor/shared';
 import type { AffectFlag, Attr, ObjectDef } from '../data/schema';
-import { ATTR_NAME, changeSpans, changeTag, numbersOf, oddsLines, signed, tryOn, whyNotWear } from '../engine/numbers';
+import { weaponTypeOf } from '../engine/rules';
+import { handling, weaponSkill } from '../engine/skills';
+import { ATTR_NAME, changeSpans, changeTag, numbersOf, oddsLines, signed, tryOn, verdict, whyNotWear } from '../engine/numbers';
 import type { Affect } from '../world/affects';
 import type { Game } from '../game';
-import { EQUIP_POSITIONS, POSITION_LABEL, type Item } from '../world/item';
+import { EQUIP_POSITIONS, POSITION_LABEL, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { pickItems } from '../world/world';
 import { span } from '../text/rich';
@@ -103,7 +105,8 @@ export function itemFacts(game: Game, item: Item): string[] {
   if (d.weapon) {
     const [n, sides] = d.weapon.dice;
     const attr: Attr = d.weapon.kind === 'pierce' ? 'dex' : 'str';
-    lines.push(`Arma ${WEAPON_KIND[d.weapon.kind]}. Cada golpe tira de ${n} a ${n * sides} de vida (${n}d${sides}), mais o seu bônus de ${ATTR_NAME[attr]}.`);
+    const family = weaponTypeOf(d) ? weaponSkill(game, weaponTypeOf(d)!)?.def.name : undefined;
+    lines.push(`Arma ${WEAPON_KIND[d.weapon.kind]}.${family ? ` Proficiência: ${family}.` : ''} Cada golpe tira de ${n} a ${n * sides} de vida (${n}d${sides}), mais o seu bônus de ${ATTR_NAME[attr]}.`);
   }
   if (d.armor) lines.push(`Defesa ${d.armor}. Cada ponto de defesa tira ${t.combat.hitPerPoint}% da chance de acertarem você.`);
   const mods = Object.entries(d.mods ?? {}).map(([k, v]) => `${MOD_TEXT[k]} ${v! > 0 ? '+' : '−'}${Math.abs(v!)}`);
@@ -118,25 +121,87 @@ export function itemFacts(game: Game, item: Item): string[] {
   return lines;
 }
 
+/** What a piece is, in a few words, next to its name in a comparison: "defesa 1", "dano 1 a 6, ataque +1". */
+export function pieceBrief(item: Item): string {
+  const d = item.def;
+  const parts: string[] = [];
+  // The damage a weapon adds is part of its blow: one range, not a range and a bonus.
+  const dam = d.weapon ? (d.mods?.dam ?? 0) : 0;
+  if (d.weapon) parts.push(`dano ${d.weapon.dice[0] + dam} a ${d.weapon.dice[0] * d.weapon.dice[1] + dam}`);
+  if (d.armor) parts.push(`defesa ${d.armor}`);
+  for (const [k, v] of Object.entries(d.mods ?? {})) if (v && !(d.weapon && k === 'dam')) parts.push(`${MOD_TEXT[k]} ${signed(v)}`);
+  return parts.join(', ');
+}
+
+/** How well the character handles a weapon and what that does to the attack. Nothing for what is no weapon. */
+export function handlingLine(game: Game, p: Player, item: Item): TextSpan[] | null {
+  const h = handling(game, p, item.def);
+  if (!h) return null;
+  const attack = span(h.bonus > 0 ? 'good' : h.bonus < 0 ? 'bad' : 'value', `ataque ${signed(h.bonus)}`);
+  if (h.level === undefined) return [span('label', `Sua classe não treina ${h.def.name}: `), attack, { s: ' com esta arma.' }];
+  if (h.level > p.level) return [span('label', `Você só aprende ${h.def.name} no nível ${h.level}: `), attack, { s: ' com esta arma.' }];
+  if (h.known <= 0) return [span('label', `Você nunca praticou ${h.def.name}: `), attack, { s: ' com esta arma. O mestre da guilda ensina.' }];
+  return [span('label', `Sua proficiência em ${h.def.name}: `), span('value', `${h.known}%`), { s: ', ' }, attack, { s: '.' }];
+}
+
+/** How a comparison opens: what the character has in the place the piece would go to. */
+function inUseLine(pos: EquipPos, there: Item | undefined): TextSpan[] {
+  const brief = there ? pieceBrief(there) : '';
+  const what: TextSpan[] = there ? [span('value', there.name), ...(brief ? [span('dim', ` (${brief})`)] : []), { s: '.' }] : [];
+  switch (pos) {
+    case 'wield':
+      return there ? [span('label', 'Sua arma agora: '), ...what] : [span('label', 'Você luta de mãos vazias.')];
+    case 'shield':
+      return there ? [span('label', 'Seu escudo agora: '), ...what] : [span('label', 'Você não usa escudo.')];
+    case 'hold':
+      return there ? [span('label', 'Você segura: '), ...what] : [span('label', 'Você não segura nada na mão livre.')];
+    case 'light':
+      return there ? [span('label', 'Sua luz agora: '), ...what] : [span('label', 'Você não tem luz acesa.')];
+    default:
+      return there ? [span('label', `Você usa ${POSITION_LABEL[pos]}: `), ...what] : [span('label', `Você não usa nada ${POSITION_LABEL[pos]}.`)];
+  }
+}
+
 /**
- * Writes to `p` what a piece does for this character: the numbers that change with it on, against what the
- * character uses now, and what that means in a fight. Says nothing about what is not worn, wielded or held.
+ * Writes to `p` the comparison between a piece and what the character uses now in its place: what is there,
+ * the numbers that change with the piece on, what that means in a fight, and whether it helps or not.
+ * Says nothing about what is not worn, wielded or held.
  */
 export function showWorth(game: Game, p: Player, item: Item): void {
   const fit = tryOn(game, p, item);
   if (!fit) return;
-  const denied = fit.worn ? null : whyNotWear(p, item);
-  if (denied) return p.line('plain', denied);
   const changed = changeSpans(fit.without, fit.with);
-  const lead = fit.worn ? 'Em uso. O que dá a você: ' : fit.replaces ? `No lugar de ${fit.replaces.name}: ` : 'Em você: ';
-  if (!changed.length) {
-    if (fit.worn) return;
-    // A torch, a backpack: worth having for what they do, not for a number.
-    if (item.def.weapon || item.def.armor || item.def.mods) p.rich('plain', [span('label', lead), fit.replaces ? 'não muda nada.' : 'não muda os seus números.']);
+  const skill = handlingLine(game, p, item);
+  if (fit.worn) {
+    if (skill) p.rich('plain', skill);
+    if (changed.length) p.rich('plain', [span('label', 'Em uso. O que dá a você: '), ...changed]);
     return;
   }
-  p.rich('plain', [span('label', lead), ...changed]);
-  for (const line of oddsLines(game, p.level, fit.without, fit.with)) p.line('plain', line);
+  const denied = whyNotWear(p, item);
+  if (denied) {
+    p.line('plain', denied);
+    p.rich('plain', [span('bad', 'Não serve para você agora.')]);
+    return;
+  }
+  const counts = !!(item.def.weapon || item.def.armor || item.def.mods);
+  // A torch, a backpack: worth having for what they do, not for a number.
+  if (!changed.length && !counts) return;
+  if (skill) p.rich('plain', skill);
+  p.rich('plain', inUseLine(fit.pos, fit.replaces));
+  if (changed.length) {
+    p.rich('plain', [span('label', fit.replaces ? 'Trocando por esta peça: ' : 'Com esta peça: '), ...changed]);
+    for (const line of oddsLines(game, p.level, fit.without, fit.with)) p.line('plain', line);
+  }
+  switch (verdict(fit.without, fit.with)) {
+    case 'better':
+      return p.rich('plain', [span('good', fit.replaces ? 'Ajuda você: é melhor do que o que você usa hoje.' : 'Ajuda você.')]);
+    case 'worse':
+      return p.rich('plain', [span('bad', 'Não ajuda: você fica pior do que está.')]);
+    case 'mixed':
+      return p.rich('plain', [span('gold', 'Melhora uma coisa e piora outra. A escolha é sua.')]);
+    default:
+      return p.rich('plain', [span('dim', fit.replaces ? 'Não ajuda: dá no mesmo que o que você usa hoje.' : 'Não muda os seus números.')]);
+  }
 }
 
 /** What a piece in the bag would change if it went on, short enough for the end of its line. Nothing for what the character cannot use. */

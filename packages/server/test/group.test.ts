@@ -471,6 +471,6 @@ describe('quests', () => {
   it('brings a character saved before quests existed up to date', () => {
     const { game } = makeGame();
     const old = { schemaVersion: 3, skills: {}, affects: [] } as unknown as CharData;
-    expect(upgradeCharData(old, game.data.tables, 'mage')).toMatchObject({ schemaVersion: 4, quests: {} });
+    expect(upgradeCharData(old, game.data.tables, 'mage')).toMatchObject({ schemaVersion: 5, quests: {} });
   });
 });

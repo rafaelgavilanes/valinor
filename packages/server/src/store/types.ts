@@ -25,7 +25,7 @@ export interface SavedCorpse {
 }
 
 export interface CharData {
-  schemaVersion: 4;
+  schemaVersion: 5;
   /** Absent in characters created before the question existed: read as 'm'. */
   gender?: 'm' | 'f';
   attrs: Attrs;

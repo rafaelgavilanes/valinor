@@ -230,7 +230,7 @@ export class Game {
 
   /** Puts a stored character into the world, bound to a connection. */
   enter(rec: CharRecord, role: Role, conn: PlayerSink): Player {
-    upgradeCharData(rec.data, this.data.tables, rec.cls);
+    upgradeCharData(rec.data, this.data.tables, rec.cls, this.data.skills);
     const p = new Player(rec, role);
     p.conn = conn;
     // Nobody walks into the world asleep or mid-fight.

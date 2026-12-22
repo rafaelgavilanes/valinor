@@ -1,4 +1,4 @@
-import type { Attrs, ClassDef, Tables } from '../data/schema';
+import { WEAPON_TYPES, type Attrs, type ClassDef, type ObjectDef, type Tables, type WeaponType } from '../data/schema';
 
 /** A source of numbers in [0, 1). The game uses Math.random; tests and the simulator pass their own. */
 export type Rng = () => number;
@@ -98,4 +98,15 @@ export function conditionText(hp: number, maxHp: number): string {
   if (share >= 0.5) return 'com ferimentos';
   if (share >= 0.25) return 'sangrando muito';
   return 'quase morrendo';
+}
+
+/** The family a weapon belongs to, which is the proficiency that counts when it is in the hand. Null for what is no weapon. */
+export function weaponTypeOf(def: ObjectDef): WeaponType | null {
+  if (!def.weapon) return null;
+  return def.weapon.type ?? WEAPON_TYPES.find((t) => t === def.held) ?? null;
+}
+
+/** The attack a proficiency adds or takes away, from how well the family is known (0 to 100). */
+export function proficiencyBonus(tables: Tables, known: number): number {
+  return Math.floor(known / tables.weapons.step) + tables.weapons.base;
 }

@@ -1,11 +1,11 @@
 import type { TextSpan } from '@aurinor/shared';
-import { ATTRS, type Attr, type Attrs, type GameData } from '../data/schema';
+import { ATTRS, type Attr, type Attrs, type GameData, type Tables } from '../data/schema';
 import type { Game } from '../game';
 import { span } from '../text/rich';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { attackOf, blowOf, defenseOf } from './combat';
-import { carryLimit, hitChance, mobAttack, mobDefense } from './rules';
+import { carryLimit, hitChance, mobAttack, mobDefense, proficiencyBonus } from './rules';
 
 export const ATTR_NAME: Record<Attr, string> = {
   str: 'Força',
@@ -120,6 +120,14 @@ function differences(a: Numbers, b: Numbers): Array<{ label: string; short: stri
   return out;
 }
 
+/** Whether a change leaves the character better off, worse off, some of each, or the same. */
+export function verdict(before: Numbers, after: Numbers): 'better' | 'worse' | 'mixed' | 'same' {
+  const all = differences(before, after).filter((d) => d.short !== 'carga');
+  const up = all.some((d) => d.by > 0);
+  const down = all.some((d) => d.by < 0);
+  return up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same';
+}
+
 /** What changed between two readings, as pieces of one line: "Defesa 1 → 2 · Vida máxima 20 → 25". Empty when nothing did. */
 export function changeSpans(before: Numbers, after: Numbers): TextSpan[] {
   const out: TextSpan[] = [];
@@ -151,6 +159,13 @@ export function oddsLines(game: Game, level: number, before: Numbers, after: Num
   return out;
 }
 
+/** The ladder of a proficiency in words: "0% dá −2, 25% dá −1, 50% dá +0, 75% dá +1, 100% dá +2". */
+export function proficiencyScale(tables: Tables): string {
+  const marks: number[] = [];
+  for (let known = 0; known < 100; known += tables.weapons.step) marks.push(known);
+  return [...marks, 100].map((known) => `${known}% dá ${signed(proficiencyBonus(tables, known))}`).join(', ');
+}
+
 /** Why the character cannot put this on, or null when it can. */
 export function whyNotWear(p: Player, item: Item): string | null {
   if (p.level < item.def.level) return `${item.Name} pede nível ${item.def.level}. Você está no ${p.level}.`;
@@ -169,7 +184,7 @@ export function placeFor(p: Player, item: Item): EquipPos | null {
  * The character's numbers without a piece and with it. For a piece in use, "without" is taking it off;
  * for any other, "without" is the character as it stands, with whatever the piece would take the place of.
  */
-export function tryOn(game: Game, p: Player, item: Item): { without: Numbers; with: Numbers; replaces?: Item; worn: boolean } | null {
+export function tryOn(game: Game, p: Player, item: Item): { without: Numbers; with: Numbers; replaces?: Item; worn: boolean; pos: EquipPos } | null {
   const wornAt = EQUIP_POSITIONS.find((pos) => p.equipment[pos] === item);
   const pos = wornAt ?? placeFor(p, item);
   if (!pos) return null;
@@ -181,5 +196,5 @@ export function tryOn(game: Game, p: Player, item: Item): { without: Numbers; wi
   const other = numbersOf(game, p);
   if (there) p.equipment[pos] = there;
   else delete p.equipment[pos];
-  return wornAt ? { without: other, with: now, worn: true } : { without: now, with: other, replaces: there, worn: false };
+  return wornAt ? { without: other, with: now, worn: true, pos } : { without: now, with: other, replaces: there, worn: false, pos };
 }

@@ -3,6 +3,8 @@ import { creationInput, creationMenu, startCreation } from '../src/account/creat
 import { attackOf, defenseOf } from '../src/engine/combat';
 import { numbersOf, odds, tryOn } from '../src/engine/numbers';
 import { hitChance } from '../src/engine/rules';
+import { practiceWeapon } from '../src/engine/skills';
+import { starterSkills } from '../src/store/migrate';
 import { Mob } from '../src/world/mob';
 import { clock, makeGame, TestClient } from './helpers';
 
@@ -64,15 +66,23 @@ describe('what a piece is worth, before it goes on', () => {
   it('compares a piece in the bag with what the character uses now', async () => {
     const { c, p, game } = await hero();
     const text = await say(c, 'olhar tunica');
-    expect(text).toContain('Em você: Defesa 1 → 2');
+    // What is in the place first, then the numbers, then the verdict.
+    expect(text.slice(-4)).toEqual(['Você não usa nada no tronco.', 'Com esta peça: Defesa 1 → 2', 'Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.', 'Ajuda você.']);
+    expect(c.last('text')!.lines.at(-1)!.r).toEqual([{ c: 'good', s: 'Ajuda você.' }]);
     expect(text).toContain('Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.');
-    // In the place of another: the dagger goes by Dexterity, which this warrior has less of.
+    // In the place of another: the dagger goes by Dexterity, which this warrior has less of, and by a handling it never practiced.
     p.inventory.push(game.world.makeItem('school:training-dagger')!);
     await say(c, 'empunhar espada');
     const dagger = await say(c, 'olhar adaga');
-    expect(dagger).toContain('Arma perfurante. Cada golpe tira de 1 a 4 de vida (1d4), mais o seu bônus de Destreza.');
-    expect(dagger).toContain('No lugar de uma espada de treino: Ataque 4 → 2 · Dano 4 a 9 → 2 a 5');
-    expect(dagger).toContain('Numa criatura do seu nível, você passa a acertar 57% dos golpes. Eram 63%.');
+    expect(dagger).toContain('Arma perfurante. Proficiência: adagas. Cada golpe tira de 1 a 4 de vida (1d4), mais o seu bônus de Destreza.');
+    expect(dagger.slice(-5)).toEqual([
+      'Você nunca praticou adagas: ataque −2 com esta arma. O mestre da guilda ensina.',
+      'Sua arma agora: uma espada de treino (dano 1 a 6).',
+      'Trocando por esta peça: Ataque 4 → 0 · Dano 4 a 9 → 2 a 5',
+      'Numa criatura do seu nível, você passa a acertar 51% dos golpes. Eram 63%.',
+      'Não ajuda: você fica pior do que está.',
+    ]);
+    expect(c.last('text')!.lines.at(-1)!.r).toEqual([{ c: 'bad', s: 'Não ajuda: você fica pior do que está.' }]);
     // Looking moved nothing.
     expect(p.equipment.wield?.key).toBe('school:training-sword');
     expect(p.inventory.map((i) => i.key)).toContain('school:training-dagger');
@@ -131,7 +141,8 @@ describe('the shop shelf', () => {
       '   12  uma mochila de lona  cabem 30',
       '   14  um frasco de água do lume  cura 15',
       '   20  um pergaminho de retorno  volta ao templo',
-      'Você tem 15 de ouro. LISTA <objeto> mostra o que ele faz; COMPRAR <objeto> leva; VENDER <objeto> passa adiante o que sobrou.',
+      'No fim da linha: o que muda em você, contra o que você usa agora.',
+      'Você tem 15 de ouro. LISTA <objeto> compara com o que você usa; COMPRAR <objeto> leva; VENDER <objeto> passa adiante o que sobrou.',
     ]);
     const cap = c.last('text')!.lines.find((l) => l.s.includes('gorro'))!;
     expect(cap.a).toEqual([{ cmd: 'lista gorro', label: 'Ver' }, { cmd: 'comprar gorro', label: 'Comprar por 8' }]);
@@ -140,13 +151,15 @@ describe('the shop shelf', () => {
   it('shows one thing whole before it is paid for', async () => {
     const { c, p } = await hero('warrior', 'Davi', 'school:shop');
     expect(await say(c, 'lista gorro')).toEqual([
-      'Um gorro de couro · 8 de ouro',
+      'Um gorro de couro · à venda por 8 de ouro',
       'Couro fervido, forrado de lã. Não é bonito. É melhor que a cabeça nua.',
       'Defesa 1. Cada ponto de defesa tira 3% da chance de acertarem você.',
       'Um gorro de couro veste-se na cabeça.',
       'Peso 1.',
-      'Em você: Defesa 1 → 2',
+      'Você não usa nada na cabeça.',
+      'Com esta peça: Defesa 1 → 2',
       'Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.',
+      'Ajuda você.',
       'COMPRAR GORRO leva por 8 de ouro. Você tem 15.',
     ]);
     expect(c.last('text')!.lines.at(-1)!.a).toEqual([{ cmd: 'comprar gorro', label: 'Comprar por 8' }]);
@@ -166,7 +179,43 @@ describe('the shop shelf', () => {
     await say(c, 'vestir gorro');
     const text = await say(c, 'lista');
     expect(text).toContain('    8  um gorro de couro  igual ao seu');
-    expect(await say(c, 'lista gorro')).toContain('No lugar de um gorro de couro: não muda nada.');
+    const same = await say(c, 'lista gorro');
+    expect(same).toContain('Você usa na cabeça: um gorro de couro (defesa 1).');
+    expect(same).toContain('Não ajuda: dá no mesmo que o que você usa hoje.');
+  });
+
+  it('lets OLHAR and COMPARAR reach what the shop sells, against what is in use', async () => {
+    const { c, p } = await hero('warrior', 'Davi', 'valdoren:forge');
+    await say(c, 'empunhar espada');
+    // OLHAR on something of the shelf is the same as LISTA on it.
+    const look = await say(c, 'olhar maca');
+    expect(look[0]).toBe('Uma maça de ferro · à venda por 55 de ouro');
+    expect(look).toContain('Uma maça de ferro pede nível 2. Você está no 1.');
+    expect(look).toContain('Não serve para você agora.');
+    p.rec.level = 2;
+    // COMPARAR leaves the description out: what is in the hand, what changes, and whether it helps.
+    expect(await say(c, 'comparar maca')).toEqual([
+      'Uma maça de ferro · dano 3 a 7',
+      'Você nunca praticou maças: ataque −2 com esta arma. O mestre da guilda ensina.',
+      'Sua arma agora: uma espada de treino (dano 1 a 6).',
+      'Trocando por esta peça: Ataque 5 → 3 · Dano 4 a 9 → 6 a 10',
+      'Numa criatura do seu nível, você passa a acertar 57% dos golpes. Eram 63%.',
+      'Melhora uma coisa e piora outra. A escolha é sua.',
+    ]);
+    // The sword on the shelf, against the sword in the hand.
+    expect(await say(c, 'comparar espada')).toEqual([
+      'Uma espada curta · dano 2 a 8',
+      'Sua proficiência em espadas: 50%, ataque +0.',
+      'Sua arma agora: uma espada de treino (dano 1 a 6).',
+      'Trocando por esta peça: Dano 4 a 9 → 5 a 11',
+      'Ajuda você: é melhor do que o que você usa hoje.',
+    ]);
+    expect(c.last('text')!.lines.at(-1)!.r).toEqual([{ c: 'good', s: 'Ajuda você: é melhor do que o que você usa hoje.' }]);
+    expect(await say(c, 'comparar pao')).toEqual(['Um pão dormido não é de vestir nem de empunhar: não há com o que comparar.']);
+    expect(await say(c, 'comparar dragao')).toEqual(['Você não vê isso aqui, nem na bolsa.']);
+    // Nothing was bought, nothing changed hands.
+    expect(p.data.gold).toBe(15);
+    expect(p.equipment.wield?.key).toBe('school:training-sword');
   });
 });
 
@@ -227,5 +276,112 @@ describe('where each number comes from', () => {
     expect(lines).toContain('SAB · Sabedoria 17 (+3): mana por nível, dano das magias. É o principal da classe.');
     expect(lines).toContain('FOR · Força 11 (+0): ataque e dano, peso que carrega.');
     expect(lines.some((l) => l.startsWith('O que conta é o bônus entre parênteses: +1 a cada 2 pontos acima de 10.'))).toBe(true);
+  });
+});
+
+describe('proficiency with weapons', () => {
+  it('gives every new character a first lesson in the weapon it is born with, and in no other', () => {
+    const { data } = makeGame().game;
+    const born = Object.fromEntries(Object.keys(data.classes).map((cls) => [cls, starterSkills(data, cls)]));
+    expect(born).toEqual({
+      warrior: { swords: 50 },
+      mage: { staves: 50 },
+      cleric: { maces: 50 },
+      thief: { daggers: 50 },
+      paladin: { swords: 50 },
+      ranger: { swords: 50 },
+      druid: { staves: 50 },
+      barbarian: { maces: 50 },
+    });
+  });
+
+  it('lists the families the class trains after the skills, each with the attack it gives', async () => {
+    const { c } = await hero();
+    const text = await say(c, 'pericias');
+    const at = text.indexOf('Armas · quanto você sabe de cada família');
+    expect(at).toBeGreaterThan(0);
+    expect(text.slice(at + 1, at + 6)).toEqual([
+      ' 1 Adagas     não praticada ataque −2',
+      ' 1 Espadas    50%           ataque +0',
+      ' 1 Lanças     não praticada ataque −2',
+      ' 1 Maças      não praticada ataque −2',
+      ' 1 Martelos   não praticada ataque −2',
+    ]);
+    // A warrior trains no staves: the family is not on its list.
+    expect(text.some((l) => l.includes('Cajados'))).toBe(false);
+  });
+
+  it('adds to the attack what the hand knows of the weapon in it', async () => {
+    const { c, p, game } = await hero();
+    await say(c, 'empunhar espada');
+    const base = attackOf(game, p);
+    for (const [known, bonus] of [[0, -2], [24, -2], [25, -1], [50, 0], [75, 1], [99, 1], [100, 2]] as const) {
+      p.data.skills.swords = known;
+      expect(attackOf(game, p) - base, `${known}%`).toBe(bonus);
+    }
+    // Bare hands are nobody's trade.
+    p.data.skills.swords = 100;
+    await say(c, 'remover espada');
+    expect(attackOf(game, p)).toBe(base);
+  });
+
+  it('tells where the attack went when a weapon of another family goes in the hand', async () => {
+    const { c, p, game } = await hero();
+    p.inventory.push(game.world.makeItem('school:training-mace')!);
+    await say(c, 'empunhar espada');
+    expect(await say(c, 'empunhar maca')).toEqual([
+      'Você guarda uma espada de treino.',
+      'Você empunha uma maça de treino.',
+      'Ataque 4 → 2 · Dano 4 a 9 → 4 a 8',
+      'Numa criatura do seu nível, você passa a acertar 57% dos golpes. Eram 63%.',
+      'Você nunca praticou maças: ataque −2 com esta arma. O mestre da guilda ensina.',
+    ]);
+    await say(c, 'ficha');
+    expect(c.text()).toContain('Arma         maças 0%  ataque −2');
+    const account = await say(c, 'atributos');
+    expect(account).toContain('Guerreiro de nível 1: 1 · Força +3 · proficiência em maças −2');
+    expect(account).toContain('Proficiência em maças: 0%. 0% dá −2, 25% dá −1, 50% dá +0, 75% dá +1, 100% dá +2.');
+  });
+
+  it('says so when the class never trains the family', async () => {
+    const { c, p, game } = await hero('cleric', 'Brena');
+    p.inventory.push(game.world.makeItem('school:training-dagger')!);
+    expect(await say(c, 'olhar adaga')).toContain('Sua classe não treina adagas: ataque −2 com esta arma.');
+  });
+
+  it('is taught by the master up to his limit, and by the blows that land from there on', async () => {
+    const { c, p, game } = await hero('warrior', 'Davi', 'school:practice-hall');
+    await say(c, 'empunhar espada');
+    expect(await say(c, 'praticar espadas')).toEqual(['Você pratica espadas com Mestre Aldric. (75%)', 'Com uma arma dessa família na mão: ataque +1.']);
+    expect(await say(c, 'praticar espadas')).toEqual(["Mestre Aldric diz: 'O que eu podia ensinar de espadas, você já sabe. Agora é usar.'"]);
+    expect(await say(c, 'praticar cajados')).toEqual(['Mestre Aldric não conhece nada com esse nome que sirva à sua classe. PRATICAR sozinho mostra a lista.']);
+    // A blow that lands: with the dice on its side, the hand learns a point.
+    game.rng = () => 0;
+    c.clear();
+    practiceWeapon(game, p);
+    expect(p.data.skills.swords).toBe(76);
+    await c.cmd('salvar');
+    expect(c.text()[0]).toBe('Você está melhorando em espadas. (76%)');
+    // Below what the master teaches, blows alone teach nothing: that is what he is for.
+    p.inventory.push(game.world.makeItem('school:training-mace')!);
+    await say(c, 'empunhar maca');
+    practiceWeapon(game, p);
+    expect(p.data.skills.maces ?? 0).toBe(0);
+  });
+
+  it('explains itself under AJUDA', async () => {
+    const { c } = await hero();
+    const text = await say(c, 'ajuda espadas');
+    expect(text[0]).toBe('Espadas — proficiência em arma');
+    expect(text.at(-1)).toContain('0% dá −2, 25% dá −1, 50% dá +0, 75% dá +1, 100% dá +2.');
+  });
+
+  it('gives a staff a point of defense, for whoever fights with one', async () => {
+    const { c } = await hero('mage', 'Lia');
+    expect(await say(c, 'empunhar cajado')).toEqual([
+      'Você empunha um cajado de treino.',
+      'Defesa 0 → 1 · Dano 1 a 3 → 1 a 4',
+      'Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 66%.',
+    ]);
   });
 });

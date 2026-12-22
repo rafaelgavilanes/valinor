@@ -4,7 +4,9 @@ import type { Game } from '../game';
 import { DIR_TEXT, kindName } from '../text/pt';
 import type { Player } from '../world/player';
 import { positionText } from '../world/world';
-import { findOwned, itemFacts, pickOne, showContents, showEquipment, showWorth } from './describe';
+import { findOwned, itemFacts, pickOne, pieceBrief, showContents, showEquipment, showWorth } from './describe';
+import { span } from '../text/rich';
+import { shelfPick, showShelf } from './trade';
 import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
@@ -108,6 +110,9 @@ export const lookCommands: CommandDef[] = [
         for (const line of extra.text.trim().split('\n')) p.line('desc', line.trim());
         return;
       }
+      // What a shop sells can be looked at from the counter, before it is paid for. A detail of the room with the same name is seen first.
+      const shelf = shelfPick(game, p, args[0]!);
+      if (shelf) return showShelf(game, p, shelf);
       const dir = Object.entries(DIR_WORDS).find(([word]) => word.startsWith(args[0]!))?.[1];
       if (dir) {
         const exit = p.room.exits[dir];
@@ -130,6 +135,26 @@ export const lookCommands: CommandDef[] = [
         if (exit.closed) p.line('plain', `  ${DIR_TEXT[dir].name}: uma porta ${exit.locked ? 'trancada' : 'fechada'}`);
         else if (dest) p.line('plain', `  ${DIR_TEXT[dir].name}: ${dest.name}${exit.door ? ' (porta aberta)' : ''}`);
       }
+    },
+  },
+];
+
+/** Registered after the commands of every day, so that COM and CO still mean what they always did. */
+export const compareCommands: CommandDef[] = [
+  {
+    name: 'comparar',
+    aliases: ['compare', 'comp'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'Comparar o quê? Uma peça da bolsa, do chão ou da loja: COMPARAR GORRO.');
+      const sees = game.world.canSee(p);
+      // The bag and the floor first; then what the shop in the room sells.
+      const item = pickOne(p.inventory, args[0]!) ?? (sees ? (pickOne(p.room.items, args[0]!) ?? shelfPick(game, p, args[0]!)) : null) ?? findOwned(p, args[0]!);
+      if (!item) return p.line('plain', sees ? 'Você não vê isso aqui, nem na bolsa.' : 'Está escuro demais para ver qualquer coisa.');
+      if (!item.def.wear) return p.line('plain', `${item.Name} não é de vestir nem de empunhar: não há com o que comparar.`);
+      p.rich('title', [item.Name, ...(pieceBrief(item) ? [span('dim', ` · ${pieceBrief(item)}`)] : [])]);
+      const before = p.lineCount;
+      showWorth(game, p, item);
+      if (p.lineCount === before) p.line('plain', 'Não muda os seus números.');
     },
   },
 ];

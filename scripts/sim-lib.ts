@@ -8,6 +8,7 @@ import { loadConfig } from '../packages/server/src/config';
 import { loadGameData } from '../packages/server/src/data/loader';
 import type { SkillDef } from '../packages/server/src/data/schema';
 import { levelUp } from '../packages/server/src/engine/advance';
+import { weaponTypeOf } from '../packages/server/src/engine/rules';
 import { classSkills } from '../packages/server/src/engine/skills';
 import { Game } from '../packages/server/src/game';
 import { DevAuth } from '../packages/server/src/net/auth';
@@ -53,7 +54,10 @@ export function gear(cls: string, level: number): Item[] {
   const average = (o: (typeof all)[number]): number => (o.def.weapon ? (o.def.weapon.dice[0] * (o.def.weapon.dice[1] + 1)) / 2 + (o.def.mods?.dam ?? 0) + (o.def.mods?.hit ?? 0) * 0.3 : 0);
   // Whoever stabs in the back wants a point; everybody else wants the hardest blow.
   const stabs = classSkills(game, cls).some((s) => s.def.needs === 'pierce' && s.level <= level);
-  const weapons = usable.filter((o) => o.def.weapon && stabs === (o.def.weapon.kind === 'pierce')).sort((a, b) => average(b) - average(a));
+  // And with a family its class trains, when there is one to choose.
+  const trains = (o: (typeof all)[number]): boolean => classSkills(game, cls).some((s) => s.def.weapon === weaponTypeOf(o.def) && s.level <= level);
+  const suited = usable.filter((o) => o.def.weapon && stabs === (o.def.weapon.kind === 'pierce'));
+  const weapons = (suited.some(trains) ? suited.filter(trains) : suited).sort((a, b) => average(b) - average(a));
   const best = new Map<string, (typeof all)[number]>();
   for (const o of usable) {
     if (o.def.type !== 'armor') continue;

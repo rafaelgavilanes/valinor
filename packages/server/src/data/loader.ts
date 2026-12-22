@@ -4,9 +4,10 @@ import { DIRECTIONS, EXIT_SPOTS, PASSABLE_PIECES, PLAYER_SPOT } from '@aurinor/s
 import { parse } from 'yaml';
 import type { ZodType } from 'zod';
 import { DIR_TEXT, OPPOSITE, normalize } from '../text/pt';
+import { weaponTypeOf } from '../engine/rules';
 import { layoutArea } from '../world/layout';
 import { exitTarget, roomRef } from './refs';
-import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, socialsSchema, tablesSchema, type AreaDef, type GameData, type ObjectDef } from './schema';
+import { areaSchema, classesSchema, helpSchema, racesSchema, skillsSchema, socialsSchema, tablesSchema, WEAPON_TYPES, type AreaDef, type GameData, type ObjectDef } from './schema';
 
 export interface Problem {
   level: 'error' | 'warning';
@@ -299,7 +300,8 @@ export function validateData(data: GameData): Problem[] {
       if (other) problems.push({ level: 'error', where, message: `o nome "${word}" já é da perícia "${other}"` });
       skillWords.set(word, id);
     }
-    if (skill.kind === 'passive' && !skill.passive) problems.push({ level: 'error', where, message: 'perícia passiva sem o campo `passive`' });
+    if (skill.kind === 'passive' && !skill.passive && !skill.weapon) problems.push({ level: 'error', where, message: 'perícia passiva sem o campo `passive` nem `weapon`' });
+    if (skill.weapon && skill.kind !== 'passive') problems.push({ level: 'error', where, message: 'proficiência em arma tem de ser `kind: passive`' });
     if (skill.kind !== 'passive' && !skill.effects.length) problems.push({ level: 'error', where, message: 'perícia sem efeito nenhum' });
     if (skill.kind === 'spell' && skill.cost.move) problems.push({ level: 'warning', where, message: 'magia que gasta movimento em vez de mana' });
     for (const effect of skill.effects) {
@@ -317,6 +319,22 @@ export function validateData(data: GameData): Problem[] {
   }
   for (const cls of Object.keys(data.classes)) {
     if (!perClass.get(cls)) problems.push({ level: 'warning', where: 'skills.yaml', message: `a classe "${cls}" não tem perícia nenhuma` });
+  }
+
+  // Every family of weapons is one proficiency, and every weapon belongs to a family.
+  for (const type of WEAPON_TYPES) {
+    const owners = Object.entries(data.skills).filter(([, def]) => def.weapon === type);
+    if (owners.length !== 1) problems.push({ level: 'error', where: 'skills.yaml', message: `a família de armas "${type}" tem de ter exatamente uma proficiência (\`weapon: ${type}\`); tem ${owners.length}` });
+  }
+  for (const [key, def] of objects) {
+    if (def.weapon && !weaponTypeOf(def)) problems.push({ level: 'error', where: key.replace(':', ' › objects.'), message: 'arma sem família: dê `held` de arma (sword, dagger, mace, staff, spear, hammer) ou `weapon.type`' });
+  }
+  for (const [cls, keys] of Object.entries(data.tables.creation.kit.byClass)) {
+    for (const key of keys) {
+      const type = objects.get(key) ? weaponTypeOf(objects.get(key)!) : null;
+      const skill = type ? Object.values(data.skills).find((def) => def.weapon === type) : undefined;
+      if (type && skill && skill.classes[cls] !== 1) problems.push({ level: 'error', where: 'tables.yaml › creation.kit', message: `a classe "${cls}" nasce com "${key}" e não aprende essa família de armas no nível 1` });
+    }
   }
 
   const kit = data.tables.creation.kit;

@@ -10,14 +10,16 @@
     O botão de mapa, no canto da cena, mostra as salas que você já visitou.
 
 - id: olhar
-  title: Olhar
-  commands: [olhar]
+  title: Olhar e comparar
+  commands: [olhar, comparar]
   text: |
     OLHAR (ou OL) descreve a sala onde você está.
     OLHAR <alguém> mostra quem é a pessoa ou a criatura.
     OLHAR <coisa> examina um detalhe citado na descrição: OLHAR PLACA.
     OLHAR <objeto> examina o que você carrega, veste ou vê no chão, e mostra o que há dentro de um recipiente.
-    Numa peça de vestir ou numa arma, OLHAR também diz o que ela muda em você: os números de antes e de depois, comparados com o que você usa agora.
+    Numa peça de vestir ou numa arma, OLHAR também compara com o que você usa agora: diz o que está no lugar, os números de antes e de depois, e se a troca ajuda ou não.
+    Numa loja, OLHAR <objeto> examina o que está à venda, sem precisar comprar.
+    COMPARAR <peça> (ou COMP) mostra só a comparação, para uma peça da bolsa, do chão ou da loja.
     OLHAR <direção> diz o que fica para aquele lado.
     Em sala escura você só enxerga com uma luz acesa na mão. Anões enxergam sem ela.
     Havendo dois iguais, 2.GATO escolhe o segundo.
@@ -62,7 +64,8 @@
     Inteligência: mana a cada nível (magos e as outras classes que não rezam), dano das magias de mago e quanto rende cada PRATICAR.
     Sabedoria: práticas a cada nível, e mana e dano das magias de clérigos e druidas.
     Ataque contra defesa decide se o golpe acerta. Com os dois iguais, acerta 60% das vezes; cada ponto de diferença vale 3%, nunca abaixo de 5% nem acima de 95%.
-    O seu ataque é o treino da classe pelo nível, mais o bônus de Força (ou de Destreza, com arma perfurante), mais o que o equipamento e as magias somam.
+    O seu ataque é o treino da classe pelo nível, mais o bônus de Força (ou de Destreza, com arma perfurante), mais a proficiência na arma que está na mão, mais o que o equipamento e as magias somam.
+    Proficiência: cada arma é de uma família (espadas, adagas, maças, cajados, lanças, martelos), e cada classe treina as suas. Com 0% a arma tira 2 de ataque; 50% não muda nada; 75% dá +1; 100% dá +2. Veja as suas em PERICIAS.
     A sua defesa é a soma da armadura que você veste, mais o bônus de Destreza.
     O dano é o dado da arma mais o bônus do atributo dela. Uma arma 1d6 tira de 1 a 6.
     Os pontos de atributo vêm da criação do personagem. Equipamento e magias somam por cima.
@@ -144,6 +147,8 @@
     Sem alvo, o ataque vai no seu adversário, e a cura vai em você.
     Algumas demoram umas rodadas para ficar prontas de novo, e algumas só servem para abrir a luta.
     Perícias passivas, como ESQUIVAR, funcionam sozinhas.
+    Proficiências em armas ficam no fim da lista: ESPADAS, ADAGAS, MAÇAS, CAJADOS, LANÇAS e MARTELOS. Valem enquanto uma arma da família está na mão, e quanto mais você sabe, mais ataque: 0% tira 2, 50% não muda, 75% dá +1, 100% dá +2.
+    Você nasce com 50% na arma da sua classe. PRATICAR ESPADAS com o mestre leva até 75%; daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina sempre tira 2 de ataque.
     EFEITOS mostra o que age sobre você agora: bênçãos, proteções, venenos.
     AJUDA <nome> explica qualquer perícia ou magia: AJUDA CENTELHA.
     No celular, os botões acima do texto usam as perícias que você já aprendeu.
@@ -195,6 +200,7 @@
     REMOVER <peça> tira e guarda na bolsa. REMOVER TUDO tira tudo.
     Se o lugar já estiver ocupado, a peça antiga volta para a bolsa.
     Algumas peças pedem um nível mínimo, e algumas classes não usam certas armas.
+    Cada arma é de uma família, e a sua proficiência nela soma ou tira ataque: veja AJUDA ESPADAS e a lista em PERICIAS.
     Depois de vestir ou tirar, o jogo mostra o que mudou: defesa, ataque, dano, vida. E diz o que isso vale numa luta.
     Antes de vestir, OLHAR <peça> mostra a mesma conta. Veja também AJUDA ATRIBUTOS.
 
@@ -220,7 +226,7 @@
   text: |
     Onde há um vendedor, LISTA mostra o que ele tem e quanto custa.
     No fim de cada linha vem o que o objeto faz: numa peça de vestir ou numa arma, o que muda em você comparado com o que você usa agora.
-    LISTA <objeto> mostra o objeto inteiro antes de pagar: descrição, o que faz e os seus números de antes e de depois.
+    LISTA <objeto> (ou OLHAR <objeto>) mostra o objeto inteiro antes de pagar: descrição, o que faz, o que você usa hoje no lugar dele, os seus números de antes e de depois, e se a troca ajuda ou não.
     COMPRAR <objeto> leva um. COMPRAR 3 <objeto> leva três.
     VENDER <objeto> vende o que está na sua bolsa. A loja paga 40% do preço cheio e só compra o tipo de coisa com que trabalha.
     AVALIAR <objeto> diz quanto o vendedor paga, sem vender.

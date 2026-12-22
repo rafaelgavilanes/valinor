@@ -83,8 +83,10 @@ describe('the data', () => {
 
   it('brings an older character up to date: no effects, and the practices everyone now starts with', () => {
     const old = { schemaVersion: 2, practices: 1, skills: {} } as unknown as CharData;
-    const now = upgradeCharData(old, data.tables, 'mage');
-    expect(now).toMatchObject({ schemaVersion: 4, quests: {}, affects: [], practices: 1 + data.tables.creation.startPractices });
+    const now = upgradeCharData(old, data.tables, 'mage', data.skills);
+    expect(now).toMatchObject({ schemaVersion: 5, quests: {}, affects: [], practices: 1 + data.tables.creation.startPractices });
+    // Whoever was already playing fought with whatever came to hand: every family the class trains starts as a first weapon does.
+    expect(now.skills).toEqual({ daggers: data.tables.weapons.start, staves: data.tables.weapons.start });
   });
 });
 

@@ -155,6 +155,11 @@ export class Player {
 
   // ------------------------------------------------------------ text
 
+  /** Lines written and not sent yet: lets a command tell whether a helper said anything. */
+  get lineCount(): number {
+    return this.out.length;
+  }
+
   /** Queues a line of text. Lines go out together when the pulse ends. */
   line(c: TextClass, s: string, a?: TapAction[]): void {
     this.out.push(a?.length ? { c, s, a } : { c, s });

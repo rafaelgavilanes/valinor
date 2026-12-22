@@ -1777,6 +1777,7 @@ objects:
     type: weapon
     wear: wield
     weapon: { dice: [1, 6], kind: blunt }
+    armor: 1
     mods: { mana: 5 }
     held: staff
     weight: 3
@@ -2162,7 +2163,7 @@ objects:
     desc: Um fêmur comprido, polido pelo uso, com um cristal de lume rachado amarrado na ponta. Dente-Torto batia com ele. Nas mãos de quem conjura, o cristal ainda responde.
     type: weapon
     wear: wield
-    weapon: { dice: [2, 4], kind: blunt }
+    weapon: { dice: [2, 4], kind: blunt, type: staff }
     mods: { mana: 10 }
     held: mace
     weight: 3

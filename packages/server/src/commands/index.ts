@@ -5,7 +5,7 @@ import { doorCommands } from './doors';
 import { fightCommands } from './fight';
 import { infoCommands } from './info';
 import { itemCommands } from './items';
-import { lookCommands } from './look';
+import { compareCommands, lookCommands } from './look';
 import { movementCommands } from './movement';
 import { npcCommands } from './npc';
 import { positionCommands } from './position';
@@ -35,6 +35,7 @@ export function buildCommands(): CommandRegistry {
     ...positionCommands,
     ...systemCommands,
     ...attrCommands,
+    ...compareCommands,
     ...adminCommands,
   );
   return registry;

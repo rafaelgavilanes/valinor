@@ -1,9 +1,9 @@
 import type { CardPart } from '@aurinor/shared';
 import { attackOf, defenseOf } from '../engine/combat';
 import { isWarning, NEED_LABEL, needEffect, needLevel, needName, NEEDS } from '../engine/needs';
-import { ATTR_NAME, SHEET_ORDER, attrUses, damageText, numbersOf, signed } from '../engine/numbers';
-import { attrBonus, carryLimit, xpToNext } from '../engine/rules';
-import { findSkill } from '../engine/skills';
+import { ATTR_NAME, SHEET_ORDER, attrUses, damageText, numbersOf, proficiencyScale, signed } from '../engine/numbers';
+import { attrBonus, carryLimit, proficiencyBonus, xpToNext } from '../engine/rules';
+import { findSkill, handling } from '../engine/skills';
 import { usage } from './skills';
 import { capitalize, kindName, normalize } from '../text/pt';
 import { bar, cell, grid, span } from '../text/rich';
@@ -57,6 +57,8 @@ export const infoCommands: CommandDef[] = [
       }
       block('Combate', [['Ataque', String(attack)], ['Abates', String(d.kills)], ['Defesa', String(defense)], ['Mortes', String(d.deaths)]]);
       p.rich('plain', [span('label', 'Dano'.padEnd(12)), span('value', ` ${damageText(numbersOf(game, p).damage)} por golpe`)]);
+      const hand = handling(game, p, p.equipment.wield?.def);
+      if (hand) p.rich('plain', [span('label', 'Arma'.padEnd(12)), span('value', ` ${hand.def.name} ${hand.known}%`), span(hand.bonus > 0 ? 'good' : hand.bonus < 0 ? 'bad' : 'dim', `  ataque ${signed(hand.bonus)}`)]);
       p.rich('plain', [span('label', 'Carga'.padEnd(12)), span('value', ` ${p.load} de ${limit}`)]);
       p.rich('plain', [span('dim', 'De onde vem cada número: '), span('cmd', 'ATRIBUTOS')], [{ cmd: 'atributos', label: 'Ver de onde vem' }]);
       block('Posses', [['Ouro', String(d.gold)], ['No banco', String(d.bank)], ['Práticas', String(d.practices)]]);
@@ -113,10 +115,13 @@ export const infoCommands: CommandDef[] = [
       if (!topic && !skill) skill = findSkill(game, p, args, [...kinds]);
       if (!topic && skill) {
         const s = skill.def;
-        const kind = s.kind === 'spell' ? 'magia' : s.kind === 'passive' ? 'perícia passiva' : 'perícia';
+        const kind = s.weapon ? 'proficiência em arma' : s.kind === 'spell' ? 'magia' : s.kind === 'passive' ? 'perícia passiva' : 'perícia';
         const who = Object.entries(s.classes).map(([cls, level]) => `${game.data.classes[cls]?.name ?? cls} (nível ${level})`);
         const cost = [s.cost.mana ? `${s.cost.mana} de mana` : '', s.cost.move ? `${s.cost.move} de movimento` : ''].filter(Boolean);
-        const passive = 'Funciona por conta própria, sem comando. Quanto mais praticada, mais vezes acontece.';
+        const tw = game.data.tables;
+        const passive = s.weapon
+          ? `Vale sozinha, sempre que uma arma dessa família está na sua mão: quanto mais você sabe, mais ataque. ${capitalize(proficiencyScale(tw))}. Cada ponto de ataque vale ${tw.combat.hitPerPoint}% de chance de acertar. Você nasce com ${tw.weapons.start}% na arma da sua classe; o mestre leva até ${tw.practice.masterCap}% com PRATICAR, e daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina fica em ${signed(proficiencyBonus(tw, 0))}.`
+          : 'Funciona por conta própria, sem comando. Quanto mais praticada, mais vezes acontece.';
         const how = `Como usar: ${usage(s)}.${cost.length ? ` Custa ${cost.join(' e ')}.` : ''}${s.cooldown ? ` Fica pronta de novo em ${s.cooldown} rodadas.` : ''}`;
         const parts: CardPart[] = [{ k: 'text', s: s.desc }];
         if (s.kind === 'passive') parts.push({ k: 'text', s: passive });

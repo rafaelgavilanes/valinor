@@ -656,6 +656,7 @@ mobs:
       - Você chegou com algumas práticas no bolso. PRATICAR mostra o que eu posso ensinar à sua classe, e PRATICAR com o nome da perícia gasta uma delas.
       - Cada nível que você ganha traz algumas práticas. Práticas se gastam com o mestre da sua guilda, para aprender uma perícia nova ou afiar uma velha.
       - O mestre leva você até certo ponto. Dali em diante, só o uso melhora a mão. Perícia mal praticada falha na hora errada.
+      - Arma também se aprende. Você já sabe o básico da arma com que chegou; as outras famílias que a sua classe treina, eu ensino. PRATICAR ESPADAS, PRATICAR MAÇAS. Arma que a mão não conhece erra mais.
       - Em Valdoren, procure a guilda da sua classe. Cada classe tem a sua casa e o seu mestre, e você vai saber qual é a sua.
 
   headmistress:
@@ -816,6 +817,7 @@ objects:
     type: weapon
     wear: wield
     weapon: { dice: [1, 4], kind: blunt }
+    armor: 1
     held: staff
     weight: 2
     value: 8

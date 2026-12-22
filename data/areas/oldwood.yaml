@@ -1104,6 +1104,7 @@ objects:
     type: weapon
     wear: wield
     weapon: { dice: [1, 8], kind: blunt }
+    armor: 1
     mods: { mana: 8 }
     held: staff
     weight: 3

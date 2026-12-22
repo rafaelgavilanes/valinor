@@ -1,5 +1,5 @@
 import type { MenuMsg, MenuOption } from '@aurinor/shared';
-import { starterKit } from '../store/migrate';
+import { starterKit, starterSkills } from '../store/migrate';
 import { ATTR_NAME, attrUses, signed } from '../engine/numbers';
 import { attrBonus } from '../engine/rules';
 import { ATTRS, type Attr, type Attrs, type GameData } from '../data/schema';
@@ -296,7 +296,7 @@ export async function creationInput(
           race: c.race,
           cls: c.cls,
           data: {
-            schemaVersion: 4,
+            schemaVersion: 5,
             gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
@@ -310,7 +310,7 @@ export async function creationInput(
             bank: 0,
             align: 0,
             practices: t.startPractices,
-            skills: {},
+            skills: starterSkills(data, c.cls),
             roomId: t.startRoom,
             position: 'standing',
             aliases: {},

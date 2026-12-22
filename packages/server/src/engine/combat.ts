@@ -12,7 +12,7 @@ import { shareGold, shareKillXp } from './group';
 import { onKill } from './quests';
 import { addAffect, reveal, wake } from './affects';
 import { needMod } from './needs';
-import { passive } from './skills';
+import { passive, practiceWeapon, proficiencyMod } from './skills';
 import { barsTheWay, bossRound, special } from './specials';
 import { attrBonus, between, blowTier, chance, hitChance, playerAttack, roll, xpToNext } from './rules';
 
@@ -22,7 +22,7 @@ export function attackOf(game: Game, b: Being): number {
   if (!isPlayer(b)) return b.attack;
   const weapon = b.equipment.wield?.def.weapon;
   const attrs = { str: b.attr('str'), int: b.attr('int'), wis: b.attr('wis'), dex: b.attr('dex'), con: b.attr('con') };
-  return playerAttack(game.data.classes[b.rec.cls], b.level, attrs, weapon?.kind === 'pierce') + b.mod('hit') + needMod(game, b, 'hit');
+  return playerAttack(game.data.classes[b.rec.cls], b.level, attrs, weapon?.kind === 'pierce') + proficiencyMod(game, b) + b.mod('hit') + needMod(game, b, 'hit');
 }
 
 export function defenseOf(game: Game, b: Being): number {
@@ -122,6 +122,7 @@ function oneAttack(game: Game, a: Being, v: Being): void {
     retaliate(game, v, a);
     return;
   }
+  if (isPlayer(a)) practiceWeapon(game, a);
   // A trained body gets out of the way, a trained hand turns the blade aside.
   if (isPlayer(v) && !asleep && v.dazed <= 0) {
     const how = passive(game, v, 'dodge') ? 'dodge' : v.equipment.wield && passive(game, v, 'parry') ? 'parry' : null;

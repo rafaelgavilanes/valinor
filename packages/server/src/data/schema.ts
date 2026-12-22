@@ -2,6 +2,10 @@ import { DIRECTIONS, FLOOR, ITEM_ICONS, MINI_BODIES, MINI_HATS, MINI_HELD, PIECE
 import { z } from 'zod';
 
 const slug = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use letras minúsculas, números e hífen');
+
+/** The families of weapons. Each is a proficiency of its own. */
+export const WEAPON_TYPES = ['sword', 'dagger', 'mace', 'staff', 'spear', 'hammer'] as const;
+export type WeaponType = (typeof WEAPON_TYPES)[number];
 const dir = z.enum(DIRECTIONS);
 
 export const ATTRS = ['str', 'int', 'wis', 'dex', 'con'] as const;
@@ -138,7 +142,8 @@ const objectSchema = z
     /** Lowest level that can wear or wield it. */
     level: int.min(1).max(60).default(1),
     wear: z.enum(WEAR_SLOTS).optional(),
-    weapon: z.object({ dice, kind: z.enum(['slash', 'pierce', 'blunt']).default('slash') }).strict().optional(),
+    /** `type` is the family the wielder's proficiency counts for. Left out, it is what the miniature holds (`held`). */
+    weapon: z.object({ dice, kind: z.enum(['slash', 'pierce', 'blunt']).default('slash'), type: z.enum(WEAPON_TYPES).optional() }).strict().optional(),
     /** Defense the piece adds while worn. */
     armor: int.min(0).max(30).optional(),
     /** Bonuses while worn, wielded or held. */
@@ -336,6 +341,8 @@ const skillSchema = z
     contest: z.boolean().default(false),
     /** Which of the engine's passive checks this skill feeds. */
     passive: z.enum(['second-attack', 'dodge', 'parry']).optional(),
+    /** A proficiency: the family of weapons this skill is the handling of. */
+    weapon: z.enum(WEAPON_TYPES).optional(),
     /** One or two lines for AJUDA and for the guild master's list. */
     desc: z.string().min(1),
     effects: z.array(effectSchema).default([]),
@@ -592,6 +599,11 @@ export const tablesSchema = z
     practice: z.object({ gain: z.number(), perInt: z.number(), masterCap: z.number(), improveChance: z.number() }).strict(),
     /** Passive skills: chance in percent when the skill is at 100%. */
     passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),
+    /**
+     * Proficiency with a family of weapons. The attack it adds is floor(known / step) + base, so a family never learned is `base`.
+     * `start` is what a new character knows of the weapon it is born with; `improveChance` is the chance in percent of learning from a blow that lands.
+     */
+    weapons: z.object({ start: z.number().int().min(0).max(100), step: z.number().positive(), base: z.number().int(), improveChance: z.number().min(0) }).strict(),
     /** Chance in percent that a poisoned blade poisons with a blow. */
     venomChance: z.number(),
     /** A kill by a group is worth this much more for each companion in the room beyond the first, up to `maxBonus`. */

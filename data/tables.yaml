@@ -112,5 +112,8 @@ moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2, fie
 practice: { gain: 25, perInt: 3, masterCap: 75, improveChance: 12 }
 # Perícias passivas: chance em % com a perícia em 100%.
 passives: { secondAttack: 60, dodge: 20, parry: 20 }
+# Proficiência em armas. O ataque que ela dá é floor(sabe / step) + base: 0% dá -2, 50% dá 0, 75% dá +1, 100% dá +2.
+# start: quanto o personagem novo sabe da arma com que nasce. improveChance: chance em % de aprender com um golpe que acerta (acima do que o mestre ensina).
+weapons: { start: 50, step: 25, base: -2, improveChance: 6 }
 # Chance em % de a lâmina envenenada envenenar a cada golpe.
 venomChance: 30
