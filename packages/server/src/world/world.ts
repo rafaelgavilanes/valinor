@@ -114,6 +114,8 @@ export class World {
   onPlace: ((player: Player, room: Room) => void) | null = null;
   /** What a creature has for a character, as the quest engine sees it. */
   questMark: ((viewer: Player, mobKey: string) => 'offer' | 'step' | undefined) | null = null;
+  /** The animal at a character's heels, as the scene draws it. Set by the game, which knows the kinds. */
+  petView: ((owner: Player, viewer: Player) => EntityView | null) | null = null;
   /** The quest list of a character, for its screen. */
   questsView: ((p: Player) => QuestsMsg) | null = null;
 
@@ -533,6 +535,7 @@ export class World {
     if (mob.def.teaches && (!viewer || this.teachesSomething(mob, viewer))) actions.push({ cmd: 'praticar', label: 'Aprender' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
     if (mob.has('contracts')) actions.push({ cmd: 'contrato', label: 'Contrato' });
+    if (mob.has('pets')) actions.push({ cmd: 'mascote', label: 'Ver os bichos' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' }, { cmd: 'bau', label: 'Baú' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });
     if (mob.def.talk.length && !mark) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });
@@ -631,7 +634,8 @@ export class World {
   private entityList(room: Room, viewer: Player): EntityView[] {
     if (!this.canSee(viewer, room)) return [this.entityView(viewer, viewer)];
     const players = [...room.players].filter((o) => o === viewer || !hasFlag(o, 'hidden'));
-    return [...[...room.mobs].map((m) => this.mobView(m, viewer)), ...this.itemViews(room), ...players.map((o) => this.entityView(o, viewer))];
+    const pets = players.map((o) => this.petView?.(o, viewer)).filter((v): v is EntityView => !!v);
+    return [...[...room.mobs].map((m) => this.mobView(m, viewer)), ...this.itemViews(room), ...players.map((o) => this.entityView(o, viewer)), ...pets];
   }
 
   /** Sends the structured picture of the room: what the client draws. */
@@ -701,6 +705,9 @@ export class World {
         ...(op !== 'leave' ? { entity: this.entityView(subject, viewer) } : {}),
         ...(dir ? { dir } : {}),
       });
+      // The animal at its heels comes and goes with it.
+      const pet = this.petView?.(subject, viewer);
+      if (pet && op !== 'update') viewer.send({ t: 'entity', op, id: pet.id, ...(op === 'enter' ? { entity: pet } : {}), ...(dir ? { dir } : {}) });
     }
   }
 }

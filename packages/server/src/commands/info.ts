@@ -1,3 +1,4 @@
+import { petOf } from '../engine/pets';
 import type { CardPart } from '@aurinor/shared';
 import { attackOf, defenseOf } from '../engine/combat';
 import { isWarning, NEED_LABEL, needEffect, needLevel, needName, NEEDS } from '../engine/needs';
@@ -60,6 +61,8 @@ export const infoCommands: CommandDef[] = [
       const stand = standing(game.data.tables, d.align);
       p.rich('plain', [span('label', 'Alinhamento'.padEnd(12)), span(stand === 'good' ? 'good' : stand === 'evil' ? 'bad' : 'value', ` ${STANDING_NAME[stand]}`), span('dim', ` (${d.align})  ${standingEffect(game.data.tables, stand)}`)]);
       p.rich('plain', [span('label', 'Renome'.padEnd(12)), span('value', ` ${d.renown ?? 0}`), span('dim', `  ${renownRank(game.data.tables, d.renown ?? 0)}`)]);
+      const pet = petOf(game, p);
+      if (pet) p.rich('plain', [span('label', 'Mascote'.padEnd(12)), span('value', ` ${pet.name}`), span('dim', `  ${pet.def.short}`)], [{ cmd: 'mascote', label: 'Ver o mascote' }]);
       if (d.attrPoints) p.rich('plain', [span('label', 'Pontos'.padEnd(12)), span('good', ` ${d.attrPoints} de atributo: `), span('cmd', 'MELHORAR')], [{ cmd: 'melhorar', label: 'Melhorar um atributo' }]);
       p.rich('plain', [span('head', 'Corpo')]);
       for (const b of body) {

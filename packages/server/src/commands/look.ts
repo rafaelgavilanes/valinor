@@ -1,7 +1,8 @@
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { conditionText } from '../engine/rules';
 import type { Game } from '../game';
-import { DIR_TEXT, kindName } from '../text/pt';
+import { DIR_TEXT, kindName, normalize } from '../text/pt';
+import { findPet, petLine } from '../engine/pets';
 import type { Player } from '../world/player';
 import { positionText } from '../world/world';
 import { findOwned, itemFacts, pickOne, pieceBrief, showContents, showEquipment, showWorth } from './describe';
@@ -59,7 +60,11 @@ export function look(game: Game, p: Player, brief = false): void {
         ? 'está aqui'
         : `está aqui, ${positionText(other.data.position, other.gender)}`;
     p.line('player', `${other.name} ${how}.${other.linkDeadAt ? ' (sem conexão)' : ''}`);
+    const pet = petLine(game, other, p);
+    if (pet) p.line('npc', pet);
   }
+  const mine = petLine(game, p, p);
+  if (mine) p.line('npc', mine);
 }
 
 const DIR_WORDS: Record<string, Direction> = Object.fromEntries(DIRECTIONS.map((d) => [DIR_TEXT[d].name, d]));
@@ -95,6 +100,11 @@ export const lookCommands: CommandDef[] = [
         p.line(mob.isNpc ? 'npc' : 'mob', squash(mob.def.desc ?? `Você não vê nada de especial em ${mob.name}.`));
         if (!mob.isNpc) p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}.`);
         if (mob.def.talk.length) p.line('system', `Para conversar: FALAR ${mob.handle.toUpperCase()}.`);
+        return;
+      }
+      const pet = sees ? findPet(game, p, args[0]!, normalize) : null;
+      if (pet) {
+        p.line('npc', pet.owner === p ? `${pet.name} é ${pet.def.name}, e anda com você. MASCOTE diz o que faz.` : `${pet.name} é ${pet.def.name}, e anda com ${pet.owner.name}.`);
         return;
       }
       // What is on the character can be felt in the dark; what is on the floor cannot.

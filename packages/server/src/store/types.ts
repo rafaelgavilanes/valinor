@@ -86,6 +86,8 @@ export interface CharData {
   renown?: number;
   /** What the character keeps in its chest at the bank, safe from death. */
   vault?: SavedItem[];
+  /** The animal that walks with the character: which kind, and the name it was given. */
+  pet?: { kind: string; name: string };
   /** The contract of the guard under way. */
   contract?: Contract;
   /** What goes beside the name in QUEM, and what others read on a look. */

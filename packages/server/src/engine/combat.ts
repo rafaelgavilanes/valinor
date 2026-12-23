@@ -17,6 +17,7 @@ import { needMod } from './needs';
 import { passive, practiceWeapon, proficiencyMod } from './skills';
 import { barsTheWay, bossRound, special } from './specials';
 import { contractKill } from './contracts';
+import { petForages, petRound } from './pets';
 import { gainRenown, shiftAlign, smite } from './standing';
 import { attrBonus, between, blowTier, chance, hitChance, playerAttack, refKey, roll, xpToNext } from './rules';
 
@@ -234,6 +235,7 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
 
   if (killer && isPlayer(killer) && !killer.gone) {
     killer.data.kills++;
+    petForages(game, killer, mob);
     shiftAlign(game.data.tables, killer, -Math.round(mob.def.align / 20));
     // The companions in the room share the experience, the gold that fell loose and the credit for the kill.
     const sharers = shareKillXp(game, killer, mob);
@@ -422,6 +424,8 @@ export function combatRound(game: Game): void {
     }
     oneAttack(game, a, v);
     if (isPlayer(a) && a.fighting === v && v.hp > 0 && inRoom(v) && a.hp > 0 && passive(game, a, 'second-attack')) oneAttack(game, a, v);
+    // The animal at the heels of a character has its go too.
+    if (isPlayer(a) && a.fighting === v && v.hp > 0 && inRoom(v) && a.hp > 0) petRound(game, a, v);
   }
 
   for (const b of fighters) {

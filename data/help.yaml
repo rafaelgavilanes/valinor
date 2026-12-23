@@ -5,6 +5,7 @@
   commands: [norte, sul, leste, oeste, cima, baixo, saidas, espiar, onde, areas, hora]
   text: |
     AREAS lista as regiões, o nível de cada uma e o caminho de onde você está.
+    Nem toda saída aparece na lista. Se a descrição der a entender um caminho, tente a direção.
     Digite a direção: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO. Ou só a letra: N, S, L, O, C, B.
     SAIDAS mostra para onde cada saída leva. ESPIAR mostra quem está nas salas vizinhas.
     ONDE diz em que região você está, para que níveis ela serve e quem mais anda por ela.
@@ -239,6 +240,16 @@
     GUARDAR <objeto> põe um objeto no seu baú, SACAR <objeto> tira, e BAU mostra o que há. Cabem 20.
     Ouro e objetos no banco não ficam no corpo quando você morre.
     Na estalagem: ALUGAR paga um quarto por 30 minutos. Lá em cima, descanso e sono rendem o dobro.
+
+- id: mascote
+  title: Mascote
+  commands: [mascote]
+  text: |
+    Tolen, na Estrebaria do Portão (Portão Leste de Valdoren), cria três bichos: cão, gata e furão.
+    Lá, MASCOTE mostra os preços e MASCOTE COMPRAR CAO leva um.
+    O bicho anda com você, ataca o que você ataca, não come e não morre. O furão ainda traz moedas dos corpos.
+    MASCOTE NOME <nome> dá o nome. MASCOTE AFAGAR faz o que diz. MASCOTE SOLTAR deixa o bicho ir, para sempre.
+    É um bicho por personagem.
 
 - id: config
   title: Ajustes do jogo

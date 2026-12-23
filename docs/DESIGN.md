@@ -255,7 +255,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 ---
 
-## 6. O mundo da fase 1 (122 salas)
+## 6. O mundo da fase 1 (123 salas)
 
 | Área | Salas | Níveis | O que tem |
 |---|---|---|---|
@@ -346,7 +346,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Grupo | Comandos |
 |---|---|
 | Andar | `norte sul leste oeste cima baixo` (`n s l o c b`), `saidas`, `abrir fechar trancar destrancar`, `seguir` |
-| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `contrato`, `hora`, `titulo`, `descricao`, `melhorar`, `areas`, `dica`, `estilo`, `rolar` (o mapa é o botão da cena) |
+| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `contrato`, `hora`, `titulo`, `descricao`, `melhorar`, `areas`, `dica`, `estilo`, `rolar`, `mascote`, `bau` (o mapa é o botão da cena) |
 | Posição | `sentar`, `descansar`, `dormir`, `acordar`, `levantar` |
 | Luta | `matar`, `fugir`, `covardia`, `considerar`, `conjurar`, e cada perícia pelo nome |
 | Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |

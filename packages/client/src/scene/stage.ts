@@ -524,6 +524,9 @@ export class Stage {
 
   private pickSlot(view: EntityView): [number, number] {
     if (view.self) return SELF_SPOT;
+    // An animal keeps to the heel of its owner.
+    const owner = view.beside ? this.actors.get(view.beside)?.slot : undefined;
+    if (owner) return [owner[0] + 1.25, owner[1] - 0.95];
     const taken = [...this.actors.values()].map((a) => a.slot);
     const ok = (s: [number, number]): boolean =>
       taken.every((t) => Math.hypot(t[0] - s[0], t[1] - s[1]) > 0.9) &&

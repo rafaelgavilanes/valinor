@@ -310,6 +310,8 @@ export interface EntityView {
   quest?: 'offer' | 'step';
   /** True for a companion of the viewer's group. */
   grouped?: boolean;
+  /** Id of the entity this one keeps to the side of: an animal and its owner. */
+  beside?: string;
   /** Commands offered when the entity is tapped. The first is the default. */
   actions: TapAction[];
 }

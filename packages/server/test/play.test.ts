@@ -241,3 +241,71 @@ describe('the riddle of the smuggler', () => {
     expect(await say('cavar')).toContain('Suas mãos batem em alguma coisa. Você desenterra uma bolsinha de couro apodrecido!');
   });
 });
+
+describe('a pet', () => {
+  it('is bought from the stablehand, named, shown in the room and let go', async () => {
+    const { game, gateway, p, c, say } = await start('valdoren:stables');
+    expect(await say('mascote')).toEqual([
+      'Os bichos de Tolen',
+      '  cão     150 de ouro  o que mais acerta',
+      '  gata    180 de ouro  acerta menos, fere mais',
+      '  furão   120 de ouro  morde pouco, mas fuça o corpo e traz moedas',
+      'MASCOTE COMPRAR CAO leva um. Ele anda com você, ajuda na luta, não come e não morre.',
+    ]);
+    expect(await say('mascote comprar cao')).toEqual(["Tolen diz: 'O cão sai por 150 de ouro, e você tem 15. Bicho meu não vai fiado.'"]);
+    p.data.gold = 200;
+    const bought = await say('mascote comprar cao');
+    expect(bought[1]).toBe('Agora um cão de caça anda com você. Por enquanto atende por Faro: MASCOTE NOME <nome> dá o nome que você quiser.');
+    expect(p.data).toMatchObject({ gold: 50, pet: { kind: 'hound', name: 'Faro' } });
+    expect(c.last('entities')!.list.some((e) => e.id === `pet:${p.id}` && e.name === 'Faro')).toBe(true);
+    expect(await say('mascote nome faísca')).toEqual(['O cão levanta a orelha. De Faro passa a Faísca.']);
+    expect(await say('mascote nome x1')).toEqual(['O nome do bicho tem de 2 a 12 letras, sem espaço nem número: MASCOTE NOME FAISCA.']);
+    expect(await say('mascote')).toEqual(['Faísca, um cão de caça', '  morde: acerta 75%, dano 1 a 3', 'MASCOTE NOME <nome> troca o nome. MASCOTE SOLTAR deixa o bicho ir.']);
+    expect(await say('olhar')).toContain('Faísca, seu cão, está ao seu lado.');
+    expect(await say('mascote comprar furao')).toEqual(["Tolen diz: 'Um bicho só, que dois brigam. Você já anda com Faísca.'"]);
+
+    const other = new TestClient(gateway, game, '10.0.0.2');
+    await other.create('lia@example.com', 'Lia', 'human', 'mage');
+    game.world.place([...game.world.players.values()].find((o) => o.name === 'Lia')!, p.room);
+    other.clear();
+    await other.cmd('olhar');
+    expect(other.text()).toContain('Faísca, o cão de Davi, está aqui.');
+    other.clear();
+    await other.cmd('olhar faisca');
+    expect(other.text()).toEqual(['Faísca é um cão de caça, e anda com Davi.']);
+
+    expect((await say('mascote soltar'))[0]).toBe('Soltar Faísca é para sempre, e o ouro não volta. Para confirmar: MASCOTE SOLTAR SIM.');
+    expect(await say('mascote soltar sim')).toEqual(['Faísca olha para trás uma vez, só uma, e some entre as pernas de quem passa.']);
+    expect(p.data.pet).toBeUndefined();
+  });
+
+  it('bites what its owner fights, and the ferret comes back with coins', async () => {
+    const { game, p, say, go } = await start('oldwood:fork-trail');
+    game.rng = () => 0.5;
+    await say('empunhar espada');
+    p.data.pet = { kind: 'hound', name: 'Faro' };
+    p.rec.level = 6;
+    go('oldwood:wolf-run');
+    const wolf = [...p.room.mobs].find((m) => m.key === 'oldwood:wolf')!;
+    for (const m of [...p.room.mobs]) if (m !== wolf) p.room.mobs.delete(m);
+    wolf.hp = 500;
+    await say('config dano');
+    await say(`matar ${wolf.handle}`);
+    const before = wolf.hp;
+    const { combatRound } = await import('../src/engine/combat');
+    combatRound(game);
+    const lines = await say('hora');
+    // Level 6: the hound adds two to its 1 to 3, and with the dice in the middle it rolls a 2.
+    expect(lines).toContain('Faro morde um lobo cinzento. [4]');
+    expect(before - wolf.hp).toBeGreaterThanOrEqual(4);
+
+    p.data.pet = { kind: 'ferret', name: 'Fuça' };
+    game.rng = () => 0;
+    const gold = p.data.gold;
+    wolf.hp = 1;
+    combatRound(game);
+    const after = await say('hora');
+    expect(after.some((l) => /^Fuça fuça um lobo cinzento e volta com \d+ de ouro/.test(l))).toBe(true);
+    expect(p.data.gold).toBeGreaterThan(gold);
+  });
+});

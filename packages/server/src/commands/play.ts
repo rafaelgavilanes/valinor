@@ -1,6 +1,10 @@
+import { formatName } from '../account/creation';
 import { advice, wayTo } from '../engine/advice';
+import { petBonus, petKind, petOf, type PetDef } from '../engine/pets';
+import type { Game } from '../game';
+import type { Player } from '../world/player';
 import { between } from '../engine/rules';
-import { normalize } from '../text/pt';
+import { capitalize, normalize } from '../text/pt';
 import { span } from '../text/rich';
 import type { CommandDef } from './registry';
 
@@ -12,7 +16,99 @@ const STYLES = [
 
 const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
+/** How an animal fights, in one line: "morde: acerta 75%, dano 1 a 3 +2". */
+function petFacts(def: PetDef, level: number): string {
+  const [n, sides] = def.damage;
+  const bonus = petBonus(def, level);
+  return `${def.verb}: acerta ${def.hit}%, dano ${n} a ${n * sides}${bonus ? ` +${bonus}` : ''}${def.forage ? `; traz moedas do corpo ${def.forage}% das vezes` : ''}`;
+}
+
+const PET_PURR: Record<string, string> = {
+  hound: 'abana o rabo com o corpo inteiro',
+  wildcat: 'fecha os olhos e finge que não gostou',
+  ferret: 'se enrola no seu pulso e tenta entrar na manga',
+};
+
+function petSeller(game: Game, p: Player) {
+  return [...p.room.mobs].find((m) => m.has('pets')) ?? null;
+}
+
+function petShop(game: Game, p: Player): void {
+  const seller = petSeller(game, p);
+  const mine = petOf(game, p);
+  if (mine) {
+    p.rich('title', [mine.name, span('dim', `, ${mine.def.name}`)]);
+    p.rich('plain', [span('dim', `  ${petFacts(mine.def, p.level)}`)]);
+    p.rich('plain', [span('cmd', 'MASCOTE NOME <nome>'), ' troca o nome. ', span('cmd', 'MASCOTE SOLTAR'), ' deixa o bicho ir.']);
+    return;
+  }
+  if (!seller) return p.line('plain', 'Você não tem mascote. Tolen, na Estrebaria do Portão, cria bichos: lá, MASCOTE mostra os que ele tem.');
+  p.rich('title', [`Os bichos de ${seller.name}`]);
+  for (const [id, def] of Object.entries(game.data.tables.pets)) {
+    p.rich('item', [span('label', `  ${def.short.padEnd(7)}`), span('value', `${String(def.price).padStart(4)} de ouro`), span('dim', `  ${def.blurb}`)], [{ cmd: `mascote comprar ${normalize(def.short)}`, label: `Levar ${petKind(def)}` }]);
+    void id;
+  }
+  p.rich('plain', [span('cmd', 'MASCOTE COMPRAR CAO'), ' leva um. Ele anda com você, ajuda na luta, não come e não morre.']);
+}
+
 export const playCommands: CommandDef[] = [
+  {
+    name: 'mascote',
+    aliases: ['bicho', 'pet'],
+    whileAsleep: true,
+    run({ game, player: p, args, rest }) {
+      const sub = args[0] ? normalize(args[0]) : '';
+      const mine = petOf(game, p);
+      if (!sub) return petShop(game, p);
+      if ('comprar'.startsWith(sub) || sub === 'levar' || sub === 'adotar') {
+        const seller = petSeller(game, p);
+        if (!seller) return p.line('plain', 'Não há quem venda bicho aqui. Tolen, na Estrebaria do Portão, cria alguns.');
+        if (mine) return p.line('npc', `${seller.Name} diz: 'Um bicho só, que dois brigam. Você já anda com ${mine.name}.'`);
+        const word = normalize(args[1] ?? '');
+        const found = word ? Object.entries(game.data.tables.pets).find(([, def]) => normalize(def.short).startsWith(word) || normalize(def.name).includes(word)) : undefined;
+        if (!found) return petShop(game, p);
+        const [kind, def] = found;
+        if (p.data.gold < def.price) return p.line('npc', `${seller.Name} diz: '${capitalize(petKind(def))} sai por ${def.price} de ouro, e você tem ${p.data.gold}. Bicho meu não vai fiado.'`);
+        p.data.gold -= def.price;
+        p.data.pet = { kind, name: def.startName };
+        p.dirty = true;
+        p.vitalsDirty = true;
+        p.line('npc', `${seller.Name} conta as ${def.price} moedas, cochicha alguma coisa no ouvido do bicho e o põe no chão, ao seu lado.`);
+        p.line('good', `Agora ${def.name} anda com você. Por enquanto atende por ${def.startName}: MASCOTE NOME <nome> dá o nome que você quiser.`);
+        game.world.toRoom(p.room, 'plain', `${p.name} sai da conversa com ${def.name} nos calcanhares.`, [p]);
+        game.world.refreshRoom(p.room);
+        void game.save(p);
+        return;
+      }
+      if (!mine) return p.line('plain', 'Você não tem mascote. Tolen, na Estrebaria do Portão, cria bichos.');
+      if (sub === 'nome' || sub === 'chamar' || sub === 'batizar') {
+        const raw = rest.split(/\s+/).slice(1).join('');
+        if (!/^\p{Script=Latin}{2,12}$/u.test(raw)) return p.line('plain', 'O nome do bicho tem de 2 a 12 letras, sem espaço nem número: MASCOTE NOME FAISCA.');
+        const name = formatName(raw);
+        const old = mine.name;
+        p.data.pet = { kind: p.data.pet!.kind, name };
+        p.dirty = true;
+        p.line('good', `${capitalize(petKind(mine.def))} levanta a orelha. De ${old} passa a ${name}.`);
+        game.world.refreshRoom(p.room);
+        return;
+      }
+      if (sub === 'soltar' || sub === 'dispensar') {
+        if (normalize(args[1] ?? '') !== 'sim') return p.line('system', `Soltar ${mine.name} é para sempre, e o ouro não volta. Para confirmar: MASCOTE SOLTAR SIM.`, [{ cmd: 'mascote soltar sim', label: `Soltar ${mine.name}` }]);
+        delete p.data.pet;
+        p.dirty = true;
+        p.line('plain', `${mine.name} olha para trás uma vez, só uma, e some entre as pernas de quem passa.`);
+        game.world.toRoom(p.room, 'plain', `${p.name} solta ${petKind(mine.def)} que andava com ${p.gender === 'f' ? 'ela' : 'ele'}.`, [p]);
+        game.world.refreshRoom(p.room);
+        return;
+      }
+      if (sub === 'afagar' || sub === 'carinho') {
+        p.line('emote', `Você afaga ${mine.name}, que ${PET_PURR[p.data.pet!.kind] ?? 'gosta'}.`);
+        game.world.toRoom(p.room, 'emote', `${p.name} afaga ${mine.name}.`, [p]);
+        return;
+      }
+      p.line('plain', 'MASCOTE mostra o seu bicho. MASCOTE NOME <nome>, MASCOTE AFAGAR, MASCOTE SOLTAR.');
+    },
+  },
   {
     name: 'estilo',
     aliases: ['style', 'postura'],

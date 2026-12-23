@@ -96,6 +96,8 @@ export const CATALOG: PadButton[] = [
   { label: 'Estilo', cmd: 'estilo' },
   { label: 'Regiões', cmd: 'areas' },
   { label: 'Dica', cmd: 'dica' },
+  { label: 'Mascote', cmd: 'mascote' },
+  { label: 'Baú', cmd: 'bau' },
   { label: 'Gestos', cmd: 'sociais' },
 ];
 

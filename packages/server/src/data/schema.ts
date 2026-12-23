@@ -110,9 +110,9 @@ const miniSchema = z
  * npc: a townsperson, never attacked. sentinel: stays put. wander: walks around its area.
  * aggressive: attacks whoever it sees. assist: joins its own kind in a fight. wimpy: runs when badly hurt.
  * passive: never hits back (a training dummy). nocorpse: leaves no body, what it carried falls to the floor.
- * banker, innkeeper: offer that service where they stand.
+ * banker, innkeeper: offer that service where they stand. contracts: hands out the contracts of the guard. pets: sells animals.
  */
-export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper', 'contracts'] as const;
+export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper', 'contracts', 'pets'] as const;
 
 /**
  * What a temporary effect does besides its numbers.
@@ -653,6 +653,25 @@ export const tablesSchema = z
     styles: z
       .object({ defensive: z.object({ armor: z.number().int(), dealt: z.number().positive() }).strict(), aggressive: z.object({ armor: z.number().int(), dealt: z.number().positive() }).strict() })
       .strict(),
+    /** The animals a character can keep: what each costs, how it bites and what else it does. */
+    pets: z.record(
+      z.string(),
+      z
+        .object({
+          name: z.string().min(1),
+          short: z.string().min(1),
+          startName: z.string().min(1),
+          price: z.number().int().positive(),
+          verb: z.string().min(1),
+          hit: z.number().min(0).max(100),
+          damage: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+          perLevels: z.number().int().positive(),
+          forage: z.number().min(0).max(100),
+          blurb: z.string().min(1),
+          mini: miniSchema,
+        })
+        .strict(),
+    ),
     /** Renown: what pays it, and the name of each step. */
     renown: z
       .object({ contract: z.number().int(), boss: z.number().int(), ranks: z.array(z.object({ at: z.number().int().nonnegative(), name: z.string().min(1) }).strict()).min(1) })

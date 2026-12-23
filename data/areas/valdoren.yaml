@@ -1564,12 +1564,13 @@ mobs:
   stablehand:
     name: Tolen
     keywords: [tolen, cavalarico]
-    room: Tolen, o cavalariço, varre palha de um lado para o outro e resmunga sozinho.
+    room: Tolen, o cavalariço, varre palha de um lado para o outro e resmunga sozinho. Do fundo vem latido, miado e um guincho fino.
     desc: Um halfling de botas enormes e palha no cabelo. Conversa com os bichos o dia inteiro e estranha quando gente responde.
     level: 3
-    flags: [npc, sentinel]
+    flags: [npc, sentinel, pets]
     mini: { body: humanoid, color: '#6a7a4a', accent: '#8a6a3a', hat: hair, held: broom, scale: 0.8 }
     talk:
+      - Bicho pequeno eu tenho, e crio bem. Cão de caça, gata-do-mato, furão. MASCOTE mostra. Anda nos seus calcanhares, não come do seu pão e não foge de briga.
       - Montaria? Não tenho, não alugo e não empresto. As mulas são dos mercadores, e os mercadores estão presos aqui como todo mundo.
       - Bicho sente antes. Faz uma semana que nenhuma delas dorme direito. Ficam de orelha em pé, viradas para o chão. Para o chão, veja só.
 
