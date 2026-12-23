@@ -503,6 +503,8 @@ const raceSchema = z
     mods: z.partialRecord(attr, z.number().int()).default({}),
     extraPoints: z.number().int().default(0),
     perk: z.string(),
+    /** No longer offered to new characters. Those who already are of this race stay as they are. */
+    retired: z.boolean().default(false),
     /** What the perk does, for the engine. */
     traits: z
       .object({
@@ -540,6 +542,8 @@ const classSchema = z
     attackFactor: z.number().positive(),
     /** Suggested split of the creation points, offered as a one-tap choice. */
     suggested: z.partialRecord(attr, z.number().int().nonnegative()),
+    /** No longer offered to new characters. Those who already follow this class stay as they are. */
+    retired: z.boolean().default(false),
   })
   .strict();
 export type ClassDef = z.infer<typeof classSchema>;

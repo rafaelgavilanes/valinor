@@ -56,7 +56,7 @@ describe('creation flow', () => {
 
   it('enforces the point budget and the attribute limits', async () => {
     const c = startCreation();
-    await answer(c, 'Brena', 'ele', 'halfling', 'ladrao');
+    await answer(c, 'Brena', 'ele', 'halfling', 'ladino');
     expect(c.step).toBe('attrs');
     await answer(c, 'pronto');
     expect(c.step).toBe('attrs');
@@ -73,10 +73,10 @@ describe('creation flow', () => {
 
   it('offers every race and class, and takes a two-word name with or without the hyphen', async () => {
     for (const [race, cls, title] of [
-      ['meio-elfo', 'paladino', 'Brena, Meio-Elfo Paladino'],
-      ['meio elfo', 'patrulheiro', 'Brena, Meio-Elfo Patrulheiro'],
-      ['gnomo', 'druida', 'Brena, Gnomo Druida'],
-      ['meio-orc', 'barbaro', 'Brena, Meio-Orc Bárbaro'],
+      ['meio-elfo', 'ladino', 'Brena, Meio-Elfo Ladino'],
+      ['meio elfo', 'ranger', 'Brena, Meio-Elfo Ranger'],
+      ['anao', 'druida', 'Brena, Anão Druida'],
+      ['halfling', 'clerigo', 'Brena, Halfling Clérigo'],
     ] as const) {
       const c = startCreation();
       await answer(c, 'Brena', 'ele', race, cls, 'recomendado', 'pronto');
@@ -87,10 +87,26 @@ describe('creation flow', () => {
     }
   });
 
+  it('offers the five races and six classes of a new character, and none of the retired ones', async () => {
+    const c = startCreation();
+    await answer(c, 'Brena', 'ele');
+    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humano', 'Anão', 'Elfo', 'Halfling', 'Meio-Elfo', 'Voltar']);
+    // A retired race is not taken even when typed by name.
+    await answer(c, 'gnomo');
+    expect(c).toMatchObject({ step: 'race', error: 'Escolha uma das raças da lista.' });
+    await answer(c, 'humano');
+    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Guerreiro', 'Mago', 'Clérigo', 'Ladino', 'Ranger', 'Druida', 'Voltar']);
+    await answer(c, 'paladino');
+    expect(c).toMatchObject({ step: 'class', error: 'Escolha uma das classes da lista.' });
+    // Whoever already is of a retired race or class keeps everything it had.
+    expect(data.races.gnome).toMatchObject({ retired: true, name: 'Gnomo' });
+    expect(data.classes.barbarian).toMatchObject({ retired: true, name: 'Bárbaro' });
+  });
+
   it('uses the feminine names for a character addressed as "ela"', async () => {
     const c = startCreation();
     await answer(c, 'Brena', 'ela');
-    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humana', 'Anã', 'Elfa', 'Halfling', 'Meia-Elfa', 'Gnoma', 'Meia-Orc', 'Voltar']);
+    expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humana', 'Anã', 'Elfa', 'Halfling', 'Meia-Elfa', 'Voltar']);
     await answer(c, 'elfa', 'maga', 'recomendado', 'pronto');
     expect(creationMenu(c, data).title).toBe('Brena, Elfa Maga');
     const done = await answer(c, 'criar');

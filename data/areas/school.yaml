@@ -596,7 +596,7 @@ mobs:
     mini: { body: humanoid, color: '#5a4a3a', accent: '#8a8f9a', hat: hood, held: staff }
     talk:
       - Senta aí. Quer um conselho de quem voltou? Ande em bando. Um segue o outro, o da frente guia, e todos dividem o que a caçada der.
-      - Um bom grupo tem quem apanhe, quem bata, quem cure e quem abra as portas. Guerreiro, Mago, Clérigo, Ladrão. Não é coincidência.
+      - Um bom grupo tem quem apanhe, quem bata, quem cure e quem abra as portas. Guerreiro, Mago, Clérigo, Ladino. Não é coincidência.
       - Lá embaixo, nas furnas, tem coisa que nenhum de vocês derruba sozinho. Eu tentei. Olhe a minha mão.
 
   chatterbox:
@@ -648,7 +648,7 @@ mobs:
     name: Mestre Aldric
     keywords: [aldric, mestre]
     room: Mestre Aldric corrige a postura de um boneco de treino, por princípio.
-    desc: Um homem grisalho, reto como uma régua, de gibão azul-escuro e bastão de instrutor. Foi guerreiro, estudou com os magos e desistiu de ser ladrão por falta de paciência.
+    desc: Um homem grisalho, reto como uma régua, de gibão azul-escuro e bastão de instrutor. Foi guerreiro, estudou com os magos e desistiu de ser ladino por falta de paciência.
     level: 15
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a4f6a', accent: '#c9a24a', hat: hair, held: staff }

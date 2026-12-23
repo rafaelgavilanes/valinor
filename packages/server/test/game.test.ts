@@ -63,7 +63,7 @@ describe('login and character creation', () => {
     await c.create('ana@example.com', 'Ana');
     for (const name of ['Bia', 'Davi']) {
       await c.cmd('sair');
-      for (const text of ['novo', name, 'ele', 'halfling', 'ladrao', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
+      for (const text of ['novo', name, 'ele', 'halfling', 'ladino', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
     }
     await c.cmd('sair');
     const menu = c.last('menu')!;

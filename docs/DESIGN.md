@@ -18,7 +18,7 @@ Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou ass
 | 2 | Supabase | Projeto só do jogo, nunca dentro do projeto do Gestudo | Projeto **Aurinor** criado em 19/12/2026 na organização Jogos (plano gratuito, `ca-central-1`), com as tabelas da migração `init` |
 | 3 | Login | E-mail e senha, sem mensagem de confirmação (decidido em 20/12/2026; antes, link e código por e-mail, que exigiam SMTP próprio) | Em uso. Não precisa de SMTP |
 | 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
-| 5 | Nomes | Cidade Valdoren. Raças clássicas do gênero: Humano, Anão, Elfo, Halfling, Meio-Elfo, Gnomo, Meio-Orc (pedidos de 19/12/2026, no lugar das inventadas). Classes Guerreiro, Mago, Clérigo, Ladrão. Moradores com nomes de alta fantasia | Em uso |
+| 5 | Nomes | Cidade Valdoren. Raças: Humano, Anão, Elfo, Halfling e Meio-Elfo. Classes: Guerreiro, Mago, Clérigo, Ladino, Ranger e Druida (o mesmo elenco do MUD Valinor, pedido de 23/12/2026). Moradores com nomes de alta fantasia | Em uso |
 | 6 | Repositório | Privado, `aurinor`, na conta do Rafael | Ainda não criado. Os commits estão só neste ambiente, que é descartável |
 
 Custo mensal previsto: cerca de US$ 14 (servidor + projeto Supabase). Nada foi contratado até agora.
@@ -68,10 +68,12 @@ Na criação, depois do nome, o jogo pergunta se deve falar do personagem como *
 | **Elfo** | Povo esguio das matas antigas | INT +2, SAB +1, CON −2 | 10% a mais de mana |
 | **Halfling** | Gente pequena e ligeira das colinas | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
 | **Meio-Elfo** | Filhos de dois povos, à vontade na cidade e na mata | DES +1, INT +1, CON −1; 1 ponto a mais na criação | 5% a mais de mana |
-| **Gnomo** | Povo miúdo das tocas e oficinas, de cabeça rápida | INT +1, SAB +2, FOR −2 | Enxerga no escuro; uma prática a mais a cada 4 níveis |
-| **Meio-Orc** | Grandes, de pele esverdeada e poucas palavras | FOR +2, CON +1, INT −2 | Enxerga no escuro; 1 de vida a mais por nível |
+| *Gnomo* (fora da criação) | Povo miúdo das tocas e oficinas, de cabeça rápida | INT +1, SAB +2, FOR −2 | Enxerga no escuro; uma prática a mais a cada 4 níveis |
+| *Meio-Orc* (fora da criação) | Grandes, de pele esverdeada e poucas palavras | FOR +2, CON +1, INT −2 | Enxerga no escuro; 1 de vida a mais por nível |
 
-As três últimas raças e as classes Paladino, Patrulheiro, Druida e Bárbaro entraram a pedido do Rafael em 19/12/2026, seguindo o conjunto clássico do gênero.
+Em 23/12/2026, a pedido do Rafael, o elenco passou a ser o do MUD Valinor: cinco raças (Humano, Anão, Elfo, Halfling, Meio-Elfo) e seis classes (Guerreiro, Mago, Clérigo, Ladino, Ranger, Druida). Lá o Halfling se chama Hobbit e o Anão, Anano: esses dois nomes são de Tolkien e ficam de fora, pela regra de conteúdo.
+
+Gnomo, Meio-Orc, Paladino e Bárbaro saíram da criação com `retired: true` nos dados. Não foram apagados: personagem que já é de uma dessas raças ou classes continua igual, com as suas perícias, o seu mestre e o seu boneco. Os moradores dessas raças e os mestres Paladino e Bárbaro seguem no mundo.
 
 ---
 
@@ -82,11 +84,11 @@ As três últimas raças e as classes Paladino, Patrulheiro, Druida e Bárbaro e
 | **Guerreiro** | combatente | FOR | 10 a 14 | 1 a 2 | Quartel da Muralha |
 | **Mago** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
 | **Clérigo** | curandeiro | SAB | 6 a 9 | 5 a 8 | Claustro da Fonte |
-| **Ladrão** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
-| **Paladino** | defensor | FOR | 9 a 12 | 3 a 5 | Capela da Vigília |
-| **Patrulheiro** | batedor | DES | 8 a 12 | 2 a 4 | Casa dos Batedores |
+| **Ladino** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
+| *Paladino* (fora da criação) | defensor | FOR | 9 a 12 | 3 a 5 | Capela da Vigília |
+| **Ranger** | batedor | DES | 8 a 12 | 2 a 4 | Casa dos Batedores |
 | **Druida** | guardião | SAB | 6 a 8 | 5 a 9 | Bosque do Carvalho |
-| **Bárbaro** | bruto | FOR | 12 a 16 | 0 a 1 | Tenda do Urso |
+| *Bárbaro* (fora da criação) | bruto | FOR | 12 a 16 | 0 a 1 | Tenda do Urso |
 
 A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
 
@@ -99,9 +101,9 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 | **Guerreiro** | 1 `chutar` · 3 `resgatar` · 5 `derrubar` · 7 `segundo ataque` (passiva) · 9 `desarmar` · 10 `aparar` (passiva) · 12 `fúria` · 14 `provocar` |
 | **Mago** | 1 `centelha` · 2 `lume` · 3 `casca de pedra` · 5 `labareda` · 7 `torpor` · 9 `corisco` · 11 `quebranto` · 13 `chuva de pedras` |
 | **Clérigo** | 1 `alívio` · 2 `castigo` · 3 `fartura` · 4 `bênção` · 5 `purificar` · 7 `cura` · 9 `ira da fonte` · 10 `palavra de retorno` · 12 `amparo` · 13 `roda de cura` |
-| **Ladrão** | 1 `apunhalar` · 2 `esgueirar` · 3 `estocada` · 4 `esconder` · 5 `gazua` · 7 `esquivar` (passiva) · 9 `rasteira` · 10 `furtar` · 10 `segundo ataque` (passiva) · 14 `envenenar` |
+| **Ladino** | 1 `apunhalar` · 2 `esgueirar` · 3 `estocada` · 4 `esconder` · 5 `gazua` · 7 `esquivar` (passiva) · 9 `rasteira` · 10 `furtar` · 10 `segundo ataque` (passiva) · 14 `envenenar` |
 | **Paladino** | 1 `imposição` · 2 `chutar` · 3 `resgatar` · 5 `castigo` · 6 `bênção` · 8 `golpe de fé` · 10 `segundo ataque` (passiva) · 12 `vigília` · 14 `amparo` |
-| **Patrulheiro** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 6 `esquivar` (passiva) · 8 `segundo ataque` (passiva) · 9 `laço` · 11 `marca do caçador` · 13 `golpe duplo` |
+| **Ranger** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 6 `esquivar` (passiva) · 8 `segundo ataque` (passiva) · 9 `laço` · 11 `marca do caçador` · 13 `golpe duplo` |
 | **Druida** | 1 `espinhos` · 2 `seiva` · 3 `frutos do bosque` · 4 `casca de carvalho` · 5 `purificar` · 6 `raízes` · 8 `enxame` · 10 `renovo` · 12 `relâmpago` · 14 `tempestade` |
 | **Bárbaro** | 1 `cabeçada` · 2 `brado` · 4 `derrubar` · 5 `fúria` · 8 `segundo ataque` (passiva) · 9 `couro grosso` · 11 `ceifar` · 13 `urro` |
 
@@ -196,7 +198,7 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Patrulheiro e Ladrão 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: 1 + 1,6 × nível, arredondado (`tables.yaml › mobAttack`).
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Ranger e Ladino 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: 1 + 1,6 × nível, arredondado (`tables.yaml › mobAttack`).
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
@@ -248,7 +250,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 - **Socorro de aprendiz:** na escola, a curandeira (Mestra Naeve, no Pátio Central) cura vida e veneno de quem FALA com ela, de graça, até o nível 5; a cozinheira (Maelis, no Refeitório) entrega um pão a quem não tem nenhum. São os campos `heals` e `gives` da criatura, no arquivo da área.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
-- **Portas:** a saída de uma sala pode ter `door: true`, `locked: true` e `key: <objeto>`. Começam fechadas, os dois lados andam juntos e o reset da área fecha e tranca de novo quando não há ninguém por perto. `abrir`, `fechar`, `trancar`, `destrancar`; quem carrega a chave abre direto, e o Ladrão tem a `gazua`. Porta fechada segura jogador, criatura que vaga e quem foge.
+- **Portas:** a saída de uma sala pode ter `door: true`, `locked: true` e `key: <objeto>`. Começam fechadas, os dois lados andam juntos e o reset da área fecha e tranca de novo quando não há ninguém por perto. `abrir`, `fechar`, `trancar`, `destrancar`; quem carrega a chave abre direto, e o Ladino tem a `gazua`. Porta fechada segura jogador, criatura que vaga e quem foge.
 - Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que o arquivo da área lista. O dono da loja é um NPC. No M3 o estoque não acaba.
 - **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
 - **Estalagem** (Javali Dourado): `alugar` um quarto recupera tudo em poucos ticks, por um preço que sobe com o nível.

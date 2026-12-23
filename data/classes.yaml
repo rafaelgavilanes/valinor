@@ -30,8 +30,8 @@ cleric:
   attackFactor: 0.66
   suggested: { wis: 5, con: 2, int: 2, str: 1 }
 thief:
-  name: Ladrão
-  nameF: Ladra
+  name: Ladino
+  nameF: Ladina
   role: furtivo
   desc: Anda sem ser visto, abre o que está trancado e ataca pelas costas.
   primary: dex
@@ -49,9 +49,11 @@ paladin:
   mana: [3, 5]
   attackFactor: 0.9
   suggested: { str: 4, wis: 3, con: 2, dex: 1 }
+  # Fora da criação: as classes de quem começa agora são guerreiro, mago, clérigo, ladino, ranger e druida.
+  retired: true
 ranger:
-  name: Patrulheiro
-  nameF: Patrulheira
+  name: Ranger
+  nameF: Ranger
   role: batedor
   desc: Conhece a mata e o rastro. Luta bem, anda leve e sabe um pouco da magia do mato.
   primary: dex
@@ -79,3 +81,4 @@ barbarian:
   mana: [0, 1]
   attackFactor: 1.0
   suggested: { str: 5, con: 4, dex: 1 }
+  retired: true

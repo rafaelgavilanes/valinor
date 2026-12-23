@@ -178,7 +178,7 @@ taunt:
     room: $n provoca $N aos berros.
     fail: $N nem olha para você.
 
-# ------------------------------------------------------------------ Ladrão
+# ------------------------------------------------------------------ Ladino
 
 backstab:
   name: apunhalar
@@ -643,7 +643,7 @@ vigil:
     you: Você finca a arma no chão e começa a vigília.
     room: $n finca a arma no chão. Uma calma firme toma a sala.
 
-# ------------------------------------------------------------------ Patrulheiro
+# ------------------------------------------------------------------ Ranger
 # Também aprende: esgueirar (3), esquivar (6), segundo ataque (8).
 
 precise-strike:

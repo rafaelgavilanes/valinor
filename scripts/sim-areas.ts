@@ -144,7 +144,7 @@ function court(areaId: string, bossId: string): { room: Room; make: () => Mob[] 
 async function chiefs(): Promise<void> {
   const fights = Math.max(10, Math.round(FIGHTS / 2));
   say(`\n2. CHEFES — ${fights} lutas por linha, na sala do chefe, com quem os resets põem ao lado dele.`);
-  say('   Grupo de quatro: guerreiro, clérigo, mago e ladrão. De dois: guerreiro e clérigo. Sozinho: guerreiro.\n');
+  say('   Grupo de quatro: guerreiro, clérigo, mago e ladino. De dois: guerreiro e clérigo. Sozinho: guerreiro.\n');
   say('  chefe                              nív  grupo            vence  sobram  vida  rodadas');
   const parties: Array<[string, string[]]> = [
     ['sozinho', ['warrior']],

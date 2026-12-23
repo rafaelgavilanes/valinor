@@ -21,8 +21,11 @@ type Made = ReturnType<typeof makeGame>;
 /** Adds a character of a class to a game: at the given level, in full health, knowing everything its class teaches. */
 async function join(made: Made, name: string, cls: string, level = 15, ip = '10.0.0.1') {
   const c = new TestClient(made.gateway, made.game, ip);
-  await c.create(`${name.toLowerCase()}@example.com`, name, 'human', cls);
+  // A class no longer offered to new characters still has its old hands: one is made the way they were.
+  const retired = made.game.data.classes[cls]!.retired;
+  await c.create(`${name.toLowerCase()}@example.com`, name, 'human', retired ? 'warrior' : cls);
   const p = made.game.world.findPlayer(name)!;
+  if (retired) p.rec.cls = cls;
   p.rec.level = level;
   Object.assign(p.data, { maxHp: 200, hp: 200, maxMana: 200, mana: 200, maxMove: 200, move: 200 });
   for (const s of classSkills(made.game, cls)) p.data.skills[s.id] = 100;
@@ -244,7 +247,7 @@ describe('learning', () => {
     const { c } = await hero('thief', 'valdoren:temple', 3);
     await c.cmd('pericias');
     const lines = c.text();
-    expect(lines[0]).toBe('O que Ladrão aprende');
+    expect(lines[0]).toBe('O que Ladino aprende');
     // Each thing in its own list: a thief casts nothing, so there is no list of spells.
     expect(lines.filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Armas · quanto você sabe de cada família', 'Ofícios']);
     expect(lines.some((l) => l.includes('Apunhalar') && l.includes('100%'))).toBe(true);
@@ -299,7 +302,7 @@ describe('using a skill', () => {
     expect(c.text()).toEqual([
       'Você ainda não aprendeu chutar. Procure quem ensina perícias e use PRATICAR CHUTAR.',
       'Derrubar só se aprende no nível 5.',
-      'Apunhalar é coisa de Ladrão.',
+      'Apunhalar é coisa de Ladino.',
       'Centelha é coisa de Mago.',
       'Você não conhece magia com esse nome. MAGIAS mostra as suas.',
       'Segundo ataque só se aprende no nível 7.',

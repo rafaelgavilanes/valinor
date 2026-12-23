@@ -69,7 +69,7 @@ rooms:
           Do Portão Leste, ao norte: Rua da Balança, pergaminhos, Largo do Conselho, Cofre do Vale,
           Casa do Conselho e, junto ao Portão Norte, a torre dos magos.
           Ao sul, Rua do Portão: Portão Sul, batedores e a gente do norte.
-          Atrás do templo: clérigos, paladinos e druidas.
+          Atrás do templo: clérigos e druidas.
           POR ORDEM DO CONSELHO: os portões Sul e Leste estão abertos a quem sai por conta própria.
           Bosque Velho pelo sul, para quem começa. Brejo da Garoa pelo leste, do nível 5 em diante.
           O Portão Norte continua fechado.
@@ -252,7 +252,7 @@ rooms:
         text: |
           QUARTEL DA MURALHA, guerreiros: no fim da Travessa da Grade, atrás do Javali Dourado.
           TORRE DO LUME, magos: junto ao Portão Norte.
-          Clérigos, paladinos e druidas: atrás do templo.
+          Clérigos e druidas: atrás do templo.
           Batedores e a gente do norte: junto ao Portão Sul, logo abaixo.
           (Alguém riscou a faca, embaixo: "e o Gato, no beco ao lado do Javali".)
       - keywords: [marco, obelisco, anel, lume]
@@ -354,7 +354,7 @@ rooms:
       Uma capela estreita de pedra cinzenta, sem bancos: aqui se fica de pé, ou de joelhos no
       tapete. ESCUDOS antigos cobrem as paredes, cada um com o nome de quem o carregou, e uma
       armadura vazia monta guarda ao lado de um cavaleiro de pedra. Diante do altar arde um
-      braseiro que nunca se apaga. É onde os paladinos fazem os votos e velam. O claustro fica ao
+      braseiro que nunca se apaga. É onde os cavaleiros do voto velam os seus mortos. O claustro fica ao
       sul; ao norte, uma porta baixa sai para o Campo das Lápides.
     exits:
       south: cloister
@@ -419,7 +419,7 @@ rooms:
     desc: >
       Um beco de chão de terra, espremido contra a parede lateral da taverna, onde o sol desiste
       antes de chegar. Barris vazios, caixotes e sacas se empilham junto às paredes, e sempre há
-      alguém encostado sem fazer nada, e sempre é alguém diferente. É onde os ladrões de Valdoren
+      alguém encostado sem fazer nada, e sempre é alguém diferente. É onde os ladinos de Valdoren
       se encontram, e onde ninguém pergunta o nome de ninguém. No chão, um alçapão com cadeado
       leva ao depósito da taverna. A Rua do Mercado fica ao sul; a oeste, o beco dobra para a
       Travessa da Grade.
@@ -477,7 +477,7 @@ rooms:
       Uma casa comprida de troncos, encostada à muralha. Na parede do fundo, um MAPA do vale
       pintado em pano, riscado e corrigido a carvão; em volta, o cavalete das armas, um boneco
       de palha crivado de furos e uma esteira de dormir ainda enrolada pela metade. É a casa dos
-      patrulheiros, e é aqui que gente de toda classe aprende as perícias: PRATICAR mostra o que
+      rangers do vale, e é aqui que gente de toda classe aprende as perícias: PRATICAR mostra o que
       a batedora ensina. O portão fica a leste.
     exits:
       east: south-gate

@@ -126,7 +126,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A raça de ${c.name}`,
         lines: [...lines, 'Qualquer raça pode seguir qualquer classe.'],
         options: [
-          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk}` })),
+          ...Object.entries(open(data.races)).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk}` })),
           BACK,
         ],
       };
@@ -137,7 +137,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A classe de ${c.name}`,
         lines,
         options: [
-          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}.` })),
+          ...Object.entries(open(data.classes)).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}.` })),
           BACK,
         ],
       };
@@ -177,6 +177,11 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
       };
     }
   }
+}
+
+/** The races or classes a new character may choose: the retired ones are left to whoever already has them. */
+function open<T extends { retired: boolean }>(table: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(table).filter(([, def]) => !def.retired));
 }
 
 function pick<T>(table: Record<string, T & { name: string; nameF: string }>, input: string): string | null {
@@ -238,7 +243,7 @@ export async function creationInput(
       break;
     }
     case 'race': {
-      const race = pick(data.races, text);
+      const race = pick(open(data.races), text);
       if (!race) {
         c.error = 'Escolha uma das raças da lista.';
         break;
@@ -249,7 +254,7 @@ export async function creationInput(
       break;
     }
     case 'class': {
-      const cls = pick(data.classes, text);
+      const cls = pick(open(data.classes), text);
       if (!cls) {
         c.error = 'Escolha uma das classes da lista.';
         break;
