@@ -748,7 +748,8 @@ describe('the prompt', () => {
     await c.cmd('prompt %h de %H, falta %x');
     await c.cmd('olhar');
     const text = c.msgs.filter((m) => m.t === 'text').at(-1)!;
-    expect(text.t === 'text' && text.lines.at(-1)).toMatchObject({ c: 'prompt', s: `200 de 200, falta ${game.world.vitalsView(p).xpNext - p.data.xp}` });
+    expect(text.t === 'text' && text.lines.at(-1)).toMatchObject({ c: 'prompt', s: '200 de 200, falta 0' });
+    expect(game.world.vitalsView(p).xpNext).toBe(0);
     c.clear();
     await c.cmd('prompt desligar');
     expect(c.text()).toEqual(['Linha de estado desligada.']);

@@ -1272,7 +1272,8 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a4a3a', accent: '#2a2a30', skin: '#a8a29a', hat: none, held: hammer, scale: 0.9 }
     talk:
-      - Arma boa e couro no lombo. O resto é conversa. LISTA mostra o que eu tenho pronto.
+      - Arma boa e couro no lombo. O resto é conversa. LISTA mostra o que eu tenho pronto para o seu tamanho.
+      - Tenho peça de três têmperas. A segunda eu só mostro a quem chegou perto do nível 6, e a terceira perto do nível 11. Não é desfeita. Aço bom na mão errada é aço perdido.
       - O que você trouxer da caçada, eu olho. Ferro e couro eu compro. Rabo de bicho, leve a outro.
 
   innkeeper:
@@ -2315,15 +2316,343 @@ objects:
     weight: 0.3
     value: 40
 
+  # ---------------------------------------------------------------- a forja de Odran, por degraus
+  # Nível 2: o que faltava (martelo e lança). Nível 6 e nível 11: uma peça lisa de cada família, um pouco abaixo
+  # do que as criaturas do mesmo nível largam, e cara: é onde o ouro da caçada tem uso.
+  forge-hammer:
+    name: um martelo de forja
+    keywords: [martelo, forja]
+    room: Um martelo de forja, de cabeça quadrada, ficou largado aqui.
+    desc: Cabeça quadrada de ferro num cabo de nogueira, gêmeo do que Odran usa na bigorna. Pesa no braço e mais ainda em quem o recebe.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 8], kind: blunt }
+    held: hammer
+    notFor: [mage, thief, druid]
+    weight: 6
+    value: 55
+    level: 2
+
+  ash-spear:
+    name: uma lança de freixo
+    keywords: [lanca, freixo]
+    room: Uma lança de freixo ficou encostada aqui.
+    desc: Haste lisa de freixo, da altura de um homem, com ponta de ferro em folha de louro. Mantém o bicho a um passo a mais de distância.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 8], kind: pierce }
+    held: spear
+    notFor: [mage]
+    weight: 4
+    value: 50
+    level: 2
+
+  broad-sword:
+    name: uma espada larga
+    keywords: [espada, larga]
+    room: Uma espada larga, de guarda reta, ficou largada aqui.
+    desc: Lâmina de três dedos de largura, com sulco no meio e guarda reta. É a espada da guarda de Valdoren, sem enfeite nenhum.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: slash }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 5
+    value: 220
+    level: 6
+
+  flanged-mace:
+    name: uma maça de flanges
+    keywords: [maca, flanges]
+    room: Uma maça de flanges ficou caída aqui.
+    desc: Seis lâminas grossas de ferro em volta de uma cabeça do tamanho de um punho. Amassa elmo e o que houver dentro.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: blunt }
+    held: mace
+    notFor: [mage, thief]
+    weight: 6
+    value: 210
+    level: 6
+
+  war-hammer:
+    name: um martelo de guerra
+    keywords: [martelo, guerra]
+    room: Um martelo de guerra, de bico atrás, ficou largado aqui.
+    desc: De um lado a cabeça chata, do outro um bico de corvo, e um cabo comprido reforçado com tiras de ferro. Lento de erguer e difícil de aparar.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: blunt }
+    held: hammer
+    notFor: [mage, thief, druid]
+    weight: 9
+    value: 240
+    level: 6
+
+  guard-dirk:
+    name: um punhal de guarda
+    keywords: [punhal, guarda]
+    room: Um punhal comprido, de guarda em cruz, ficou caído aqui.
+    desc: Um palmo e meio de aço estreito, com guarda em cruz e pomo redondo. Entra onde a espada não acha fresta.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 10], kind: pierce }
+    mods: { hit: 1 }
+    held: dagger
+    weight: 1.5
+    value: 200
+    level: 6
+
+  wall-spear:
+    name: uma lança de muralha
+    keywords: [lanca, muralha]
+    room: Uma lança comprida, de ponta estreita, ficou encostada aqui.
+    desc: A lança das sentinelas do portão, com ponta estreita de quatro quinas e um contrapeso de ferro no pé da haste.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: pierce }
+    held: spear
+    notFor: [mage]
+    weight: 5
+    value: 210
+    level: 6
+
+  shod-staff:
+    name: um cajado ferrado
+    keywords: [cajado, ferrado]
+    room: Um cajado de ponteiras de ferro ficou encostado aqui.
+    desc: Carvalho escuro com uma ponteira de ferro em cada extremo e um veio fino de lume incrustado ao longo da haste. Guarda um pouco de mana e não quebra num aparo.
+    type: weapon
+    wear: wield
+    weapon: { dice: [1, 8], kind: blunt }
+    mods: { mana: 10 }
+    held: staff
+    weight: 4
+    value: 200
+    level: 6
+
+  steel-longsword:
+    name: uma espada longa de aço
+    keywords: [espada, longa, aco]
+    room: Uma espada longa, de aço claro, ficou largada aqui.
+    desc: Quatro palmos de aço dobrado e redobrado, com o fio que só Odran sabe dar e a marca dele junto à guarda. Levou um mês na forja.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: slash }
+    mods: { hit: 1 }
+    held: sword
+    notFor: [mage, cleric, druid]
+    weight: 6
+    value: 650
+    level: 11
+
+  morning-star:
+    name: uma maça-estrela
+    keywords: [maca, estrela]
+    room: Uma maça de cabeça cravejada de pontas ficou caída aqui.
+    desc: Uma bola de ferro eriçada de pontas curtas, num cabo de ferro oco. O nome é bonito. O resto, nem tanto.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: blunt }
+    held: mace
+    notFor: [mage, thief]
+    weight: 7
+    value: 620
+    level: 11
+
+  anvil-maul:
+    name: um malho de bigorna
+    keywords: [malho, bigorna]
+    room: Um malho de cabeça enorme ficou largado aqui.
+    desc: Cabeça de ferro do tamanho de um pão de centeio, cabo de freixo da grossura de um pulso. Odran diz que fez para si e achou pesado.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 7], kind: blunt }
+    held: hammer
+    notFor: [mage, thief, druid]
+    weight: 11
+    value: 680
+    level: 11
+
+  blue-stiletto:
+    name: um estilete de aço azulado
+    keywords: [estilete, azulado]
+    room: Um estilete fino, de aço azulado, ficou caído aqui.
+    desc: Uma agulha de aço azulado no fogo, de seção triangular, sem fio e sem brilho. Foi feita para uma coisa só.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 5], kind: pierce }
+    mods: { hit: 1 }
+    held: dagger
+    weight: 1
+    value: 600
+    level: 11
+
+  partisan:
+    name: uma partasana
+    keywords: [partasana, lanca]
+    room: Uma lança de lâmina larga, com duas aletas, ficou encostada aqui.
+    desc: Lâmina larga de dois gumes com uma aleta de cada lado, numa haste de freixo ferrada. Fura, corta e segura o golpe do outro.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 6], kind: pierce }
+    held: spear
+    notFor: [mage]
+    weight: 6
+    value: 620
+    level: 11
+
+  lume-tipped-staff:
+    name: um cajado de ponta de lume
+    keywords: [cajado, lume]
+    room: Um cajado com um cristal dourado na ponta ficou encostado aqui.
+    desc: Teixo torcido com uma lasca de cristal de lume presa em garras de bronze. O cristal aquece na mão de quem tem mana para gastar.
+    type: weapon
+    wear: wield
+    weapon: { dice: [2, 4], kind: blunt }
+    mods: { mana: 15 }
+    held: staff
+    weight: 4
+    value: 600
+    level: 11
+
+  padded-robe:
+    name: uma túnica acolchoada
+    keywords: [tunica, acolchoada]
+    room: Uma túnica grossa, acolchoada, ficou dobrada aqui.
+    desc: Lã grossa em três camadas, costurada em losangos, com fio de lume no forro. Não pesa no ombro e segura mais do que parece.
+    type: armor
+    wear: body
+    armor: 3
+    mods: { mana: 10 }
+    weight: 3
+    value: 190
+    level: 6
+
+  chain-shirt:
+    name: uma cota de malha
+    keywords: [cota, malha]
+    room: Uma cota de malha ficou aqui, num monte que tilinta.
+    desc: Anel por anel, rebitados um a um, até o meio da coxa. Pesa no ombro o dia inteiro e paga o peso na primeira estocada.
+    type: armor
+    wear: body
+    armor: 6
+    notFor: [mage, thief, druid]
+    weight: 14
+    value: 380
+    level: 8
+
+  steel-helm:
+    name: um elmo de aço
+    keywords: [elmo, aco]
+    room: Um elmo de aço, de viseira aberta, ficou largado aqui.
+    desc: Aço batido numa peça só, com guarda para a nuca e as faces. Forrado de couro, para o golpe não tocar sino na cabeça.
+    type: armor
+    wear: head
+    armor: 3
+    notFor: [mage]
+    weight: 4
+    value: 220
+    level: 8
+
+  iron-shield:
+    name: um escudo de ferro
+    keywords: [escudo, ferro]
+    room: Um escudo redondo, de ferro, ficou encostado aqui.
+    desc: Chapa de ferro sobre tábua de tília, com umbo no meio e borda rebitada. Aguenta machado que racharia o de madeira.
+    type: armor
+    wear: shield
+    armor: 3
+    notFor: [mage, thief]
+    weight: 8
+    value: 200
+    level: 8
+
+  boiled-greaves:
+    name: umas grevas de couro fervido
+    keywords: [grevas, couro]
+    room: Um par de grevas de couro duro ficou largado aqui.
+    desc: Couro fervido em cera, duro como casca, moldado na canela e preso por três fivelas.
+    type: armor
+    wear: legs
+    armor: 2
+    weight: 3
+    value: 150
+    level: 8
+
+  steel-bracers:
+    name: uns braçais de aço
+    keywords: [bracais, aco]
+    room: Um par de braçais de aço ficou largado aqui.
+    desc: Duas calhas de aço forradas de feltro, do pulso ao cotovelo. O golpe que ia no braço escorrega.
+    type: armor
+    wear: arms
+    armor: 2
+    notFor: [mage]
+    weight: 3
+    value: 150
+    level: 8
+
+  mail-gloves:
+    name: umas luvas de malha
+    keywords: [luvas, malha]
+    room: Um par de luvas de malha ficou caído aqui.
+    desc: Couro macio na palma e malha fina de ferro nas costas da mão e nos dedos.
+    type: armor
+    wear: hands
+    armor: 2
+    notFor: [mage]
+    weight: 2
+    value: 140
+    level: 8
+
+  road-boots:
+    name: umas botas de estrada ferradas
+    keywords: [botas, estrada, ferradas]
+    room: Um par de botas de cano alto, de sola ferrada, ficou aqui.
+    desc: Cano alto, sola dupla com cravos de ferro e uma lâmina de aço costurada sobre o peito do pé. Feitas para muita légua.
+    type: armor
+    wear: feet
+    armor: 2
+    mods: { move: 15 }
+    weight: 3
+    value: 160
+    level: 8
+
+  strong-healing-potion:
+    name: uma poção de cura forte
+    keywords: [pocao, cura, forte]
+    room: Um frasco de vidro grosso, de líquido vermelho quase preto, ficou aqui.
+    desc: Vidro grosso, rolha amarrada com arame e um líquido vermelho quase preto, que não escorre, desce. Maevra leva três dias para apurar um frasco.
+    type: potion
+    use: { heal: 100 }
+    weight: 0.5
+    value: 130
+    level: 8
+
+  strong-clarity-tonic:
+    name: um tônico de clareza apurado
+    keywords: [tonico, clareza, apurado]
+    room: Um frasco comprido, de líquido azul muito claro, ficou aqui.
+    desc: Um frasco comprido de líquido azul muito claro, com um grão de lume no fundo que nunca chega a se desfazer. Devolve o fôlego da mente.
+    type: potion
+    use: { mana: 90 }
+    weight: 0.5
+    value: 120
+    level: 8
+
 shops:
   - keeper: smith
-    sells: [short-sword, iron-mace, steel-dagger, oak-staff, leather-jerkin, wooden-shield, iron-helm, leather-boots]
+    sells: [short-sword, iron-mace, forge-hammer, steel-dagger, ash-spear, oak-staff, leather-jerkin, wooden-shield, iron-helm, leather-boots,
+            broad-sword, flanged-mace, war-hammer, guard-dirk, wall-spear, shod-staff, padded-robe,
+            chain-shirt, steel-helm, iron-shield, boiled-greaves, steel-bracers, mail-gloves, road-boots,
+            steel-longsword, morning-star, anvil-maul, blue-stiletto, partisan, lume-tipped-staff]
     buys: [weapon, armor]
   - keeper: storekeeper
     sells: [school:torch, oil-lamp, school:backpack, burlap-sack, belt-pouch, school:waterskin, tin-canteen, dried-meat, hard-cheese, leather-gloves, wool-leggings, firewood, fishing-rod, shovel, pickaxe]
     buys: [food, drink, light, container, treasure, other]
   - keeper: herbalist
-    sells: [school:lume-vial, healing-potion, antidote, clarity-tonic, stamina-elixir]
+    sells: [school:lume-vial, healing-potion, strong-healing-potion, antidote, clarity-tonic, strong-clarity-tonic, stamina-elixir]
     buys: [potion, treasure]
   - keeper: scribe
     sells: [school:recall-scroll, mending-scroll, clarity-scroll, march-scroll]

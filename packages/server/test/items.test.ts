@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PULSES } from '../src/engine/loop';
 import { attackOf, defenseOf } from '../src/engine/combat';
+import { weaponTypeOf } from '../src/engine/rules';
 import { upgradeCharData } from '../src/store/migrate';
 import type { CharData } from '../src/store/types';
 import { clock, makeGame, TestClient } from './helpers';
@@ -418,5 +419,53 @@ describe('shops, the bank and the inn', () => {
     for (let i = 0; i < PULSES.tick; i++) game.loop.step();
     expect(inRoom).toBeGreaterThan(p.data.hp - 1);
     expect(p.data.inn).toBe(28);
+  });
+});
+
+describe('the shelf of the smith, by steps', () => {
+  it('shows each class the pieces of its level, with the next step ahead, and the whole shelf on request', async () => {
+    const made = makeGame({}, 'valdoren:forge');
+    const c = new TestClient(made.gateway, made.game);
+    await c.create('davi@example.com', 'Davi', 'human', 'warrior');
+    const p = [...made.game.world.players.values()][0]!;
+    const names = async (cmd = 'lista'): Promise<string[]> => {
+      c.clear();
+      await c.cmd(cmd);
+      return c.text().filter((l) => /^ +\d+ {2}/.test(l)).map((l) => l.replace(/^ +\d+ {2}/, '').split('  ')[0]!);
+    };
+    // A beginner sees the first step: now with a hammer and a spear, and no staff the warrior never learns... a staff is for anyone.
+    expect(await names()).toEqual(['uma espada curta', 'uma maça de ferro', 'um martelo de forja', 'uma adaga de aço', 'uma lança de freixo', 'um cajado de carvalho ferrado', 'um gibão de couro', 'um escudo de madeira', 'um elmo de ferro', 'um par de botas de couro']);
+    expect(c.text()).toContain('Ficaram de fora 20 peças que não servem para você agora. LISTA TUDO mostra a prateleira inteira.');
+    // At level 7 the second step took the place of the first, and the armour of level 8 is in sight.
+    p.rec.level = 7;
+    const mid = await names();
+    expect(mid).toContain('um martelo de guerra');
+    expect(mid).toContain('uma cota de malha');
+    expect(mid).not.toContain('um martelo de forja');
+    expect(mid).not.toContain('um malho de bigorna');
+    // At level 12, the third.
+    p.rec.level = 12;
+    expect(await names()).toEqual(['uma cota de malha', 'um elmo de aço', 'um escudo de ferro', 'umas grevas de couro fervido', 'uns braçais de aço', 'umas luvas de malha', 'umas botas de estrada ferradas', 'uma espada longa de aço', 'uma maça-estrela', 'um malho de bigorna', 'um estilete de aço azulado', 'uma partasana', 'um cajado de ponta de lume']);
+    expect(await names('lista tudo')).toHaveLength(30);
+    // What is off the list can still be bought by name.
+    p.data.gold = 100;
+    c.clear();
+    await c.cmd('comprar lanca');
+    expect(p.inventory.some((i) => i.key === 'valdoren:ash-spear')).toBe(true);
+    // A mage is not shown what a mage cannot wield.
+    p.rec.cls = 'mage';
+    p.rec.level = 6;
+    const mage = await names();
+    expect(mage).toEqual(expect.arrayContaining(['um punhal de guarda', 'um cajado ferrado', 'uma túnica acolchoada']));
+    expect(mage).not.toContain('uma espada larga');
+  });
+
+  it('gives every family of weapon a piece to buy at each step', async () => {
+    const { game } = makeGame();
+    const stock = game.world.shops.get('valdoren:smith')!.stock.map((key) => game.world.objects.get(key)!);
+    for (const level of [2, 6, 11]) {
+      const families = stock.filter((def) => def.weapon && def.level === level).map((def) => weaponTypeOf(def)).sort();
+      expect(families, `level ${level}`).toEqual(['dagger', 'hammer', 'mace', 'spear', 'staff', 'sword']);
+    }
   });
 });

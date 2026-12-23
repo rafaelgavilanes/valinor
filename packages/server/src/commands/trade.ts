@@ -1,4 +1,4 @@
-import { carryLimit } from '../engine/rules';
+import { carryLimit, weaponTypeOf } from '../engine/rules';
 import type { Game } from '../game';
 import type { ObjectDef } from '../data/schema';
 import type { Mob } from '../world/mob';
@@ -18,6 +18,28 @@ function shopHere(game: Game, p: Player): { shop: Shop; keeper: Mob } | null {
 
 function stockOf(game: Game, shop: Shop): Array<{ key: string; def: ObjectDef }> {
   return shop.stock.map((key) => ({ key, def: game.world.objects.get(key)! })).filter((x) => x.def);
+}
+
+type Stock = Array<{ key: string; def: ObjectDef }>;
+/** How many levels ahead of the character a shelf shows: the next step up, to save for. */
+const SHELF_AHEAD = 3;
+
+/**
+ * What of a shelf is worth showing to this character: what the class can use, of a level within reach,
+ * and of each family of weapon and each place on the body only the best piece already usable and what comes after it.
+ */
+function inReach(p: Player, stock: Stock): Stock {
+  const usable = stock.filter((x) => !x.def.notFor.includes(p.rec.cls) && x.def.level <= p.level + SHELF_AHEAD);
+  const group = (def: ObjectDef): string | null => weaponTypeOf(def) ?? (def.type === 'armor' ? (def.wear ?? null) : null);
+  const best = new Map<string, number>();
+  for (const { def } of usable) {
+    const g = group(def);
+    if (g && def.level <= p.level) best.set(g, Math.max(best.get(g) ?? 0, def.level));
+  }
+  return usable.filter(({ def }) => {
+    const g = group(def);
+    return !g || def.level >= (best.get(g) ?? 0);
+  });
 }
 
 function offer(game: Game, shop: Shop, def: ObjectDef): number {
@@ -66,8 +88,10 @@ export const tradeCommands: CommandDef[] = [
     run({ game, player: p, args }) {
       const here = shopHere(game, p);
       if (!here) return;
-      const stock = stockOf(game, here.shop);
-      if (args.length) {
+      const whole = stockOf(game, here.shop);
+      const all = args[0] === 'tudo' || args[0] === 'toda' || args[0] === 'inteira';
+      const stock = all ? whole : inReach(p, whole);
+      if (args.length && !all) {
         // "lista gorro": one thing off the shelf, turned over in the hand before paying for it.
         const pick = shelfPick(game, p, args[0]!);
         if (!pick) return p.line('npc', `${here.keeper.Name} diz: 'Isso eu não tenho, freguês. Peça a LISTA.'`);
@@ -83,6 +107,7 @@ export const tradeCommands: CommandDef[] = [
         ]);
       }
       p.rich('plain', [span('dim', 'No fim da linha: o que muda em você, contra o que você usa agora.')]);
+      if (whole.length > stock.length) p.rich('plain', [span('dim', `Ficaram de fora ${whole.length - stock.length} peças que não servem para você agora. LISTA TUDO mostra a prateleira inteira.`)]);
       p.line('plain', `Você tem ${p.data.gold} de ouro. LISTA <objeto> compara com o que você usa; COMPRAR <objeto> leva; VENDER <objeto> passa adiante o que sobrou.`);
     },
   },

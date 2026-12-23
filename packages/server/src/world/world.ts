@@ -400,7 +400,7 @@ export class World {
       M: p.maxMana,
       v: d.move,
       V: p.maxMove,
-      x: Math.max(0, xpToNext(this.data.tables, p.rec.level) - d.xp),
+      x: p.rec.level >= this.data.tables.levelCap ? 0 : Math.max(0, xpToNext(this.data.tables, p.rec.level) - d.xp),
       g: d.gold,
     };
     return (d.prompt ?? '').replace(/%([hHmMvVxg])/g, (_, k: string) => String(values[k]));
