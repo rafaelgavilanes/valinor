@@ -57,7 +57,7 @@ describe('the valley beyond the gates', () => {
     expect(all.length).toBeGreaterThanOrEqual(120);
     expect(all.filter((r) => !seen.has(r.id)).map((r) => r.id)).toEqual([]);
     const count = (area: string) => all.filter((r) => r.areaId === area).length;
-    expect([count('oldwood'), count('marsh'), count('furnas')]).toEqual([20, 22, 25]);
+    expect([count('oldwood'), count('marsh'), count('furnas')]).toEqual([21, 22, 25]);
   });
 
   it('opens the South and East gates, and the cave at the back of the wood goes down to the Furnas', async () => {
@@ -251,7 +251,7 @@ describe('the valley beyond the gates', () => {
     for (const level of [6, 8, 9, 10, 13, 14]) expect(levels.has(level), `a quest for level ${level}`).toBe(true);
     // Quests now pay more than a quarter of the way to the last level.
     const paid = all.reduce((sum, q) => sum + q.def.reward.xp, 0);
-    expect(paid).toBe(128170);
+    expect(paid).toBe(129670);
 
     const roomOf = (key: string): string => [...game.world.rooms.values()].find((r) => [...r.mobs].some((m) => m.key === key))!.id;
     const full = (area: string, ref: string): string => (ref.includes(':') ? ref : `${area}:${ref}`);
@@ -279,7 +279,7 @@ describe('the valley beyond the gates', () => {
             go(game, p, roomOf(mob));
             await clear(made, c, p, mob);
           }
-        } else {
+        } else if ('deliver' in goal) {
           const item = full(quest.area, goal.deliver);
           for (let n = 0; n < goal.count; n++) p.inventory.push(game.world.makeItem(item)!);
           await talk(full(quest.area, goal.to));

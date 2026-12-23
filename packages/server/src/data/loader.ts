@@ -311,6 +311,11 @@ export function validateData(data: GameData): Problem[] {
           if (objects.has(full(goal.deliver)) && !handed.has(full(goal.deliver)) && !findable.has(full(goal.deliver))) {
             problems.push({ level: 'error', where, message: `no passo ${i + 1}, o objeto "${goal.deliver}" não vem de lugar nenhum: ninguém o entrega, larga ou vende` });
           }
+        } else if ('dig' in goal) {
+          handed.add(full(goal.finds));
+          needObject(goal.finds, `no passo ${i + 1}, o objeto enterrado`);
+          if (!rooms.has(full(goal.dig))) problems.push({ level: 'error', where, message: `no passo ${i + 1}, a sala "${goal.dig}" não existe` });
+          else if (rooms.get(full(goal.dig))!.area.rooms[full(goal.dig).split(':')[1]!]?.safe) problems.push({ level: 'error', where, message: `no passo ${i + 1}, ninguém cava na sala "${goal.dig}": ela é \`safe\`` });
         } else if (!rooms.has(full(goal.visit))) problems.push({ level: 'error', where, message: `no passo ${i + 1}, a sala "${goal.visit}" não existe` });
         for (const r of step.gives) needObject(r, `no passo ${i + 1}, o objeto entregue`);
       });

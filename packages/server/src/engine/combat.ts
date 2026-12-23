@@ -313,7 +313,9 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
 function wayOut(game: Game, b: Being): Direction | null {
   const options = DIRECTIONS.filter((dir) => {
     const exit = b.room.exits[dir];
-    const dest = exit && !exit.closed ? game.world.rooms.get(exit.to) : undefined;
+    // Nobody runs through a way they have never found.
+    const known = exit && (isPlayer(b) ? b.room.sees(dir, b) : !exit.hidden);
+    const dest = exit && known && !exit.closed ? game.world.rooms.get(exit.to) : undefined;
     if (!dest || dest.def.inn) return false;
     // Creatures keep to their area and out of the places where nobody fights.
     return isPlayer(b) || (dest.areaId === b.areaId && !dest.def.safe);

@@ -7,6 +7,7 @@ import type { Room } from '../world/world';
 import { reveal } from './affects';
 import { PULSES } from './loop';
 import { chance, refKey } from './rules';
+import { onDig } from './quests';
 import { improve } from './skills';
 
 /** How each trade is typed, for the examples the game gives. */
@@ -139,6 +140,12 @@ const JOBS: Record<Craft, (game: Game, p: Player, args: string[]) => Job> = {
     return {
       odds: shovel ? 1 : game.data.tables.crafts.noShovel,
       done() {
+        // What a quest hid here comes out for whoever is on that quest, and for nobody else.
+        const quest = onDig(game, p);
+        if (quest) {
+          give(game, p, quest.item, (name) => `${shovel ? 'A pá bate' : 'Suas mãos batem'} em alguma coisa. Você desenterra ${name}!`, 'desenterra alguma coisa.');
+          return quest.done();
+        }
         const found = p.room.buried.shift();
         if (!found) return p.line('plain', 'Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.');
         give(game, p, found, (name) => `${shovel ? 'A pá bate' : 'Suas mãos batem'} em alguma coisa. Você desenterra ${name}!`, 'desenterra alguma coisa.');

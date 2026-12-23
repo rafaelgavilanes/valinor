@@ -118,6 +118,8 @@ describe('alignment', () => {
 
   it('tells when the valley changes its mind about the character, and what a creature is worth', async () => {
     const { game, p, c, say, go, hunt } = await start('valdoren:south-gate', 8);
+    // No dice: a scout that runs wounded would take the kill out of the room.
+    game.rng = () => 0.5;
     p.data.align = 340;
     c.clear();
     await hunt('oldwood:goblin-scout', 1);

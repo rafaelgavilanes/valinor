@@ -79,7 +79,7 @@ export const configCommands: CommandDef[] = [
       p.line('title', 'Você espia em volta');
       for (const dir of DIRECTIONS) {
         const exit = p.room.exits[dir];
-        if (!exit) continue;
+        if (!exit || !p.room.sees(dir, p)) continue;
         const name = `  ${DIR_TEXT[dir].name.padEnd(8)}`;
         const dest = game.world.rooms.get(exit.to);
         if (exit.closed) {

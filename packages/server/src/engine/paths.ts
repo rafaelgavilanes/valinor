@@ -11,8 +11,9 @@ export function routeTo(game: Game, from: Room, wanted: (room: Room) => boolean)
   while (queue.length) {
     const next: Room[] = [];
     for (const room of queue) {
-      for (const [dir, exit] of Object.entries(room.exits) as Array<[Direction, { to: string }]>) {
-        const to = game.world.rooms.get(exit.to);
+      for (const [dir, exit] of Object.entries(room.exits) as Array<[Direction, { to: string; hidden?: boolean }]>) {
+        // A hidden way is for whoever finds it: no advice walks through one.
+        const to = exit.hidden ? undefined : game.world.rooms.get(exit.to);
         if (!to || seen.has(to.id)) continue;
         seen.add(to.id);
         came.set(to.id, { prev: room.id, dir });

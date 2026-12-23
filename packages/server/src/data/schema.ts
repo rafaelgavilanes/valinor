@@ -64,7 +64,8 @@ export const sceneSchema = z
 
 const exitSchema = z.union([
   z.string(),
-  z.object({ to: z.string(), door: z.boolean().optional(), locked: z.boolean().optional(), key: z.string().optional() }).strict(),
+  /** hidden: the way is not shown among the exits until the character has been through it once. */
+  z.object({ to: z.string(), door: z.boolean().optional(), locked: z.boolean().optional(), key: z.string().optional(), hidden: z.boolean().optional() }).strict(),
 ]);
 
 const roomSchema = z
@@ -432,6 +433,8 @@ const goalSchema = z.union([
   z.object({ deliver: ref, count: int.positive().default(1), to: ref }).strict(),
   /** Set foot in a room. */
   z.object({ visit: ref }).strict(),
+  /** Dig in a room. What comes out of the ground is `finds`, for whoever is at this step only. */
+  z.object({ dig: ref, finds: ref }).strict(),
 ]);
 export type QuestGoal = z.infer<typeof goalSchema>;
 

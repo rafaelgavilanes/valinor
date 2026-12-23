@@ -31,7 +31,7 @@ export function wander(game: Game): void {
       if (mob.fighting || mob.asleep || !mob.has('wander') || mob.has('sentinel') || !chance(game.rng, 20)) continue;
       const options = DIRECTIONS.filter((dir) => {
         const exit = from.exits[dir];
-        const dest = exit && !exit.closed ? world.rooms.get(exit.to) : undefined;
+        const dest = exit && !exit.closed && !exit.hidden ? world.rooms.get(exit.to) : undefined;
         return dest && dest.areaId === mob.areaId && !dest.def.safe && !dest.def.inn;
       });
       if (!options.length) continue;

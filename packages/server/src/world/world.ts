@@ -21,6 +21,8 @@ export interface Exit {
   locked: boolean;
   /** Global key of the object that locks and unlocks it. */
   key?: string;
+  /** Not shown among the exits to whoever has never been through it. */
+  hidden?: boolean;
 }
 
 export class Room {
@@ -47,8 +49,14 @@ export class Room {
     return this.def.name;
   }
 
-  exitDirs(): Direction[] {
-    return DIRECTIONS.filter((d) => this.exits[d]);
+  /** The exits in sight. A hidden one shows only to whoever has already been on its other side. */
+  exitDirs(viewer?: Player): Direction[] {
+    return DIRECTIONS.filter((d) => this.sees(d, viewer));
+  }
+
+  sees(dir: Direction, viewer?: Player): boolean {
+    const exit = this.exits[dir];
+    return exit !== undefined && (!exit.hidden || viewer?.data.visited.includes(exit.to) === true);
   }
 }
 
@@ -137,7 +145,8 @@ export class World {
           const locked = door && typeof raw === 'object' && raw.locked === true;
           const key = typeof raw === 'object' && raw.key ? roomRef(area.id, raw.key) : undefined;
           // A door starts shut. The area's reset shuts and locks it again.
-          exits[dir] = { to: roomRef(area.id, target), door, closed: door, locked, ...(key ? { key } : {}) };
+          const hidden = typeof raw === 'object' && raw.hidden === true;
+          exits[dir] = { to: roomRef(area.id, target), door, closed: door, locked, ...(key ? { key } : {}), ...(hidden ? { hidden } : {}) };
         }
         const room = new Room(id, area.id, area.name, def, exits, layout.cells.get(local)!);
         const before = old.get(id);
@@ -453,7 +462,7 @@ export class World {
       id: room.id,
       name: room.name,
       area: room.areaName,
-      exits: room.exitDirs().map((dir) => {
+      exits: room.exitDirs(viewer).map((dir) => {
         const exit = room.exits[dir]!;
         return exit.door ? { dir, door: exit.locked ? ('locked' as const) : exit.closed ? ('closed' as const) : ('open' as const) } : { dir };
       }),
@@ -582,7 +591,7 @@ export class World {
     const rooms: MapMsg['rooms'] = [];
     for (const id of p.data.visited) {
       const room = this.rooms.get(id);
-      if (room?.areaId === areaId) rooms.push({ id, name: room.name, ...room.cell, exits: room.exitDirs() });
+      if (room?.areaId === areaId) rooms.push({ id, name: room.name, ...room.cell, exits: room.exitDirs(p) });
     }
     return { t: 'map', area: p.room.areaName, here: p.room.id, rooms };
   }

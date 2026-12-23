@@ -137,8 +137,11 @@ rooms:
     exits:
       west: fork-trail
       south: herb-clearing
+      east: { to: smuggler-grotto, hidden: true }
     water: true
     extras:
+      - keywords: [salgueiro, ramos, cortina]
+        text: Os ramos descem até a água, do lado de onde o sol nasce, cerrados como cortina de porta. Atrás deles a encosta de pedra parece mais escura do que devia.
       - keywords: [poco, agua, riacho, seixos]
         text: Fundo de um braço, com areia clara embaixo e dois ou três peixinhos parados contra a corrente. A água desce da serra e ainda não passou por nenhuma cidade, o que se nota no gosto.
     scene:
@@ -395,6 +398,40 @@ rooms:
         - { piece: bones, at: [2.4, 2.2], scale: 0.8 }
         - { piece: bones, at: [-2.8, 1.6] }
         - { piece: tall-grass, at: [-3.6, -0.6] }
+
+  smuggler-grotto:
+    name: Gruta do Mão-Leve
+    desc: >
+      Atrás da cortina do salgueiro a encosta se abre numa gruta seca, do tamanho de um
+      quarto de estalagem. Alguém morou aqui, e faz tempo: há um CATRE desfeito pela
+      umidade, uns CAIXOTES vazios empilhados no fundo e, na parede lisa ao lado da
+      entrada, uma INSCRIÇÃO riscada a ponta de faca. A luz entra verde por entre os
+      ramos. A única saída é a oeste, de volta ao riacho.
+    exits:
+      west: brook
+    buried: [smuggler-purse]
+    extras:
+      - keywords: [inscricao, parede, riscos, letras]
+        text: >-
+          A letra é de quem aprendeu sozinho, e a faca foi fundo: "Aqui eu durmo. O que é meu dorme em outro
+          lugar: aos pés da pedra que perdeu o seu deus, onde ninguém mais dobra o joelho. Quem chegou até aqui
+          sabe CAVAR."
+      - keywords: [caixotes, caixote, pilha]
+        text: Vazios, todos. Em cada tampa alguém raspou a faca onde ficava o selo do portão. A terra batida ao lado deles está mais fofa num canto, como chão que já foi mexido.
+      - keywords: [catre, cama, palha]
+        text: Palha preta e uma manta que se desfaz na mão. Quem dormia aqui dormia de bota, pelo fundo que os calcanhares cavaram.
+    scene:
+      kind: cave
+      seed: 121
+      floor: dirt
+      growth: 0.5
+      paths: [west]
+      props:
+        - { piece: crate, at: [2.8, -2.6], tap: olhar caixotes }
+        - { piece: crate, at: [3.6, -1.9], scale: 0.8 }
+        - { piece: bedroll, at: [-2.6, -2.2], tap: olhar catre }
+        - { piece: boulder, at: [-3.6, 1.8], scale: 1.2 }
+        - { piece: fern, at: [3.2, 2.2] }
 
   # ---------------------------------------------------------------- o fundo do bosque
 
@@ -1009,6 +1046,47 @@ objects:
     value: 110
     level: 4
 
+  smuggler-map:
+    name: uma tira de couro riscada
+    keywords: [tira, riscada, charada, couro]
+    room: Uma tira de couro riscada a faca ficou caída aqui.
+    desc: >-
+      Couro de cabrito, do tamanho de uma mão, riscado a ponta de faca em letra de quem aprendeu sozinho:
+      "Onde a água conversa com as pedras / e o salgueiro molha o cabelo, / quem dá as costas ao sol que se
+      deita / entra na minha casa sem bater." Embaixo, no lugar do nome, a marca de uma mão aberta.
+    type: quest
+    weight: 0.1
+
+  smuggler-strongbox:
+    name: uma caixa de ferro sem fechadura
+    keywords: [caixa, ferro, cofre]
+    room: Uma caixa de ferro, suja de terra, ficou largada aqui.
+    desc: Do tamanho de um pão, rebitada nos quatro cantos e sem fechadura à vista. Pesa mais do que o ferro explica, e alguma coisa escorrega lá dentro. Na tampa, a marca de uma mão aberta.
+    type: quest
+    weight: 4
+
+  smuggler-purse:
+    name: uma bolsinha de couro apodrecido
+    keywords: [bolsinha, bolsa, couro]
+    room: Uma bolsinha de couro apodrecido ficou caída aqui.
+    desc: O couro esfarela, mas as moedas dentro são de prata velha, com a cara de um rei que ninguém mais lembra. O armazém compra pelo peso.
+    type: treasure
+    weight: 0.5
+    value: 90
+
+  soft-step-boots:
+    name: as botas de Tasso Mão-Leve
+    keywords: [botas, bota, tasso]
+    room: Um par de botas de sola macia ficou largado aqui.
+    desc: Couro escuro, sola de feltro costurada por dentro e nem um prego. Passaram quarenta anos numa caixa de ferro e saíram melhores do que entraram. Quem as calça pisa onde quer sem que o chão conte a ninguém.
+    type: armor
+    wear: feet
+    armor: 2
+    mods: { dex: 1 }
+    weight: 2
+    value: 160
+    level: 4
+
   silk-gloves:
     name: um par de luvas de seda de aranha
     keywords: [luvas, luva, seda, par]
@@ -1206,3 +1284,29 @@ quests:
           hoje. Você fez o serviço de uma patrulha inteira, e a guarda paga por patrulha. Quanto ao buraco: ainda
           não. Quando você tiver três amigos e dez níveis a mais, a gente conversa.
     reward: { xp: 1200, gold: 100, practices: 1 }
+
+  smugglers-legacy:
+    name: A Herança do Mão-Leve
+    giver: woodcutter
+    level: 4
+    intro: >-
+      Meu aprendiz achou isto no oco do carvalho tombado, antes de a Loba levá-lo. É coisa do velho Tasso
+      Mão-Leve, que passou mercadoria por este bosque a vida inteira sem pagar portão, e morreu sem buscar o
+      que guardou. Eu não tenho mais perna nem cabeça para charada. Decifre você. O que sair do chão, a gente
+      racha.
+    steps:
+      - text: Leia a tira de couro (OLHAR TIRA) e ache a casa de Tasso Mão-Leve. A entrada não aparece entre as saídas de sala nenhuma.
+        gives: [smuggler-map]
+        goal: { visit: smuggler-grotto }
+        done: Então era aqui. Uma gruta seca, um catre, caixotes vazios. E alguma coisa riscada na parede.
+      - text: A gruta guarda uma INSCRIÇÃO na parede (OLHAR INSCRICAO). Decifre e CAVE no lugar que ela aponta. Cavar se aprende com um mestre de ofícios, e com uma pá na mão é bem mais fácil.
+        goal: { dig: ruined-shrine, finds: smuggler-strongbox }
+        done: A caixa pesa bem e não tem fechadura à vista. Edrun há de saber abrir.
+      - text: Leve a caixa de ferro ao Edrun, na Cabana do Lenhador.
+        goal: { deliver: smuggler-strongbox, to: woodcutter }
+        done: >-
+          Quarenta anos derrubando árvore servem para alguma coisa. Afaste o pé. Pronto. Moeda do tempo do meu
+          avô, e isto aqui. O ouro a gente racha, como eu disse. As botas são suas: eu não tenho mais idade para
+          andar onde não devo.
+    reward: { xp: 1500, gold: 180, items: [soft-step-boots] }
+

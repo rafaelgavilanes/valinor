@@ -2,6 +2,7 @@ import type { QuestsMsg, QuestView } from '@aurinor/shared';
 import type { GameData, QuestDef } from '../data/schema';
 import type { Game } from '../game';
 import type { QuestState } from '../store/types';
+import type { Item } from '../world/item';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import type { Room } from '../world/world';
@@ -18,7 +19,12 @@ export interface Quest {
   rewardItems: string[];
 }
 
-type Goal = { kind: 'talk'; mob: string } | { kind: 'kill'; mob: string; count: number } | { kind: 'deliver'; object: string; count: number; to: string } | { kind: 'visit'; room: string };
+type Goal =
+  | { kind: 'talk'; mob: string }
+  | { kind: 'kill'; mob: string; count: number }
+  | { kind: 'deliver'; object: string; count: number; to: string }
+  | { kind: 'visit'; room: string }
+  | { kind: 'dig'; room: string; finds: string };
 
 const cache = new WeakMap<GameData, Map<string, Quest>>();
 
@@ -44,7 +50,9 @@ export function quests(game: Game): Map<string, Quest> {
                 ? { kind: 'kill', mob: full(g.kill), count: g.count }
                 : 'deliver' in g
                   ? { kind: 'deliver', object: full(g.deliver), count: g.count, to: full(g.to) }
-                  : { kind: 'visit', room: full(g.visit) };
+                  : 'dig' in g
+                    ? { kind: 'dig', room: full(g.dig), finds: full(g.finds) }
+                    : { kind: 'visit', room: full(g.visit) };
           return { def: step, goal, gives: step.gives.map(full) };
         }),
         rewardItems: def.reward.items.map(full),
@@ -254,4 +262,18 @@ export function onEnter(game: Game, p: Player, room: Room): void {
   for (const { quest, state, step } of active(game, p)) {
     if (step.goal.kind === 'visit' && step.goal.room === room.id) advance(game, p, quest, state);
   }
+}
+
+/**
+ * `p` dug where it stands. When a quest under way has something in this ground for it, returns the object
+ * and what moves the quest on once the object is in hand. The find is the character's alone: the room keeps nothing.
+ */
+export function onDig(game: Game, p: Player): { item: Item; done: () => void } | null {
+  for (const { quest, state, step } of active(game, p)) {
+    const goal = step.goal;
+    if (goal.kind !== 'dig' || goal.room !== p.room.id) continue;
+    const item = game.world.makeItem(goal.finds);
+    if (item) return { item, done: () => advance(game, p, quest, state) };
+  }
+  return null;
 }

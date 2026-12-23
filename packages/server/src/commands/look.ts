@@ -11,7 +11,7 @@ import { matchesKeywords } from './parser';
 import type { CommandDef } from './registry';
 
 function exitsLine(p: Player): string {
-  const dirs = p.room.exitDirs().map((d) => {
+  const dirs = p.room.exitDirs(p).map((d) => {
     const exit = p.room.exits[d]!;
     return exit.closed ? `${DIR_TEXT[d].name} (porta ${exit.locked ? 'trancada' : 'fechada'})` : DIR_TEXT[d].name;
   });
@@ -117,7 +117,7 @@ export const lookCommands: CommandDef[] = [
       if (shelf) return showShelf(game, p, shelf);
       const dir = Object.entries(DIR_WORDS).find(([word]) => word.startsWith(args[0]!))?.[1];
       if (dir) {
-        const exit = p.room.exits[dir];
+        const exit = p.room.sees(dir, p) ? p.room.exits[dir] : undefined;
         const dest = exit ? game.world.rooms.get(exit.to) : undefined;
         if (exit?.closed) return p.line('plain', `Uma porta ${exit.locked ? 'trancada' : 'fechada'} tapa a vista.`);
         p.line('plain', dest ? `${DIR_TEXT[dir].toward.replace(/^para /, 'Para ')} fica: ${dest.name}.` : 'Não há saída nessa direção.');
@@ -131,7 +131,7 @@ export const lookCommands: CommandDef[] = [
     aliases: ['exits'],
     run({ game, player: p }) {
       p.line('exits', exitsLine(p));
-      for (const dir of p.room.exitDirs()) {
+      for (const dir of p.room.exitDirs(p)) {
         const dest = game.world.rooms.get(p.room.exits[dir]!.to);
         const exit = p.room.exits[dir]!;
         if (exit.closed) p.line('plain', `  ${DIR_TEXT[dir].name}: uma porta ${exit.locked ? 'trancada' : 'fechada'}`);

@@ -45,6 +45,7 @@ export function move(game: Game, p: Player, dir: Direction): void {
   reveal(game, p);
   const from = p.room;
   const light = p.hasLight;
+  const found = exit?.hidden === true && !from.sees(dir, p);
   world.toRoom(from, 'player', `${p.name} parte ${DIR_TEXT[dir].toward}.`, [p]);
   world.announceEntity(p, 'leave', dir, from);
   world.place(p, dest);
@@ -52,6 +53,7 @@ export function move(game: Game, p: Player, dir: Direction): void {
   if (light && from.def.dark) world.relight(from);
   if (light && dest.def.dark) for (const other of dest.players) if (other !== p) world.sendScene(other);
   p.line('echo', `Você segue ${DIR_TEXT[dir].toward}.`);
+  if (found) p.line('good', 'Você achou uma passagem escondida! Daqui em diante ela aparece entre as saídas.');
   world.toRoom(dest, 'player', `${p.name} chega ${DIR_TEXT[OPPOSITE[dir]].from}.`, [p]);
   world.announceEntity(p, 'enter', OPPOSITE[dir]);
   look(game, p, setting(p, 'brief'));

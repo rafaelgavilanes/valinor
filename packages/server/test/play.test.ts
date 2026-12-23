@@ -186,3 +186,58 @@ describe('the chest at the bank', () => {
     expect((await say('guardar espada'))[0]).toMatch(/Seu baú está cheio: são 20 objetos/);
   });
 });
+
+describe('the riddle of the smuggler', () => {
+  it('is walked from the scratched strip to the boots: a hidden way, an inscription and a hole in the right ground', async () => {
+    const { game, p, say, go } = await start('oldwood:woodcutter-hut');
+    game.rng = () => 0;
+    p.rec.level = 4;
+    p.data.skills.digging = 100;
+    for (const q of ['oldwood:fangs-and-hides']) p.data.quests[q] = { step: 0, n: 0, done: true };
+    expect(await say('falar edrun')).toContain('Missão oferecida: A Herança do Mão-Leve. Para aceitar: ACEITAR.');
+    expect(await say('aceitar')).toContain('Você recebe uma tira de couro riscada.');
+    expect((await say('olhar tira'))[0]).toContain('quem dá as costas ao sol que se deita / entra na minha casa sem bater.');
+
+    // The way behind the willow is in no list until it is walked.
+    go('oldwood:brook');
+    expect((await say('saidas'))[0]).toBe('[ Saídas: sul, oeste ]');
+    expect(await say('olhar leste')).toEqual(['Não há saída nessa direção.']);
+    expect((await say('espiar')).some((l) => l.includes('leste'))).toBe(false);
+    const found = await say('leste');
+    expect(p.room.id).toBe('oldwood:smuggler-grotto');
+    expect(found).toContain('Você achou uma passagem escondida! Daqui em diante ela aparece entre as saídas.');
+    expect(found).toContain('Então era aqui. Uma gruta seca, um catre, caixotes vazios. E alguma coisa riscada na parede.');
+    expect((await say('olhar inscricao'))[0]).toContain('aos pés da pedra que perdeu o seu deus');
+    await say('oeste');
+    expect((await say('saidas'))[0]).toBe('[ Saídas: sul, leste, oeste ]');
+
+    // The box is in the ground of the fallen chapel, for whoever is on the quest.
+    go('oldwood:ruined-shrine');
+    for (const m of [...p.room.mobs]) p.room.mobs.delete(m);
+    const dug = await say('cavar');
+    expect(dug).toContain('Suas mãos batem em alguma coisa. Você desenterra uma caixa de ferro sem fechadura!');
+    expect(p.inventory.some((i) => i.key === 'oldwood:smuggler-strongbox')).toBe(true);
+    p.wait = 0;
+    p.cooldowns.clear();
+    p.data.move = p.maxMove;
+    expect(await say('cavar')).toContain('Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.');
+
+    go('oldwood:woodcutter-hut');
+    p.wait = 0;
+    const end = await say('falar edrun');
+    expect(end).toContain('Missão cumprida: A Herança do Mão-Leve!');
+    expect(end).toContain('Você recebe as botas de Tasso Mão-Leve.');
+    expect(p.data.quests['oldwood:smugglers-legacy']).toMatchObject({ done: true });
+  });
+
+  it('keeps the hidden way out of the advice, and something under the floor of the grotto for the curious', async () => {
+    const { game, p, say, go } = await start('oldwood:brook');
+    const { routeTo } = await import('../src/engine/paths');
+    expect(routeTo(game, p.room, (r) => r.id === 'oldwood:smuggler-grotto')).toBeNull();
+    game.rng = () => 0;
+    p.rec.level = 3;
+    p.data.skills.digging = 100;
+    go('oldwood:smuggler-grotto');
+    expect(await say('cavar')).toContain('Suas mãos batem em alguma coisa. Você desenterra uma bolsinha de couro apodrecido!');
+  });
+});
