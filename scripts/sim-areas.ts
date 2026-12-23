@@ -239,7 +239,7 @@ async function packs(): Promise<void> {
 function pace(): void {
   say('\n4. RITMO — conta de padaria, para um personagem sozinho, bem equipado, caçando criaturas do próprio nível.');
   say('   Cada abate custa a luta medida acima (rodadas de 2 s), 25 s de caminhada e o descanso para repor a vida perdida.');
-  say('   Fica de fora o que não é caça: missões, compras, mortes, conversa. Em grupo a experiência por abate cai,');
+  say('   Fica de fora o que não é caça: missões, compras, mortes, conversa. Em grupo cada um recebe de 58% a 75% do abate,');
   say('   mas o grupo derruba criaturas mais altas, que valem mais, e os chefes.\n');
   // Levels nobody fought in this run borrow the numbers of the nearest level that was fought.
   const near = (level: number): { rounds: number; lost: number } => {

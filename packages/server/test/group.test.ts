@@ -136,11 +136,11 @@ describe('groups', () => {
     spawn(game, davi.p.room, 3);
     await davi.c.cmd('matar lobo');
     rounds(1);
-    // A level 3 creature is worth 130. Two companions of the same level: 130 × 1.2 ÷ 2 each.
-    expect(davi.p.data.xp).toBe(78);
-    expect(lia.p.data.xp).toBe(78);
+    // A level 3 creature is worth 130. Two companions of the same level: 130 × 1.5 ÷ 2 each, three quarters of a kill alone.
+    expect(davi.p.data.xp).toBe(98);
+    expect(lia.p.data.xp).toBe(98);
     expect(otto.p.data.xp).toBe(0);
-    expect(lia.c.text()).toContain('Você ganha 78 pontos de experiência.');
+    expect(lia.c.text()).toContain('Você ganha 98 pontos de experiência.');
     expect(davi.p.data.kills).toBe(1);
     expect(lia.p.data.kills).toBe(0);
   });
@@ -152,14 +152,14 @@ describe('groups', () => {
     rounds(1);
     expect(otto.p.data.xp).toBe(130);
     expect(davi.p.data.xp).toBe(0);
-    // Davi at level 6, Lia at level 3, a level 6 creature (325): two thirds and one third of 325 × 1.2,
+    // Davi at level 6, Lia at level 3, a level 6 creature (325): two thirds and one third of 325 × 1.5,
     // and Lia's third grows by the three levels the creature has over her.
     davi.p.rec.level = 6;
     spawn(game, davi.p.room, 6);
     await lia.c.cmd('matar lobo');
     rounds(1);
-    expect(davi.p.data.xp).toBe(260);
-    expect(lia.p.data.xp).toBe(Math.round(130 * 1.3));
+    expect(davi.p.data.xp).toBe(325);
+    expect(lia.p.data.xp).toBe(Math.round(162.5 * 1.3));
   });
 
   it('splits the gold a creature carried among the companions in the room', async () => {

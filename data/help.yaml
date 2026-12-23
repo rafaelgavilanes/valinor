@@ -86,7 +86,7 @@
     No celular, toque no outro personagem.
     GRUPO mostra a vida e a mana de cada um.
     GCONVERSA <texto>, ou ; antes do texto, fala só com o grupo.
-    A experiência e o ouro das criaturas são divididos entre quem está na sala, e lutar junto rende um bônus de experiência.
+    A experiência e o ouro das criaturas são divididos entre quem está na sala. Em dupla cada um ganha 75% do abate, e em quatro 62%: junto rende mais que sozinho.
     Você entra sozinho na luta de um companheiro. AUTOAJUDA desliga e liga isso; AJUDAR <nome> entra quando você mandar.
     DIVIDIR <ouro> reparte ouro da sua bolsa com os companheiros que estão na sala.
     SEGUIR EU faz você parar de seguir. DESAGRUPAR tira você do grupo; se você é o líder, desfaz o grupo.
@@ -168,12 +168,13 @@
 - id: morte
   title: Morte
   text: |
-    Quem morre acorda no Templo da Fonte com 1 de vida.
+    Quem morre acorda no Templo da Fonte com 1 de vida. FALAR ACOLITO, ali mesmo, enche a sua vida de graça.
     Suas coisas e o ouro da bolsa ficam no seu corpo, na sala onde você caiu. Volte lá e digite PEGAR TUDO CORPO.
     Só você, ou alguém do seu grupo, pode mexer no seu corpo.
     O corpo dura 30 minutos. Se ele se desfizer, um acólito do templo traz suas coisas de volta.
     Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada.
     Ouro depositado no banco está a salvo.
+    Fora da morte, o acólito cura por 2 de ouro por nível seu (de graça até o nível 5).
 
 - id: objetos
   title: Objetos e bolsa

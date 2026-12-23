@@ -189,7 +189,7 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 - Do 1 ao 15 são 630 abates solo. A cerca de um minuto por abate (luta, descanso, caminho), dá umas 10 horas, mais escola e missões. As missões pagam entre um terço e meio nível cada.
 - Criatura mais forte que você vale 10% a mais por nível de diferença, até +50%. Mais fraca vale 15% a menos por nível. Oito níveis abaixo não vale nada.
-- **Grupo:** a experiência do abate ganha 15% por membro além do primeiro e é dividida em proporção ao nível de quem está na sala. Quatro jogadores recebem 36% cada, e matam bem mais rápido e mais alto.
+- **Grupo:** a experiência do abate ganha 50% por membro além do primeiro e é dividida em proporção ao nível de quem está na sala. Dois jogadores recebem 75% cada, quatro recebem 62%, e matam bem mais rápido e mais alto: andar junto rende mais que andar sozinho.
 - O teto da fase 1 é o nível 15. A tabela e os dados já vão até o 50; liberar é mudar um número.
 
 ### 5.3 Combate
@@ -324,7 +324,7 @@ Missão é dado, não código (formato na seção 8.1). Objetivos: falar com alg
 
 - `seguir <nome>` segue; `agrupar <nome>` (ou `agrupar tudo`) põe no grupo quem já segue o líder. Chamar quem ainda não segue vale como convite: basta a pessoa seguir. Até 6 no grupo.
 - Quem segue anda junto com o líder, se estiver de pé e fora de luta.
-- **Experiência:** a do abate cresce 20% por companheiro presente além do primeiro (até 60%) e é dividida pelo nível de cada um; depois vale o ajuste de nível de sempre. Só conta quem está na sala.
+- **Experiência:** a do abate cresce 50% por companheiro presente além do primeiro (até 250%) e é dividida pelo nível de cada um; depois vale o ajuste de nível de sempre. Só conta quem está na sala.
 - **Ouro** de corpo de criatura e de moedas no chão é dividido em partes iguais entre os presentes; a sobra fica com quem pegou. `dividir <ouro>` reparte o que está na bolsa.
 - Quem está no grupo entra sozinho na luta do companheiro na rodada seguinte (`autoajuda` desliga; `ajudar <nome>` faz na mão).
 - Companheiro pode abrir o corpo de quem caiu.

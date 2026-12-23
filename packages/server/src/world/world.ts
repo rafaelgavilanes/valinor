@@ -607,7 +607,8 @@ export class World {
       move: d.move,
       maxMove: p.maxMove,
       xp: d.xp,
-      xpNext: xpToNext(this.data.tables, p.rec.level),
+      // Nothing left to climb at the last level of this phase.
+      xpNext: p.rec.level >= this.data.tables.levelCap ? 0 : xpToNext(this.data.tables, p.rec.level),
       gold: d.gold,
       position: positionText(d.position, p.gender),
       ...(p.fighting ? { target: { name: p.fighting.name, hp: hpPercent(p.fighting) } } : {}),

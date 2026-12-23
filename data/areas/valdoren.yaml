@@ -1344,6 +1344,26 @@ mobs:
       - A maça e o cajado se aprendem no Quartel da Muralha, com a capitã Maera.
       - Comece pelo ALÍVIO. Num grupo, é você quem decide quem volta para casa.
 
+  # Curandeiro do templo: FALAR com ele enche a vida e tira o veneno. De graça até o nível 5 e para quem acabou de morrer;
+  # daí em diante, 2 de ouro por nível do personagem.
+  acolyte:
+    name: o acólito Teodric
+    label: Acólito Teodric
+    keywords: [teodric, acolito, curandeiro]
+    room: O acólito Teodric troca a água da bacia e olha de lado para cada viajante que entra mancando.
+    desc: Um rapaz comprido, de hábito claro curto nas canelas, com as mangas arregaçadas e as mãos sempre molhadas da Fonte. Tem na cintura um rolo de ataduras maior do que o cinto.
+    level: 20
+    flags: [npc, sentinel]
+    mini: { body: humanoid, color: '#f1ead8', accent: '#3a7a9a', held: staff, scale: 0.98 }
+    heals:
+      cost: 2
+      freeUpTo: 5
+      say: Senta aí na beira da bacia. A água da Fonte faz o trabalho, eu só seguro a atadura.
+    talk:
+      - Machucado, é só FALAR comigo. Fecho o corte e tiro o veneno. Até o nível 5 não cobro. Depois são 2 de ouro por nível seu, que a Fonte é de graça mas a atadura não é.
+      - Quem acorda aqui depois de morrer eu curo sem cobrar. As coisas ficam no corpo, onde a pessoa caiu. Se o corpo se desfizer antes, sou eu que vou buscar.
+      - Sem ouro, DESCANSAR e DORMIR devolvem a vida. Na estalagem volta mais depressa.
+
   thief-master:
     name: Nessa Dedos-Leves
     label: Nessa
@@ -2322,6 +2342,7 @@ resets:
   - { mob: warrior-master, room: barracks }
   - { mob: mage-master, room: lume-tower }
   - { mob: cleric-master, room: cloister }
+  - { mob: acolyte, room: temple }
   - { mob: paladin-master, room: chapel }
   - { mob: druid-master, room: grove }
   - { mob: thief-master, room: alley }

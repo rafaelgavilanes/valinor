@@ -97,8 +97,9 @@ needs:
 carry: { base: 20, perStr: 5 }
 levelUp: { practices: 2, move: [3, 6] }
 # Grupo: o abate vale mais `xpBonusPerMember` para cada companheiro na sala além do primeiro, até `maxBonus`,
-# e esse total é repartido pelo nível de cada um.
-group: { xpBonusPerMember: 0.2, maxBonus: 0.6, maxSize: 6 }
+# e esse total é repartido pelo nível de cada um. Com 0.5, dois recebem 75% cada, três 67%, quatro 62%, seis 58%:
+# como o grupo mata mais depressa que um só, andar junto rende mais que andar sozinho.
+group: { xpBonusPerMember: 0.5, maxBonus: 2.5, maxSize: 6 }
 # A loja compra por esta fração do preço cheio.
 shop: { buyRate: 0.4 }
 inn: { costPerLevel: 2, minCost: 5, ticks: 30 }

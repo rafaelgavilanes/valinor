@@ -4,6 +4,12 @@ import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import { dropAffects } from './affects';
 
+/** What a healer charges this character: nothing at low level, nothing to who just came back from death. */
+export function healPrice(p: Player, heals: NonNullable<Mob['def']['heals']>): number {
+  if (!heals.cost || p.level <= (heals.freeUpTo ?? 0) || p.data.corpses.length > 0) return 0;
+  return heals.cost * p.level;
+}
+
 const quote = (mob: Mob, text: string): string => `${mob.Name} diz: '${text.replace(/\s+/g, ' ').trim()}'`;
 
 /**
@@ -18,13 +24,20 @@ export function serve(game: Game, p: Player, mob: Mob): boolean {
     if (hurt && heals.upTo !== undefined && p.level > heals.upTo) {
       p.line('npc', quote(mob, heals.tooStrong ?? 'Você já passou da idade de ser cuidado por mim. Procure o templo, ou uma boa poção.'));
       done = true;
+    } else if (hurt && healPrice(p, heals) > p.data.gold) {
+      p.line('npc', quote(mob, `Fechar isso custa ${healPrice(p, heals)} de ouro, e você tem ${p.data.gold}. Sem ouro, o remédio é DESCANSAR ou DORMIR, que a vida volta sozinha.`));
+      done = true;
     } else if (hurt) {
-      if (heals.say) p.line('npc', quote(mob, heals.say));
+      const price = healPrice(p, heals);
+      const back = heals.cost !== undefined && p.data.corpses.length > 0;
+      if (back) p.line('npc', quote(mob, 'Quem acaba de voltar não paga. Suas coisas ficaram no seu corpo, onde você caiu: vá buscar.'));
+      else if (heals.say) p.line('npc', quote(mob, heals.say));
+      p.data.gold -= price;
       dropAffects(game, p, (a) => a.flags?.includes('poison') === true);
       p.data.hp = p.maxHp;
       p.dirty = true;
       p.vitalsDirty = true;
-      p.line('good', `${mob.Name} cuida dos seus ferimentos. Você está com a vida cheia.`);
+      p.line('good', `${mob.Name} cuida dos seus ferimentos. Você está com a vida cheia.${price ? ` Custou ${price} de ouro.` : ''}`);
       game.world.toRoom(p.room, 'plain', `${mob.Name} cuida dos ferimentos de ${p.name}.`, [p]);
       game.world.fx(p.room, 'heal', p);
       game.world.refreshEntity(p);

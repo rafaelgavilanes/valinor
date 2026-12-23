@@ -468,6 +468,32 @@ button:focus-visible {
   color: #fff;
   text-shadow: 0 1px 2px #000;
 }
+#hud-xp {
+  position: relative;
+  height: 13px;
+  margin: 0;
+  background: #1a1c2b;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  flex: none;
+}
+#hud-xp i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #7a5a1e, #c9a03a);
+  transition: width 0.4s;
+}
+#hud-xp span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 10px;
+  line-height: 13px;
+  color: #f3e7c4;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+}
 #hud em {
   font-style: normal;
   color: var(--gold);

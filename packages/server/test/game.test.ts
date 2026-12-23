@@ -25,7 +25,7 @@ describe('login and character creation', () => {
     for (const text of ['novo', 'Ana', 'ela', 'humana', 'guerreira', 'recomendado', 'pronto', 'criar']) await c.cmd(text);
     expect(c.last('room')).toMatchObject({ id: 'valdoren:temple', name: 'Templo da Fonte' });
     expect(c.last('vitals')).toMatchObject({ name: 'Ana', level: 1, hp: 20 });
-    expect(c.last('entities')!.list).toEqual([expect.objectContaining({ name: 'Ana', self: true })]);
+    expect(c.last('entities')!.list).toEqual([expect.objectContaining({ name: 'Acólito Teodric' }), expect.objectContaining({ name: 'Ana', self: true })]);
     expect(c.text().join('\n')).toContain('Bem-vinda a Aurinor, Ana');
   });
 

@@ -225,6 +225,30 @@ describe('a fight', () => {
     expect(c.text()).toEqual(['Você pega um rabo de ratazana do corpo de uma ratazana.']);
   });
 
+  it('pays the healer of the temple by level, once past the first levels', async () => {
+    const { c, p } = await fighter('valdoren:temple');
+    const talk = async (): Promise<string[]> => {
+      c.clear();
+      await c.cmd('falar acolito');
+      return c.text();
+    };
+    // A beginner pays nothing.
+    p.data.hp = 5;
+    expect(await talk()).toEqual(["O acólito Teodric diz: 'Senta aí na beira da bacia. A água da Fonte faz o trabalho, eu só seguro a atadura.'", 'O acólito Teodric cuida dos seus ferimentos. Você está com a vida cheia.']);
+    expect(p.data.gold).toBe(15);
+    // At level 8 it is 2 of gold a level: 16, and the purse holds 15.
+    p.rec.level = 8;
+    p.data.hp = 5;
+    expect(await talk()).toEqual(["O acólito Teodric diz: 'Fechar isso custa 16 de ouro, e você tem 15. Sem ouro, o remédio é DESCANSAR ou DORMIR, que a vida volta sozinha.'"]);
+    expect(p.data.hp).toBe(5);
+    p.data.gold = 40;
+    expect((await talk()).at(-1)).toBe('O acólito Teodric cuida dos seus ferimentos. Você está com a vida cheia. Custou 16 de ouro.');
+    expect(p.data.gold).toBe(24);
+    expect(p.data.hp).toBe(p.maxHp);
+    // Whole, there is only talk.
+    expect((await talk())[0]).toMatch(/^O acólito Teodric diz: 'Machucado, é só FALAR comigo/);
+  });
+
   it('runs by itself when cowardice says so', async () => {
     const { c, p, game, rounds } = await fighter('school:cellar');
     await c.cmd('covardia 500');
@@ -317,6 +341,14 @@ describe('death', () => {
     const cellar = game.world.rooms.get('school:cellar')!;
     expect([...cellar.mobs].every((m) => m.fighting === null)).toBe(true);
     expect(cellar.items.find((i) => i.corpse)!.contents).toHaveLength(5);
+    // The acolyte of the temple heals who just came back, with no gold asked: the purse stayed in the body.
+    expect(c.text()).toContain('Você está com 1 de vida. FALAR TEODRIC enche a sua vida, de graça para quem acaba de voltar.');
+    p.rec.level = 9;
+    c.clear();
+    await c.cmd('falar teodric');
+    expect(c.text()).toEqual(["O acólito Teodric diz: 'Quem acaba de voltar não paga. Suas coisas ficaram no seu corpo, onde você caiu: vá buscar.'", 'O acólito Teodric cuida dos seus ferimentos. Você está com a vida cheia.']);
+    expect(p.data.hp).toBe(p.maxHp);
+    p.rec.level = 1;
 
     // Back to the cellar, in the dark, to fetch it by touch.
     for (const step of ['oeste', 'sul', 'sul', 'oeste', 'oeste', 'baixo']) await c.cmd(step);

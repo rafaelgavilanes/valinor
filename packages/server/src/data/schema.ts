@@ -234,7 +234,14 @@ const mobSchema = z
      * A healer: FALAR with it brings life back to full and takes poison away. With `upTo`, only for characters up to
      * that level; the others hear `tooStrong`. `say` is what it says while it works.
      */
-    heals: z.object({ upTo: int.positive().optional(), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() }).strict().optional(),
+    /**
+     * Heals whoever talks to it. `upTo`: only up to this level. `cost`: gold per level of the character, charged above `freeUpTo`;
+     * whoever has a body lying somewhere (just died) never pays.
+     */
+    heals: z
+      .object({ upTo: int.positive().optional(), cost: int.positive().optional(), freeUpTo: int.positive().optional(), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() })
+      .strict()
+      .optional(),
     /**
      * Somebody who hands out an object for free: FALAR with it gives one to whoever carries none.
      * With `upTo`, only to characters up to that level. `say` is what it says as it hands the thing over.

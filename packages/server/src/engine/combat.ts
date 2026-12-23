@@ -290,6 +290,8 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   if (lost > 0) p.line('bad', `Você perdeu ${lost} pontos de experiência.`);
   else p.line('system', area?.gentle ? 'Na escola, morrer não custa experiência.' : `Até o nível ${t.freeUntilLevel}, morrer não custa experiência.`);
   look(game, p);
+  const healer = [...dest.mobs].find((m) => m.def.heals);
+  if (healer) p.line('system', `Você está com 1 de vida. FALAR ${healer.handle.toUpperCase()} enche a sua vida, de graça para quem acaba de voltar.`);
   world.sendScene(p);
   void game.save(p);
 }

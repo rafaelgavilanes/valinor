@@ -311,6 +311,11 @@ function renderVitals(v: VitalsMsg): void {
   bar('mana', v.mana, v.maxMana);
   bar('move', v.move, v.maxMove);
   $('hud-gold').textContent = `${v.gold} ouro`;
+  // How far the next level is, in a thin line under the bars.
+  const full = v.xpNext <= 0;
+  $('bar-xp').style.width = `${full ? 100 : Math.max(0, Math.min(100, (v.xp / v.xpNext) * 100))}%`;
+  const n = (x: number): string => x.toLocaleString('pt-BR');
+  $('txt-xp').textContent = full ? 'nível máximo desta fase' : `nível ${v.level + 1}: faltam ${n(Math.max(0, v.xpNext - v.xp))} de experiência`;
   const fight = $('fight');
   fight.hidden = !v.target;
   if (v.target) {

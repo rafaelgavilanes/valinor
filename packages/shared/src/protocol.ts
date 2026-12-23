@@ -339,6 +339,7 @@ export interface VitalsMsg {
   move: number;
   maxMove: number;
   xp: number;
+  /** Experience the next level asks for. 0 at the last level. */
   xpNext: number;
   gold: number;
   position: string;
