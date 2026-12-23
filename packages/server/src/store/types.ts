@@ -84,6 +84,8 @@ export interface CharData {
   attrPoints?: number;
   /** Renown: contracts fulfilled and bosses brought down. */
   renown?: number;
+  /** What the character keeps in its chest at the bank, safe from death. */
+  vault?: SavedItem[];
   /** The contract of the guard under way. */
   contract?: Contract;
   /** What goes beside the name in QUEM, and what others read on a look. */

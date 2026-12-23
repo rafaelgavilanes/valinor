@@ -5,6 +5,8 @@ import { corpseChanged } from '../engine/corpses';
 import { feed } from '../engine/needs';
 import { changeSpans, numbersOf, oddsLines, whyNotWear, type Numbers } from '../engine/numbers';
 import { carryLimit } from '../engine/rules';
+import { normalize } from '../text/pt';
+import { showVault, storeInVault } from './trade';
 import { handling, recall } from '../engine/skills';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
@@ -338,7 +340,13 @@ export const itemCommands: CommandDef[] = [
     name: 'colocar',
     aliases: ['guardar', 'por', 'put'],
     run({ game, player: p, args }) {
-      if (args.length < 2) return p.line('plain', 'Use COLOCAR <objeto> <recipiente>. Exemplo: COLOCAR PAO MOCHILA.');
+      // At the bank, what is put away with no bag named goes into the chest.
+      const banker = game.world.findService(p.room, 'banker');
+      const toChest = args.length === 1 || (args.length > 1 && ['bau', 'cofre'].includes(normalize(args[args.length - 1]!)));
+      if (banker && !args.length) return showVault(game, p);
+      if (banker && toChest) return storeInVault(game, p, banker, args[0]!);
+      if (toChest && args.length > 1) return p.line('plain', 'Guardar objetos no baú, só no banco.');
+      if (args.length < 2) return p.line('plain', 'Use COLOCAR <objeto> <recipiente>. Exemplo: COLOCAR PAO MOCHILA. No banco, GUARDAR <objeto> põe no seu baú.');
       const where = args[args.length - 1]!;
       const container = pickOne(p.inventory, where) ?? pickOne(p.room.items, where);
       if (!container) return p.line('plain', 'Você não vê esse recipiente aqui.');

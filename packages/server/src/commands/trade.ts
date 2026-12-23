@@ -7,7 +7,7 @@ import type { Shop } from '../world/world';
 import { span } from '../text/rich';
 import { Item } from '../world/item';
 import { matchesKeywords, parseTarget } from './parser';
-import { itemFacts, pickOne, shelfTag, showWorth } from './describe';
+import { itemFacts, pickOne, pileText, piles, shelfTag, showWorth } from './describe';
 import type { CommandDef } from './registry';
 
 function shopHere(game: Game, p: Player): { shop: Shop; keeper: Mob } | null {
@@ -81,7 +81,59 @@ export function showShelf(game: Game, p: Player, item: Item): void {
   else p.rich('item', [span('cmd', `COMPRAR ${def.keywords[0]!.toUpperCase()}`), span('dim', ` leva por ${def.value} de ouro. Você tem ${p.data.gold}.`)], [{ cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${def.value}` }]);
 }
 
+/** What is in the character's chest at the bank, made into objects. */
+function vaultItems(game: Game, p: Player): Item[] {
+  return (p.data.vault ?? []).map((s) => game.world.loadItem(s)).filter((i): i is Item => i !== null);
+}
+
+export function showVault(game: Game, p: Player): void {
+  const items = vaultItems(game, p);
+  const atBank = game.world.findService(p.room, 'banker') !== null;
+  const { slots } = game.data.tables.vault;
+  p.rich('title', ['Seu baú no banco', span('dim', ` · ${items.length} de ${slots}`)]);
+  for (const pile of piles(items)) p.rich('item', [`  ${pileText(pile)}`], atBank ? [{ cmd: `sacar ${pile.item.handle}`, label: 'Tirar do baú' }] : []);
+  if (!items.length) p.rich('plain', [span('dim', '  Vazio.')]);
+  p.rich('plain', [span('cmd', 'GUARDAR <objeto>'), ' põe no baú, ', span('cmd', 'SACAR <objeto>'), ' tira. O que está nele não se perde na morte.']);
+  if (!atBank) p.rich('plain', [span('dim', 'Para mexer nele, só no banco.')]);
+}
+
+function takeFromVault(game: Game, p: Player, banker: Mob, word: string): void {
+  const items = vaultItems(game, p);
+  const item = pickOne(items, word);
+  if (!item) return p.line('plain', items.length ? 'Não há isso no seu baú. BAU mostra o que há. Para ouro: SACAR <quantia>.' : 'Use SACAR <quantia> ou SACAR TUDO. O seu baú está vazio.');
+  if (p.load + item.def.weight > carryLimit(game.data.tables, p.attr('str'))) return p.line('plain', 'É peso demais para você carregar agora.');
+  items.splice(items.indexOf(item), 1);
+  p.data.vault = items.map((i) => i.save());
+  p.inventory.push(item);
+  p.dirty = true;
+  p.line('npc', `${banker.Name} destranca o seu baú e lhe entrega ${item.name}.`);
+  void game.save(p);
+}
+
+/** GUARDAR <objeto>, at the bank: the object goes into the character's chest. */
+export function storeInVault(game: Game, p: Player, banker: Mob, word: string): void {
+  const item = pickOne(p.inventory, word);
+  if (!item) return p.line('plain', 'Você não carrega isso. O que está vestido precisa ser removido antes.');
+  if (item.contents.length) return p.line('plain', `Esvazie ${item.name} antes de guardar.`);
+  const { slots } = game.data.tables.vault;
+  const kept = p.data.vault ?? [];
+  if (kept.length >= slots) return p.line('npc', `${banker.Name} diz: 'Seu baú está cheio: são ${slots} objetos. Tire alguma coisa antes.'`);
+  p.inventory.splice(p.inventory.indexOf(item), 1);
+  p.data.vault = [...kept, item.save()];
+  p.dirty = true;
+  p.line('npc', `${banker.Name} tranca ${item.name} no seu baú. (${kept.length + 1} de ${slots})`);
+  void game.save(p);
+}
+
 export const tradeCommands: CommandDef[] = [
+  {
+    name: 'bau',
+    aliases: ['cofre', 'guardados', 'vault'],
+    whileAsleep: true,
+    run({ game, player: p }) {
+      showVault(game, p);
+    },
+  },
   {
     name: 'lista',
     aliases: ['list', 'loja'],
@@ -196,7 +248,9 @@ export const tradeCommands: CommandDef[] = [
       const banker = service(game, p, 'banker', 'Não há banco aqui.');
       if (!banker) return;
       const n = amount(p, args[0], p.data.bank);
-      if (n === null) return p.line('plain', 'Use SACAR <quantia> ou SACAR TUDO.');
+      // What is not a sum is an object: it comes out of the chest.
+      if (n === null && args.length) return takeFromVault(game, p, banker, args[0]!);
+      if (n === null) return p.line('plain', 'Use SACAR <quantia>, SACAR TUDO, ou SACAR <objeto> para tirar do baú.');
       if (n > p.data.bank || n === 0) return p.line('plain', `Seu saldo é de ${p.data.bank} de ouro.`);
       p.data.bank -= n;
       p.data.gold += n;
@@ -212,7 +266,9 @@ export const tradeCommands: CommandDef[] = [
     whileAsleep: true,
     run({ game, player: p }) {
       const banker = game.world.findService(p.room, 'banker');
+      const kept = p.data.vault?.length ?? 0;
       p.line(banker ? 'npc' : 'plain', banker ? `${banker.Name} confere o livro: você tem ${p.data.bank} de ouro guardado e ${p.data.gold} na bolsa.` : `Pelas suas contas: ${p.data.bank} de ouro no banco e ${p.data.gold} na bolsa.`);
+      if (kept) p.line('system', `No seu baú há ${kept} ${kept === 1 ? 'objeto' : 'objetos'}. BAU mostra.`);
     },
   },
   {

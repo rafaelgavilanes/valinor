@@ -176,9 +176,9 @@
   title: Morte
   text: |
     Quem morre acorda no Templo da Fonte com 1 de vida. FALAR ACOLITO, ali mesmo, enche a sua vida de graça.
-    Suas coisas e o ouro da bolsa ficam no seu corpo, na sala onde você caiu. Volte lá e digite PEGAR TUDO CORPO.
+    Os acólitos trazem o seu corpo junto: ele fica ao seu lado, com suas coisas e o ouro da bolsa. PEGAR TUDO CORPO.
     Só você, ou alguém do seu grupo, pode mexer no seu corpo.
-    O corpo dura 30 minutos. Se ele se desfizer, um acólito do templo traz suas coisas de volta.
+    O corpo dura 30 minutos. Se ele se desfizer, um acólito traz suas coisas de volta.
     Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada.
     Ouro depositado no banco está a salvo.
     Fora da morte, o acólito cura por 2 de ouro por nível seu (de graça até o nível 5).
@@ -233,10 +233,11 @@
 
 - id: banco
   title: Banco e estalagem
-  commands: [depositar, sacar, saldo, alugar]
+  commands: [depositar, sacar, saldo, bau, alugar]
   text: |
     No Cofre do Vale: DEPOSITAR <quantia>, SACAR <quantia> e SALDO. TUDO vale no lugar da quantia.
-    Ouro no banco não fica no corpo quando você morre.
+    GUARDAR <objeto> põe um objeto no seu baú, SACAR <objeto> tira, e BAU mostra o que há. Cabem 20.
+    Ouro e objetos no banco não ficam no corpo quando você morre.
     Na estalagem: ALUGAR paga um quarto por 30 minutos. Lá em cima, descanso e sono rendem o dobro.
 
 - id: config

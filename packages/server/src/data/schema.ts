@@ -677,6 +677,8 @@ export const tablesSchema = z
     group: z.object({ xpBonusPerMember: z.number().min(0), maxBonus: z.number().min(0), maxSize: z.number().int().positive() }).strict(),
     shop: z.object({ buyRate: z.number() }).strict(),
     inn: z.object({ costPerLevel: z.number(), minCost: z.number().int(), ticks: z.number().int().positive() }).strict(),
+    /** The chest each character has at the bank: how many objects it holds. */
+    vault: z.object({ slots: z.number().int().positive() }).strict(),
     /** Ticks an object dropped on the floor lasts. */
     litterTicks: z.number().int().positive(),
     /** Movement points a step costs, by the scenery of the room walked into. Anything not listed costs 1. */

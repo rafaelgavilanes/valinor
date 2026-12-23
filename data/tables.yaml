@@ -130,6 +130,8 @@ group: { xpBonusPerMember: 0.5, maxBonus: 2.5, maxSize: 6 }
 # A loja compra por esta fração do preço cheio.
 shop: { buyRate: 0.4 }
 inn: { costPerLevel: 2, minCost: 5, ticks: 30 }
+# Baú pessoal no banco: quantos objetos cabem.
+vault: { slots: 20 }
 # Ticks que um objeto largado no chão dura.
 litterTicks: 30
 # Pontos de movimento que um passo custa, pelo cenário da sala de destino. O que não está aqui custa 1.

@@ -34,7 +34,7 @@ export function serve(game: Game, p: Player, mob: Mob): boolean {
     } else if (hurt) {
       const price = healPrice(game, p, heals);
       const back = heals.cost !== undefined && p.data.corpses.length > 0;
-      if (back) p.line('npc', quote(mob, 'Quem acaba de voltar não paga. Suas coisas ficaram no seu corpo, onde você caiu: vá buscar.'));
+      if (back) p.line('npc', quote(mob, 'Quem acaba de voltar não paga. Suas coisas estão no seu corpo, aqui ao lado: PEGAR TUDO CORPO.'));
       else if (heals.say) p.line('npc', quote(mob, heals.say));
       const s = standing(game.data.tables, p.data.align);
       const why = s === 'good' ? ' (o templo cobra menos de quem é de bem)' : s === 'evil' ? ' (o templo cobra mais de quem é mau)' : '';

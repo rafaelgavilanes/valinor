@@ -259,7 +259,9 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   stopFighting(game, p);
   release(game, p, room);
 
-  // Everything carried and worn stays in the body, with the gold of the purse.
+  // Everything carried and worn stays in the body, with the gold of the purse. The body is carried to where
+  // the character wakes: nobody has to cross the same danger naked to fetch it.
+  const dest = world.rooms.get(t.room) ?? world.startRoom();
   const corpse = world.makeCorpse(p.name, [p.name]);
   corpse.contents = [...p.inventory, ...EQUIP_POSITIONS.map((pos) => p.equipment[pos]).filter((i): i is Item => i !== undefined)];
   corpse.gold = p.data.gold;
@@ -271,8 +273,8 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
     const saveId = `${Date.now().toString(36)}-${corpse.id}`;
     const expiresAt = Date.now() + t.corpseMinutes * 60_000;
     corpse.corpse = { ownerId: p.id, saveId, expiresAt };
-    room.items.push(corpse);
-    p.data.corpses.push({ id: saveId, roomId: room.id, expiresAt, gold: corpse.gold, items: corpse.contents.map((i) => i.save()) });
+    dest.items.push(corpse);
+    p.data.corpses.push({ id: saveId, roomId: dest.id, expiresAt, gold: corpse.gold, items: corpse.contents.map((i) => i.save()) });
   }
 
   let lost = 0;
@@ -289,7 +291,6 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   p.dirty = true;
   p.vitalsDirty = true;
 
-  const dest = world.rooms.get(t.room) ?? world.startRoom();
   world.announceEntity(p, 'leave', undefined, room);
   world.place(p, dest);
   world.refreshRoom(room);
@@ -297,7 +298,7 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   world.toRoom(dest, 'player', `${p.name} surge junto à fonte, ${g(p.gender, 'pálido', 'pálida')} e sem fôlego.`, [p]);
   world.announceEntity(p, 'enter');
   p.line('title', `Você acorda em ${dest.name}.`);
-  if (carried) p.line('system', `O que você carregava ficou no seu corpo, em ${room.name}. Ele dura ${t.corpseMinutes} minutos. Vá buscar: PEGAR TUDO CORPO.`);
+  if (carried) p.line('system', 'Os acólitos trouxeram o seu corpo: ele está aqui, com tudo o que você carregava. PEGAR TUDO CORPO.', [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo do corpo' }]);
   if (lost > 0) p.line('bad', `Você perdeu ${lost} pontos de experiência.`);
   else p.line('system', area?.gentle ? 'Na escola, morrer não custa experiência.' : `Até o nível ${t.freeUntilLevel}, morrer não custa experiência.`);
   look(game, p);

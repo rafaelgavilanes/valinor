@@ -338,30 +338,30 @@ describe('death', () => {
     expect(p.equipment).toEqual({});
     expect(p.fighting).toBeNull();
     expect(p.data.corpses).toHaveLength(1);
-    expect(p.data.corpses[0]).toMatchObject({ roomId: 'school:cellar', gold: 15 });
+    // The body comes along: it lies in the temple, not in the cellar where the character fell.
+    expect(p.data.corpses[0]).toMatchObject({ roomId: 'valdoren:temple', gold: 15 });
     const cellar = game.world.rooms.get('school:cellar')!;
+    const temple = game.world.rooms.get('valdoren:temple')!;
     expect([...cellar.mobs].every((m) => m.fighting === null)).toBe(true);
-    expect(cellar.items.find((i) => i.corpse)!.contents).toHaveLength(5);
+    expect(cellar.items.some((i) => i.corpse)).toBe(false);
+    expect(temple.items.find((i) => i.corpse)!.contents).toHaveLength(5);
+    expect(c.text()).toContain('Os acólitos trouxeram o seu corpo: ele está aqui, com tudo o que você carregava. PEGAR TUDO CORPO.');
     // The acolyte of the temple heals who just came back, with no gold asked: the purse stayed in the body.
     expect(c.text()).toContain('Você está com 1 de vida. FALAR TEODRIC enche a sua vida, de graça para quem acaba de voltar.');
     p.rec.level = 9;
     c.clear();
     await c.cmd('falar teodric');
-    expect(c.text()).toEqual(["O acólito Teodric diz: 'Quem acaba de voltar não paga. Suas coisas ficaram no seu corpo, onde você caiu: vá buscar.'", 'O acólito Teodric cuida dos seus ferimentos. Você está com a vida cheia.']);
+    expect(c.text()).toEqual(["O acólito Teodric diz: 'Quem acaba de voltar não paga. Suas coisas estão no seu corpo, aqui ao lado: PEGAR TUDO CORPO.'", 'O acólito Teodric cuida dos seus ferimentos. Você está com a vida cheia.']);
     expect(p.data.hp).toBe(p.maxHp);
     p.rec.level = 1;
 
-    // Back to the cellar, in the dark, to fetch it by touch.
-    for (const step of ['oeste', 'sul', 'sul', 'oeste', 'oeste', 'baixo']) await c.cmd(step);
-    expect(p.room.id).toBe('school:cellar');
     c.clear();
     await c.cmd('pegar tudo corpo');
-    expect(c.text()[0]).toBe('Você tateia no escuro até achar o seu corpo.');
     expect(c.text()).toContain('O corpo vazio se desfaz em pó.');
     expect(p.inventory).toHaveLength(5);
     expect(p.data.gold).toBe(15);
     expect(p.data.corpses).toEqual([]);
-    expect(cellar.items.some((i) => i.corpse)).toBe(false);
+    expect(temple.items.some((i) => i.corpse)).toBe(false);
   });
 
   it('keeps the body for its owner only', async () => {
@@ -370,6 +370,7 @@ describe('death', () => {
     die(game, p, null);
     const other = new TestClient(gateway, game, '10.0.0.2');
     await other.create('lia@example.com', 'Lia');
+    game.world.place([...game.world.players.values()].find((o) => o.name === 'Lia')!, p.room);
     other.clear();
     await other.cmd('pegar tudo corpo');
     await other.cmd('pegar corpo');
@@ -380,7 +381,7 @@ describe('death', () => {
   it('takes the body out of the world with its owner and brings it back', async () => {
     const { c, p, game, gateway } = await fighter('school:yard');
     die(game, p, null);
-    const yard = game.world.rooms.get('school:yard')!;
+    const yard = game.world.rooms.get('valdoren:temple')!;
     expect(yard.items.some((i) => i.corpse)).toBe(true);
     await c.cmd('sair');
     expect(yard.items.some((i) => i.corpse)).toBe(false);
@@ -402,7 +403,7 @@ describe('death', () => {
     expect(p.inventory).toHaveLength(5);
     expect(p.data.gold).toBe(15);
     expect(p.data.corpses).toEqual([]);
-    expect(game.world.rooms.get('school:yard')!.items.some((i) => i.corpse)).toBe(false);
+    expect(game.world.rooms.get('valdoren:temple')!.items.some((i) => i.corpse)).toBe(false);
   });
 
   it('costs experience outside the school, from level 4 on', async () => {

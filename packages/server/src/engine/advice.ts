@@ -40,7 +40,7 @@ export function advice(game: Game, p: Player): Advice {
   const corpse = d.corpses[0];
   if (corpse) {
     const way = wayTo(game, p, (r) => r.id === corpse.roomId);
-    return { text: `O que você carregava ficou no seu corpo, em ${game.world.rooms.get(corpse.roomId)?.name ?? 'algum lugar'}${way ? ` (${way})` : ''}. Lá, PEGAR TUDO CORPO. Se o tempo passar, tudo volta sozinho para você.` };
+    return { text: `O que você carregava está no seu corpo, em ${game.world.rooms.get(corpse.roomId)?.name ?? 'algum lugar'}${way ? ` (${way})` : ''}. Lá, PEGAR TUDO CORPO.` };
   }
   if (!game.world.canSee(p)) {
     const light = has((t) => t === 'light');

@@ -243,6 +243,8 @@ describe('groups', () => {
     const { game, davi, lia, otto } = await grouped();
     const { die } = await import('../src/engine/combat');
     die(game, davi.p, null);
+    // The body went to the temple with its owner: the companions walk there.
+    for (const o of [lia, otto]) game.world.place(o.p, davi.p.room);
     await otto.c.cmd('pegar tudo corpo');
     expect(otto.c.text().at(-1)).toBe('Esse corpo não é seu. Só quem o deixou, ou alguém do grupo dele, pode mexer nele.');
     lia.c.clear();

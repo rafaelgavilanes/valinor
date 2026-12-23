@@ -154,3 +154,35 @@ describe('advice', () => {
     expect(p.lastTip).toBe('');
   });
 });
+
+describe('the chest at the bank', () => {
+  it('keeps objects, hands them back and survives death', async () => {
+    const { game, p, say } = await start('valdoren:bank');
+    const { die } = await import('../src/engine/combat');
+    const carried = p.inventory.length;
+    expect(await say('bau')).toEqual(['Seu baú no banco · 0 de 20', '  Vazio.', 'GUARDAR <objeto> põe no baú, SACAR <objeto> tira. O que está nele não se perde na morte.']);
+    const banker = [...p.room.mobs].find((m) => m.has('banker'))!;
+    expect(await say('guardar espada')).toEqual([`${banker.Name} tranca uma espada de treino no seu baú. (1 de 20)`]);
+    expect(p.inventory).toHaveLength(carried - 1);
+    expect(p.data.vault).toEqual([{ key: 'school:training-sword' }]);
+    expect(await say('bau')).toEqual(['Seu baú no banco · 1 de 20', '  uma espada de treino', 'GUARDAR <objeto> põe no baú, SACAR <objeto> tira. O que está nele não se perde na morte.']);
+    expect((await say('saldo')).at(-1)).toBe('No seu baú há 1 objeto. BAU mostra.');
+    die(game, p, null);
+    game.world.place(p, game.world.rooms.get('valdoren:bank')!);
+    expect(p.inventory).toEqual([]);
+    await say('hora');
+    expect(await say('sacar espada')).toEqual([`${banker.Name} destranca o seu baú e lhe entrega uma espada de treino.`]);
+    expect(p.inventory.map((i) => i.key)).toEqual(['school:training-sword']);
+    expect(p.data.vault).toEqual([]);
+    expect(await say('sacar escudo')).toEqual(['Use SACAR <quantia> ou SACAR TUDO. O seu baú está vazio.']);
+  });
+
+  it('is only opened at the bank, and has a size', async () => {
+    const { game, p, say, go } = await start('valdoren:square');
+    expect(await say('guardar espada')).toEqual(['Use COLOCAR <objeto> <recipiente>. Exemplo: COLOCAR PAO MOCHILA. No banco, GUARDAR <objeto> põe no seu baú.']);
+    expect((await say('bau')).at(-1)).toBe('Para mexer nele, só no banco.');
+    go('valdoren:bank');
+    p.data.vault = Array.from({ length: game.data.tables.vault.slots }, () => ({ key: 'school:torch' }));
+    expect((await say('guardar espada'))[0]).toMatch(/Seu baú está cheio: são 20 objetos/);
+  });
+});
