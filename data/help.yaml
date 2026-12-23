@@ -5,6 +5,7 @@
   commands: [norte, sul, leste, oeste, cima, baixo, saidas, espiar, onde, areas, hora]
   text: |
     AREAS lista as regiões, o nível de cada uma e o caminho de onde você está.
+    Toque no mapa pequeno para abrir o grande: as letras dizem o que cada sala tem, e tocar numa sala oferece IR ATÉ LÁ.
     Nem toda saída aparece na lista. Se a descrição der a entender um caminho, tente a direção.
     Digite a direção: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO. Ou só a letra: N, S, L, O, C, B.
     SAIDAS mostra para onde cada saída leva. ESPIAR mostra quem está nas salas vizinhas.

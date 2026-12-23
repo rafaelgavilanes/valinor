@@ -135,7 +135,10 @@ function changed(game: Game, p: Player): void {
   p.dirty = true;
   p.questsDirty = true;
   // The marks over the heads of the people involved change with it.
-  if (!p.gone) game.world.refreshRoomFor(p);
+  if (!p.gone) {
+    game.world.refreshRoomFor(p);
+    p.send(game.world.mapView(p));
+  }
 }
 
 /** The giver makes the offer. Returns false when it has none for `p`. */

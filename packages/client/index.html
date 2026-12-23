@@ -121,7 +121,11 @@
           <button type="button" id="map-close" aria-label="Fechar o mapa" title="Fechar">×</button>
         </header>
         <div class="canvas"><canvas id="map-canvas"></canvas></div>
-        <p class="dim">Arraste para mover. Use dois dedos, a roda do mouse ou + e − para ampliar. Toque numa sala para ver o nome.</p>
+        <div id="map-legend" hidden></div>
+        <footer>
+          <p class="dim" id="map-note">Arraste para mover, + e − para ampliar. Toque numa sala para ver o que há nela e ir até lá.</p>
+          <button type="button" id="map-go" class="primary" hidden></button>
+        </footer>
       </div>
     </div>
 

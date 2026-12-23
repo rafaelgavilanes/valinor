@@ -1,4 +1,4 @@
-import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, type Pose, type QuestsMsg, type RoomMsg, type SkillsMsg, type TapAction, type TextClass, type VitalsMsg } from '@aurinor/shared';
+import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMark, type MapMsg, type Pose, type QuestsMsg, type RoomMsg, type SkillsMsg, type TapAction, type TextClass, type VitalsMsg } from '@aurinor/shared';
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { isWarning, needIndex, needName, NEEDS } from '../engine/needs';
@@ -110,6 +110,8 @@ export class World {
   readonly objects = new Map<string, ObjectDef>();
   /** Shops, by the global key of the keeper. */
   readonly shops = new Map<string, Shop>();
+  /** Per room, the people who live there (the ones that stay put) and what they offer: what the map marks. */
+  private residents = new Map<string, { mobs: string[]; marks: MapMark[] }>();
   /** Called whenever a character is put in a room, however it got there. */
   onPlace: ((player: Player, room: Room) => void) | null = null;
   /** What a creature has for a character, as the quest engine sees it. */
@@ -168,6 +170,28 @@ export class World {
       if (this.rooms.get(p.room.id) !== p.room) this.place(p, this.startRoom());
     }
     for (const area of data.areas) this.resetArea(area.id);
+    this.residents.clear();
+    for (const area of data.areas) {
+      for (const reset of area.resets) {
+        if (!('mob' in reset)) continue;
+        const def = area.mobs[reset.mob];
+        if (!def?.flags.includes('npc') || !def.flags.includes('sentinel')) continue;
+        const key = `${area.id}:${reset.mob}`;
+        const entry = this.residents.get(`${area.id}:${reset.room}`) ?? { mobs: [], marks: [] };
+        entry.mobs.push(key);
+        const marks: Array<[MapMark, boolean]> = [
+          ['shop', this.shops.has(key)],
+          ['bank', def.flags.includes('banker')],
+          ['heal', def.heals !== undefined],
+          ['inn', def.flags.includes('innkeeper')],
+          ['master', def.teaches !== undefined],
+          ['work', def.flags.includes('contracts')],
+          ['pets', def.flags.includes('pets')],
+        ];
+        for (const [mark, has] of marks) if (has && !entry.marks.includes(mark)) entry.marks.push(mark);
+        this.residents.set(`${area.id}:${reset.room}`, entry);
+      }
+    }
   }
 
   /** Brings an area back to what its resets describe: every missing creature and object returns. */
@@ -592,9 +616,32 @@ export class World {
   mapView(p: Player): MapMsg {
     const areaId = p.room.areaId;
     const rooms: MapMsg['rooms'] = [];
-    for (const id of p.data.visited) {
+    const seen = new Set(p.data.visited);
+    for (const id of seen) {
       const room = this.rooms.get(id);
-      if (room?.areaId === areaId) rooms.push({ id, name: room.name, ...room.cell, exits: room.exitDirs(p) });
+      if (room?.areaId !== areaId) continue;
+      const exits = room.exitDirs(p);
+      const to: Partial<Record<Direction, string>> = {};
+      const gate: Partial<Record<Direction, string>> = {};
+      for (const dir of exits) {
+        const dest = this.rooms.get(room.exits[dir]!.to);
+        if (!dest) continue;
+        if (dest.areaId !== areaId) gate[dir] = dest.areaName;
+        else if (seen.has(dest.id)) to[dir] = dest.id;
+      }
+      const found = this.residents.get(id);
+      const quests = (found?.mobs ?? []).map((key) => this.questMark?.(p, key));
+      const quest = quests.includes('step') ? 'step' : quests.includes('offer') ? 'offer' : undefined;
+      rooms.push({
+        id,
+        name: room.name,
+        ...room.cell,
+        exits,
+        ...(Object.keys(to).length ? { to } : {}),
+        ...(Object.keys(gate).length ? { gate } : {}),
+        ...(found?.marks.length ? { marks: found.marks } : {}),
+        ...(quest ? { quest } : {}),
+      });
     }
     return { t: 'map', area: p.room.areaName, here: p.room.id, rooms };
   }

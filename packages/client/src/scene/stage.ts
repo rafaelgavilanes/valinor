@@ -1,4 +1,4 @@
-import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type PieceName, type RoomMsg, type SceneMood } from '@aurinor/shared';
+import { DIRECTIONS, EXIT_SPOTS, FLOOR, PASSABLE_PIECES, PLAYER_SPOT, type Direction, type EntityView, type ExitView, type FxMsg, type PieceName, type RoomMsg, type SceneAir, type SceneMood } from '@aurinor/shared';
 import * as THREE from 'three';
 import { makeAir, type Air } from './air';
 import { ball, box, cone, emptyParts, fuse, group, hashString, rng, type SceneParts } from './build';
@@ -120,6 +120,33 @@ function exitText(exit: ExitView): { text: string; cmd: string; shut: boolean } 
   return { text: name, cmd: name, shut: false };
 }
 
+const CAMERA_FAR = 23.4;
+const CAMERA_PITCH = (36 * Math.PI) / 180;
+/** The angle a room opens at for whoever never turned one: nearly straight, with a little of the side showing. */
+const YAW_START = (12 * Math.PI) / 180;
+const YAW_MIN = 0;
+const YAW_MAX = (80 * Math.PI) / 180;
+const YAW_KEY = 'aurinor.yaw';
+const MINI_SIZE = 1.2;
+
+function savedYaw(): number {
+  try {
+    const raw = localStorage.getItem(YAW_KEY);
+    const value = raw === null ? NaN : Number(raw);
+    return Number.isFinite(value) ? Math.max(YAW_MIN, Math.min(YAW_MAX, value)) : YAW_START;
+  } catch {
+    return YAW_START;
+  }
+}
+
+function saveYaw(yaw: number): void {
+  try {
+    localStorage.setItem(YAW_KEY, yaw.toFixed(3));
+  } catch {
+    // Private mode: the angle lasts for the visit.
+  }
+}
+
 /**
  * The diorama of the current room. It draws only what the server describes:
  * the scenery from the room message, and one miniature per entity.
@@ -147,7 +174,9 @@ export class Stage {
   private frame = 0;
   private lastFrame = 0;
   private disposed = false;
-  private drag: { x: number; y: number; moved: boolean; rot: number } | null = null;
+  private drag: { x: number; y: number; moved: boolean; yaw: number } | null = null;
+  /** From which side the room is seen, in radians: 0 is straight from the south, with north at the top like the map. */
+  private yaw = savedYaw();
 
   constructor(
     private host: HTMLElement,
@@ -157,11 +186,11 @@ export class Stage {
   ) {
     // Throws when WebGL is not available; the page then keeps its plain panel.
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    // Up to three: on a phone with a dense screen the miniatures and the small pieces come out sharp.
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 3));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.camera.position.set(14, 12.5, 14);
-    this.camera.lookAt(0, 0.9, 0);
+    this.aim();
     this.sun.position.set(9, 14, 6);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -202,14 +231,11 @@ export class Stage {
   }
 
   setRoom(room: RoomMsg): void {
-    const same = room.id === this.roomId;
     this.clearRoom();
     this.roomId = room.id;
     const g = new THREE.Group();
     this.roomGroup = g;
     this.pivot.add(g);
-    // Coming back to the same room (a plain "olhar") keeps the angle the player chose.
-    if (!same) this.pivot.rotation.y = 0;
 
     const exits = room.exits.map((e) => e.dir);
     const props = room.scene.props ?? [];
@@ -250,7 +276,9 @@ export class Stage {
       return [at.x, at.z];
     });
     fuse(g, [...this.parts.fires, ...this.parts.floaters, ...this.parts.taps, ...this.parts.sway, ...this.parts.shimmer]);
-    const air = [...(room.scene.air ?? []), ...(mood === 'mist' && !room.scene.air?.includes('mist') ? (['mist'] as const) : [])];
+    const air: SceneAir[] = [...(room.scene.air ?? []), ...(mood === 'mist' && !room.scene.air?.includes('mist') ? (['mist'] as const) : [])];
+    // A room that asks for nothing still has something in the air: dust in the lamplight indoors, fireflies outside at night.
+    if (!air.length) air.push(...(env.indoor ? (['dust'] as const) : mood === 'night' ? (['fireflies'] as const) : []));
     if (air.length && !room.dark) this.air = makeAir(g, air, hashString(room.id), fires);
     this.applyLight(env, mood, room.dark, room.gloom === true);
   }
@@ -479,6 +507,9 @@ export class Stage {
     if (isThing(view)) mini.root.rotation.y = (hashString(view.id) % 60) / 10;
     else this.face(mini, slot);
     this.pose(mini, view);
+    // People, creatures and things are drawn a little larger than the scenery's scale, so that they can be told apart.
+    mini.root.scale.setScalar(MINI_SIZE);
+    mini.height *= MINI_SIZE;
     mini.root.userData.entity = view.id;
     this.roomGroup.add(mini.root);
     this.parts.taps.push(mini.root);
@@ -550,7 +581,7 @@ export class Stage {
     const dx = SELF_SPOT[0] - at[0];
     const dz = SELF_SPOT[1] - at[1];
     if (Math.hypot(dx, dz) < 0.1) {
-      mini.root.rotation.y = mini.sideways ? -Math.PI / 4 : Math.PI / 4;
+      mini.root.rotation.y = mini.sideways ? this.yaw - Math.PI / 2 : this.yaw;
       return;
     }
     const angle = Math.atan2(dx, dz);
@@ -592,30 +623,48 @@ export class Stage {
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     const aspect = w / h;
+    // As wide as the floor is from this side, and no wider: the room fills the picture at every angle.
+    const minW = FLOOR.halfWidth * Math.cos(this.yaw) + FLOOR.halfDepth * Math.sin(this.yaw) + 0.55;
     let halfH = 5.4;
     let halfW = halfH * aspect;
-    if (halfW < 7) {
-      halfW = 7;
+    if (halfW < minW) {
+      halfW = minW;
       halfH = halfW / aspect;
     }
+    // On a tall, narrow picture (a phone) the room sits lower: the name of the place and the small map are
+    // drawn over the top, and under the floor there is only the rock the room stands on.
+    const drop = 0.5 + Math.max(0, Math.min(0.7, (halfH - 4.3) * 0.8)) * (halfW === minW ? 1 : 0);
     this.camera.left = -halfW;
     this.camera.right = halfW;
-    this.camera.top = halfH + 0.5;
-    this.camera.bottom = -halfH + 0.5;
+    this.camera.top = halfH + drop;
+    this.camera.bottom = -halfH + drop;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Puts the camera where the angle says, looking at the middle of the room. */
+  private aim(): void {
+    const flat = CAMERA_FAR * Math.cos(CAMERA_PITCH);
+    this.camera.position.set(flat * Math.sin(this.yaw), CAMERA_FAR * Math.sin(CAMERA_PITCH), flat * Math.cos(this.yaw));
+    this.camera.lookAt(0, 0.9, 0);
+    this.resize();
+    // The player's own miniature keeps its face to whoever is looking.
+    for (const a of this.actors.values()) if (a.view.self && !a.walk) this.face(a.mini, a.slot);
   }
 
   private onDown = (e: PointerEvent): void => {
     if ((e.target as HTMLElement).closest('button')) return;
-    this.drag = { x: e.clientX, y: e.clientY, moved: false, rot: this.pivot.rotation.y };
+    this.drag = { x: e.clientX, y: e.clientY, moved: false, yaw: this.yaw };
   };
 
   private onMove = (e: PointerEvent): void => {
     if (!this.drag) return;
     const dx = e.clientX - this.drag.x;
     if (Math.abs(dx) > 6) this.drag.moved = true;
-    // Drag to turn the diorama, up to 40 degrees each way.
-    if (this.drag.moved) this.pivot.rotation.y = Math.max(-0.7, Math.min(0.7, this.drag.rot + dx * 0.006));
+    // Drag to walk around the room, from straight in front of it to almost its east side. The two walls
+    // stand at the north and at the west, so the camera never goes behind one.
+    if (!this.drag.moved) return;
+    this.yaw = Math.max(YAW_MIN, Math.min(YAW_MAX, this.drag.yaw - dx * 0.006));
+    this.aim();
   };
 
   private onCancel = (): void => {
@@ -625,6 +674,8 @@ export class Stage {
   private onUp = (e: PointerEvent): void => {
     const drag = this.drag;
     this.drag = null;
+    // The angle the player left the room at is the one every room opens at from now on.
+    if (drag?.moved) saveYaw(this.yaw);
     if (!drag || drag.moved) return;
     const rect = this.canvas.getBoundingClientRect();
     const point = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);

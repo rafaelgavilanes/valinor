@@ -201,7 +201,7 @@ function offerActions(name: string, actions: TapAction[], at: { x: number; y: nu
 }
 
 let map: MapMsg | null = null;
-const mapView = new MapView($('map-panel'), $<HTMLCanvasElement>('map-canvas'), $('map-title'), $('map-hint'));
+const mapView = new MapView($('map-panel'), $<HTMLCanvasElement>('map-canvas'), $('map-title'), $('map-hint'), $<HTMLButtonElement>('map-go'), $('map-legend'), $('map-note'));
 
 function renderMap(): void {
   $('map').hidden = !map;
@@ -762,6 +762,11 @@ function setupInput(): void {
   // The first touch or key lets the browser play sounds.
   for (const kind of ['pointerdown', 'keydown'] as const) document.addEventListener(kind, unlockSound, { once: true });
   $('map').addEventListener('click', () => mapView.open());
+  // "Ir até lá" on the map: the steps leave one at a time, and a shut door or a fight calls the rest off.
+  mapView.onGo = (steps) => {
+    sequence.push(...steps.map((text) => ({ text })));
+    runSequence();
+  };
   $('map-close').addEventListener('click', () => mapView.close());
   $('map-in').addEventListener('click', () => mapView.zoom(1.3));
   $('map-out').addEventListener('click', () => mapView.zoom(1 / 1.3));

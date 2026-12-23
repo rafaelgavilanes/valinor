@@ -1,5 +1,5 @@
 import type { MapMsg } from '@aurinor/shared';
-import { fitCanvas, paintMap, placeRooms, type MapFrame } from './minimap';
+import { fitCanvas, MARKS, paintMap, placeRooms, routeOnMap, type MapFrame } from './minimap';
 
 const MIN_CELL = 26;
 const MAX_CELL = 150;
@@ -19,13 +19,26 @@ export class MapView {
   private touches = new Map<number, { x: number; y: number }>();
   private moved = 0;
   private pinch = 0;
+  private help = '';
+  /** Called with the steps to walk when the player asks to go to the room picked on the map. */
+  onGo: (steps: string[]) => void = () => {};
 
   constructor(
     private panel: HTMLElement,
     private canvas: HTMLCanvasElement,
     private title: HTMLElement,
     private hint: HTMLElement,
+    private go: HTMLButtonElement,
+    private legend: HTMLElement,
+    private note: HTMLElement,
   ) {
+    this.help = note.textContent ?? '';
+    go.addEventListener('click', () => {
+      const steps = this.map && this.picked ? routeOnMap(this.map, this.picked) : null;
+      if (!steps?.length) return;
+      this.close();
+      this.onGo(steps);
+    });
     new ResizeObserver(() => this.draw()).observe(canvas.parentElement!);
     canvas.addEventListener('pointerdown', this.down);
     canvas.addEventListener('pointermove', this.move);
@@ -113,7 +126,31 @@ export class MapView {
     paintMap(ctx, this.map, this.frame());
     this.title.textContent = this.map.area;
     const room = this.map.rooms.find((r) => r.id === (this.picked ?? this.map!.here));
+    const has = [...(room?.marks ?? []).map((m) => MARKS[m].name), ...(room?.quest ? ['missão'] : [])].join(', ');
     this.hint.textContent = room ? (room.id === this.map.here ? `Você está em: ${room.name ?? ''}` : (room.name ?? '')) : '';
+    // Under the map: what the picked room has, in the place of the instructions.
+    const gates = Object.values(room?.gate ?? {});
+    const facts = [has, ...gates.map((name) => `saída para ${name}`)].filter(Boolean).join(', ');
+    this.note.textContent = this.picked && room ? `${room.name}${facts ? `: ${facts}` : ''}` : this.help;
+    // A room picked: how far it is, and a button that walks there.
+    const steps = this.picked ? routeOnMap(this.map, this.picked) : null;
+    this.go.hidden = !steps?.length;
+    if (steps?.length) this.go.textContent = `Ir até lá: ${steps.length} ${steps.length === 1 ? 'passo' : 'passos'}`;
+    // Only the kinds of place this map shows go in the legend.
+    const kinds = Object.entries(MARKS).filter(([mark]) => this.map!.rooms.some((r) => r.marks?.includes(mark as keyof typeof MARKS)));
+    const quest = this.map.rooms.some((r) => r.quest);
+    this.legend.replaceChildren(
+      ...kinds.map(([, m]) => {
+        const item = document.createElement('span');
+        const letter = document.createElement('b');
+        letter.textContent = m.letter;
+        letter.style.color = m.color;
+        item.append(letter, ` ${m.name}`);
+        return item;
+      }),
+      ...(quest ? [Object.assign(document.createElement('span'), { textContent: '! missão' })] : []),
+    );
+    this.legend.hidden = !kinds.length && !quest;
   }
 
   private spread(): number {

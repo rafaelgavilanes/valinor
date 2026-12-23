@@ -430,6 +430,9 @@ export interface FxMsg {
   by?: string;
 }
 
+/** What a room has for whoever is looking for something: a shop, the bank, a healer, an inn, a master, contracts, animals. */
+export type MapMark = 'shop' | 'bank' | 'heal' | 'inn' | 'master' | 'work' | 'pets';
+
 /** The rooms of the current area the character has already visited, on a grid. */
 export interface MapMsg {
   t: 'map';
@@ -445,6 +448,14 @@ export interface MapMsg {
     /** Floor: rooms reached by going up or down sit on another level. */
     z: number;
     exits: Direction[];
+    /** Where each exit leads, when it is a visited room of this area: what a route is worked out from. */
+    to?: Partial<Record<Direction, string>>;
+    /** The name of the region an exit leaves to. */
+    gate?: Partial<Record<Direction, string>>;
+    /** What is found here. */
+    marks?: MapMark[];
+    /** Somebody here has a quest to give, or one of the character's quests goes on here. */
+    quest?: 'offer' | 'step';
   }>;
 }
 

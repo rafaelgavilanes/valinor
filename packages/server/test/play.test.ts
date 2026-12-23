@@ -309,3 +309,24 @@ describe('a pet', () => {
     expect(p.data.gold).toBeGreaterThan(gold);
   });
 });
+
+describe('the map of a region', () => {
+  it('says what each visited room has, where its exits lead and which roads leave the region', async () => {
+    const { p, c, say, go } = await start('valdoren:square');
+    for (const id of ['valdoren:temple', 'valdoren:bank', 'valdoren:stables', 'valdoren:south-gate', 'valdoren:square']) go(id);
+    await say('olhar');
+    const map = c.last('map')!;
+    const room = (id: string) => map.rooms.find((r) => r.id === id)!;
+    expect(room('valdoren:bank').marks).toEqual(['bank']);
+    expect(room('valdoren:temple').marks).toEqual(['heal']);
+    expect(room('valdoren:stables').marks).toEqual(['pets']);
+    expect(room('valdoren:square').marks).toBeUndefined();
+    // An exit is tied to its other end only when that end was visited.
+    expect(room('valdoren:square').to).toEqual({ north: 'valdoren:temple' });
+    expect(room('valdoren:temple').to).toMatchObject({ south: 'valdoren:square' });
+    expect(room('valdoren:south-gate').gate).toEqual({ south: 'Bosque Velho' });
+    // Somebody at the south gate has work for a newcomer: the room wears the mark until the quest is taken.
+    expect(room('valdoren:south-gate').quest).toBe('offer');
+    expect(p.data.visited).toContain('valdoren:bank');
+  });
+});

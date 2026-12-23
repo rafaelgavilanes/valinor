@@ -1,8 +1,43 @@
-import type { Direction, MapMsg } from '@aurinor/shared';
+import type { Direction, MapMark, MapMsg } from '@aurinor/shared';
 
 const STEP: Record<Direction, [number, number]> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0], up: [0, 0], down: [0, 0] };
 
 type MapRoom = MapMsg['rooms'][number];
+
+/** How each kind of place is written on the map: one letter in the room, its colour, and the word for it. */
+export const MARKS: Record<MapMark, { letter: string; color: string; fill: string; name: string }> = {
+  shop: { letter: 'L', color: '#8fd6c8', fill: '#2f5a5c', name: 'loja' },
+  bank: { letter: 'B', color: '#f0cf73', fill: '#5f5330', name: 'banco' },
+  heal: { letter: 'T', color: '#ffffff', fill: '#5a6384', name: 'templo' },
+  inn: { letter: 'E', color: '#ffb27a', fill: '#6a4632', name: 'estalagem' },
+  master: { letter: 'M', color: '#b9a4ff', fill: '#4a4078', name: 'mestre' },
+  work: { letter: 'C', color: '#ff9c8f', fill: '#6a3a3c', name: 'contratos' },
+  pets: { letter: 'A', color: '#a8dc8c', fill: '#3d5a3a', name: 'animais' },
+};
+
+const WORD: Record<Direction, string> = { north: 'norte', south: 'sul', east: 'leste', west: 'oeste', up: 'cima', down: 'baixo' };
+
+/** The steps from the room the character is in to another one, through rooms already visited; null when there is no known way. */
+export function routeOnMap(map: MapMsg, target: string): string[] | null {
+  const rooms = new Map(map.rooms.map((r) => [r.id, r]));
+  const from = new Map<string, { prev: string; dir: Direction }>();
+  const queue = [map.here];
+  const seen = new Set(queue);
+  while (queue.length) {
+    const id = queue.shift()!;
+    if (id === target) break;
+    for (const [dir, to] of Object.entries(rooms.get(id)?.to ?? {}) as Array<[Direction, string]>) {
+      if (seen.has(to) || !rooms.has(to)) continue;
+      seen.add(to);
+      from.set(to, { prev: id, dir });
+      queue.push(to);
+    }
+  }
+  if (!seen.has(target)) return null;
+  const steps: string[] = [];
+  for (let id = target; id !== map.here; id = from.get(id)!.prev) steps.unshift(WORD[from.get(id)!.dir]);
+  return steps;
+}
 
 export interface MapFrame {
   /** Size of the drawing, in CSS pixels. */
@@ -64,8 +99,10 @@ export function paintMap(ctx: CanvasRenderingContext2D, map: MapMsg, frame: MapF
     for (const dir of room.exits) {
       const [dx, dy] = STEP[dir];
       if (!dx && !dy) continue;
-      // A way out to a room not yet seen is drawn as a short, dim stub.
-      const known = at.has(`${room.x + dx},${room.y + dy}`);
+      // A way out to a room not yet seen, or to another region, is drawn as a short, dim stub. So is one whose
+      // other end is drawn somewhere else on the grid: a full line would tie it to the wrong neighbour.
+      const next = at.get(`${room.x + dx},${room.y + dy}`);
+      const known = next !== undefined && (room.to ? room.to[dir] === next.room.id : !room.gate?.[dir]);
       ctx.strokeStyle = known ? '#8a90aa' : '#565c78';
       ctx.setLineDash(known ? [] : [2, 2]);
       ctx.beginPath();
@@ -79,8 +116,9 @@ export function paintMap(ctx: CanvasRenderingContext2D, map: MapMsg, frame: MapF
   for (const { room, x, y } of placed) {
     const current = room.id === map.here;
     const picked = room.id === frame.picked;
-    ctx.fillStyle = current ? '#e8c170' : '#3a4060';
-    ctx.strokeStyle = current ? '#fff3cf' : picked ? '#8fd6c8' : '#8a90aa';
+    const mark = room.marks?.[0] ? MARKS[room.marks[0]] : undefined;
+    ctx.fillStyle = current ? '#e8c170' : mark ? mark.fill : '#3a4060';
+    ctx.strokeStyle = current ? '#fff3cf' : picked ? '#8fd6c8' : mark ? mark.color : '#8a90aa';
     ctx.beginPath();
     ctx.rect(x - box / 2, y - box / 2, box, box);
     ctx.fill();
@@ -104,6 +142,31 @@ export function paintMap(ctx: CanvasRenderingContext2D, map: MapMsg, frame: MapF
       ctx.lineTo(x - s, y + (up ? s * 0.6 : -s * 0.5));
       ctx.fill();
     }
+    // What the place has, as a letter, when the room is large enough to read one and has no stairs drawn in it.
+    if (mark && !up && !down && box >= 16) {
+      ctx.font = `700 ${Math.round(box * 0.62)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = current ? '#1a1408' : mark.color;
+      ctx.fillText(mark.letter, x, y + 1);
+    }
+    // A quest waiting here: the same "!" and "?" the people wear over their heads.
+    if (room.quest) {
+      const r = Math.max(3, box * 0.24);
+      const qx = x + box / 2;
+      const qy = y - box / 2;
+      ctx.beginPath();
+      ctx.arc(qx, qy, r, 0, Math.PI * 2);
+      ctx.fillStyle = room.quest === 'offer' ? '#e8c170' : '#8fd6c8';
+      ctx.fill();
+      if (r >= 6) {
+        ctx.font = `800 ${Math.round(r * 1.5)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#1a1408';
+        ctx.fillText(room.quest === 'offer' ? '!' : '?', qx, qy + 0.5);
+      }
+    }
   }
 
   if (!frame.names) return;
@@ -112,6 +175,28 @@ export function paintMap(ctx: CanvasRenderingContext2D, map: MapMsg, frame: MapF
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.lineJoin = 'round';
+  // Where a road leaves the region, the name of the one it goes to.
+  for (const { room, x, y } of placed) {
+    for (const [dir, name] of Object.entries(room.gate ?? {}) as Array<[Direction, string]>) {
+      const [dx, dy] = STEP[dir];
+      // No room to write it where another room is drawn.
+      if ((!dx && !dy) || at.has(`${room.x + dx},${room.y + dy}`)) continue;
+      const gx = x + dx * cell * 0.62;
+      const gy = y + dy * cell * 0.62;
+      ctx.textAlign = dx > 0 ? 'left' : dx < 0 ? 'right' : 'center';
+      ctx.textBaseline = dy > 0 ? 'top' : dy < 0 ? 'bottom' : 'middle';
+      ctx.font = `italic 600 ${size}px system-ui, sans-serif`;
+      const text = `${dy < 0 ? '↑ ' : dy > 0 ? '↓ ' : dx < 0 ? '← ' : ''}${name}${dx > 0 ? ' →' : ''}`;
+      ctx.strokeStyle = '#0b0e18';
+      ctx.lineWidth = 3;
+      ctx.strokeText(text, gx + dx * 4, gy + dy * 4);
+      ctx.fillStyle = '#9fb7e8';
+      ctx.fillText(text, gx + dx * 4, gy + dy * 4);
+    }
+  }
+  ctx.font = `600 ${size}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
   for (const { room, x, y } of placed) {
     const lines = wrap(ctx, room.name ?? '', cell * 0.94);
     lines.forEach((line, i) => {
