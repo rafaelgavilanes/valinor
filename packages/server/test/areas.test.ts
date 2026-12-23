@@ -274,7 +274,10 @@ describe('the valley beyond the gates', () => {
         else if ('talk' in goal) await talk(full(quest.area, goal.talk));
         else if ('kill' in goal) {
           const mob = full(quest.area, goal.kill);
-          for (let n = 0; n < goal.count; n++) {
+          // A creature at its last breath may run instead of dying, and a kill that did not happen does not count:
+          // the hunt goes on until the quest itself has moved on to the next step.
+          const at = p.data.quests[key]!.step;
+          for (let n = 0; n < goal.count * 6 && p.data.quests[key]!.step === at && !p.data.quests[key]!.done; n++) {
             if (![...game.world.rooms.values()].some((r) => [...r.mobs].some((m) => m.key === mob))) game.world.resetArea(quest.area);
             go(game, p, roomOf(mob));
             await clear(made, c, p, mob);
