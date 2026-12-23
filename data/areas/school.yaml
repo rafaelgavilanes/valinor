@@ -653,7 +653,7 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a4f6a', accent: '#c9a24a', hat: hair, held: staff }
     # Ensina o começo de tudo (perícias, magias e armas) a todas as classes. O resto fica com os três mestres de Valdoren.
-    teaches: { subjects: [skill, spell, weapon], classes: [warrior, mage, cleric, thief, paladin, ranger, druid, barbarian], upTo: 2, free: true }
+    teaches: { subjects: [skill, spell, weapon], classes: [warrior, mage, cleric, thief, ranger, druid], upTo: 2, free: true }
     talk:
       - Você chegou com algumas práticas no bolso. PRATICAR mostra o que eu posso ensinar à sua classe, e PRATICAR com o nome da perícia paga a aula com elas.
       - Cada nível que você ganha traz algumas práticas. Práticas se gastam diante de um mestre, para aprender uma coisa nova. Eu ensino uma vez só; afiar, você afia usando. Na cidade a aula também custa ouro. Aqui, não.
@@ -787,18 +787,6 @@ objects:
     held: mace
     notFor: [mage, thief]
     weight: 3
-    value: 10
-
-  training-club:
-    name: uma clava de treino
-    keywords: [clava, treino]
-    desc: Um toco de carvalho com cabo enrolado em couro. Não tem ciência nenhuma, e é esse o encanto.
-    type: weapon
-    wear: wield
-    weapon: { dice: [1, 6], kind: blunt }
-    held: mace
-    notFor: [mage, thief]
-    weight: 4
     value: 10
 
   training-dagger:

@@ -288,10 +288,8 @@ describe('proficiency with weapons', () => {
       mage: { staves: 50 },
       cleric: { maces: 50 },
       thief: { daggers: 50 },
-      paladin: { swords: 50 },
       ranger: { swords: 50 },
       druid: { staves: 50 },
-      barbarian: { maces: 50 },
     });
   });
 

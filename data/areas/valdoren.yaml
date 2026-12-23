@@ -1388,8 +1388,8 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#c9a24a', accent: '#f1ead8', hat: helm, held: sword }
     talk:
-      - Um paladino é uma espada com um voto. Sem o voto, é só mais uma espada. A espada se afia no Quartel da Muralha, com a capitã Maera; a oração, na Torre do Lume; o resto, na Casa dos Batedores.
-      - A IMPOSIÇÃO cura pouco, mas cura na hora em que ninguém mais pode. Use com juízo, que ela demora a voltar.
+      - Um cavaleiro do voto é uma espada com uma promessa. Sem a promessa, é só mais uma espada. Somos poucos, hoje, e a Capela é o que nos resta guardar.
+      - Quem quer aprender não aprende comigo. A espada se afia no Quartel da Muralha, com a capitã Maera; a oração, na Torre do Lume; o resto, na Casa dos Batedores.
 
   ranger-master:
     name: a batedora Lysa
@@ -1436,7 +1436,7 @@ mobs:
       - Pescar, cavar e minerar também. A vara, a pá e a picareta o Torben vende, no armazém. A lenha também.
       - Dizem que a prata do oratório do brejo foi enterrada ao pé do altar quando a água subiu. E que no Lago Cego, lá nas Furnas, alguém escondeu um pote antes de sumir. Quem sabe CAVAR tira a dúvida.
       - Arma é no Quartel da Muralha, com a capitã Maera. Perícia de luta é na casa ao lado, com a batedora Lysa.
-      - Cabeçada primeiro. Pergunta depois. Se sobrar alguém para responder.
+      - No norte a gente bate primeiro e pergunta depois. Se sobrar alguém para responder.
 
   # ---------------------------------------------------------------- gente da cidade
 

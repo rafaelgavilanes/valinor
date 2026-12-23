@@ -14,8 +14,8 @@ describe('game data', () => {
   it('loads without errors or warnings', () => {
     const { data, warnings } = loadGameData(DATA_DIR);
     expect(warnings).toEqual([]);
-    expect(Object.keys(data.races)).toHaveLength(7);
-    expect(Object.keys(data.classes)).toHaveLength(8);
+    expect(Object.keys(data.races)).toHaveLength(5);
+    expect(Object.keys(data.classes)).toHaveLength(6);
   });
 
   it('reports an exit that leads nowhere', () => {

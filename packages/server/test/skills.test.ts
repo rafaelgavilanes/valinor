@@ -21,11 +21,8 @@ type Made = ReturnType<typeof makeGame>;
 /** Adds a character of a class to a game: at the given level, in full health, knowing everything its class teaches. */
 async function join(made: Made, name: string, cls: string, level = 15, ip = '10.0.0.1') {
   const c = new TestClient(made.gateway, made.game, ip);
-  // A class no longer offered to new characters still has its old hands: one is made the way they were.
-  const retired = made.game.data.classes[cls]!.retired;
-  await c.create(`${name.toLowerCase()}@example.com`, name, 'human', retired ? 'warrior' : cls);
+  await c.create(`${name.toLowerCase()}@example.com`, name, 'human', cls);
   const p = made.game.world.findPlayer(name)!;
-  if (retired) p.rec.cls = cls;
   p.rec.level = level;
   Object.assign(p.data, { maxHp: 200, hp: 200, maxMana: 200, mana: 200, maxMove: 200, move: 200 });
   for (const s of classSkills(made.game, cls)) p.data.skills[s.id] = 100;
@@ -197,38 +194,49 @@ describe('learning', () => {
   });
 
   it('has one master for each thing in the city: weapons, skills and spells, whatever the class', async () => {
-    const { c, p, game } = await hero('paladin', 'valdoren:barracks', 4);
-    p.data.skills = { swords: 50 };
-    p.data.practices = 5;
-    p.data.gold = 100;
-    const go = (room: string) => game.world.place(p, game.world.rooms.get(room)!);
-    const say = async (cmd: string) => {
-      c.clear();
-      await c.cmd(cmd);
-      return c.text();
+    const made = makeGame({}, 'valdoren:barracks');
+    made.game.rng = () => 0.5;
+    const { game } = made;
+    const student = async (name: string, cls: string, skills: Record<string, number>) => {
+      const { c, p } = await join(made, name, cls, 4);
+      Object.assign(p.data, { skills, practices: 5, gold: 100 });
+      const go = (room: string) => game.world.place(p, game.world.rooms.get(room)!);
+      const say = async (cmd: string) => {
+        c.clear();
+        await c.cmd(cmd);
+        return c.text();
+      };
+      return { p, go, say };
     };
-    // The master of arms lists the weapons only, and says where the rest is taught.
-    const arms = await say('praticar');
+    // A warrior: the master of arms lists the weapons only, and says where the rest is taught.
+    const davi = await student('Davi', 'warrior', { swords: 50 });
+    const arms = await davi.say('praticar');
+    expect(arms.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores) e ofícios com Hroda, a Ursa (Tenda do Urso).');
     expect(arms[0]).toBe('A capitã Maera ensina armas');
     expect(arms.some((l) => l.includes('Espadas'))).toBe(true);
-    expect(arms.some((l) => l.includes('Chutar') || l.includes('Imposição'))).toBe(false);
-    expect(arms.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume) e ofícios com Hroda, a Ursa (Tenda do Urso).');
-    expect(await say('praticar espadas')).toEqual(["A capitã Maera diz: 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
-    expect(await say('praticar macas')).toEqual(['A capitã Maera ensina você: maças. (50%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe com os golpes que acertam. Custou 1 prática e 5 de ouro.']);
-    expect(await say('praticar chutar')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'"]);
-    expect(await say('praticar imposicao')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: magias com Mestre Orvalen (Torre do Lume).'"]);
-    go('valdoren:scouts-house');
-    expect((await say('praticar'))[0]).toBe('A batedora Lysa ensina perícias');
-    expect(await say('praticar chutar')).toEqual(['A batedora Lysa ensina você: chutar. (50%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso. Custou 1 prática e 10 de ouro.']);
-    go('valdoren:lume-tower');
-    expect((await say('praticar'))[0]).toBe('Mestre Orvalen ensina magias');
-    expect((await say('praticar imposicao'))[0]).toBe('Mestre Orvalen ensina você: imposição. (50%)');
-    expect(p.data.practices).toBe(2);
-    // The house of the class is still there, and nobody teaches in it.
-    go('valdoren:chapel');
-    expect(await say('praticar')).toEqual([
-      'Aqui não há mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume), armas com a capitã Maera (Quartel da Muralha) e ofícios com Hroda, a Ursa (Tenda do Urso). PERICIAS mostra o que você já sabe.',
-    ]);
+    expect(arms.some((l) => l.includes('Chutar'))).toBe(false);
+    expect(await davi.say('praticar espadas')).toEqual(["A capitã Maera diz: 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
+    expect(await davi.say('praticar macas')).toEqual(['A capitã Maera ensina você: maças. (50%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe com os golpes que acertam. Custou 1 prática e 5 de ouro.']);
+    expect(await davi.say('praticar chutar')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'"]);
+    davi.go('valdoren:scouts-house');
+    expect((await davi.say('praticar'))[0]).toBe('A batedora Lysa ensina perícias');
+    expect(await davi.say('praticar chutar')).toEqual(['A batedora Lysa ensina você: chutar. (50%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso. Custou 1 prática e 5 de ouro.']);
+    expect(davi.p.data.practices).toBe(3);
+    // A cleric: the same master of arms sends the spells to the tower.
+    const bia = await student('Bia', 'cleric', { maces: 50 });
+    const armsOfBia = await bia.say('praticar');
+    expect(armsOfBia.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: magias com Mestre Orvalen (Torre do Lume) e ofícios com Hroda, a Ursa (Tenda do Urso).');
+    expect(armsOfBia.some((l) => l.includes('Alívio'))).toBe(false);
+    expect(await bia.say('praticar alivio')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: magias com Mestre Orvalen (Torre do Lume).'"]);
+    bia.go('valdoren:lume-tower');
+    expect((await bia.say('praticar'))[0]).toBe('Mestre Orvalen ensina magias');
+    expect((await bia.say('praticar alivio'))[0]).toBe('Mestre Orvalen ensina você: alívio. (53%)'); // a cleric's Wisdom gives a better start
+    expect(bia.p.data.practices).toBe(4);
+    // The old house of a class is still there, and nobody teaches in it.
+    bia.go('valdoren:chapel');
+    const chapel = await bia.say('praticar');
+    expect(chapel).toHaveLength(1);
+    expect(chapel[0]).toMatch(/^Aqui não há mestre\. Em Valdoren: .*magias com Mestre Orvalen \(Torre do Lume\).* e ofícios com Hroda, a Ursa \(Tenda do Urso\)\./);
   });
 
   it('offers PRATICAR on a master only to who has something to learn there', async () => {

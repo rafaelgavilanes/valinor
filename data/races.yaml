@@ -42,22 +42,3 @@ half-elf:
   extraPoints: 1
   perk: Um ponto de atributo a mais na criação e cinco por cento a mais de mana.
   traits: { manaFactor: 1.05 }
-gnome:
-  name: Gnomo
-  nameF: Gnoma
-  plural: gnomos
-  desc: Povo miúdo das tocas e oficinas, curioso, falante e de cabeça rápida.
-  mods: { int: 1, wis: 2, str: -2 }
-  perk: Enxerga no escuro e aprende depressa, com uma prática extra a cada 4 níveis.
-  # Fora da criação: as raças de quem começa agora são humano, elfo, meio-elfo, halfling e anão.
-  retired: true
-  traits: { darkvision: true, practiceEvery: 4 }
-half-orc:
-  name: Meio-Orc
-  nameF: Meia-Orc
-  plural: meio-orcs
-  desc: Grandes, de pele esverdeada e poucas palavras. Aguentam o que derrubaria dois homens.
-  mods: { str: 2, con: 1, int: -2 }
-  perk: Enxerga no escuro e ganha um ponto de vida a mais a cada nível.
-  retired: true
-  traits: { darkvision: true, hpPerLevel: 1 }

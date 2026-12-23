@@ -68,12 +68,10 @@ Na criação, depois do nome, o jogo pergunta se deve falar do personagem como *
 | **Elfo** | Povo esguio das matas antigas | INT +2, SAB +1, CON −2 | 10% a mais de mana |
 | **Halfling** | Gente pequena e ligeira das colinas | DES +2, SAB +1, FOR −2 | Mais difícil de acertar; gasta menos movimento |
 | **Meio-Elfo** | Filhos de dois povos, à vontade na cidade e na mata | DES +1, INT +1, CON −1; 1 ponto a mais na criação | 5% a mais de mana |
-| *Gnomo* (fora da criação) | Povo miúdo das tocas e oficinas, de cabeça rápida | INT +1, SAB +2, FOR −2 | Enxerga no escuro; uma prática a mais a cada 4 níveis |
-| *Meio-Orc* (fora da criação) | Grandes, de pele esverdeada e poucas palavras | FOR +2, CON +1, INT −2 | Enxerga no escuro; 1 de vida a mais por nível |
 
 Em 23/12/2026, a pedido do Rafael, o elenco passou a ser o do MUD Valinor: cinco raças (Humano, Anão, Elfo, Halfling, Meio-Elfo) e seis classes (Guerreiro, Mago, Clérigo, Ladino, Ranger, Druida). Lá o Halfling se chama Hobbit e o Anão, Anano: esses dois nomes são de Tolkien e ficam de fora, pela regra de conteúdo.
 
-Gnomo, Meio-Orc, Paladino e Bárbaro saíram da criação com `retired: true` nos dados. Não foram apagados: personagem que já é de uma dessas raças ou classes continua igual, com as suas perícias, o seu mestre e o seu boneco. Os moradores dessas raças e os mestres Paladino e Bárbaro seguem no mundo.
+Gnomo, Meio-Orc, Paladino e Bárbaro saíram do jogo no mesmo dia, com as oito perícias que só Paladino e Bárbaro tinham (imposição, golpe de fé, vigília, cabeçada, brado, couro grosso, ceifar e urro). Antes de apagar, o banco do jogo publicado foi conferido: nenhum personagem era de uma dessas raças ou classes. Ficaram no mundo, como moradores, Dom Averil na Capela da Vigília (dá a missão das Furnas) e Hroda na Tenda do Urso (mestra de ofícios), e os moradores gnomos e meio-orcs.
 
 ---
 
@@ -85,16 +83,14 @@ Gnomo, Meio-Orc, Paladino e Bárbaro saíram da criação com `retired: true` no
 | **Mago** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
 | **Clérigo** | curandeiro | SAB | 6 a 9 | 5 a 8 | Claustro da Fonte |
 | **Ladino** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
-| *Paladino* (fora da criação) | defensor | FOR | 9 a 12 | 3 a 5 | Capela da Vigília |
 | **Ranger** | batedor | DES | 8 a 12 | 2 a 4 | Casa dos Batedores |
 | **Druida** | guardião | SAB | 6 a 8 | 5 a 9 | Bosque do Carvalho |
-| *Bárbaro* (fora da criação) | bruto | FOR | 12 a 16 | 0 a 1 | Tenda do Urso |
 
 A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
 
 ### Perícias e magias (níveis 1 a 15)
 
-70 ao todo, em `data/skills.yaml`: 56 das seis classes da criação, 8 que só Paladino e Bárbaro aprendem e 6 ofícios. O número é o nível em que a classe aprende.
+62 ao todo, em `data/skills.yaml`: 56 das seis classes e 6 ofícios. O número é o nível em que a classe aprende.
 
 | Classe | O que aprende |
 |---|---|
@@ -102,10 +98,8 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 | **Mago** | 1 `centelha` · 2 `lume` · 3 `casca de pedra` · 5 `labareda` · 7 `torpor` · 9 `corisco` · 11 `quebranto` · 13 `chuva de pedras` |
 | **Clérigo** | 1 `alívio` · 2 `castigo` · 3 `fartura` · 4 `bênção` · 5 `purificar` · 7 `cura` · 9 `ira da fonte` · 10 `palavra de retorno` · 12 `amparo` · 13 `roda de cura` |
 | **Ladino** | 1 `apunhalar` · 2 `esgueirar` · 3 `estocada` · 4 `esconder` · 5 `gazua` · 7 `esquivar` (passiva) · 9 `rasteira` · 10 `furtar` · 10 `segundo ataque` (passiva) · 14 `envenenar` |
-| **Paladino** | 1 `imposição` · 2 `chutar` · 3 `resgatar` · 5 `castigo` · 6 `bênção` · 8 `golpe de fé` · 10 `segundo ataque` (passiva) · 12 `vigília` · 14 `amparo` |
 | **Ranger** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 6 `esquivar` (passiva) · 8 `segundo ataque` (passiva) · 9 `laço` · 11 `marca do caçador` · 13 `golpe duplo` |
 | **Druida** | 1 `espinhos` · 2 `seiva` · 3 `frutos do bosque` · 4 `casca de carvalho` · 5 `purificar` · 6 `raízes` · 8 `enxame` · 10 `renovo` · 12 `relâmpago` · 14 `tempestade` |
-| **Bárbaro** | 1 `cabeçada` · 2 `brado` · 4 `derrubar` · 5 `fúria` · 8 `segundo ataque` (passiva) · 9 `couro grosso` · 11 `ceifar` · 13 `urro` |
 
 Como se aprende, no padrão Diku:
 
@@ -198,7 +192,7 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Ranger e Ladino 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: 1 + 1,6 × nível, arredondado (`tables.yaml › mobAttack`).
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro 1,0 · Ranger e Ladino 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: 1 + 1,6 × nível, arredondado (`tables.yaml › mobAttack`).
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
@@ -677,5 +671,5 @@ Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo n
 ## 15. O que ainda não sei
 
 - Resolvido em 23/12/2026: a criação de conta e a gravação no Supabase funcionam de ponta a ponta no jogo publicado (contas e personagens criados lá estão no banco).
-- Cópia de segurança dos personagens: o plano gratuito do Supabase não faz nenhuma e pausa o projeto depois de cerca de uma semana sem uso do banco. Ainda não há nada no jogo para isso.
+- Cópia de segurança dos personagens: o plano gratuito do Supabase não faz nenhuma, e o jogo ainda não tem nada para isso. A pausa do projeto parado (cerca de uma semana sem uso do banco) está coberta: o servidor lê uma linha a cada 6 horas.
 - Os valores de equilíbrio. A seção 5 é ponto de partida, e só o simulador e vocês jogando dizem se o ritmo está bom.

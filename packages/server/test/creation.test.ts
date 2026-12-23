@@ -87,20 +87,19 @@ describe('creation flow', () => {
     }
   });
 
-  it('offers the five races and six classes of a new character, and none of the retired ones', async () => {
+  it('offers the five races and six classes, and nothing else', async () => {
     const c = startCreation();
     await answer(c, 'Brena', 'ele');
     expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Humano', 'Anão', 'Elfo', 'Halfling', 'Meio-Elfo', 'Voltar']);
-    // A retired race is not taken even when typed by name.
+    // The races and classes that left the game are not taken even when typed by name.
     await answer(c, 'gnomo');
     expect(c).toMatchObject({ step: 'race', error: 'Escolha uma das raças da lista.' });
     await answer(c, 'humano');
     expect(creationMenu(c, data).options.map((o) => o.label)).toEqual(['Guerreiro', 'Mago', 'Clérigo', 'Ladino', 'Ranger', 'Druida', 'Voltar']);
     await answer(c, 'paladino');
     expect(c).toMatchObject({ step: 'class', error: 'Escolha uma das classes da lista.' });
-    // Whoever already is of a retired race or class keeps everything it had.
-    expect(data.races.gnome).toMatchObject({ retired: true, name: 'Gnomo' });
-    expect(data.classes.barbarian).toMatchObject({ retired: true, name: 'Bárbaro' });
+    expect(Object.keys(data.races)).toEqual(['human', 'dwarf', 'elf', 'halfling', 'half-elf']);
+    expect(Object.keys(data.classes)).toEqual(['warrior', 'mage', 'cleric', 'thief', 'ranger', 'druid']);
   });
 
   it('uses the feminine names for a character addressed as "ela"', async () => {

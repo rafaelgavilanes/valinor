@@ -9,8 +9,6 @@ const RACE_LOOK: Record<string, { skin: number; tall: number; wide: number; ears
   elf: { skin: 0xf0d9c0, tall: 1.13, wide: 0.9, ears: true },
   halfling: { skin: 0xe2b58c, tall: 0.76, wide: 0.9 },
   'half-elf': { skin: 0xecc9a6, tall: 1.06, wide: 0.95, ears: true },
-  gnome: { skin: 0xe0b090, tall: 0.68, wide: 1.02 },
-  'half-orc': { skin: 0x8fa56c, tall: 1.1, wide: 1.18 },
 };
 
 const CLASS_LOOK: Record<string, { color: number; accent: number; hat: MiniHat; held: MiniHeld }> = {
@@ -18,10 +16,8 @@ const CLASS_LOOK: Record<string, { color: number; accent: number; hat: MiniHat; 
   mage: { color: 0x3a5a9a, accent: 0xc9a24a, hat: 'wizard', held: 'staff' },
   cleric: { color: 0xe2dccb, accent: 0xc9a24a, hat: 'hood', held: 'mace' },
   thief: { color: 0x3f4a44, accent: 0x6a452a, hat: 'hood', held: 'dagger' },
-  paladin: { color: 0xc9cfd8, accent: 0xc9a24a, hat: 'helm', held: 'sword' },
   ranger: { color: 0x3f6a3a, accent: 0x6a452a, hat: 'hood', held: 'sword' },
   druid: { color: 0x7a6238, accent: 0x5a8a4a, hat: 'hood', held: 'staff' },
-  barbarian: { color: 0x8a5a36, accent: 0x3a2a1a, hat: 'hair', held: 'mace' },
 };
 
 const WEAPON_HELD: Record<string, MiniHeld> = { sword: 'sword', dagger: 'dagger', mace: 'mace', staff: 'staff', spear: 'spear', hammer: 'hammer' };

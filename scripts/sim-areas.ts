@@ -21,8 +21,7 @@ const ONLY = process.argv[3];
 const { tables, classes } = game.data;
 const say = console.log;
 const pad = (s: string | number, n: number): string => String(s).padStart(n);
-// The classes a new character can choose: the retired ones are not what the areas are tuned for.
-const CLASSES = Object.keys(classes).filter((id) => !classes[id]!.retired);
+const CLASSES = Object.keys(classes);
 const temple = game.world.rooms.get('valdoren:temple')!;
 const yard = game.world.rooms.get('school:yard')!;
 

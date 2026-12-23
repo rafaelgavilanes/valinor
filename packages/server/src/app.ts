@@ -7,6 +7,7 @@ import { Gateway } from './net/gateway';
 import { startServer, type RunningServer } from './net/server';
 import { makeSignup } from './net/signup';
 import { FileStore } from './store/fileStore';
+import { keepAwake } from './store/keepAwake';
 import { SupabaseStore } from './store/supabaseStore';
 import type { Store } from './store/types';
 
@@ -25,6 +26,7 @@ export async function startApp(config: Config, overrides: { store?: Store; onSto
 
   let store: Store;
   let auth: AuthProvider;
+  let stopKeepAwake = (): void => {};
   if (config.authMode === 'supabase') {
     const db = createClient(config.supabase!.url, config.supabase!.secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     store = overrides.store ?? new SupabaseStore(db);
@@ -34,6 +36,7 @@ export async function startApp(config: Config, overrides: { store?: Store; onSto
       await store.isInvited('probe@example.invalid').catch((err: Error) => {
         throw new ConfigError(`O Supabase recusou o servidor do jogo (${err.message}). Confira SUPABASE_URL e SUPABASE_SECRET_KEY: a chave secreta começa com "sb_secret_" e fica em Supabase → Settings → API Keys.`);
       });
+      stopKeepAwake = keepAwake(store);
     }
   } else {
     store = overrides.store ?? new FileStore(config.devStoreFile);
@@ -52,6 +55,7 @@ export async function startApp(config: Config, overrides: { store?: Store; onSto
     server,
     async stop(reason = 'O servidor está sendo reiniciado. Volte em um minuto.') {
       game.loop.stop();
+      stopKeepAwake();
       game.world.toAll('title', `*** ${reason} ***`);
       game.world.flushAll();
       await game.saveAll();

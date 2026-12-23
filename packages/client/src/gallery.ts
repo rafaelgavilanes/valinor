@@ -24,8 +24,8 @@ function parseProps(text: string | null): SceneProp[] {
 
 const SETS: Record<string, EntityView[]> = {
   none: [],
-  players: ['human', 'dwarf', 'elf', 'halfling', 'half-elf', 'gnome', 'half-orc', 'human'].flatMap((race, r) =>
-    (r < 4 ? ['warrior', 'mage', 'cleric', 'thief'] : ['paladin', 'ranger', 'druid', 'barbarian']).map((cls, c): EntityView => ({
+  players: ['human', 'dwarf', 'elf', 'halfling', 'half-elf'].flatMap((race, r) =>
+    ['warrior', 'mage', 'cleric', 'thief', 'ranger', 'druid'].map((cls, c): EntityView => ({
       id: `p${r}${c}`,
       kind: 'player',
       name: `${race.slice(0, 3)} ${cls.slice(0, 3)}`,

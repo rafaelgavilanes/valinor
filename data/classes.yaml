@@ -39,18 +39,6 @@ thief:
   mana: [2, 4]
   attackFactor: 0.85
   suggested: { dex: 5, str: 2, con: 2, int: 1 }
-paladin:
-  name: Paladino
-  nameF: Paladina
-  role: defensor
-  desc: Luta na linha de frente em nome da Fonte, e ainda traz um pouco de cura e de proteção.
-  primary: str
-  hp: [9, 12]
-  mana: [3, 5]
-  attackFactor: 0.9
-  suggested: { str: 4, wis: 3, con: 2, dex: 1 }
-  # Fora da criação: as classes de quem começa agora são guerreiro, mago, clérigo, ladino, ranger e druida.
-  retired: true
 ranger:
   name: Ranger
   nameF: Ranger
@@ -71,14 +59,3 @@ druid:
   mana: [5, 9]
   attackFactor: 0.6
   suggested: { wis: 5, int: 2, con: 2, dex: 1 }
-barbarian:
-  name: Bárbaro
-  nameF: Bárbara
-  role: bruto
-  desc: Vida de sobra e braço pesado. Dispensa armadura fina e não quer saber de magia.
-  primary: str
-  hp: [12, 16]
-  mana: [0, 1]
-  attackFactor: 1.0
-  suggested: { str: 5, con: 4, dex: 1 }
-  retired: true
