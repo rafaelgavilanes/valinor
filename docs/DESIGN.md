@@ -1,6 +1,6 @@
 # Aurinor — plano da fase 1
 
-Versão 0.3 · 19/12/2026 · M1 entregue. O estado de cada marco está na seção 13.
+Versão 0.4 · 23/12/2026 · fase 1 entregue e publicada. O estado de cada marco está na seção 13.
 
 Decidido em 19/12/2026: o jogo e o mundo se chamam **Aurinor** (o nome Pedravale saiu). Mundo, cidade e raças têm nome inventado; as classes usam os nomes clássicos do gênero; áreas e NPCs seguem em português.
 
@@ -19,7 +19,7 @@ Em 19/12/2026 o Rafael respondeu "pode seguir com as recomendações". Ficou ass
 | 3 | Login | E-mail e senha, sem mensagem de confirmação (decidido em 20/12/2026; antes, link e código por e-mail, que exigiam SMTP próprio) | Em uso. Não precisa de SMTP |
 | 4 | Ritmo | Cerca de 12 a 15 horas por personagem até o nível 15, em grupo (seção 5.2) | Vale para as tabelas |
 | 5 | Nomes | Cidade Valdoren. Raças: Humano, Anão, Elfo, Halfling e Meio-Elfo. Classes: Guerreiro, Mago, Clérigo, Ladino, Ranger e Druida (o mesmo elenco do MUD Valinor, pedido de 23/12/2026). Moradores com nomes de alta fantasia | Em uso |
-| 6 | Repositório | Privado, `aurinor`, na conta do Rafael | Ainda não criado. Os commits estão só neste ambiente, que é descartável |
+| 6 | Repositório | Privado, na conta do Rafael | Em uso: `rafaelgavilanes/valinor`. O EasyPanel publica o ramo `main` |
 
 Custo mensal previsto: cerca de US$ 14 (servidor + projeto Supabase). Nada foi contratado até agora.
 
@@ -94,7 +94,7 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 
 ### Perícias e magias (níveis 1 a 15)
 
-58 ao todo, em `data/skills.yaml`. O número é o nível em que a classe aprende.
+70 ao todo, em `data/skills.yaml`: 56 das seis classes da criação, 8 que só Paladino e Bárbaro aprendem e 6 ofícios. O número é o nível em que a classe aprende.
 
 | Classe | O que aprende |
 |---|---|
@@ -651,7 +651,7 @@ Cada marco termina rodando de ponta a ponta, com commit, com instruções de tes
 | **M3** ✔ | Combate, criaturas com suas marcas, itens e equipamento, peso, luz, fome e sede, lojas, banco, estalagem, morte e corpo, simulador de combate | Lutar no espantalho da escola, comprar, morrer e buscar o corpo |
 | **M4** ✔ | Raças e classes completas, perícias, magias, efeitos, guildas e prática, níveis 1 a 15, alias e prompt | Um personagem de cada classe usando as perícias dele |
 | **M5** ✔ | Valdoren inteira com as Galerias do Poço, canais, 36 gestos, grupo com divisão de experiência e ouro, resgate, missões como dado, diário e marcas na cena | Dois ou mais jogadores agrupados fazendo as missões da cidade e derrubando o Rei dos Ratos |
-| **M6** ✔ (falta publicar) | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, golpes próprios de criatura, comandos de administrador, testes, script dos dois jogadores, simulador de equilíbrio das áreas. A publicação espera as contas e chaves do dono do jogo | O critério de pronto: quatro amigos da escola até Grukk |
+| **M6** ✔ (publicado em 12/2026) | Bosque Velho, Brejo da Garoa, Furnas de Grukk, o chefe, golpes próprios de criatura, comandos de administrador, testes, script dos dois jogadores, simulador de equilíbrio das áreas. Publicado no EasyPanel do Rafael, com o Supabase | O critério de pronto: quatro amigos da escola até Grukk |
 
 Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo numerado), fórmulas (acerto, dano, experiência, divisão de grupo), validador e, no M6, o script que conecta dois jogadores e percorre criação, escola, compra, grupo, luta, morte e missão.
 
@@ -676,5 +676,6 @@ Testes automáticos desde o M1: interpretador (abreviação, ambiguidade, alvo n
 
 ## 15. O que ainda não sei
 
-- Se a criação de conta e a gravação no Supabase de verdade funcionam de ponta a ponta. O login por senha foi exercitado com um substituto local do serviço de login, e as tabelas foram conferidas no projeto, mas a chave secreta só existe no painel do servidor.
+- Resolvido em 23/12/2026: a criação de conta e a gravação no Supabase funcionam de ponta a ponta no jogo publicado (contas e personagens criados lá estão no banco).
+- Cópia de segurança dos personagens: o plano gratuito do Supabase não faz nenhuma e pausa o projeto depois de cerca de uma semana sem uso do banco. Ainda não há nada no jogo para isso.
 - Os valores de equilíbrio. A seção 5 é ponto de partida, e só o simulador e vocês jogando dizem se o ritmo está bom.

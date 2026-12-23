@@ -21,7 +21,8 @@ const ONLY = process.argv[3];
 const { tables, classes } = game.data;
 const say = console.log;
 const pad = (s: string | number, n: number): string => String(s).padStart(n);
-const CLASSES = Object.keys(classes);
+// The classes a new character can choose: the retired ones are not what the areas are tuned for.
+const CLASSES = Object.keys(classes).filter((id) => !classes[id]!.retired);
 const temple = game.world.rooms.get('valdoren:temple')!;
 const yard = game.world.rooms.get('school:yard')!;
 
@@ -87,7 +88,7 @@ const HUNTING = game.data.areas.filter((a) => Object.values(a.mobs).some((m) => 
 
 async function creatures(): Promise<void> {
   say(`\n1. CRIATURAS — ${FIGHTS} lutas por classe, um personagem sozinho, do nível da criatura.`);
-  say('   "vence" é a média das 8 classes; "pior" é a classe que mais perde; "um abaixo" é o personagem um nível abaixo da criatura.\n');
+  say(`   "vence" é a média das ${CLASSES.length} classes; "pior" é a classe que mais perde; "um abaixo" é o personagem um nível abaixo da criatura.\n`);
   for (const area of HUNTING) {
     if (ONLY && ONLY !== area.id) continue;
     say(`${area.name}`);
