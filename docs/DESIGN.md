@@ -244,6 +244,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 - **Socorro de aprendiz:** na escola, a curandeira (Mestra Naeve, no Pátio Central) cura vida e veneno de quem FALA com ela, de graça, até o nível 5; a cozinheira (Maelis, no Refeitório) entrega um pão a quem não tem nenhum. São os campos `heals` e `gives` da criatura, no arquivo da área.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
+- **Prêmio de uma vez só:** o reset da área repõe o que os arquivos deixam no chão e o que enterram, para o próximo personagem achar. Sem freio, bastaria esperar o reset, pegar de novo e vender. Por isso um reset de objeto pode levar `once: true`, e tudo o que é enterrado (`buried`) vale como `once`: cada personagem acha esse prêmio uma única vez (`found` no personagem, `engine/once.ts`). Para quem já achou, o objeto reposto não existe: não aparece na cena nem no texto, não se pega e não se desenterra. A exceção é uma missão em andamento que pede aquele objeto e o personagem não o tem mais. Hoje são `once` o estilete e o barrilete da despensa do Javali Dourado; ervas e o pão do refeitório continuam renováveis.
 - **Portas:** a saída de uma sala pode ter `door: true`, `locked: true` e `key: <objeto>`. Começam fechadas, os dois lados andam juntos e o reset da área fecha e tranca de novo quando não há ninguém por perto. `abrir`, `fechar`, `trancar`, `destrancar`; quem carrega a chave abre direto, e o Ladino tem a `gazua`. Porta fechada segura jogador, criatura que vaga e quem foge.
 - Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que o arquivo da área lista. O dono da loja é um NPC. No M3 o estoque não acaba.
 - **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
@@ -463,6 +464,7 @@ objects:
 resets:
   - { mob: grey-wolf, room: trail, max: 2 }
   - { object: wolf-fang, room: trail, max: 1 }   # objeto que reaparece no chão
+  - { object: old-dagger, room: cellar, once: true }   # prêmio: reaparece, mas cada personagem leva uma vez só
 
 shops:                         # a loja é um NPC da área que vende objetos de qualquer área
   - { keeper: hunter, sells: [hunting-knife, school:torch], buys: [weapon, treasure] }

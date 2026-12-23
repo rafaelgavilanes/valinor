@@ -84,6 +84,8 @@ export interface CharData {
   attrPoints?: number;
   /** Renown: contracts fulfilled and bosses brought down. */
   renown?: number;
+  /** The prizes of the world this character already found: each is found a single time. */
+  found?: string[];
   /** What the character keeps in its chest at the bank, safe from death. */
   vault?: SavedItem[];
   /** The animal that walks with the character: which kind, and the name it was given. */

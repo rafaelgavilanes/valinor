@@ -403,8 +403,8 @@ const max = z.number().int().positive().max(20).default(1);
 const resetSchema = z.union([
   /** Keeps `max` of this creature alive, born in `room`. */
   z.object({ mob: slug, room: slug, max }).strict(),
-  /** Keeps `max` of this object on the floor of `room`. */
-  z.object({ object: slug, room: slug, max }).strict(),
+  /** Keeps `max` of this object on the floor of `room`. With `once`, each character finds it a single time. */
+  z.object({ object: slug, room: slug, max, once: z.boolean().default(false) }).strict(),
 ]);
 export type ResetDef = z.infer<typeof resetSchema>;
 

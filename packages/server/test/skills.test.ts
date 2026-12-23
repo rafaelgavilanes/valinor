@@ -888,6 +888,59 @@ describe('trades, for outside a fight', () => {
     expect(p.room.buried.map((i) => i.key)).toEqual(['marsh:shrine-silver']);
   });
 
+  it('lets each character find a prize of the world a single time, however often the area resets', async () => {
+    const made = await crafter('valdoren:storeroom');
+    const { c, p, game, say } = made;
+    const names = () => {
+      game.world.refreshRoom(p.room);
+      p.flush();
+      return c.last('entities')!.list.filter((e) => e.kind === 'item').map((e) => e.name);
+    };
+    const floor = () => p.room.items.map((i) => i.key).sort();
+    p.equipment.light = game.world.makeItem('valdoren:oil-lamp')!;
+    // The cellar of the tavern holds a keg and a stiletto, and the reset puts them back.
+    await say('olhar');
+    expect(names()).toEqual(['Barrilete de cerveja escura', 'Estilete de cabo de osso']);
+    expect(await say('pegar estilete')).toEqual(['Você pega um estilete de cabo de osso.']);
+    game.world.resetArea('valdoren');
+    expect(floor()).toEqual(['valdoren:ale-keg', 'valdoren:stiletto']);
+    // To whoever already took it, the new one is not there: not in the picture, not in the text, not to the hand.
+    const seen = await say('olhar');
+    expect(names()).toEqual(['Barrilete de cerveja escura']);
+    expect(seen.some((l) => l.toLowerCase().includes('estilete'))).toBe(false);
+    expect(await say('pegar estilete')).toEqual(['Você não vê isso aqui.']);
+    expect(await say('pegar tudo')).toEqual(['Você pega um barrilete de cerveja escura.']);
+    expect(floor()).toEqual(['valdoren:stiletto']);
+    expect(p.data.found).toEqual(['valdoren:storeroom>valdoren:stiletto', 'valdoren:storeroom>valdoren:ale-keg']);
+    game.world.resetArea('valdoren');
+    expect(await say('pegar tudo')).toEqual(['Não há nada para pegar aqui.']);
+    // The one in the hand is an ordinary object: dropped, it can be picked up again.
+    await say('largar estilete');
+    expect(await say('pegar estilete')).toEqual(['Você pega um estilete de cabo de osso.']);
+    // The next character to arrive finds the prize waiting.
+    const other = await join(made, 'Bia', 'thief', 5);
+    game.world.place(other.p, p.room);
+    other.c.clear();
+    await other.c.cmd('pegar estilete');
+    expect(other.c.text()).toEqual(['Você pega um estilete de cabo de osso.']);
+    expect(floor()).toEqual(['valdoren:ale-keg']);
+
+    // The same holds for what the file buries.
+    game.world.place(p, game.world.rooms.get('marsh:old-shrine')!);
+    await say('segurar pa');
+    expect(await say('cavar')).toEqual(['A pá bate em alguma coisa. Você desenterra um cálice de prata enegrecida!']);
+    game.world.resetArea('marsh');
+    expect(p.room.buried.map((i) => i.key)).toEqual(['marsh:shrine-silver']);
+    expect(await say('cavar')).toEqual(['Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.']);
+    expect(p.room.buried).toHaveLength(1);
+    // Unless a quest under way asks for the object and the character no longer has it: nobody gets stuck.
+    p.inventory = p.inventory.filter((i) => i.key !== 'marsh:shrine-silver');
+    p.data.quests['marsh:what-the-mud-keeps'] = { step: 1, n: 0 };
+    expect(await say('cavar')).toEqual(['A pá bate em alguma coisa. Você desenterra um cálice de prata enegrecida!']);
+    game.world.resetArea('marsh');
+    expect(await say('cavar')).toEqual(['Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.']);
+  });
+
   it('leaves meat only in the bodies of game', async () => {
     const { game } = await hero('warrior', 'oldwood:fork-trail', 15);
     const withMeat = game.data.areas.flatMap((a) => Object.entries(a.mobs).filter(([, m]) => m.meat).map(([id]) => `${a.id}:${id}`));

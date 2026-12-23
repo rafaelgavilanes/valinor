@@ -79,6 +79,8 @@ export class Item {
   corpse?: CorpseInfo;
   /** Ticks until it is swept away, while it lies on a floor because somebody dropped it. */
   litter?: number;
+  /** Set on a prize the world puts back at every reset: the id by which each character finds it a single time. */
+  once?: string;
 
   constructor(
     /** Global id of the definition: "area:object". */

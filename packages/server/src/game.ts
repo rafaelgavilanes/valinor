@@ -13,6 +13,7 @@ import { GameLoop, PULSE_MS, PULSES } from './engine/loop';
 import { assistRound, leaveWorld } from './engine/group';
 import { aggression, wander } from './engine/mobs';
 import { onEnter, questMark, questsView } from './engine/quests';
+import { hasFound } from './engine/once';
 import { petView } from './engine/pets';
 import { findSkill, useSkill } from './engine/skills';
 import type { Rng } from './engine/rules';
@@ -54,6 +55,7 @@ export class Game {
     this.world.onPlace = (p, room) => onEnter(this, p, room);
     this.world.questMark = (viewer, mobKey) => questMark(this, viewer, mobKey);
     this.world.petView = (owner, viewer) => petView(this, owner, viewer);
+    this.world.foundBy = (viewer, item) => hasFound(this, viewer, item);
     this.world.questsView = (p) => questsView(this, p);
     this.loop.every(PULSES.round, () => this.round());
     this.loop.every(PULSES.mobile, () => wander(this));

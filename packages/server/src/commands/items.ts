@@ -3,6 +3,7 @@ import { look } from './look';
 import { dropAffects } from '../engine/affects';
 import { corpseChanged } from '../engine/corpses';
 import { feed } from '../engine/needs';
+import { floorFor, markFound } from '../engine/once';
 import { changeSpans, numbersOf, oddsLines, whyNotWear, type Numbers } from '../engine/numbers';
 import { carryLimit } from '../engine/rules';
 import { normalize } from '../text/pt';
@@ -110,7 +111,7 @@ export function takeFromContainer(game: Game, p: Player, room: Room, container: 
 
 function takeFromFloor(game: Game, p: Player, word: string): void {
   const room = p.room;
-  const wanted = pickItems(room.items, word);
+  const wanted = pickItems(floorFor(game, p, room), word);
   const all = word.startsWith('tudo') || word.startsWith('todos');
   if (!wanted.length) return p.line('plain', all ? 'Não há nada para pegar aqui.' : 'Você não vê isso aqui.');
   let took = 0;
@@ -125,6 +126,7 @@ function takeFromFloor(game: Game, p: Player, word: string): void {
     }
     remove(room.items, item);
     delete item.litter;
+    markFound(p, item);
     p.inventory.push(item);
     p.line('item', `Você pega ${item.name}.`);
     game.world.toRoom(room, 'plain', `${p.name} pega ${item.name}.`, [p]);
@@ -312,7 +314,7 @@ export const itemCommands: CommandDef[] = [
         return takeFromFloor(game, p, args[0]!);
       }
       const where = args[args.length - 1]!;
-      const onFloor = pickOne(p.room.items, where);
+      const onFloor = pickOne(floorFor(game, p, p.room), where);
       const container = onFloor ?? pickOne(p.inventory, where);
       if (!container) return p.line('plain', 'Você não vê esse recipiente aqui.');
       takeFromContainer(game, p, p.room, container, args[0]!, onFloor !== null);

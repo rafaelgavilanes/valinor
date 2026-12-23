@@ -7,6 +7,7 @@ import type { Room } from '../world/world';
 import { reveal } from './affects';
 import { PULSES } from './loop';
 import { chance, refKey } from './rules';
+import { hasFound, markFound } from './once';
 import { onDig } from './quests';
 import { improve } from './skills';
 
@@ -146,8 +147,11 @@ const JOBS: Record<Craft, (game: Game, p: Player, args: string[]) => Job> = {
           give(game, p, quest.item, (name) => `${shovel ? 'A pá bate' : 'Suas mãos batem'} em alguma coisa. Você desenterra ${name}!`, 'desenterra alguma coisa.');
           return quest.done();
         }
-        const found = p.room.buried.shift();
+        // What this character already dug out once stays in the ground, for the next one to come.
+        const found = p.room.buried.find((i) => !hasFound(game, p, i));
         if (!found) return p.line('plain', 'Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.');
+        p.room.buried.splice(p.room.buried.indexOf(found), 1);
+        markFound(p, found);
         give(game, p, found, (name) => `${shovel ? 'A pá bate' : 'Suas mãos batem'} em alguma coisa. Você desenterra ${name}!`, 'desenterra alguma coisa.');
       },
       fail() {

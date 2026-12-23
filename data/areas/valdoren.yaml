@@ -2680,8 +2680,9 @@ resets:
   - { mob: ranger-master, room: scouts-house }
   - { mob: barbarian-master, room: bear-tent }
   - { object: storeroom-key, room: tavern-rooms }
-  - { object: ale-keg, room: storeroom }
-  - { object: stiletto, room: storeroom }
+  # O prêmio de quem acha a chave e abre a despensa: cada personagem leva uma vez só (`once`).
+  - { object: ale-keg, room: storeroom, once: true }
+  - { object: stiletto, room: storeroom, once: true }
   # O sacerdote-mor fica no claustro, e não na nave: um teste (game.test.ts) espera o templo vazio para quem chega.
   - { mob: high-priest, room: cloister }
   - { mob: gate-sergeant, room: south-gate }

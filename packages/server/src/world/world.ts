@@ -118,6 +118,8 @@ export class World {
   questMark: ((viewer: Player, mobKey: string) => 'offer' | 'step' | undefined) | null = null;
   /** The animal at a character's heels, as the scene draws it. Set by the game, which knows the kinds. */
   petView: ((owner: Player, viewer: Player) => EntityView | null) | null = null;
+  /** True for a prize this character already found once: to it, the object is not there. Set by the game. */
+  foundBy: ((viewer: Player, item: Item) => boolean) | null = null;
   /** The quest list of a character, for its screen. */
   questsView: ((p: Player) => QuestsMsg) | null = null;
 
@@ -219,7 +221,9 @@ export class World {
       for (const ref of (room && def.buried) || []) {
         const key = refKey(areaId, ref);
         const item = room!.buried.some((i) => i.key === key) ? null : this.makeItem(key);
-        if (item) room!.buried.push(item);
+        if (!item) continue;
+        item.once = `${room!.id}>${key}`;
+        room!.buried.push(item);
       }
     }
     area.resets.forEach((reset, index) => {
@@ -231,6 +235,7 @@ export class World {
         for (; there < reset.max; there++) {
           const item = this.makeItem(key);
           if (!item) return;
+          if (reset.once) item.once = `${room.id}>${key}`;
           room.items.push(item);
           touched.add(room);
         }
@@ -582,10 +587,11 @@ export class World {
     };
   }
 
-  /** Objects on a floor, with equal ones gathered in one pile. */
-  floorPiles(room: Room): Array<{ item: Item; count: number }> {
+  /** Objects on a floor as `viewer` sees it, with equal ones gathered in one pile. */
+  floorPiles(room: Room, viewer: Player): Array<{ item: Item; count: number }> {
     const piles: Array<{ item: Item; count: number }> = [];
     for (const item of room.items) {
+      if (this.foundBy?.(viewer, item)) continue;
       const pile = item.corpse || item.contents.length ? undefined : piles.find((p) => p.item.key === item.key && !p.item.corpse && !p.item.contents.length);
       if (pile) pile.count++;
       else piles.push({ item, count: 1 });
@@ -593,8 +599,8 @@ export class World {
     return piles;
   }
 
-  private itemViews(room: Room): EntityView[] {
-    return this.floorPiles(room).map(({ item, count }) => {
+  private itemViews(room: Room, viewer: Player): EntityView[] {
+    return this.floorPiles(room, viewer).map(({ item, count }) => {
       const look = { cmd: `olhar ${item.handle}`, label: 'Olhar' };
       const actions = item.corpse
         ? [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo' }, ...(item.corpse.meat ? [{ cmd: `fatiar ${item.handle}`, label: 'Fatiar a carne' }] : []), look]
@@ -682,7 +688,7 @@ export class World {
     if (!this.canSee(viewer, room)) return [this.entityView(viewer, viewer)];
     const players = [...room.players].filter((o) => o === viewer || !hasFlag(o, 'hidden'));
     const pets = players.map((o) => this.petView?.(o, viewer)).filter((v): v is EntityView => !!v);
-    return [...[...room.mobs].map((m) => this.mobView(m, viewer)), ...this.itemViews(room), ...players.map((o) => this.entityView(o, viewer)), ...pets];
+    return [...[...room.mobs].map((m) => this.mobView(m, viewer)), ...this.itemViews(room, viewer), ...players.map((o) => this.entityView(o, viewer)), ...pets];
   }
 
   /** Sends the structured picture of the room: what the client draws. */

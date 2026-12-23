@@ -2,6 +2,7 @@ import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { conditionText } from '../engine/rules';
 import type { Game } from '../game';
 import { DIR_TEXT, kindName, normalize } from '../text/pt';
+import { floorFor } from '../engine/once';
 import { findPet, petLine } from '../engine/pets';
 import type { Player } from '../world/player';
 import { positionText } from '../world/world';
@@ -40,7 +41,7 @@ export function look(game: Game, p: Player, brief = false): void {
   if (!brief) p.line('desc', squash(room.def.desc));
   p.line('exits', exitsLine(p));
   if (room.fire > 0) p.line('item', room.fire <= 2 ? 'Uma fogueira arde baixo aqui, quase no fim.' : 'Uma fogueira arde aqui.');
-  for (const { item, count } of game.world.floorPiles(room)) {
+  for (const { item, count } of game.world.floorPiles(room, p)) {
     const text = squash(item.def.room ?? `${item.Name} está no chão.`);
     p.line('item', count > 1 ? `(${count}) ${text}` : text);
   }
@@ -108,7 +109,7 @@ export const lookCommands: CommandDef[] = [
         return;
       }
       // What is on the character can be felt in the dark; what is on the floor cannot.
-      const item = findOwned(p, args[0]!) ?? (sees ? pickOne(p.room.items, args[0]!) : null);
+      const item = findOwned(p, args[0]!) ?? (sees ? pickOne(floorFor(game, p, p.room), args[0]!) : null);
       if (item) {
         p.line('item', squash(item.def.desc ?? `Você não vê nada de especial em ${item.name}.`));
         for (const fact of itemFacts(game, item)) p.line('plain', fact);
