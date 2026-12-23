@@ -66,6 +66,11 @@ export interface CharData {
   quests: Record<string, QuestState>;
   /** False when the character only joins a companion's fight on command. Absent reads as true. */
   autoAssist?: boolean;
+  /** What CONFIG turned on or off. What is absent reads as the standard of each setting. */
+  config?: { gold?: boolean; loot?: boolean; brief?: boolean };
+  /** What goes beside the name in QUEM, and what others read on a look. */
+  title?: string;
+  desc?: string;
   /** How the player likes the screen: chosen buttons, sound. Absent until the player changes something. */
   prefs?: Prefs;
 }

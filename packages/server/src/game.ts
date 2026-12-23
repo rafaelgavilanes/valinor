@@ -35,7 +35,8 @@ export class Game {
   readonly commands: CommandRegistry = buildCommands();
   /** Every die the game rolls comes from here. Tests swap it for a fixed sequence. */
   rng: Rng = Math.random;
-  private ticks = 0;
+  /** World ticks (one a minute) since the server came up. */
+  ticks = 0;
   /** Set by whoever runs the process: what a shutdown asked from inside the game does. */
   onShutdown: ((reason: string) => void) | null = null;
   /** Set where accounts have passwords: gives an account a new random password, or null when the e-mail has none. */

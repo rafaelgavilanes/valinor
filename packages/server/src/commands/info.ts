@@ -82,7 +82,7 @@ export const infoCommands: CommandDef[] = [
         const race = kindName(game.data.races[o.rec.race], o.gender, o.rec.race);
         const cls = kindName(game.data.classes[o.rec.cls], o.gender, o.rec.cls);
         const tags = `${o === p ? ' (você)' : ''}${o.isAdmin ? ' [admin]' : ''}${o.linkDeadAt ? ' (sem conexão)' : ''}`;
-        p.rich('player', [span('dim', '  ['), span('value', String(o.rec.level).padStart(2)), span('label', ` ${race} ${cls}`), span('dim', '] '), o.name, span('dim', tags)]);
+        p.rich('player', [span('dim', '  ['), span('value', String(o.rec.level).padStart(2)), span('label', ` ${race} ${cls}`), span('dim', '] '), o.name, ...(o.data.title ? [span('label', `${/^[,.]/.test(o.data.title) ? '' : ' '}${o.data.title}`)] : []), span('dim', tags)]);
       }
       p.rich('plain', [span('dim', players.length === 1 ? 'Só você on-line agora.' : `${players.length} on-line.`)]);
     },

@@ -170,8 +170,7 @@ describe('the valley beyond the gates', () => {
     expect(c.text().join('\n')).toContain('barra a saída! Não dá para fugir agora.');
     await clear(made, c, p);
     expect(p.data.quests['valdoren:bell-clapper']).toEqual({ step: 1, n: 0 });
-    const corpse = p.room.items.find((i) => i.corpse && i.contents.some((x) => x.key === 'marsh:bell-clapper'));
-    expect(corpse, 'the clapper is in the corpse of the chief').toBeTruthy();
+    expect(p.inventory.some((x) => x.key === 'marsh:bell-clapper'), 'the clapper came out of the corpse of the chief by itself').toBe(true);
     const practices = p.data.practices;
     await caldren();
     expect(c.text()).toContain('Missão cumprida: O Sino Rachado — o badalo!');

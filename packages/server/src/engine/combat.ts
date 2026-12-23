@@ -1,3 +1,5 @@
+import { setting } from '../commands/config';
+import { takeFromContainer } from '../commands/items';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
 import type { Game } from '../game';
@@ -214,6 +216,11 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
     corpse.contents = drops;
     corpse.gold = gold;
     room.items.push(corpse);
+    // Whoever struck the last blow picks up what the creature carried, unless CONFIG says otherwise.
+    if (killer && isPlayer(killer) && !killer.gone && killer.room === room && world.canSee(killer)) {
+      const loot = setting(killer, 'loot') && drops.length > 0;
+      if (loot || (setting(killer, 'gold') && gold > 0)) takeFromContainer(game, killer, room, corpse, loot ? 'tudo' : 'ouro', true);
+    }
   }
   world.refreshRoom(room);
 

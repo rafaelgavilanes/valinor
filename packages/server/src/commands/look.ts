@@ -27,7 +27,7 @@ export function describe(game: Game, subject: Player): string {
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
 /** The text picture of the room the player is in. */
-export function look(game: Game, p: Player): void {
+export function look(game: Game, p: Player, brief = false): void {
   const room = p.room;
   if (!game.world.canSee(p)) {
     p.line('room', 'Escuridão');
@@ -36,7 +36,7 @@ export function look(game: Game, p: Player): void {
     return;
   }
   p.line('room', room.name);
-  p.line('desc', squash(room.def.desc));
+  if (!brief) p.line('desc', squash(room.def.desc));
   p.line('exits', exitsLine(p));
   if (room.fire > 0) p.line('item', room.fire <= 2 ? 'Uma fogueira arde baixo aqui, quase no fim.' : 'Uma fogueira arde aqui.');
   for (const { item, count } of game.world.floorPiles(room)) {
@@ -83,6 +83,7 @@ export const lookCommands: CommandDef[] = [
       }
       if (target) {
         p.line('player', `${describe(game, target)}.`);
+        if (target.data.desc) p.line('desc', target.data.desc);
         p.line('plain', `${target.name} está ${conditionText(target.hp, target.maxHp)}.`);
         if (showEquipment(p, target, false) === false) p.line('plain', `${target.name} não veste nada de especial.`);
         if (target.linkDeadAt) p.line('system', `${target.name} está sem conexão.`);

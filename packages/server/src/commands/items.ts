@@ -66,7 +66,7 @@ function mayOpen(p: Player, container: Item): string | null {
   return 'Esse corpo não é seu. Só quem o deixou, ou alguém do grupo dele, pode mexer nele.';
 }
 
-function takeFromContainer(game: Game, p: Player, room: Room, container: Item, word: string, onFloor: boolean): void {
+export function takeFromContainer(game: Game, p: Player, room: Room, container: Item, word: string, onFloor: boolean): void {
   if (container.def.type !== 'container') return p.line('plain', `${container.Name} não é um recipiente.`);
   const denied = mayOpen(p, container);
   if (denied) return p.line('plain', denied);
@@ -303,6 +303,10 @@ export const itemCommands: CommandDef[] = [
       }
       if (args.length === 1) {
         if (GOLD_WORDS.has(args[0]!)) return p.line('plain', 'Não há ouro solto aqui. Tente PEGAR OURO CORPO.');
+        // PEGAR TUDO is everything in reach: what is on the floor and what the bodies of creatures hold.
+        const bodies = args[0] === 'tudo' || args[0] === 'todos' ? p.room.items.filter((i) => i.corpse && !i.corpse.ownerId && (i.contents.length > 0 || i.gold > 0)) : [];
+        for (const body of bodies) takeFromContainer(game, p, p.room, body, 'tudo', true);
+        if (bodies.length && !p.room.items.some((i) => !i.def.flags.includes('notake'))) return;
         return takeFromFloor(game, p, args[0]!);
       }
       const where = args[args.length - 1]!;

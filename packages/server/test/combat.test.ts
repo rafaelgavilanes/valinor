@@ -134,6 +134,10 @@ describe('a fight', () => {
 
   it('is fought back by a real creature, with a body and its spoils at the end', async () => {
     const { c, p, game, rounds } = await fighter('school:cellar');
+    // By hand, as CONFIG allows: nothing comes out of the body by itself.
+    await c.cmd('config ouro');
+    await c.cmd('config saque');
+    expect(p.data.config).toEqual({ gold: false, loot: false });
     await c.cmd('vestir tudo');
     c.clear();
     await c.cmd('matar ratazana');
@@ -196,10 +200,35 @@ describe('a fight', () => {
     expect(p.data.position).toBe('standing');
   });
 
+  it('picks up the gold and the spoils of what it kills by itself, as the standard', async () => {
+    const { c, p, rounds } = await fighter('school:cellar');
+    await c.cmd('vestir tudo');
+    await c.cmd('matar ratazana');
+    c.clear();
+    rounds(4);
+    expect(c.text()).toContain('Uma ratazana tomba sem vida.');
+    expect(c.text()).toEqual(expect.arrayContaining(['Você pega 1 de ouro do corpo de uma ratazana.', 'Você pega um rabo de ratazana do corpo de uma ratazana.']));
+    expect(p.data.gold).toBe(16);
+    expect(p.inventory.some((i) => i.key === 'school:rat-tail')).toBe(true);
+    // The body stays, empty.
+    expect(p.room.items.find((i) => i.corpse)!.contents).toEqual([]);
+    // Only the gold, when the spoils are turned off.
+    await c.cmd('config saque desligar');
+    p.data.hp = p.maxHp;
+    await c.cmd('matar ratazana');
+    c.clear();
+    rounds(4);
+    expect(c.text().filter((l) => l.startsWith('Você pega'))).toEqual(['Você pega 1 de ouro do corpo de uma ratazana.']);
+    // PEGAR TUDO reaches into the bodies too.
+    c.clear();
+    await c.cmd('pegar tudo');
+    expect(c.text()).toEqual(['Você pega um rabo de ratazana do corpo de uma ratazana.']);
+  });
+
   it('runs by itself when cowardice says so', async () => {
     const { c, p, game, rounds } = await fighter('school:cellar');
     await c.cmd('covardia 500');
-    expect(c.text()[0]).toMatch(/^Certo\. Abaixo de 6 de vida, você foge por conta própria\. \(O limite é um terço da sua vida: 6\.\)$/);
+    expect(c.text()[0]).toMatch(/^Certo\. Abaixo de 10 de vida, você foge por conta própria\. \(O limite é metade da sua vida: 10\.\)$/);
     await c.cmd('vestir tudo');
     p.data.hp = 8;
     await c.cmd('matar ratazana');

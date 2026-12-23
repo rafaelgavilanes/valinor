@@ -42,7 +42,7 @@ export const fightCommands: CommandDef[] = [
     aliases: ['wimpy'],
     whileAsleep: true,
     run({ player: p, args }) {
-      const max = Math.floor(p.maxHp / 3);
+      const max = Math.floor(p.maxHp / 2);
       if (!args.length) {
         return p.line('plain', p.data.wimpy > 0 ? `Você foge por conta própria quando a vida cai abaixo de ${p.data.wimpy}. COVARDIA 0 desliga.` : `A covardia está desligada. COVARDIA <vida> liga, até ${max}.`);
       }
@@ -51,7 +51,7 @@ export const fightCommands: CommandDef[] = [
       p.data.wimpy = Math.min(max, value);
       p.dirty = true;
       if (p.data.wimpy === 0) return p.line('plain', 'Covardia desligada. Agora é até o fim.');
-      p.line('plain', `Certo. Abaixo de ${p.data.wimpy} de vida, você foge por conta própria.${value > max ? ` (O limite é um terço da sua vida: ${max}.)` : ''}`);
+      p.line('plain', `Certo. Abaixo de ${p.data.wimpy} de vida, você foge por conta própria.${value > max ? ` (O limite é metade da sua vida: ${max}.)` : ''}`);
     },
   },
   {

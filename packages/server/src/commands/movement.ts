@@ -1,3 +1,4 @@
+import { setting } from './config';
 import type { Direction } from '@aurinor/shared';
 import { reveal } from '../engine/affects';
 import { followers } from '../engine/group';
@@ -53,7 +54,7 @@ export function move(game: Game, p: Player, dir: Direction): void {
   p.line('echo', `Você segue ${DIR_TEXT[dir].toward}.`);
   world.toRoom(dest, 'player', `${p.name} chega ${DIR_TEXT[OPPOSITE[dir]].from}.`, [p]);
   world.announceEntity(p, 'enter', OPPOSITE[dir]);
-  look(game, p);
+  look(game, p, setting(p, 'brief'));
   world.sendScene(p);
   // Whoever walks behind goes along, if still standing in the room that was left.
   for (const f of followers(game, p)) {

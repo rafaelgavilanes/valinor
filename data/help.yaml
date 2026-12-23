@@ -2,10 +2,12 @@
 # Cada linha diz uma coisa só, de preferência com um exemplo. As contas ficam nos comandos (ATRIBUTOS, PERICIAS), não aqui.
 - id: andar
   title: Andar pelo mundo
-  commands: [norte, sul, leste, oeste, cima, baixo, saidas]
+  commands: [norte, sul, leste, oeste, cima, baixo, saidas, espiar, onde, hora]
   text: |
     Digite a direção: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO. Ou só a letra: N, S, L, O, C, B.
-    SAIDAS mostra para onde cada saída leva.
+    SAIDAS mostra para onde cada saída leva. ESPIAR mostra quem está nas salas vizinhas.
+    ONDE diz em que região você está, para que níveis ela serve e quem mais anda por ela.
+    HORA diz a hora e em quanto tempo as criaturas da região voltam.
     No celular, toque nos botões de direção ou nas setas douradas da cena.
     O botão de mapa, no canto da cena, mostra as salas que você já visitou.
 
@@ -42,11 +44,12 @@
 
 - id: ficha
   title: Sua ficha
-  commands: [ficha, quem]
+  commands: [ficha, quem, titulo, descricao]
   text: |
     FICHA mostra o seu personagem: nível, vida, mana, movimento, atributos, ataque, defesa, experiência e ouro.
     ATRIBUTOS explica de onde vem cada número.
     QUEM lista os jogadores que estão on-line.
+    TITULO <texto> põe um título ao lado do seu nome em QUEM. DESCRICAO <texto> diz o que os outros leem ao OLHAR para você.
 
 - id: atributos
   title: Atributos, ataque e defesa
@@ -115,7 +118,8 @@
     MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
     CONSIDERAR <alvo> compara a criatura com você, antes da luta.
     FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, e custa um pouco de experiência.
-    COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor. COVARDIA 0 desliga.
+    COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor, até metade da sua vida. COVARDIA 0 desliga.
+    O ouro e o saque da criatura morta vêm para a sua bolsa sozinhos. CONFIG muda isso.
     No meio da luta não dá para andar, sentar nem sair do jogo.
     Na cena, toque na criatura e escolha Atacar.
     Se você morrer, veja AJUDA MORTE.
@@ -176,7 +180,7 @@
   commands: [inventario, equipamento, pegar, largar, colocar, dar]
   text: |
     INVENTARIO (ou I) mostra o que você carrega. EQUIPAMENTO (ou EQ) mostra o que você veste.
-    PEGAR <objeto> apanha do chão. PEGAR TUDO apanha tudo. LARGAR <objeto> deixa no chão.
+    PEGAR <objeto> apanha do chão. PEGAR TUDO apanha tudo, até o que está nos corpos das criaturas. LARGAR <objeto> deixa no chão.
     Para guardar e tirar de uma mochila: COLOCAR PAO MOCHILA, PEGAR PAO MOCHILA. OLHAR MOCHILA mostra o que há dentro.
     DAR <objeto> <jogador> entrega a alguém na sala. DAR 10 OURO <jogador> entrega moedas.
     Havendo dois iguais, 2.PAO escolhe o segundo e TUDO.PAO escolhe todos.
@@ -226,6 +230,15 @@
     No Cofre do Vale: DEPOSITAR <quantia>, SACAR <quantia> e SALDO. TUDO vale no lugar da quantia.
     Ouro no banco não fica no corpo quando você morre.
     Na estalagem: ALUGAR paga um quarto por 30 minutos. Lá em cima, descanso e sono rendem o dobro.
+
+- id: config
+  title: Ajustes do jogo
+  commands: [config]
+  text: |
+    CONFIG mostra os seus ajustes. CONFIG <nome> liga e desliga.
+    OURO: você recolhe sozinho o ouro do que matar. Vem ligado.
+    SAQUE: você recolhe sozinho o que a criatura carregava. Vem ligado.
+    BREVE: ao andar, some a descrição da sala e ficam o nome, as saídas e quem está nela. Vem desligado.
 
 - id: alias
   title: Apelidos de comando
