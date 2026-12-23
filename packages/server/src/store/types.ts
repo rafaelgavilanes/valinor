@@ -141,6 +141,8 @@ export interface Store {
   /** Throws NameTakenError when another character already has the name. */
   createCharacter(rec: Omit<CharRecord, 'id'>): Promise<CharRecord>;
   saveCharacter(rec: CharRecord): Promise<void>;
+  /** Takes a character out of its account for good and frees its name. False when it is not of that account. */
+  deleteCharacter(id: string, accountId: string): Promise<boolean>;
   logAdmin(accountId: string, character: string, command: string): Promise<void>;
   close(): Promise<void>;
 }

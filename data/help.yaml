@@ -289,7 +289,7 @@
   commands: [salvar, sair, ajuda]
   text: |
     O jogo salva seu personagem sozinho a cada minuto. SALVAR força na hora.
-    SAIR salva e volta para a lista de personagens.
+    SAIR salva e volta para a lista de personagens: é por ela que se troca de personagem ou se apaga um.
     Se a conexão cair, o personagem fica no mundo por 3 minutos esperando você voltar.
     AJUDA <tema> ou AJUDA <comando> explica cada coisa.
 

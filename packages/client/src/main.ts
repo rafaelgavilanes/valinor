@@ -456,6 +456,7 @@ function renderMenu(menu: MenuMsg): void {
   const form = $<HTMLFormElement>('menu-form');
   const input = $<HTMLInputElement>('menu-input');
   form.hidden = !menu.input;
+  form.querySelector('button')!.textContent = menu.id === 'delete-confirm' ? 'Apagar' : 'Continuar';
   if (menu.input) {
     input.placeholder = menu.input.placeholder;
     input.maxLength = menu.input.maxLength;
@@ -807,6 +808,10 @@ function setupInput(): void {
     if (tab) openSettings(tab);
   });
   $('settings-close').addEventListener('click', () => (settings.hidden = true));
+  $('switch-char').addEventListener('click', () => {
+    settings.hidden = true;
+    command('sair');
+  });
   settings.addEventListener('click', (event) => {
     if (event.target === settings) settings.hidden = true;
   });

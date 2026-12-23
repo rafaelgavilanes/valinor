@@ -95,6 +95,13 @@ export class FileStore implements Store {
     this.changed();
   }
 
+  async deleteCharacter(id: string, accountId: string): Promise<boolean> {
+    if (this.db.characters[id]?.accountId !== accountId) return false;
+    delete this.db.characters[id];
+    this.changed();
+    return true;
+  }
+
   async logAdmin(accountId: string, character: string, command: string): Promise<void> {
     this.db.adminLog.push({ accountId, character, command, at: new Date().toISOString() });
     this.changed();

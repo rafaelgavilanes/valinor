@@ -70,6 +70,8 @@ export class Connection implements PlayerSink {
   player?: Player;
   creation?: Creation;
   chars: CharSummary[] = [];
+  /** Set while the account menu is asking which character to delete, and then for its name. */
+  deleting?: { id?: string; error?: string };
   /** True while an async step (login, database) is running; input is ignored meanwhile. */
   busy = false;
   private tokens: number = LIMITS.commandsPerSecond;
@@ -271,6 +273,7 @@ export class Gateway {
     if (conn.isClosed || !conn.account) return;
     conn.state = 'account';
     conn.creation = undefined;
+    conn.deleting = undefined;
     conn.chars = await this.game.store.listCharacters(conn.account.id);
     const { data } = this.game;
     const max = data.tables.charactersPerAccount;
@@ -283,16 +286,84 @@ export class Gateway {
         ...conn.chars.map((c, i) => ({
           cmd: String(i + 1),
           label: c.name,
-          hint: `${kindName(data.races[c.race], c.gender, c.race)} ${kindName(data.classes[c.cls], c.gender, c.cls)}, nível ${c.level}`,
+          hint: this.describe(c),
         })),
+        ...(conn.chars.length ? [{ cmd: 'apagar', label: 'Apagar personagem', hint: 'Para quem você não quer mais. Pede o nome antes de apagar.' }] : []),
         { cmd: 'novo', label: 'Criar personagem', primary: conn.chars.length === 0, disabled: conn.chars.length >= max, ...(conn.chars.length >= max ? { hint: `O limite é de ${max} personagens por conta.` } : {}) },
       ],
     };
     conn.send(menu);
   }
 
-  private async accountInput(conn: Connection, text: string): Promise<void> {
+  private describe(c: CharSummary): string {
+    const { data } = this.game;
+    return `${kindName(data.races[c.race], c.gender, c.race)} ${kindName(data.classes[c.cls], c.gender, c.cls)}, nível ${c.level}`;
+  }
+
+  /** The two questions before a character is deleted: which one, and its name written out. */
+  private deleteMenu(conn: Connection): MenuMsg {
+    const del = conn.deleting!;
+    const back = { cmd: 'voltar', label: 'Voltar' };
+    const chosen = conn.chars.find((c) => c.id === del.id);
+    if (!chosen) {
+      return {
+        t: 'menu',
+        id: 'delete-pick',
+        title: 'Apagar personagem',
+        lines: ['Qual personagem você quer apagar?'],
+        options: [...conn.chars.map((c, i) => ({ cmd: String(i + 1), label: c.name, hint: this.describe(c) })), back],
+      };
+    }
+    return {
+      t: 'menu',
+      id: 'delete-confirm',
+      title: `Apagar ${chosen.name}?`,
+      lines: [
+        `${chosen.name}, ${this.describe(chosen)}.`,
+        'Não tem volta: somem o personagem, o que ele carrega e o que guardou no banco e no baú.',
+        `Para confirmar, escreva o nome: ${chosen.name}.`,
+      ],
+      ...(del.error ? { error: del.error } : {}),
+      options: [back],
+      input: { placeholder: 'Nome do personagem', maxLength: 12 },
+    };
+  }
+
+  private async deleteStep(conn: Connection, text: string): Promise<void> {
+    const del = conn.deleting!;
     const word = normalize(text);
+    const chosen = conn.chars.find((c) => c.id === del.id);
+    if (!chosen) {
+      if (word === 'voltar') return this.showAccountMenu(conn);
+      const picked = /^\d+$/.test(word) ? conn.chars[Number(word) - 1] : conn.chars.find((c) => normalize(c.name) === word);
+      if (picked) del.id = picked.id;
+      return conn.send(this.deleteMenu(conn));
+    }
+    if (word === 'voltar') {
+      // With one character there was no list to go back to.
+      if (conn.chars.length === 1) return this.showAccountMenu(conn);
+      conn.deleting = {};
+      return conn.send(this.deleteMenu(conn));
+    }
+    if (word !== normalize(chosen.name)) {
+      del.error = 'O nome não confere. Nada foi apagado.';
+      return conn.send(this.deleteMenu(conn));
+    }
+    // Still in the world, in another window or waiting out a lost connection: it leaves first.
+    const inWorld = this.game.world.players.get(chosen.id);
+    if (inWorld) await this.game.quit(inWorld, `${inWorld.name} deixa Aurinor.`);
+    const done = await this.game.store.deleteCharacter(chosen.id, conn.account!.id);
+    if (done) console.log(`[conta] ${chosen.name} (${chosen.id}) foi apagado pelo dono.`);
+    await this.showAccountMenu(conn);
+  }
+
+  private async accountInput(conn: Connection, text: string): Promise<void> {
+    if (conn.deleting) return this.deleteStep(conn, text);
+    const word = normalize(text);
+    if ((word === 'apagar' || word === 'deletar') && conn.chars.length) {
+      conn.deleting = conn.chars.length === 1 ? { id: conn.chars[0]!.id } : {};
+      return conn.send(this.deleteMenu(conn));
+    }
     if (word === 'novo' || word === 'criar') {
       if (conn.chars.length >= this.game.data.tables.charactersPerAccount) return this.showAccountMenu(conn);
       conn.creation = startCreation();

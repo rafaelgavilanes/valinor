@@ -67,10 +67,65 @@ describe('login and character creation', () => {
     }
     await c.cmd('sair');
     const menu = c.last('menu')!;
-    expect(menu.options.filter((o) => o.cmd !== 'novo').map((o) => o.label)).toEqual(['Ana', 'Bia', 'Davi']);
+    expect(menu.options.filter((o) => o.cmd !== 'novo' && o.cmd !== 'apagar').map((o) => o.label)).toEqual(['Ana', 'Bia', 'Davi']);
     expect(menu.options.find((o) => o.cmd === 'novo')!.disabled).toBe(true);
     await c.cmd('novo');
     expect(c.last('menu')!.id).toBe('account');
+  });
+
+  it('deletes a character only after its name is written out, and frees the name', async () => {
+    const { game, gateway } = makeGame();
+    const c = new TestClient(gateway, game);
+    await c.create('ana@example.com', 'Ana');
+    await c.cmd('sair');
+    for (const text of ['novo', 'Bia', 'ela', 'elfa', 'maga', 'recomendado', 'pronto', 'criar', 'sair']) await c.cmd(text);
+    const labels = () => c.last('menu')!.options.map((o) => o.label);
+    expect(labels()).toEqual(['Ana', 'Bia', 'Apagar personagem', 'Criar personagem']);
+
+    // Which one, then its name. Going back or a wrong name deletes nothing.
+    await c.cmd('apagar');
+    expect(c.last('menu')).toMatchObject({ id: 'delete-pick', title: 'Apagar personagem' });
+    expect(labels()).toEqual(['Ana', 'Bia', 'Voltar']);
+    await c.cmd('2');
+    expect(c.last('menu')).toMatchObject({ id: 'delete-confirm', title: 'Apagar Bia?', input: { maxLength: 12 } });
+    expect(c.last('menu')!.lines).toEqual([
+      'Bia, Elfa Maga, nível 1.',
+      'Não tem volta: somem o personagem, o que ele carrega e o que guardou no banco e no baú.',
+      'Para confirmar, escreva o nome: Bia.',
+    ]);
+    await c.cmd('Ana');
+    expect(c.last('menu')).toMatchObject({ id: 'delete-confirm', error: 'O nome não confere. Nada foi apagado.' });
+    await c.cmd('voltar');
+    expect(c.last('menu')!.id).toBe('delete-pick');
+    await c.cmd('voltar');
+    expect(labels()).toEqual(['Ana', 'Bia', 'Apagar personagem', 'Criar personagem']);
+
+    await c.cmd('apagar');
+    await c.cmd('bia');
+    await c.cmd('bia');
+    expect(c.last('menu')!.id).toBe('account');
+    expect(labels()).toEqual(['Ana', 'Apagar personagem', 'Criar personagem']);
+    expect(await game.store.isNameTaken('Bia')).toBe(false);
+
+    // With one character left there is no list: the question is the name, and Voltar returns to the account.
+    await c.cmd('apagar');
+    expect(c.last('menu')).toMatchObject({ id: 'delete-confirm', title: 'Apagar Ana?' });
+    await c.cmd('voltar');
+    expect(c.last('menu')!.id).toBe('account');
+  });
+
+  it('deletes only a character of the own account', async () => {
+    const { ana, beto, game } = await twoPlayers();
+    // Beto, at his menu, cannot name Ana's character.
+    await beto.cmd('sair');
+    await beto.cmd('apagar');
+    await beto.cmd('Ana');
+    expect(beto.last('menu')).toMatchObject({ id: 'delete-confirm', title: 'Apagar Beto?', error: 'O nome não confere. Nada foi apagado.' });
+    expect(game.world.findPlayer('Ana')).not.toBeNull();
+    const anaId = game.world.findPlayer('Ana')!.rec.id;
+    expect(await game.store.deleteCharacter(anaId, beto.conn.account!.id)).toBe(false);
+    expect(await game.store.loadCharacter(anaId)).not.toBeNull();
+
   });
 
   it('never loads a character that belongs to another account', async () => {

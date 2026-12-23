@@ -137,6 +137,8 @@ TRUST_PROXY=1
 
 **O e-mail não é conferido.** Como não há mensagem de confirmação, a conta é de quem a criar primeiro com aquele e-mail. Por isso: crie a sua conta de administrador logo depois do primeiro Deploy, e avise cada amigo para criar a dele assim que for convidado. Depois de criada, ninguém mais consegue criar outra com o mesmo e-mail.
 
+**Trocar e apagar personagem.** `sair` (ou o botão **Trocar de personagem**, no pé das Configurações) salva e volta para a lista de personagens. Na lista, **Apagar personagem** pergunta qual e pede o nome escrito antes de apagar. O nome fica livre na hora. No banco a linha não some: fica marcada em `deleted_at`, com a chave do nome trocada pelo id, e quem tem acesso ao banco ainda consegue desfazer um engano.
+
 **Senha esquecida.** Não existe "esqueci a senha" por e-mail. O administrador digita `redefinir <e-mail>` no jogo, recebe uma senha nova (só ele vê) e passa para a pessoa por fora. A senha antiga deixa de valer na hora. Se o próprio administrador esquecer a dele: Supabase → Authentication → Users → o usuário → trocar a senha.
 
 **Atualizar.** Dar Deploy de novo (com o serviço ligado ao GitHub, ele pega o `main`; com zip, gerar o zip novo e enviar antes). O servidor salva todos os personagens ao receber a ordem de parar, e quem estava jogando reconecta sozinho em alguns segundos. Para avisar antes, `desligar 2` no jogo dá dois minutos de contagem (e `desligar cancelar` desfaz).

@@ -107,6 +107,24 @@ export class SupabaseStore implements Store {
     );
   }
 
+  /**
+   * The row stays, marked as deleted, so that a mistake can still be undone by hand in the database.
+   * Its name key gives way to the id, which frees the name for a new character.
+   */
+  async deleteCharacter(id: string, accountId: string): Promise<boolean> {
+    const rows = check(
+      await this.db
+        .from('characters')
+        .update({ deleted_at: new Date().toISOString(), name_key: `#${id}`, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .eq('account_id', accountId)
+        .is('deleted_at', null)
+        .select('id'),
+      'deleteCharacter',
+    );
+    return (rows ?? []).length > 0;
+  }
+
   async logAdmin(accountId: string, character: string, command: string): Promise<void> {
     check(await this.db.from('admin_log').insert({ account_id: accountId, character_name: character, command }), 'logAdmin');
   }
