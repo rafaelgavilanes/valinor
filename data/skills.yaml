@@ -32,7 +32,7 @@ maces:
   aliases: [maça, clava, clavas, mace, maces]
   kind: passive
   weapon: mace
-  classes: { cleric: 1, warrior: 1, druid: 1 }
+  classes: { cleric: 1, warrior: 1, druid: 1, ranger: 1 }
   desc: O manejo de maças e clavas. São armas de impacto, que pedem Força.
 
 staves:
@@ -591,7 +591,7 @@ healing-circle:
     room: $n abre os braços, e uma luz morna passa por todos.
 
 # ------------------------------------------------------------------ Ranger
-# Também aprende: esgueirar (3), esquivar (6), segundo ataque (8).
+# Também aprende: esgueirar (3), seiva (5), esquivar (6), segundo ataque (8), casca de carvalho (10), e as maças entre as armas.
 
 precise-strike:
   name: golpe certeiro
@@ -666,6 +666,22 @@ snare:
     room: $n laça as pernas de $N, que vai ao chão.
     fail: $N salta para fora do seu laço.
 
+dust-in-the-eyes:
+  name: cegueira
+  aliases: [cegar, blind, blindness]
+  kind: spell
+  classes: { ranger: 7 }
+  cost: { mana: 14 }
+  target: enemy
+  desc: Uma palavra do mato, e os olhos do inimigo se enchem de sombra. Enquanto dura, ele erra mais e se defende pior.
+  effects:
+    - { type: affect, name: cegueira, ticks: 2, mods: { hit: -4, armor: -2 }, resist: true }
+  msg:
+    you: Os olhos de $N se turvam, e os golpes começam a sair no vazio.
+    victim: Uma sombra desce sobre os seus olhos!
+    room: $n sopra uma palavra, e os olhos de $N se turvam.
+    fail: $N pisca, sacode a cabeça e continua vendo você.
+
 hunters-mark:
   name: marca do caçador
   aliases: [marca, mark]
@@ -723,7 +739,7 @@ sap:
   name: seiva
   aliases: [sap]
   kind: spell
-  classes: { druid: 2 }
+  classes: { druid: 2, ranger: 5 }
   cost: { mana: 8 }
   target: friend
   desc: A força que fecha a casca de uma árvore fecha também um corte. Serve em você ou num companheiro.
@@ -753,7 +769,7 @@ barkskin:
   name: casca de carvalho
   aliases: [barkskin]
   kind: spell
-  classes: { druid: 4 }
+  classes: { druid: 4, ranger: 10 }
   cost: { mana: 15 }
   target: friend
   desc: A pele ganha a dureza da casca de um carvalho velho. Soma defesa por um bom tempo. Serve em você ou num companheiro.

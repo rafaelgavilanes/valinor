@@ -90,7 +90,7 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 
 ### Perícias e magias (níveis 1 a 15)
 
-62 ao todo, em `data/skills.yaml`: 56 das seis classes e 6 ofícios. O número é o nível em que a classe aprende.
+63 ao todo, em `data/skills.yaml`: 57 das seis classes e 6 ofícios. O Ranger é a única classe que luta por perícia e também lança magia (pedido de 23/12/2026, para ficar como o Ranger do MUD Valinor: várias armas, magias em si e no inimigo, da cura leve à cegueira). A lista exata do Valinor não está mais publicada; o que entrou segue a descrição da ajuda de lá. O número é o nível em que a classe aprende.
 
 | Classe | O que aprende |
 |---|---|
@@ -98,7 +98,7 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 | **Mago** | 1 `centelha` · 2 `lume` · 3 `casca de pedra` · 5 `labareda` · 7 `torpor` · 9 `corisco` · 11 `quebranto` · 13 `chuva de pedras` |
 | **Clérigo** | 1 `alívio` · 2 `castigo` · 3 `fartura` · 4 `bênção` · 5 `purificar` · 7 `cura` · 9 `ira da fonte` · 10 `palavra de retorno` · 12 `amparo` · 13 `roda de cura` |
 | **Ladino** | 1 `apunhalar` · 2 `esgueirar` · 3 `estocada` · 4 `esconder` · 5 `gazua` · 7 `esquivar` (passiva) · 9 `rasteira` · 10 `furtar` · 10 `segundo ataque` (passiva) · 14 `envenenar` |
-| **Ranger** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 6 `esquivar` (passiva) · 8 `segundo ataque` (passiva) · 9 `laço` · 11 `marca do caçador` · 13 `golpe duplo` |
+| **Ranger** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 5 `seiva` (magia: cura leve) · 6 `esquivar` (passiva) · 7 `cegueira` (magia: o inimigo erra mais e se defende pior) · 8 `segundo ataque` (passiva) · 9 `laço` · 10 `casca de carvalho` (magia: defesa) · 11 `marca do caçador` · 13 `golpe duplo` |
 | **Druida** | 1 `espinhos` · 2 `seiva` · 3 `frutos do bosque` · 4 `casca de carvalho` · 5 `purificar` · 6 `raízes` · 8 `enxame` · 10 `renovo` · 12 `relâmpago` · 14 `tempestade` |
 
 Como se aprende, no padrão Diku:

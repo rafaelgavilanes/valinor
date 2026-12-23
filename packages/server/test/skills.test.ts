@@ -398,6 +398,34 @@ describe('using a skill', () => {
 });
 
 describe('spells', () => {
+  it('gives the ranger a few spells of the woods beside the skills: on itself and on the enemy', async () => {
+    const { c, p, game } = await hero('ranger', 'school:yard', 10);
+    await c.cmd('pericias');
+    // A ranger now has the four lists: it is the one class that fights by skill and also casts.
+    expect(c.text().filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Magias', 'Armas · quanto você sabe de cada família', 'Ofícios']);
+    const ranger = Object.entries(game.data.skills).filter(([, def]) => def.kind === 'spell' && def.classes.ranger !== undefined);
+    expect(ranger.map(([, def]) => `${def.name} ${def.classes.ranger}`).sort()).toEqual(['casca de carvalho 10', 'cegueira 7', 'seiva 5']);
+    expect(game.data.skills.maces!.classes.ranger).toBe(1);
+
+    p.data.hp = 100;
+    c.clear();
+    await c.cmd('conjurar seiva');
+    expect(c.text()).toEqual(['Suas feridas se fecham como casca nova.']);
+    expect(p.data.hp).toBeGreaterThan(100);
+    p.wait = 0;
+    c.clear();
+    await c.cmd('conjurar casca de carvalho');
+    expect(c.text()).toEqual(['Sua pele escurece e engrossa como casca de carvalho.']);
+    expect(p.mod('armor')).toBeGreaterThanOrEqual(4);
+    const wolf = spawn(game, p.room, 5, { hp: 5000 });
+    p.wait = 0;
+    c.clear();
+    await c.cmd('conjurar cegueira lobo');
+    expect(c.text()).toEqual(['Os olhos de um lobo cinzento se turvam, e os golpes começam a sair no vazio.']);
+    expect(wolf.affects.map((a) => a.name)).toEqual(['cegueira']);
+    expect(wolf.affects[0]!.mods).toMatchObject({ hit: -4, armor: -2 });
+  });
+
   it('casts on the creature named, on the opponent when none is named, and burns half the mana on a failure', async () => {
     const { c, p, game, rounds } = await hero('mage');
     const wolf = spawn(game, p.room, 15, { hp: 5000 });

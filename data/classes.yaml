@@ -43,7 +43,7 @@ ranger:
   name: Ranger
   nameF: Ranger
   role: batedor
-  desc: Conhece a mata e o rastro. Luta bem, anda leve e sabe um pouco da magia do mato.
+  desc: Conhece a mata e o rastro. Luta bem com várias armas, anda leve e lança algumas magias do mato, em si e no inimigo.
   primary: dex
   hp: [8, 12]
   mana: [2, 4]
