@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { creationInput, creationMenu, startCreation } from '../src/account/creation';
 import { attackOf, defenseOf } from '../src/engine/combat';
 import { numbersOf, odds, tryOn } from '../src/engine/numbers';
-import { hitChance } from '../src/engine/rules';
+import { hitChance, improveOdds } from '../src/engine/rules';
 import { practiceWeapon } from '../src/engine/skills';
 import { starterSkills } from '../src/store/migrate';
 import { Mob } from '../src/world/mob';
@@ -235,7 +235,7 @@ describe('where each number comes from', () => {
         'Constituição 13  bônus +1',
         'Vida a cada nível +1',
         'Inteligência 10  bônus +0',
-        'Cada PRATICAR rende 25%',
+        'O que o mestre ensina começa em 50%',
         'Ataque 4',
         'Guerreiro de nível 1: 1 · Força +3',
         'Você acerta 63% dos golpes numa criatura do seu nível. Cada ponto de ataque vale 3%.',
@@ -256,7 +256,7 @@ describe('where each number comes from', () => {
     const text = await say(c, 'atributos');
     expect(text).toContain('Mana a cada nível +3');
     expect(text.some((l) => /^Dano de centelha.* \+3$/.test(l))).toBe(true);
-    expect(text).toContain('Cada PRATICAR rende 34%');
+    expect(text).toContain('O que o mestre ensina começa em 59%');
     await say(c, 'ficha');
     expect(c.text()).toContain('Inteligência   17  +3 mana por nível');
   });
@@ -301,11 +301,11 @@ describe('proficiency with weapons', () => {
     const at = text.indexOf('Armas · quanto você sabe de cada família');
     expect(at).toBeGreaterThan(0);
     expect(text.slice(at + 1, at + 6)).toEqual([
-      ' 1 Adagas     não praticada ataque −2',
+      ' 1 Adagas     1 prática, 5 ouro',
       ' 1 Espadas    50%           ataque +0',
-      ' 1 Lanças     não praticada ataque −2',
-      ' 1 Maças      não praticada ataque −2',
-      ' 1 Martelos   não praticada ataque −2',
+      ' 1 Lanças     1 prática, 5 ouro',
+      ' 1 Maças      1 prática, 5 ouro',
+      ' 1 Martelos   1 prática, 5 ouro',
     ]);
     // A warrior trains no staves: the family is not on its list.
     expect(text.some((l) => l.includes('Cajados'))).toBe(false);
@@ -349,24 +349,36 @@ describe('proficiency with weapons', () => {
     expect(await say(c, 'olhar adaga')).toContain('Sua classe não treina adagas: ataque −2 com esta arma.');
   });
 
-  it('is taught by the master up to his limit, and by the blows that land from there on', async () => {
+  it('is taught once by the master, and grows with the blows that land from there on', async () => {
     const { c, p, game } = await hero('warrior', 'Davi', 'school:practice-hall');
     await say(c, 'empunhar espada');
-    expect(await say(c, 'praticar espadas')).toEqual(['Você pratica espadas com Mestre Aldric. (75%)', 'Com uma arma dessa família na mão: ataque +1.']);
-    expect(await say(c, 'praticar espadas')).toEqual(["Mestre Aldric diz: 'O que eu podia ensinar de espadas, você já sabe. Agora é usar.'"]);
+    // The family the character was born with is already learned: the master has nothing to add.
+    expect(await say(c, 'praticar espadas')).toEqual(["Mestre Aldric diz: 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
     expect(await say(c, 'praticar cajados')).toEqual(['Mestre Aldric não conhece nada com esse nome que sirva à sua classe. PRATICAR sozinho mostra a lista.']);
-    // A blow that lands: with the dice on its side, the hand learns a point.
+    // A blow that lands: with the dice on its side, the hand learns a point, from wherever it stands.
     game.rng = () => 0;
     c.clear();
     practiceWeapon(game, p);
-    expect(p.data.skills.swords).toBe(76);
+    expect(p.data.skills.swords).toBe(51);
     await c.cmd('salvar');
-    expect(c.text()[0]).toBe('Você está melhorando em espadas. (76%)');
-    // Below what the master teaches, blows alone teach nothing: that is what he is for.
+    expect(c.text()[0]).toBe('Você está melhorando em espadas. (51%)');
+    // A family never learned teaches nothing by blows alone: the first lesson is the master's.
     p.inventory.push(game.world.makeItem('school:training-mace')!);
     await say(c, 'empunhar maca');
     practiceWeapon(game, p);
     expect(p.data.skills.maces ?? 0).toBe(0);
+    // One lesson, one practice. At the school it costs no gold.
+    const gold = p.data.gold;
+    expect(await say(c, 'praticar macas')).toEqual(['Mestre Aldric ensina você: maças. (50%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe com os golpes que acertam. Custou 1 prática.']);
+    expect(p.data.gold).toBe(gold);
+  });
+
+  it('learns faster while the thing is new', () => {
+    const t = makeGame({}).game.data.tables;
+    expect(improveOdds(t, 50, 10)).toBe(30);
+    expect(improveOdds(t, 75, 10)).toBe(12);
+    expect(improveOdds(t, 50, 10, t.weapons.improveChance)).toBe(15);
+    expect(improveOdds(t, 90, 16)).toBe(18);
   });
 
   it('explains itself under AJUDA', async () => {

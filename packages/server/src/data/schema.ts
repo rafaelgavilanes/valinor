@@ -218,7 +218,7 @@ const mobSchema = z
      * A master: what it teaches (`subjects`: skills, spells, the handling of weapons; every one when left out), to which classes
      * (every class when left out) and, when set, the highest skill level it knows.
      */
-    teaches: z.object({ subjects: z.array(z.enum(SUBJECTS)).min(1).optional(), classes: z.array(slug).min(1).optional(), upTo: int.positive().optional() }).strict().optional(),
+    teaches: z.object({ subjects: z.array(z.enum(SUBJECTS)).min(1).optional(), classes: z.array(slug).min(1).optional(), upTo: int.positive().optional(), free: z.boolean().optional() }).strict().optional(),
     /** Blows of its own, beyond the plain attack: a poisoned bite, a web, a curse, a healing chant. At most one a round. */
     attacks: z.array(z.lazy(() => mobAttackSchema)).default([]),
     /** What makes a chief more than a big creature. */
@@ -601,8 +601,14 @@ export const tablesSchema = z
       }),
     carry: z.object({ base: z.number(), perStr: z.number() }).strict(),
     levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]) }).strict(),
-    /** Learning: what a practice adds (plus perInt for each point of INT bonus), how far a master takes a skill, and how use takes it the rest of the way. */
-    practice: z.object({ gain: z.number(), perInt: z.number(), masterCap: z.number(), improveChance: z.number() }).strict(),
+    /**
+     * Learning. A master teaches a thing once: it starts at `learnAt` percent (plus `perInt` for each point of INT bonus) and from
+     * there only use takes it further, at `improveChance` percent an attempt, times `quickFactor` while it is below `quickBelow`.
+     * A lesson costs one practice for each `sessionsEvery` levels of the thing begun, and `goldPerLevel` gold a level.
+     */
+    practice: z
+      .object({ learnAt: z.number().min(1).max(100), perInt: z.number(), improveChance: z.number(), quickBelow: z.number(), quickFactor: z.number().positive(), sessionsEvery: z.number().int().positive(), goldPerLevel: z.number().int().min(0) })
+      .strict(),
     /** Passive skills: chance in percent when the skill is at 100%. */
     passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),
     /**

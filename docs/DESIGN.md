@@ -108,10 +108,11 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 Como se aprende, no padrão Diku:
 
 - O personagem nasce com 3 **práticas** e ganha, a cada nível, 2 + bônus de SAB (o Humano ganha uma a mais de tempos em tempos).
-- `praticar` diante de um mestre mostra a lista. `praticar <nome>` gasta uma prática e sobe a perícia em 25% + 3% por ponto de bônus de INT, até 75%.
+- `praticar` diante de um mestre mostra a lista. `praticar <nome>` é a aula: o mestre ensina cada coisa uma vez só, e ela começa em 50% + 3% por ponto de bônus de INT.
+- A aula custa práticas (1, mais 1 a cada 5 níveis da perícia) e ouro (5 por nível da perícia; na escola não custa ouro). Os números ficam em `tables.yaml › practice`.
 - Há três coisas para aprender, cada uma com a sua lista e o seu mestre: perícias, magias e armas (a proficiência em cada família de arma). Em Valdoren, cada mestre ensina a todas as classes: armas com a capitã Maera (Quartel da Muralha), perícias com a batedora Lysa (Casa dos Batedores) e magias com Mestre Orvalen (Torre do Lume). As outras cinco casas de classe continuam na cidade, sem ensino.
 - Mestre Aldric, na escola, ensina o começo das três coisas (níveis 1 e 2) a todas as classes. O mestre é uma criatura com `teaches: { subjects?: [skill, spell, weapon], classes?: [...], upTo? }` no arquivo da área; sem `subjects` ensina tudo, sem `classes` ensina a todas. O validador exige um mestre sem `upTo` para cada assunto de cada classe.
-- De 75% a 100% a perícia sobe sozinha, com o uso (12% de chance a cada uso que dá certo).
+- Depois da aula só o uso melhora, até 100%: 12% de chance a cada tentativa (acerto ou erro), 30% enquanto a perícia está abaixo de 75%. A proficiência em arma sobe com os golpes que acertam (6%, 15% abaixo de 75%).
 - A chance de dar certo é o quanto se sabe. Magia que falha gasta metade da mana. Perícia marcada com `contest` também depende da diferença de nível para o alvo.
 - Perícia se usa pelo nome (`chutar rato`); magia, com `conjurar` (`conjurar centelha rato`, ou `cj cent rato`). Nome de mais de uma palavra não precisa de aspas.
 - Depois de usar uma perícia ou magia, o personagem só age de novo na rodada seguinte. Algumas ainda têm recarga própria, em rodadas.

@@ -125,10 +125,10 @@
   commands: [pericias, praticar, conjurar, efeitos]
   text: |
     PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende, em três listas: perícias, magias e armas.
-    Para aprender ou melhorar, vá ao mestre e digite PRATICAR <nome>. Cada vez gasta uma prática, e cada nível traz mais práticas.
+    Para aprender, vá ao mestre e digite PRATICAR <nome>. A aula gasta práticas e um pouco de ouro; cada nível traz mais práticas.
+    O mestre ensina cada coisa uma vez só. Depois da aula, só o uso melhora: quanto mais você usa, mais dá certo.
     Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen. PERICIAS diz em que casa está cada um.
-    Mestre Aldric, na escola, ensina o começo de tudo.
-    O mestre leva você até 75%. O resto vem com o uso.
+    Mestre Aldric, na escola, ensina o começo de tudo, sem cobrar ouro.
     Perícia se usa pelo nome: CHUTAR RATO. Gasta movimento.
     Magia se usa com CONJURAR: CONJURAR CENTELHA RATO. Gasta mana.
     Arma não tem comando: quanto mais você sabe da família dela (espadas, adagas, maças, cajados, lanças, martelos), mais você acerta.

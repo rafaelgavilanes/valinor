@@ -249,7 +249,7 @@ async function run(): Promise<void> {
     await ana.cmd('praticar chutar');
     await ana.text('a mestra de armas não ensina perícia e diz quem ensina', 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).');
     await ana.cmd('praticar espadas');
-    await ana.text('pratica a espada com a mestra de armas', 'Você pratica espadas com a capitã Maera. (75%)');
+    await ana.text('a espada com que nasceu ela já sabe', 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.');
     await ana.cmd('leste');
     await ana.room('valdoren:grate-lane');
     await ana.cmd('leste');
@@ -268,7 +268,7 @@ async function run(): Promise<void> {
     await ana.cmd('praticar');
     await ana.text('vê o que a batedora ensina', 'A batedora Lysa ensina perícias');
     await ana.cmd('praticar chutar');
-    await ana.text('aprende a chutar', 'ensina você: chutar');
+    await ana.text('aprende a chutar, pagando a aula', 'Custou 1 prática e 5 de ouro.');
     await ana.expect('ganha o botão da perícia', (m) => m.t === 'skills' && m.list.some((x) => x.cmd === 'chutar' && x.wait === 0));
     await ana.cmd('ajuda chutar');
     await ana.text('lê o que a perícia faz', 'Como usar: CHUTAR <alvo>');

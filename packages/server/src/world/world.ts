@@ -505,7 +505,7 @@ export class World {
     const mark = viewer ? this.questMark?.(viewer, mob.key) : undefined;
     // A resident with a quest for the viewer talks about it before anything else.
     if (mark) actions.push({ cmd: `falar ${mob.handle}`, label: mark === 'offer' ? 'Missão' : 'Falar da missão' });
-    if (mob.def.teaches && (!viewer || this.teachesSomething(mob, viewer))) actions.push({ cmd: 'praticar', label: 'Praticar' });
+    if (mob.def.teaches && (!viewer || this.teachesSomething(mob, viewer))) actions.push({ cmd: 'praticar', label: 'Aprender' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });

@@ -102,7 +102,7 @@ describe('long answers as coloured text', () => {
     const all = lines(ana);
     expect(all[0]!.s).toBe('Perícias, magias e armas de Guerreira');
     expect(all[1]!.s).toBe('Perícias');
-    expect(all[2]).toMatchObject({ s: ' 1 Chutar             não aprendida 3 mov', a: [{ label: 'Praticar' }, { cmd: 'ajuda chutar', label: 'O que faz' }] });
+    expect(all[2]).toMatchObject({ s: ' 1 Chutar             1 prática, 5 ouro', a: [{ cmd: 'praticar chutar', label: 'Aprender' }, { cmd: 'ajuda chutar', label: 'O que faz' }] });
     expect(all[3]).toMatchObject({ c: 'system', s: ' 3 Resgatar           nível 3       5 mov', a: [{ label: 'O que faz' }] });
   });
 

@@ -4,7 +4,7 @@ import { blowOf } from '../engine/combat';
 import { needMod } from '../engine/needs';
 import { ATTR_NAME, SHEET_ORDER, damageText, mentalAttr, numbersOf, odds, proficiencyScale, signed, skillsOn } from '../engine/numbers';
 import { handling } from '../engine/skills';
-import { attrBonus } from '../engine/rules';
+import { attrBonus, improveOdds, learnAt } from '../engine/rules';
 import type { Game } from '../game';
 import { capitalize, joinList, kindName } from '../text/pt';
 import { span } from '../text/rich';
@@ -45,7 +45,7 @@ function attrRows(game: Game, p: Player, a: Attr): Row[] {
     case 'con':
       return [plain('Vida a cada nível', b), gain('Vida que volta por minuto', b)];
     case 'int':
-      return [...mana, ...skills, ...mind, ['Cada PRATICAR rende', `${Math.max(5, Math.round(t.practice.gain + t.practice.perInt * b))}%`, 'value'], ['Perícia sobe com o uso', `${t.practice.improveChance + 2 * Math.max(0, b)}% por acerto`, 'value']];
+      return [...mana, ...skills, ...mind, ['O que o mestre ensina começa em', `${learnAt(t, p.attr(a))}%`, 'value'], ['Perícia sobe com o uso', `${improveOdds(t, 100, p.attr(a))}% por tentativa`, 'value']];
     case 'wis':
       return [...mana, ...skills, ...mind, gain('Práticas a cada nível', b)];
   }

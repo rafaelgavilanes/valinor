@@ -116,6 +116,24 @@ export function subjectOf(def: SkillDef): Subject {
   return def.weapon ? 'weapon' : def.kind === 'spell' ? 'spell' : 'skill';
 }
 
+/** What a lesson costs: practices by how advanced the thing is, and gold by its level. A master who teaches for free charges no gold. */
+export function lessonCost(tables: Tables, level: number, free = false): { sessions: number; gold: number } {
+  const t = tables.practice;
+  return { sessions: 1 + Math.floor(level / t.sessionsEvery), gold: free ? 0 : level * t.goldPerLevel };
+}
+
+/** How well a thing is known right after the lesson. A quick mind starts further ahead. */
+export function learnAt(tables: Tables, int: number): number {
+  const t = tables.practice;
+  return Math.max(5, Math.min(95, Math.round(t.learnAt + t.perInt * attrBonus(int))));
+}
+
+/** The chance in percent of an attempt teaching something: quicker while the thing is still new. */
+export function improveOdds(tables: Tables, known: number, int: number, base = tables.practice.improveChance): number {
+  const t = tables.practice;
+  return Math.round((known < t.quickBelow ? base * t.quickFactor : base) + 2 * Math.max(0, attrBonus(int)));
+}
+
 /** The subjects a master teaches to a class, in the order of the lists. Empty for who teaches that class nothing. */
 export function subjectsTaught(mob: MobDef, cls: string): Subject[] {
   const t = mob.teaches;

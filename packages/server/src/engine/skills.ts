@@ -13,7 +13,7 @@ import type { Player } from '../world/player';
 import { addAffect, dropAffects, reveal } from './affects';
 import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { PULSES } from './loop';
-import { attrBonus, between, chance, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf } from './rules';
+import { attrBonus, between, chance, improveOdds, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf } from './rules';
 import { groupHere } from './group';
 
 export interface SkillRef {
@@ -162,12 +162,11 @@ export function practiceWeapon(game: Game, p: Player): void {
   if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, game.data.tables.weapons.improveChance);
 }
 
-/** Past what a master teaches, a skill grows with use. */
-function improve(game: Game, p: Player, id: string, def: SkillDef, percent = game.data.tables.practice.improveChance): void {
-  const t = game.data.tables.practice;
+/** A master only begins a skill: from the lesson on, it grows with use. */
+export function improve(game: Game, p: Player, id: string, def: SkillDef, percent = game.data.tables.practice.improveChance): void {
   const known = learned(p, id);
-  if (known < t.masterCap || known >= 100) return;
-  if (!chance(game.rng, percent + 2 * Math.max(0, attrBonus(p.attr('int'))))) return;
+  if (known <= 0 || known >= 100) return;
+  if (!chance(game.rng, improveOdds(game.data.tables, known, p.attr('int'), percent))) return;
   p.data.skills[id] = known + 1;
   p.dirty = true;
   p.skillsDirty = true;
@@ -339,6 +338,8 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
     p.line('miss', def.msg.fail ? fill(def.msg.fail, 'você', targetName) : def.kind === 'spell' ? `Você perde a concentração, e ${def.name} se desfaz.` : `Você tenta ${def.name}, mas não dá certo.`);
     world.toRoom(p.room, 'plain', def.kind === 'spell' ? `${p.name} tropeça nas palavras de uma magia.` : `${p.name} tenta ${def.name} e erra.`, [p]);
     if (def.effects.some((e) => hostile(def, e) || e.type === 'steal')) for (const t of aimed.targets) if (t instanceof Mob) startFight(t);
+    // Getting it wrong teaches too.
+    improve(game, p, id, def);
     return;
   }
   p.data.mana -= mana;
