@@ -633,7 +633,7 @@ export class Stage {
     }
     // On a tall, narrow picture (a phone) the room sits lower: the name of the place and the small map are
     // drawn over the top, and under the floor there is only the rock the room stands on.
-    const drop = 0.5 + Math.max(0, Math.min(0.7, (halfH - 4.3) * 0.8)) * (halfW === minW ? 1 : 0);
+    const drop = halfW === minW ? Math.max(0.5, halfH - 4.05) : 0.5;
     this.camera.left = -halfW;
     this.camera.right = halfW;
     this.camera.top = halfH + drop;

@@ -214,7 +214,7 @@ button:focus-visible {
 #stage {
   position: relative;
   flex: none;
-  height: calc(var(--app-h, 100dvh) * 0.42);
+  height: calc(var(--app-h, 100dvh) * 0.47);
   min-height: 210px;
   touch-action: pan-y;
   user-select: none;
@@ -1093,12 +1093,30 @@ button:focus-visible {
 
 /* ---------- top bar button, panels over the game ---------- */
 #open-settings {
-  margin-left: auto;
-  padding: 4px 8px;
-  background: none;
-  border-color: transparent;
-  color: var(--dim);
+  position: absolute;
+  right: 8px;
+  top: 114px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b0e1890;
+  border-color: #3a4060;
+  color: #c9cde0;
   line-height: 0;
+}
+#open-settings[hidden] {
+  display: none;
+}
+/* The game screen has no bar on top: the whole height goes to the room, the text and the buttons. */
+.in-game .top {
+  display: none;
+}
+.in-game #view-game {
+  padding-top: env(safe-area-inset-top);
 }
 .overlay {
   position: absolute;
@@ -1699,4 +1717,11 @@ button:focus-visible {
   width: 100%;
   min-height: 44px;
   font-size: 15px;
+}
+/* A short screen (the keyboard is up): the picture is too low to hold the gear under the small map. */
+.compact #open-settings {
+  top: auto;
+  bottom: 4px;
+  width: 28px;
+  height: 28px;
 }

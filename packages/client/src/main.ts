@@ -19,11 +19,19 @@ const QUEST_KEY = 'aurinor.quest';
 
 type View = 'loading' | 'login' | 'menu' | 'game';
 
+let areaName = '';
+let others = '';
+function paintArea(): void {
+  $('room-area').textContent = others ? `${areaName} · ${others}` : areaName;
+}
+
 function show(view: View): void {
   const wasHidden = $(`view-${view}`).hidden;
   for (const v of ['loading', 'login', 'menu', 'game'] as const) $(`view-${v}`).hidden = v !== view;
   // The settings and the large map belong to the game screen.
   $('open-settings').hidden = view !== 'game';
+  // In the game the bar with the name of the game gives its place to the picture of the room.
+  document.documentElement.classList.toggle('in-game', view === 'game');
   if (view !== 'game') {
     $('settings').hidden = true;
     $('map-panel').hidden = true;
@@ -270,7 +278,8 @@ function applyPrefs(prefs: Prefs | null): void {
 function renderRoom(): void {
   if (!room) return;
   $('room-name').textContent = room.name;
-  $('room-area').textContent = room.area;
+  areaName = room.area;
+  paintArea();
   const exits = $('exits');
   exits.replaceChildren(
     ...room.exits.map((exit) => {
@@ -562,6 +571,9 @@ function onMessage(msg: ServerMsg): void {
       break;
     case 'who':
       $('status').textContent = msg.online === 1 ? 'on-line · só você' : `${msg.online} on-line`;
+      // Under the name of the room, and only when there is somebody else to meet.
+      others = msg.online > 1 ? `${msg.online} on-line` : '';
+      paintArea();
       break;
     case 'bye':
       print({ c: 'system', s: msg.text });
