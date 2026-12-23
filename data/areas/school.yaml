@@ -919,7 +919,7 @@ resets:
   - { mob: drillmaster, room: practice-hall }
   - { mob: headmistress, room: arch }
   - { mob: scarecrow, room: yard, max: 2 }
-  - { mob: cellar-rat, room: cellar, max: 2 }
+  - { mob: cellar-rat, room: cellar, max: 3 }
   - { object: bread, room: refectory, max: 2 }
 
 # Missões: o que cada passo pede (goal) é um destes: talk, kill (com count), deliver (com count e to), visit.

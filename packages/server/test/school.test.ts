@@ -94,7 +94,7 @@ describe('the school', () => {
     expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: false, gloom: true });
     const cat = c.last('entities')!.list.find((e) => e.name === 'Gato')!;
     expect(cat).toMatchObject({ kind: 'npc', mini: { body: 'quadruped' }, actions: [{ cmd: 'olhar gato', label: 'Olhar' }] });
-    expect(c.last('entities')!.list.filter((e) => e.kind === 'mob').map((e) => e.name)).toEqual(['Ratazana', 'Ratazana']);
+    expect(c.last('entities')!.list.filter((e) => e.kind === 'mob').map((e) => e.name)).toEqual(['Ratazana', 'Ratazana', 'Ratazana']);
     c.clear();
     await c.cmd('falar gato');
     expect(c.text()).toEqual(['Um gato preto não tem nada a dizer.']);

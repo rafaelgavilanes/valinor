@@ -99,7 +99,26 @@ needs:
       each: A sede consome você. BEBA alguma coisa já.
 # Carga máxima: base + perStr * Força
 carry: { base: 20, perStr: 5 }
-levelUp: { practices: 2, move: [3, 6] }
+# A cada `attrEvery` níveis o personagem ganha 1 ponto de atributo, que MELHORAR gasta. Nenhum atributo passa de `attrMax`.
+levelUp: { practices: 2, move: [3, 6], attrEvery: 3, attrMax: 20 }
+# Alinhamento: abater criatura má (alinhamento até `creature`) puxa para o bem; furtar morador tira `theft`.
+# Bom (de `good` para cima): ataque +`smite` contra criatura má, e o templo cobra `templeGood` do preço.
+# Mau (de `evil` para baixo): o templo cobra `templeEvil` vezes o preço.
+alignment: { good: 350, evil: -350, creature: -200, smite: 2, templeGood: 0.5, templeEvil: 2, theft: 40 }
+# Contratos da guarda: `kills` abates (mínimo e máximo) de uma criatura até `levelsBelow` níveis abaixo do personagem.
+# Pagam `goldPerLevel` de ouro por abate e por nível da criatura, e `xpFactor` da experiência que os abates já deram.
+contracts: { kills: [4, 7], levelsBelow: 3, goldPerLevel: 4, xpFactor: 0.5 }
+# Renome: o que um contrato cumprido e um chefe abatido pagam, e o nome de cada degrau.
+renown:
+  contract: 1
+  boss: 2
+  ranks:
+    - { at: 0, name: sem renome }
+    - { at: 3, name: conhecido da guarda }
+    - { at: 10, name: nome na praça }
+    - { at: 25, name: braço de Valdoren }
+    - { at: 50, name: herói do vale }
+    - { at: 100, name: lenda de Aurinor }
 # Grupo: o abate vale mais `xpBonusPerMember` para cada companheiro na sala além do primeiro, até `maxBonus`,
 # e esse total é repartido pelo nível de cada um. Com 0.5, dois recebem 75% cada, três 67%, quatro 62%, seis 58%:
 # como o grupo mata mais depressa que um só, andar junto rende mais que andar sozinho.

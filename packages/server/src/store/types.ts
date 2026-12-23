@@ -24,8 +24,18 @@ export interface SavedCorpse {
   items: SavedItem[];
 }
 
+/** A contract of the guard: so many kills of one creature, for a pay agreed beforehand. */
+export interface Contract {
+  /** Creature key ("area:id"). */
+  mob: string;
+  need: number;
+  n: number;
+  gold: number;
+  xp: number;
+}
+
 export interface CharData {
-  schemaVersion: 5;
+  schemaVersion: 6;
   /** Absent in characters created before the question existed: read as 'm'. */
   gender?: 'm' | 'f';
   attrs: Attrs;
@@ -68,6 +78,12 @@ export interface CharData {
   autoAssist?: boolean;
   /** What CONFIG turned on or off. What is absent reads as the standard of each setting. */
   config?: { gold?: boolean; loot?: boolean; brief?: boolean };
+  /** Attribute points still to spend with MELHORAR. */
+  attrPoints?: number;
+  /** Renown: contracts fulfilled and bosses brought down. */
+  renown?: number;
+  /** The contract of the guard under way. */
+  contract?: Contract;
   /** What goes beside the name in QUEM, and what others read on a look. */
   title?: string;
   desc?: string;

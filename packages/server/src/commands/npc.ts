@@ -1,5 +1,7 @@
 import { span } from '../text/rich';
+import { contractDone, contractTarget, contractText, drawContract, payContract } from '../engine/contracts';
 import { accept, active, offers, onTalk, questMark, quests } from '../engine/quests';
+import { renownRank } from '../engine/standing';
 import { serve } from '../engine/services';
 import { normalize } from '../text/pt';
 import type { CommandDef } from './registry';
@@ -81,4 +83,45 @@ export const npcCommands: CommandDef[] = [
       game.world.refreshRoomFor(p);
     },
   },
+  {
+    name: 'contrato',
+    aliases: ['contratos', 'bounty'],
+    run({ game, player: p, args }) {
+      const { tables } = game.data;
+      const giver = [...p.room.mobs].find((m) => m.has('contracts'));
+      const contract = p.data.contract;
+      const word = normalize(args[0] ?? '');
+      if (word && 'abandonar'.startsWith(word)) {
+        if (!contract) return p.line('plain', 'Você não tem contrato nenhum.');
+        delete p.data.contract;
+        p.dirty = true;
+        p.questsDirty = true;
+        return p.line('system', 'Você rasga o contrato. A guarda tem outro quando você quiser: CONTRATO.');
+      }
+      if (contract && contractDone(contract)) {
+        if (!giver) return p.line('quest', 'Contrato cumprido. Quem paga é o sargento Raddock, no Portão Sul de Valdoren.');
+        return payContract(game, p, giver);
+      }
+      if (contract) {
+        p.rich('title', ['Contrato da guarda']);
+        p.rich('quest', [`Alvo: ${contractText(game, contract)}. `, span('value', `${contract.n} de ${contract.need}`)]);
+        p.rich('plain', [span('dim', `Paga ${contract.gold} de ouro${p.level < tables.levelCap ? `, ${contract.xp} de experiência` : ''} e renome +${tables.renown.contract}. CONTRATO ABANDONAR rasga.`)]);
+        return;
+      }
+      if (!giver) return p.line('plain', 'Contrato quem dá é o sargento Raddock, no Portão Sul de Valdoren.');
+      const drawn = drawContract(game, p);
+      if (!drawn) return p.line('npc', `${giver.Name} diz: 'Hoje não tenho nada para o seu tamanho.'`);
+      p.data.contract = drawn;
+      p.dirty = true;
+      p.questsDirty = true;
+      const target = contractTarget(game, drawn);
+      p.line('npc', `${giver.Name} diz: 'Tem serviço. ${capitalizeFirst(target?.def.name ?? 'uma criatura')}: ${drawn.need} a menos, e a guarda paga.${target ? ` Lugar: ${target.area}.` : ''}'`);
+      p.rich('quest', [`Contrato aceito: ${contractText(game, drawn)}.`]);
+      p.rich('plain', [span('dim', `Paga ${drawn.gold} de ouro${p.level < tables.levelCap ? `, ${drawn.xp} de experiência` : ''} e renome +${tables.renown.contract} (você é ${renownRank(tables, p.data.renown ?? 0)}). CONTRATO mostra o andamento.`)]);
+    },
+  },
 ];
+
+function capitalizeFirst(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

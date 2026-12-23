@@ -78,4 +78,15 @@ describe('settings and the small commands around them', () => {
     expect(await say('titulo nenhum')).toEqual(['Título apagado.']);
     expect(await say('quem')).toContain('  [ 1 Humano Guerreiro] Davi (você)');
   });
+
+  it('sends the last command again with REPETIR or !', async () => {
+    const { say } = await start();
+    expect(await say('repetir')).toEqual(['Você ainda não deu nenhum comando para repetir.']);
+    expect(await say('hora')).toHaveLength(3);
+    const again = await say('!');
+    expect(again[0]).toBe('> hora');
+    expect(again).toHaveLength(4);
+    // Repeating does not become the command to repeat.
+    expect((await say('repetir'))[0]).toBe('> hora');
+  });
 });

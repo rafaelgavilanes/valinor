@@ -38,6 +38,10 @@ export function levelUp(game: Game, p: Player): void {
   p.vitalsDirty = true;
   p.line('title', `*** Você alcançou o nível ${p.level}! ***`);
   p.line('good', `Vida +${hp}, mana +${mana}, movimento +${move}, práticas +${practices}.`);
+  if (p.level % tables.levelUp.attrEvery === 0) {
+    d.attrPoints = (d.attrPoints ?? 0) + 1;
+    p.line('good', 'Você ganhou 1 ponto de atributo. MELHORAR mostra onde gastar.', [{ cmd: 'melhorar', label: 'Melhorar um atributo' }]);
+  }
   if (p.level >= tables.levelCap) p.line('system', 'Este é o nível máximo desta fase do jogo.');
   game.world.toAll('system', `[${p.name} alcançou o nível ${p.level}.]`, [p]);
   game.world.fx(p.room, 'level', p);

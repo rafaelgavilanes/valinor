@@ -111,7 +111,7 @@ const miniSchema = z
  * passive: never hits back (a training dummy). nocorpse: leaves no body, what it carried falls to the floor.
  * banker, innkeeper: offer that service where they stand.
  */
-export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper'] as const;
+export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper', 'contracts'] as const;
 
 /**
  * What a temporary effect does besides its numbers.
@@ -637,7 +637,19 @@ export const tablesSchema = z
         }
       }),
     carry: z.object({ base: z.number(), perStr: z.number() }).strict(),
-    levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]) }).strict(),
+    levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]), attrEvery: z.number().int().positive(), attrMax: z.number().int().positive() }).strict(),
+    /** Where "bom" and "mau" start, and what each is worth. */
+    alignment: z
+      .object({ good: z.number().int(), evil: z.number().int(), creature: z.number().int().negative(), smite: z.number().int(), templeGood: z.number(), templeEvil: z.number(), theft: z.number().int() })
+      .strict(),
+    /** Contracts of the guard: how many kills, of creatures how far below the character, and what they pay. */
+    contracts: z
+      .object({ kills: z.tuple([z.number().int().positive(), z.number().int().positive()]), levelsBelow: z.number().int().nonnegative(), goldPerLevel: z.number().positive(), xpFactor: z.number().nonnegative() })
+      .strict(),
+    /** Renown: what pays it, and the name of each step. */
+    renown: z
+      .object({ contract: z.number().int(), boss: z.number().int(), ranks: z.array(z.object({ at: z.number().int().nonnegative(), name: z.string().min(1) }).strict()).min(1) })
+      .strict(),
     /**
      * Learning. A master teaches a thing once: it starts at `learnAt` percent (plus `perInt` for each point of INT bonus) and from
      * there only use takes it further, at `improveChance` percent an attempt, times `quickFactor` while it is below `quickBelow`.

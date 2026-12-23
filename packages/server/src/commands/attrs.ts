@@ -1,12 +1,12 @@
 import type { SpanClass } from '@aurinor/shared';
-import type { Attr } from '../data/schema';
+import { ATTRS, type Attr } from '../data/schema';
 import { blowOf } from '../engine/combat';
 import { needMod } from '../engine/needs';
-import { ATTR_NAME, SHEET_ORDER, damageText, mentalAttr, numbersOf, odds, proficiencyScale, signed, skillsOn } from '../engine/numbers';
+import { ATTR_NAME, SHEET_ORDER, attrUses, damageText, mentalAttr, numbersOf, odds, proficiencyScale, signed, skillsOn } from '../engine/numbers';
 import { handling } from '../engine/skills';
 import { attrBonus, improveOdds, learnAt } from '../engine/rules';
 import type { Game } from '../game';
-import { capitalize, joinList, kindName } from '../text/pt';
+import { capitalize, joinList, kindName, normalize } from '../text/pt';
 import { span } from '../text/rich';
 import { affectMod } from '../world/affects';
 import type { Player } from '../world/player';
@@ -101,6 +101,43 @@ export const attrCommands: CommandDef[] = [
         span('dim', sumOf([`${weapon ? weapon.name : 'punhos'} ${blow.dice[0]}d${blow.dice[1]}`, [ATTR_NAME[blow.attr], attrBonus(n.attrs[blow.attr])], ['equipamento', p.mod('dam') - dam], ['efeitos', dam]])),
       ]);
       p.rich('plain', [span('dim', 'Os pontos de atributo vêm da criação do personagem. Equipamento e magias somam por cima, e OLHAR <objeto> mostra o que cada peça muda.')]);
+    },
+  },
+  {
+    name: 'melhorar',
+    aliases: ['evoluir', 'improve'],
+    whileAsleep: true,
+    run({ game, player: p, args }) {
+      const { attrEvery, attrMax } = game.data.tables.levelUp;
+      const points = p.data.attrPoints ?? 0;
+      if (!args.length) {
+        p.rich('title', ['Melhorar um atributo']);
+        p.rich('plain', [span('dim', `Você ganha 1 ponto a cada ${attrEvery} níveis. Cada ponto sobe um atributo em 1, até ${attrMax}. O bônus vem a cada 2.`)]);
+        for (const a of SHEET_ORDER) {
+          const own = p.data.attrs[a];
+          const now = attrBonus(p.attr(a));
+          const then = attrBonus(p.attr(a) + 1);
+          const gain = own >= attrMax ? span('dim', '  no máximo') : then > now ? span('good', `  bônus ${signed(now)} → ${signed(then)}`) : span('dim', `  bônus ${signed(now)} (sobe no ${p.attr(a) + 2})`);
+          p.rich('item', [span('label', ATTR_NAME[a].padEnd(13)), span('value', String(own).padStart(2)), gain, span('dim', `  ${attrUses(game.data, p.rec.cls, a)[0]}`)], points > 0 && own < attrMax ? [{ cmd: `melhorar ${normalize(ATTR_NAME[a])}`, label: `Subir ${ATTR_NAME[a]}` }] : []);
+        }
+        if (points > 0) p.rich('plain', ['Você tem ', span('value', String(points)), points === 1 ? ' ponto' : ' pontos', ' para gastar. ', span('cmd', 'MELHORAR FORÇA'), ', ou toque numa linha. Não dá para desfazer.']);
+        else p.rich('plain', [span('dim', p.level >= game.data.tables.levelCap ? 'Você não tem pontos para gastar.' : `Você não tem pontos agora. O próximo vem no nível ${(Math.floor(p.level / attrEvery) + 1) * attrEvery}.`)]);
+        return;
+      }
+      const word = normalize(args[0]!);
+      const attr = ATTRS.find((a) => a === word || normalize(ATTR_NAME[a]).startsWith(word));
+      if (!attr) return p.line('plain', 'Melhorar o quê? Força, Destreza, Constituição, Inteligência ou Sabedoria.');
+      if (points <= 0) return p.line('plain', 'Você não tem ponto de atributo para gastar. MELHORAR mostra quando vem o próximo.');
+      if (p.data.attrs[attr] >= attrMax) return p.line('plain', `${ATTR_NAME[attr]} já está no máximo, ${attrMax}.`);
+      const before = attrBonus(p.attr(attr));
+      p.data.attrs[attr]++;
+      p.data.attrPoints = points - 1;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      const after = attrBonus(p.attr(attr));
+      p.line('good', `${ATTR_NAME[attr]}: ${p.data.attrs[attr] - 1} → ${p.data.attrs[attr]}.${after > before ? ` Bônus ${signed(before)} → ${signed(after)}.` : ` O bônus sobe no ${p.attr(attr) + 1}.`}`);
+      if (attr === 'con' && after > before) p.line('system', 'A vida a mais vem nos próximos níveis.');
+      p.line('system', p.data.attrPoints ? `Restam ${p.data.attrPoints}.` : 'ATRIBUTOS mostra o que mudou nos seus números.');
     },
   },
 ];

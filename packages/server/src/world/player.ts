@@ -26,6 +26,8 @@ export class Player {
   lastTell: string | null = null;
   /** Next line each talkative creature will say to this player, by creature definition. */
   readonly talked = new Map<string, number>();
+  /** The last line the player sent, for REPETIR. */
+  lastCommand = '';
   /** Who this character is trading blows with. */
   fighting: Being | null = null;
   inventory: Item[] = [];

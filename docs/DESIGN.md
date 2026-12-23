@@ -346,7 +346,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Grupo | Comandos |
 |---|---|
 | Andar | `norte sul leste oeste cima baixo` (`n s l o c b`), `saidas`, `abrir fechar trancar destrancar`, `seguir` |
-| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `hora`, `titulo`, `descricao` (o mapa é o botão da cena) |
+| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `contrato`, `hora`, `titulo`, `descricao`, `melhorar` (o mapa é o botão da cena) |
 | Posição | `sentar`, `descansar`, `dormir`, `acordar`, `levantar` |
 | Luta | `matar`, `fugir`, `covardia`, `considerar`, `conjurar`, e cada perícia pelo nome |
 | Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |
@@ -355,7 +355,7 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Gente | `dizer` (`'`), `gritar`, `sussurrar <jogador>`, `responder`, `conversa` (global, `.`), `gconversa` (grupo, `gc`, `;`), `emote` (`:`), 36 gestos (`sorrir`, `acenar`, `abraçar`…; `sociais` lista todos) |
 | Grupo | `seguir`, `agrupar`, `grupo`, `desagrupar`, `dividir <ouro>`, `ajudar`, `autoajuda`, `resgatar` |
 | Missões | `falar`, `aceitar`, `missoes` (`diario`), `abandonar` |
-| Conta | `alias`, `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
+| Conta | `alias`, `repetir` (`!`), `prompt`, `config`, `ajuda <tema>`, `salvar`, `sair` |
 | Admin | `ir <sala ou jogador>`, `criar criatura\|objeto <id>`, `recarregar`, `avisar <texto>`, `desligar <minutos>\|agora\|cancelar`, `convidar <e-mail>`, `redefinir <e-mail>` |
 
 Sinônimos e apelidos em inglês (`k`, `get`, `flee`, `who`) entram como no protótipo. Todo comando tem `ajuda`; um teste automático falha se algum comando ficar sem texto de ajuda.

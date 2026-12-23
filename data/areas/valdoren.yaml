@@ -1461,12 +1461,13 @@ mobs:
     room: O sargento Raddock monta guarda ao lado do portão aberto, de lança na mão.
     desc: Um homem largo, de bigode ruivo, elmo de ferro e cota de malha remendada. Tem a paciência de quem responde à mesma pergunta quarenta vezes por dia.
     level: 16
-    flags: [npc, sentinel]
+    flags: [npc, sentinel, contracts]
     mini: { body: humanoid, color: '#8a94a4', accent: '#8a2a2a', hat: helm, held: spear }
     talk:
       - O portão está aberto, e não fui eu que mandei. Ordem do Conselho. Tem coisa demais andando no Bosque Velho, e alguém precisa ir ver o que é.
       - Ainda está verde para o bosque? Procure o caça-ratos, na travessa atrás da taverna. O que mora debaixo desta cidade também é problema da guarda, e a guarda não cabe no buraco.
       - Raposa e cervo ficam perto da estrada. Lobo, javali e aranha, mais para dentro. No fundo, depois das Pedras de Pé, há goblins. Ninguém deveria ir tão longe sozinho, e SEGUIR e AGRUPAR existem para isso.
+      - Quer ganhar o pão com a guarda? Peça um CONTRATO. É bicho ou bandido do seu tamanho, tantos a menos, e eu pago em ouro. Quem cumpre muitos fica conhecido.
 
   storekeeper:
     name: Torben

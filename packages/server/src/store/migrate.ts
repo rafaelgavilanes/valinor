@@ -28,7 +28,7 @@ export function starterSkills(data: GameData, cls: string): Record<string, numbe
 }
 
 /** Brings a character saved by an older version of the game up to the current shape. */
-export function upgradeCharData(data: CharData, tables: Tables, cls: string, skills: GameData['skills'] = {}): CharData {
+export function upgradeCharData(data: CharData, tables: Tables, cls: string, skills: GameData['skills'] = {}, level = 1): CharData {
   const old = data as Omit<Partial<CharData>, 'schemaVersion'> & { schemaVersion: number };
   if (old.schemaVersion < 2) {
     // Version 1 (M1 and M2) knew nothing of objects, hunger or death.
@@ -60,6 +60,11 @@ export function upgradeCharData(data: CharData, tables: Tables, cls: string, ski
     old.skills ??= {};
     for (const { id } of weaponSkills(skills, cls)) old.skills[id] = Math.max(old.skills[id] ?? 0, tables.weapons.start);
     old.schemaVersion = 5;
+  }
+  if (old.schemaVersion < 6) {
+    // Version 5 had no attribute points: whoever already climbed receives the ones of the levels behind.
+    old.attrPoints = (old.attrPoints ?? 0) + Math.floor(level / tables.levelUp.attrEvery);
+    old.schemaVersion = 6;
   }
   return data;
 }

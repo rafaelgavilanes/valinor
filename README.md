@@ -38,6 +38,10 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 - **Forja:** Odran vende uma peça de cada família de arma nos níveis 2, 6 e 11, armadura de nível 8 e a botica tem poção forte. `lista` mostra o que serve à classe e ao nível; `lista tudo`, a prateleira inteira.
 - **Risco:** o ataque das criaturas cresce 1,6 por nível e o golpe 0,8 (`tables.yaml › mobAttack`, `mobDamage`). Uma luta contra criatura do mesmo nível custa uns 15% da vida a quem está bem equipado, e chefe não cai para um só. A vida e a mana voltam um pouco mais depressa (9% por minuto).
 - **Missões:** sete novas, para os níveis 6, 8, 9, 10, 13 (duas) e 14. Duas passam pelos ofícios (cavar o cálice do oratório, minerar cobre para a forja). As missões agora pagam 128.170 dos 468.300 de experiência até o nível 15. Quem tem mais de uma missão oferece primeiro a do nível do personagem; falar de novo ouve a outra.
+- **Pontos de atributo:** 1 a cada 3 níveis (`levelUp.attrEvery`), gastos com `melhorar <atributo>`, até 20. Personagem antigo recebe os pontos dos níveis que já subiu.
+- **Alinhamento:** abater criatura má puxa para o bem; furtar morador, para o mal. Bom: ataque +2 contra criatura má e templo pela metade. Mau: templo pelo dobro (`tables.yaml › alignment`).
+- **Contratos e renome:** `contrato` com o sargento Raddock dá de 4 a 7 abates de uma criatura do nível do personagem, pagos em ouro, experiência e renome. Chefe abatido paga renome +2. É o que há para fazer no nível 15. Os degraus do renome ficam em `tables.yaml › renown`.
+- **Repetir:** `repetir` (ou `!`) manda de novo o último comando; há botão para pôr na tela.
 
 Com isso a fase 1 está completa no código. Falta só a publicação (seção Publicar), que depende de contas e chaves que são suas.
 

@@ -53,9 +53,10 @@
 
 - id: atributos
   title: Atributos, ataque e defesa
-  commands: [atributos]
+  commands: [atributos, melhorar]
   text: |
     ATRIBUTOS mostra o que cada número seu está dando agora, com a conta do ataque, da defesa e do dano.
+    A cada 3 níveis você ganha 1 ponto de atributo. MELHORAR mostra onde gastar; MELHORAR FORÇA gasta.
     Força: ataque e dano com a maioria das armas, e o peso que você carrega.
     Destreza: defesa, fuga, movimento, e ataque e dano com arma perfurante.
     Constituição: vida a cada nível e vida que volta com o tempo.
@@ -94,13 +95,15 @@
 
 - id: missoes
   title: Missões
-  commands: [missoes, aceitar, abandonar]
+  commands: [missoes, aceitar, abandonar, contrato]
   text: |
     Morador com ! sobre a cabeça tem uma missão para você. FALAR <nome> ouve a proposta, e ACEITAR fica com ela.
     Quem tem mais de uma missão oferece primeiro a do seu nível. FALAR de novo ouve a outra.
     MISSOES (ou DIARIO) mostra o que falta fazer em cada uma.
     Morador com ? sobre a cabeça espera você para fechar um passo: FALAR com ele.
     Abates feitos em grupo contam para todos os companheiros que estão na sala.
+    CONTRATO, com o sargento Raddock no Portão Sul, dá um serviço da guarda: tantos abates de uma criatura do seu nível.
+    Cumprido, CONTRATO com ele paga ouro, experiência e renome. Dá para pegar outro em seguida.
     A recompensa vem no último passo: experiência, ouro e, às vezes, um objeto.
     ABANDONAR <nome> desiste de uma missão. Quem a deu pode dar de novo.
 
@@ -243,14 +246,15 @@
     BREVE: ao andar, some a descrição da sala e ficam o nome, as saídas e quem está nela. Vem desligado.
 
 - id: alias
-  title: Apelidos de comando
-  commands: [alias]
+  title: Apelidos e repetir
+  commands: [alias, repetir]
   text: |
     Um apelido é uma palavra sua que vale por um comando.
     ALIAS oi dizer Olá, pessoal!   cria o apelido "oi".
     ALIAS oi                       apaga o apelido.
     ALIAS                          lista os seus apelidos.
     O que você digitar depois do apelido vai junto: com ALIAS s sussurrar, "s Berta oi" vira "sussurrar Berta oi".
+    REPETIR (ou !) manda de novo o seu último comando. Há um botão Repetir para pôr na tela, em Ajustes.
 
 - id: prompt
   title: Linha de estado

@@ -2,6 +2,7 @@ import { normalize } from '../text/pt';
 
 /** One-character shortcuts that stand for a whole command. */
 const PREFIXES: Record<string, string> = {
+  '!': 'repetir',
   "'": 'dizer',
   '"': 'dizer',
   '.': 'conversa',

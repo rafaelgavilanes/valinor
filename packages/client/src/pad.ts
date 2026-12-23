@@ -78,6 +78,7 @@ export const CATALOG: PadButton[] = [
   { label: 'Efeitos', cmd: 'efeitos' },
   { label: 'Saídas', cmd: 'saidas' },
   { label: 'Pegar', cmd: 'pegar tudo' },
+  { label: 'Repetir', cmd: 'repetir' },
   { label: 'Fugir', cmd: 'fugir' },
   { label: 'Descansar', cmd: 'descansar' },
   { label: 'Dormir', cmd: 'dormir' },
@@ -90,6 +91,8 @@ export const CATALOG: PadButton[] = [
   { label: 'Loja', cmd: 'lista' },
   { label: 'Saldo', cmd: 'saldo' },
   { label: 'Praticar', cmd: 'praticar' },
+  { label: 'Contrato', cmd: 'contrato' },
+  { label: 'Melhorar', cmd: 'melhorar' },
   { label: 'Gestos', cmd: 'sociais' },
 ];
 

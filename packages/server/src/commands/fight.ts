@@ -1,3 +1,5 @@
+import { contractDone } from '../engine/contracts';
+import { isEvil, smite } from '../engine/standing';
 import { attackOf, defenseOf, flee, startFight, whyNotAttack } from '../engine/combat';
 import { conditionText } from '../engine/rules';
 import type { CommandDef } from './registry';
@@ -67,6 +69,11 @@ export const fightCommands: CommandDef[] = [
       const edge = Math.round((mob.attack - defenseOf(game, p) - (attackOf(game, p) - mob.defense)) / 3);
       p.line('plain', `${mob.Name}: ${measure(mob.level - p.level + Math.max(-1, Math.min(1, edge)))}`);
       p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}${mob.asleep ? ', e dorme' : ''}.`);
+      if (isEvil(game.data.tables, mob)) {
+        const zeal = smite(game.data.tables, p, mob);
+        p.line('plain', `É criatura má: abatê-la puxa você para o bem.${zeal ? ` Por ser de bem, você tem ataque +${zeal} contra ela.` : ''}`);
+      }
+      if (p.data.contract?.mob === mob.key && !contractDone(p.data.contract)) p.line('quest', `É o alvo do seu contrato: ${p.data.contract.n} de ${p.data.contract.need}.`);
     },
   },
 ];

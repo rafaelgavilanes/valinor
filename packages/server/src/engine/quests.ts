@@ -6,6 +6,7 @@ import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import type { Room } from '../world/world';
 import { gainXp } from './advance';
+import { contractView } from './contracts';
 
 /** A quest as the area file describes it, with every reference already written in full ("area:id"). */
 export interface Quest {
@@ -95,10 +96,13 @@ function progress(p: Player, state: QuestState, goal: Goal): string | undefined 
 export function questsView(game: Game, p: Player): QuestsMsg {
   return {
     t: 'quests',
-    list: active(game, p).map(({ quest, state, step }): QuestView => {
-      const count = progress(p, state, step.goal);
-      return { id: quest.key, name: quest.def.name, step: clean(step.def.text), ...(count ? { progress: count } : {}) };
-    }),
+    list: [
+      ...active(game, p).map(({ quest, state, step }): QuestView => {
+        const count = progress(p, state, step.goal);
+        return { id: quest.key, name: quest.def.name, step: clean(step.def.text), ...(count ? { progress: count } : {}) };
+      }),
+      ...[contractView(game, p)].filter((v): v is QuestView => v !== undefined),
+    ],
   };
 }
 

@@ -199,6 +199,7 @@ export class Game {
       p.line('plain', 'Hã? Digite AJUDA para ver os comandos.');
       return;
     }
+    if (def?.name !== 'repetir') p.lastCommand = text;
     if (p.data.position === 'sleeping' && !def?.whileAsleep) {
       p.line('plain', 'Você está dormindo. Digite ACORDAR primeiro.');
       return;
@@ -234,7 +235,7 @@ export class Game {
 
   /** Puts a stored character into the world, bound to a connection. */
   enter(rec: CharRecord, role: Role, conn: PlayerSink): Player {
-    upgradeCharData(rec.data, this.data.tables, rec.cls, this.data.skills);
+    upgradeCharData(rec.data, this.data.tables, rec.cls, this.data.skills, rec.level);
     const p = new Player(rec, role);
     p.conn = conn;
     // Nobody walks into the world asleep or mid-fight.

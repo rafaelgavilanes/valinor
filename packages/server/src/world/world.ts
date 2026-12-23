@@ -523,6 +523,7 @@ export class World {
     if (mark) actions.push({ cmd: `falar ${mob.handle}`, label: mark === 'offer' ? 'Missão' : 'Falar da missão' });
     if (mob.def.teaches && (!viewer || this.teachesSomething(mob, viewer))) actions.push({ cmd: 'praticar', label: 'Aprender' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
+    if (mob.has('contracts')) actions.push({ cmd: 'contrato', label: 'Contrato' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });
     if (mob.def.talk.length && !mark) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });

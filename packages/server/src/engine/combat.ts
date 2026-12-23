@@ -16,6 +16,8 @@ import { addAffect, reveal, wake } from './affects';
 import { needMod } from './needs';
 import { passive, practiceWeapon, proficiencyMod } from './skills';
 import { barsTheWay, bossRound, special } from './specials';
+import { contractKill } from './contracts';
+import { gainRenown, shiftAlign, smite } from './standing';
 import { attrBonus, between, blowTier, chance, hitChance, playerAttack, refKey, roll, xpToNext } from './rules';
 
 // ------------------------------------------------------------ numbers
@@ -114,7 +116,9 @@ function oneAttack(game: Game, a: Being, v: Being): void {
   const room = a.room;
   if (isPlayer(a)) reveal(game, a, false);
   const asleep = isPlayer(v) ? v.data.position === 'sleeping' : v.asleep;
-  const percent = asleep ? 100 : hitChance(game.data.tables, attackOf(game, a), defenseOf(game, v));
+  // Whoever is known as good strikes truer at what is evil.
+  const zeal = isPlayer(a) && !isPlayer(v) ? smite(game.data.tables, a, v) : 0;
+  const percent = asleep ? 100 : hitChance(game.data.tables, attackOf(game, a) + zeal, defenseOf(game, v));
   if (!chance(game.rng, percent)) {
     if (isPlayer(a)) a.line('miss', `Você erra ${v.name}.`);
     if (isPlayer(v)) v.line('miss', `${a.Name} erra você.`);
@@ -226,7 +230,7 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
 
   if (killer && isPlayer(killer) && !killer.gone) {
     killer.data.kills++;
-    killer.data.align = Math.max(-1000, Math.min(1000, killer.data.align - Math.round(mob.def.align / 20)));
+    shiftAlign(game.data.tables, killer, -Math.round(mob.def.align / 20));
     // The companions in the room share the experience, the gold that fell loose and the credit for the kill.
     const sharers = shareKillXp(game, killer, mob);
     if (mob.has('nocorpse') && gold > 0) {
@@ -234,6 +238,9 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
       shareGold(game, killer, gold);
     }
     onKill(game, sharers, mob);
+    contractKill(game, sharers, mob);
+    // A boss brought down is talked about in the square.
+    if (mob.has('boss')) for (const p of sharers) if (!p.gone) gainRenown(game.data.tables, p, game.data.tables.renown.boss);
   }
 }
 

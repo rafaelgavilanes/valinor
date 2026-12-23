@@ -5,15 +5,10 @@ import { ATTR_NAME, SHEET_ORDER, attrUses, damageText, numbersOf, proficiencySca
 import { attrBonus, carryLimit, proficiencyBonus, xpToNext } from '../engine/rules';
 import { findSkill, handling } from '../engine/skills';
 import { usage } from './skills';
+import { STANDING_NAME, renownRank, standing, standingEffect } from '../engine/standing';
 import { capitalize, kindName, normalize } from '../text/pt';
 import { bar, cell, grid, span } from '../text/rich';
 import type { CommandDef } from './registry';
-
-function alignText(a: number): string {
-  if (a >= 350) return 'bom';
-  if (a <= -350) return 'mau';
-  return 'neutro';
-}
 
 export const infoCommands: CommandDef[] = [
   {
@@ -62,7 +57,10 @@ export const infoCommands: CommandDef[] = [
       p.rich('plain', [span('label', 'Carga'.padEnd(12)), span('value', ` ${p.load} de ${limit}`)]);
       p.rich('plain', [span('dim', 'De onde vem cada número: '), span('cmd', 'ATRIBUTOS')], [{ cmd: 'atributos', label: 'Ver de onde vem' }]);
       block('Posses', [['Ouro', String(d.gold)], ['No banco', String(d.bank)], ['Práticas', String(d.practices)]]);
-      p.rich('plain', [span('label', 'Alinhamento'.padEnd(12)), span('value', ` ${alignText(d.align)}`)]);
+      const stand = standing(game.data.tables, d.align);
+      p.rich('plain', [span('label', 'Alinhamento'.padEnd(12)), span(stand === 'good' ? 'good' : stand === 'evil' ? 'bad' : 'value', ` ${STANDING_NAME[stand]}`), span('dim', ` (${d.align})  ${standingEffect(game.data.tables, stand)}`)]);
+      p.rich('plain', [span('label', 'Renome'.padEnd(12)), span('value', ` ${d.renown ?? 0}`), span('dim', `  ${renownRank(game.data.tables, d.renown ?? 0)}`)]);
+      if (d.attrPoints) p.rich('plain', [span('label', 'Pontos'.padEnd(12)), span('good', ` ${d.attrPoints} de atributo para gastar: `), span('cmd', 'MELHORAR')], [{ cmd: 'melhorar', label: 'Melhorar um atributo' }]);
       p.rich('plain', [span('head', 'Corpo')]);
       for (const b of body) {
         p.rich('plain', [span('label', b.label.padEnd(6)), span(b.warn ? 'bad' : b.bonus ? 'good' : 'value', b.name)]);
@@ -81,7 +79,8 @@ export const infoCommands: CommandDef[] = [
       for (const o of players) {
         const race = kindName(game.data.races[o.rec.race], o.gender, o.rec.race);
         const cls = kindName(game.data.classes[o.rec.cls], o.gender, o.rec.cls);
-        const tags = `${o === p ? ' (você)' : ''}${o.isAdmin ? ' [admin]' : ''}${o.linkDeadAt ? ' (sem conexão)' : ''}`;
+        const fame = (o.data.renown ?? 0) >= (game.data.tables.renown.ranks[1]?.at ?? 1) ? ` · ${renownRank(game.data.tables, o.data.renown ?? 0)}` : '';
+        const tags = `${fame}${o === p ? ' (você)' : ''}${o.isAdmin ? ' [admin]' : ''}${o.linkDeadAt ? ' (sem conexão)' : ''}`;
         p.rich('player', [span('dim', '  ['), span('value', String(o.rec.level).padStart(2)), span('label', ` ${race} ${cls}`), span('dim', '] '), o.name, ...(o.data.title ? [span('label', `${/^[,.]/.test(o.data.title) ? '' : ' '}${o.data.title}`)] : []), span('dim', tags)]);
       }
       p.rich('plain', [span('dim', players.length === 1 ? 'Só você on-line agora.' : `${players.length} on-line.`)]);

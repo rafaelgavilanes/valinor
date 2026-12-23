@@ -35,6 +35,16 @@ export const systemCommands: CommandDef[] = [
     },
   },
   {
+    name: 'repetir',
+    whileAsleep: true,
+    aliases: ['repeat', 'de-novo'],
+    run({ game, player: p }) {
+      if (!p.lastCommand) return p.line('plain', 'Você ainda não deu nenhum comando para repetir.');
+      p.line('system', `> ${p.lastCommand}`);
+      game.execute(p, p.lastCommand);
+    },
+  },
+  {
     name: 'salvar',
     whileAsleep: true,
     aliases: ['save'],

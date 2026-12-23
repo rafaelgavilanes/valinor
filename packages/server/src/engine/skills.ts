@@ -1,3 +1,4 @@
+import { shiftAlign } from './standing';
 import { barsTheWay } from './specials';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
@@ -449,6 +450,11 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
       const gold = Math.max(1, between(game.rng, target.def.gold[0], target.def.gold[1]) + between(game.rng, 0, target.level));
       p.data.gold += gold;
       p.line('item', `Sua mão volta com ${gold} de ouro. ${target.Name} nem notou.`);
+      // Robbing a resident weighs on the name of the thief.
+      if (target.isNpc) {
+        p.line('system', '(Furtar morador puxa o seu alinhamento para o mal.)');
+        shiftAlign(game.data.tables, p, -game.data.tables.alignment.theft);
+      }
       return;
     }
     case 'unlock': {

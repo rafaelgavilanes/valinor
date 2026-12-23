@@ -296,7 +296,7 @@ export async function creationInput(
           race: c.race,
           cls: c.cls,
           data: {
-            schemaVersion: 5,
+            schemaVersion: 6,
             gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
