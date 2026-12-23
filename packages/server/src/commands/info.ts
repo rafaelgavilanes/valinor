@@ -60,7 +60,7 @@ export const infoCommands: CommandDef[] = [
       const stand = standing(game.data.tables, d.align);
       p.rich('plain', [span('label', 'Alinhamento'.padEnd(12)), span(stand === 'good' ? 'good' : stand === 'evil' ? 'bad' : 'value', ` ${STANDING_NAME[stand]}`), span('dim', ` (${d.align})  ${standingEffect(game.data.tables, stand)}`)]);
       p.rich('plain', [span('label', 'Renome'.padEnd(12)), span('value', ` ${d.renown ?? 0}`), span('dim', `  ${renownRank(game.data.tables, d.renown ?? 0)}`)]);
-      if (d.attrPoints) p.rich('plain', [span('label', 'Pontos'.padEnd(12)), span('good', ` ${d.attrPoints} de atributo para gastar: `), span('cmd', 'MELHORAR')], [{ cmd: 'melhorar', label: 'Melhorar um atributo' }]);
+      if (d.attrPoints) p.rich('plain', [span('label', 'Pontos'.padEnd(12)), span('good', ` ${d.attrPoints} de atributo: `), span('cmd', 'MELHORAR')], [{ cmd: 'melhorar', label: 'Melhorar um atributo' }]);
       p.rich('plain', [span('head', 'Corpo')]);
       for (const b of body) {
         p.rich('plain', [span('label', b.label.padEnd(6)), span(b.warn ? 'bad' : b.bonus ? 'good' : 'value', b.name)]);

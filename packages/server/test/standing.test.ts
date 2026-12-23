@@ -69,7 +69,7 @@ describe('attribute points', () => {
       'Sabedoria    11  bônus +0 → +1  práticas por nível',
       'Você tem 1 ponto para gastar. MELHORAR FORÇA, ou toque numa linha. Não dá para desfazer.',
     ]);
-    expect(await say('ficha')).toContain('Pontos       1 de atributo para gastar: MELHORAR');
+    expect(await say('ficha')).toContain('Pontos       1 de atributo: MELHORAR');
     expect(await say('melhorar coragem')).toEqual(['Melhorar o quê? Força, Destreza, Constituição, Inteligência ou Sabedoria.']);
     expect(await say('melhorar con')).toEqual(['Constituição: 13 → 14. Bônus +1 → +2.', 'A vida a mais vem nos próximos níveis.', 'ATRIBUTOS mostra o que mudou nos seus números.']);
     expect(p.data.attrs.con).toBe(14);
