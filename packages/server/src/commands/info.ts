@@ -120,7 +120,7 @@ export const infoCommands: CommandDef[] = [
         const cost = [s.cost.mana ? `${s.cost.mana} de mana` : '', s.cost.move ? `${s.cost.move} de movimento` : ''].filter(Boolean);
         const tw = game.data.tables;
         const passive = s.weapon
-          ? `Vale sozinha, sempre que uma arma dessa família está na sua mão: quanto mais você sabe, mais ataque. ${capitalize(proficiencyScale(tw))}. Cada ponto de ataque vale ${tw.combat.hitPerPoint}% de chance de acertar. Você nasce com ${tw.weapons.start}% na arma da sua classe; o mestre leva até ${tw.practice.masterCap}% com PRATICAR, e daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina fica em ${signed(proficiencyBonus(tw, 0))}.`
+          ? `Vale sozinha, com uma arma dessa família na mão: quanto mais você sabe, mais ataque. O mestre de armas leva até ${tw.practice.masterCap}% com PRATICAR; o resto vem com os golpes que acertam. Arma de família que a sua classe não treina fica sempre em ${signed(proficiencyBonus(tw, 0))}. ${capitalize(proficiencyScale(tw))}.`
           : 'Funciona por conta própria, sem comando. Quanto mais praticada, mais vezes acontece.';
         const how = `Como usar: ${usage(s)}.${cost.length ? ` Custa ${cost.join(' e ')}.` : ''}${s.cooldown ? ` Fica pronta de novo em ${s.cooldown} rodadas.` : ''}`;
         const parts: CardPart[] = [{ k: 'text', s: s.desc }];

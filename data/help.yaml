@@ -1,10 +1,10 @@
 # Textos do comando AJUDA. Todo comando precisa aparecer em exatamente um tema.
+# Cada linha diz uma coisa só, de preferência com um exemplo. As contas ficam nos comandos (ATRIBUTOS, PERICIAS), não aqui.
 - id: andar
   title: Andar pelo mundo
   commands: [norte, sul, leste, oeste, cima, baixo, saidas]
   text: |
-    Digite a direção para andar: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO.
-    As formas curtas são N, S, L, O, C e B.
+    Digite a direção: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO. Ou só a letra: N, S, L, O, C, B.
     SAIDAS mostra para onde cada saída leva.
     No celular, toque nos botões de direção ou nas setas douradas da cena.
     O botão de mapa, no canto da cena, mostra as salas que você já visitou.
@@ -14,14 +14,11 @@
   commands: [olhar, comparar]
   text: |
     OLHAR (ou OL) descreve a sala onde você está.
-    OLHAR <alguém> mostra quem é a pessoa ou a criatura.
-    OLHAR <coisa> examina um detalhe citado na descrição: OLHAR PLACA.
-    OLHAR <objeto> examina o que você carrega, veste ou vê no chão, e mostra o que há dentro de um recipiente.
-    Numa peça de vestir ou numa arma, OLHAR também compara com o que você usa agora: diz o que está no lugar, os números de antes e de depois, e se a troca ajuda ou não.
-    Numa loja, OLHAR <objeto> examina o que está à venda, sem precisar comprar.
-    COMPARAR <peça> (ou COMP) mostra só a comparação, para uma peça da bolsa, do chão ou da loja.
+    OLHAR <nome> examina uma pessoa, uma criatura, um objeto ou um detalhe da sala: OLHAR PLACA.
     OLHAR <direção> diz o que fica para aquele lado.
-    Em sala escura você só enxerga com uma luz acesa na mão. Anões enxergam sem ela.
+    Numa arma ou peça de vestir, OLHAR compara com o que você usa e diz se a troca ajuda. Vale também para o que a loja vende.
+    COMPARAR <peça> (ou COMP) mostra só a comparação.
+    Sala escura pede uma luz acesa na mão. Anões enxergam sem ela.
     Havendo dois iguais, 2.GATO escolhe o segundo.
 
 - id: moradores
@@ -39,37 +36,32 @@
   text: |
     Vida, mana e movimento voltam sozinhos, um pouco a cada minuto.
     SENTAR, DESCANSAR e DORMIR aceleram isso, cada um mais que o anterior.
-    Fome segura a volta da vida; sede segura a da mana e do movimento. Bem alimentado e bem hidratado, voltam mais rápido.
     Dormindo você não vê nem ouve o que acontece na sala.
     ACORDAR ou LEVANTAR põe você de pé. É preciso estar de pé para andar.
+    Fome e sede atrasam a volta: veja AJUDA COMER.
 
 - id: ficha
   title: Sua ficha
   commands: [ficha, quem]
   text: |
-    FICHA mostra nível, vida, mana, movimento, atributos, ataque, defesa, dano, carga, experiência e ouro.
-    Ao lado de cada atributo vem o bônus dele e a primeira coisa em que esse bônus entra.
-    ATRIBUTOS abre a conta inteira: veja AJUDA ATRIBUTOS.
+    FICHA mostra o seu personagem: nível, vida, mana, movimento, atributos, ataque, defesa, experiência e ouro.
+    ATRIBUTOS explica de onde vem cada número.
     QUEM lista os jogadores que estão on-line.
 
 - id: atributos
   title: Atributos, ataque e defesa
   commands: [atributos]
   text: |
-    ATRIBUTOS mostra o que cada número do seu personagem está dando agora, e de onde vêm o ataque, a defesa e o dano.
-    Cada atributo vale um bônus: +1 a cada 2 pontos acima de 10. Com 12 é +1, com 14 é +2, com 16 é +3. Valor ímpar rende o mesmo que o par de baixo, e abaixo de 10 o bônus tira.
-    Força: ataque e dano com arma de corte, de impacto e com os punhos. Cada ponto de Força também carrega 5 de peso a mais.
-    Destreza: defesa, chance de FUGIR, ataque e dano com arma perfurante, e movimento a cada nível.
-    Constituição: vida a cada nível e vida que volta por minuto.
-    Inteligência: mana a cada nível (magos e as outras classes que não rezam), dano das magias de mago e quanto rende cada PRATICAR.
-    Sabedoria: práticas a cada nível, e mana e dano das magias de clérigos e druidas.
-    Ataque contra defesa decide se o golpe acerta. Com os dois iguais, acerta 60% das vezes; cada ponto de diferença vale 3%, nunca abaixo de 5% nem acima de 95%.
-    O seu ataque é o treino da classe pelo nível, mais o bônus de Força (ou de Destreza, com arma perfurante), mais a proficiência na arma que está na mão, mais o que o equipamento e as magias somam.
-    Proficiência: cada arma é de uma família (espadas, adagas, maças, cajados, lanças, martelos), e cada classe treina as suas. Com 0% a arma tira 2 de ataque; 50% não muda nada; 75% dá +1; 100% dá +2. Veja as suas em PERICIAS.
-    A sua defesa é a soma da armadura que você veste, mais o bônus de Destreza.
-    O dano é o dado da arma mais o bônus do atributo dela. Uma arma 1d6 tira de 1 a 6.
-    Os pontos de atributo vêm da criação do personagem. Equipamento e magias somam por cima.
-    Ao VESTIR, EMPUNHAR ou REMOVER uma peça, o jogo diz na hora o que mudou.
+    ATRIBUTOS mostra o que cada número seu está dando agora, com a conta do ataque, da defesa e do dano.
+    Força: ataque e dano com a maioria das armas, e o peso que você carrega.
+    Destreza: defesa, fuga, movimento, e ataque e dano com arma perfurante.
+    Constituição: vida a cada nível e vida que volta com o tempo.
+    Inteligência: mana (menos para clérigos e druidas), dano das magias de mago e quanto rende cada PRATICAR.
+    Sabedoria: práticas a cada nível. Para clérigos e druidas, também mana e dano das magias.
+    Cada 2 pontos acima de 10 valem +1: com 12 é +1, com 14 é +2. Abaixo de 10, tira.
+    Ataque contra defesa decide se o golpe acerta. Cada ponto de diferença vale 3% de chance.
+    Arma que você praticou acerta mais: veja AJUDA PERICIAS.
+    Os pontos vêm da criação do personagem. Equipamento e magias somam por cima.
 
 - id: falar
   title: Conversar
@@ -86,31 +78,26 @@
   title: Andar e lutar em grupo
   commands: [seguir, agrupar, grupo, desagrupar, gconversa, dividir, ajudar, autoajuda]
   text: |
-    Um grupo tem um líder, que vai na frente, e os companheiros, que o seguem.
-    Para montar: cada companheiro usa SEGUIR <líder>, e o líder usa AGRUPAR TUDO (ou AGRUPAR <nome>).
-    Também vale o contrário: o líder usa AGRUPAR <nome> para chamar, e quem foi chamado aceita com SEGUIR <líder>.
-    No celular, toque no outro personagem: Seguir, Chamar para o grupo, Pôr no grupo.
-    Quem segue anda junto quando o líder anda. SEGUIR EU faz você parar de seguir.
-    GRUPO mostra a vida e a mana de cada um. O painel do grupo, na tela, mostra o mesmo.
-    GCONVERSA <texto>, ou ; antes do texto, fala só com o grupo, onde quer que cada um esteja.
-    A experiência de cada abate é dividida entre os companheiros que estão na sala, pelo nível de cada um, e o grupo ganha um bônus por lutar junto. O ouro que a criatura carregava é repartido em partes iguais por quem o pega.
-    DIVIDIR <ouro> reparte uma quantia da sua bolsa com os companheiros que estão na sala.
-    Quando um companheiro luta na mesma sala, você entra na luta sozinho. AUTOAJUDA desliga e liga isso; AJUDAR <nome> entra na luta de alguém quando você mandar.
-    Magias de grupo, como a roda de cura, alcançam os companheiros que estão na sala.
-    O corpo de um companheiro caído pode ser aberto por qualquer um do grupo, para devolver o que era dele.
-    DESAGRUPAR tira você do grupo. Se você é o líder, desfaz o grupo; DESAGRUPAR <nome> tira só aquela pessoa.
+    Um grupo tem um líder, que vai na frente, e os companheiros, que andam junto com ele.
+    Para montar: o companheiro digita SEGUIR <líder>, e o líder digita AGRUPAR <nome> (ou AGRUPAR TUDO).
+    No celular, toque no outro personagem.
+    GRUPO mostra a vida e a mana de cada um.
+    GCONVERSA <texto>, ou ; antes do texto, fala só com o grupo.
+    A experiência e o ouro das criaturas são divididos entre quem está na sala, e lutar junto rende um bônus de experiência.
+    Você entra sozinho na luta de um companheiro. AUTOAJUDA desliga e liga isso; AJUDAR <nome> entra quando você mandar.
+    DIVIDIR <ouro> reparte ouro da sua bolsa com os companheiros que estão na sala.
+    SEGUIR EU faz você parar de seguir. DESAGRUPAR tira você do grupo; se você é o líder, desfaz o grupo.
+    O líder tira uma pessoa só com DESAGRUPAR <nome>.
 
 - id: missoes
   title: Missões
   commands: [missoes, aceitar, abandonar]
   text: |
-    Alguns moradores têm trabalho para dar. Quem tem uma missão para você mostra um ! sobre a cabeça.
-    FALAR <nome> ouve a proposta, e ACEITAR fica com ela.
-    MISSOES (ou DIARIO) mostra o que você tem a fazer agora em cada missão e as que já cumpriu.
-    O passo de uma missão pode ser falar com alguém, abater criaturas, levar algo a alguém ou chegar a um lugar.
-    Quando o passo termina com um morador, ele mostra um ? sobre a cabeça: FALAR com ele.
+    Morador com ! sobre a cabeça tem uma missão para você. FALAR <nome> ouve a proposta, e ACEITAR fica com ela.
+    MISSOES (ou DIARIO) mostra o que falta fazer em cada uma.
+    Morador com ? sobre a cabeça espera você para fechar um passo: FALAR com ele.
     Abates feitos em grupo contam para todos os companheiros que estão na sala.
-    A recompensa vem quando o último passo é cumprido: experiência, ouro e, às vezes, um objeto.
+    A recompensa vem no último passo: experiência, ouro e, às vezes, um objeto.
     ABANDONAR <nome> desiste de uma missão. Quem a deu pode dar de novo.
 
 - id: sociais
@@ -126,43 +113,35 @@
   commands: [matar, fugir, covardia, considerar]
   text: |
     MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
-    CONSIDERAR <alvo> compara a criatura com você, antes de puxar a arma.
-    FUGIR tenta tirar você da luta por uma saída ao acaso. Nem sempre dá certo, e custa um pouco de experiência.
-    COVARDIA <vida> faz você fugir por conta própria quando a vida cai abaixo desse valor. COVARDIA 0 desliga.
+    CONSIDERAR <alvo> compara a criatura com você, antes da luta.
+    FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, e custa um pouco de experiência.
+    COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor. COVARDIA 0 desliga.
     No meio da luta não dá para andar, sentar nem sair do jogo.
-    Na cena, toque na criatura e escolha Atacar. A barra vermelha sobre ela mostra quanto falta.
-    Veja também AJUDA MORTE.
+    Na cena, toque na criatura e escolha Atacar.
+    Se você morrer, veja AJUDA MORTE.
 
 - id: pericias
   title: Perícias, magias e armas
   commands: [pericias, praticar, conjurar, efeitos]
   text: |
-    Há três coisas para aprender, cada uma na sua lista: perícias, magias e armas. Cada classe tem as suas, e cada uma se aprende a partir de um nível.
-    PERICIAS (ou MAGIAS, ou ARMAS) mostra as três listas da sua classe e quanto você sabe de cada coisa.
-    Cada coisa tem o seu mestre, em Valdoren, e ele ensina a todas as classes: armas com a capitã Maera, no Quartel da Muralha; perícias com a batedora Lysa, na Casa dos Batedores; magias com Mestre Orvalen, na Torre do Lume.
-    Diante do mestre, PRATICAR <nome> aprende ou melhora. Cada vez gasta uma prática. PRATICAR sozinho mostra o que ele ensina a você.
-    Mestre Aldric, na escola, ensina o começo das três coisas, até o nível 2.
-    O mestre leva você até 75%. Daí até 100% a perícia melhora com o uso.
-    Perícia se usa pelo nome: CHUTAR, APUNHALAR RATO, ESCONDER. Gasta movimento.
-    Magia se usa com CONJURAR: CONJURAR CENTELHA RATO, CONJURAR ALIVIO. Gasta mana.
-    Sem alvo, o ataque vai no seu adversário, e a cura vai em você.
-    Algumas demoram umas rodadas para ficar prontas de novo, e algumas só servem para abrir a luta.
-    Perícias passivas, como ESQUIVAR, funcionam sozinhas.
-    Proficiências em armas ficam na terceira lista: ESPADAS, ADAGAS, MAÇAS, CAJADOS, LANÇAS e MARTELOS. Valem enquanto uma arma da família está na mão, e quanto mais você sabe, mais ataque: 0% tira 2, 50% não muda, 75% dá +1, 100% dá +2.
-    Você nasce com 50% na arma da sua classe. PRATICAR ESPADAS com a mestra de armas leva até 75%; daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina sempre tira 2 de ataque.
+    PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende, em três listas: perícias, magias e armas.
+    Para aprender ou melhorar, vá ao mestre e digite PRATICAR <nome>. Cada vez gasta uma prática, e cada nível traz mais práticas.
+    Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen. PERICIAS diz em que casa está cada um.
+    Mestre Aldric, na escola, ensina o começo de tudo.
+    O mestre leva você até 75%. O resto vem com o uso.
+    Perícia se usa pelo nome: CHUTAR RATO. Gasta movimento.
+    Magia se usa com CONJURAR: CONJURAR CENTELHA RATO. Gasta mana.
+    Arma não tem comando: quanto mais você sabe da família dela (espadas, adagas, maças, cajados, lanças, martelos), mais você acerta.
     EFEITOS mostra o que age sobre você agora: bênçãos, proteções, venenos.
-    AJUDA <nome> explica qualquer perícia ou magia: AJUDA CENTELHA.
-    No celular, os botões acima do texto usam as perícias que você já aprendeu.
+    AJUDA <nome> explica cada uma: AJUDA CENTELHA, AJUDA ESPADAS.
 
 - id: portas
   title: Portas e fechaduras
   commands: [abrir, fechar, trancar, destrancar]
   text: |
-    Algumas saídas têm porta. Porta fechada não deixa passar, nem você nem as criaturas.
-    ABRIR <direção> e FECHAR <direção> fazem o que dizem: ABRIR NORTE.
-    Havendo uma porta só na sala, basta ABRIR.
-    Porta trancada pede a chave certa: DESTRANCAR <direção> e TRANCAR <direção>.
-    Quem carrega a chave pode usar ABRIR direto.
+    Porta fechada não deixa passar, nem você nem as criaturas.
+    ABRIR <direção> e FECHAR <direção>: ABRIR NORTE. Havendo uma porta só na sala, basta ABRIR.
+    Porta trancada pede a chave: DESTRANCAR <direção> e TRANCAR <direção>. Com a chave na bolsa, ABRIR já resolve.
     Ladrões abrem fechadura sem chave, com GAZUA <direção>.
     Depois de um tempo sem ninguém por perto, as portas voltam a se fechar.
     Na cena, toque na seta de uma saída com porta para abrir.
@@ -171,8 +150,8 @@
   title: Morte
   text: |
     Quem morre acorda no Templo da Fonte com 1 de vida.
-    Tudo que você carregava e vestia fica no seu corpo, na sala onde caiu, com o ouro da bolsa.
-    Volte lá e digite PEGAR TUDO CORPO. Só você pode mexer no seu corpo.
+    Suas coisas e o ouro da bolsa ficam no seu corpo, na sala onde você caiu. Volte lá e digite PEGAR TUDO CORPO.
+    Só você, ou alguém do seu grupo, pode mexer no seu corpo.
     O corpo dura 30 minutos. Se ele se desfizer, um acólito do templo traz suas coisas de volta.
     Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada.
     Ouro depositado no banco está a salvo.
@@ -181,57 +160,49 @@
   title: Objetos e bolsa
   commands: [inventario, equipamento, pegar, largar, colocar, dar]
   text: |
-    INVENTARIO (ou I) mostra o que você carrega e o peso. EQUIPAMENTO (ou EQ) mostra o que você veste.
-    PEGAR <objeto> apanha do chão. PEGAR TUDO apanha tudo.
-    PEGAR <objeto> <recipiente> tira de dentro: PEGAR PAO MOCHILA, PEGAR TUDO CORPO, PEGAR OURO CORPO.
-    LARGAR <objeto> deixa no chão. O que fica no chão some depois de um tempo.
-    COLOCAR <objeto> <recipiente> guarda: COLOCAR PAO MOCHILA.
+    INVENTARIO (ou I) mostra o que você carrega. EQUIPAMENTO (ou EQ) mostra o que você veste.
+    PEGAR <objeto> apanha do chão. PEGAR TUDO apanha tudo. LARGAR <objeto> deixa no chão.
+    Para guardar e tirar de uma mochila: COLOCAR PAO MOCHILA, PEGAR PAO MOCHILA. OLHAR MOCHILA mostra o que há dentro.
     DAR <objeto> <jogador> entrega a alguém na sala. DAR 10 OURO <jogador> entrega moedas.
     Havendo dois iguais, 2.PAO escolhe o segundo e TUDO.PAO escolhe todos.
-    Sua carga máxima depende da Força.
+    O peso que você aguenta depende da Força. O que fica no chão some depois de um tempo.
     Na tela, toque numa linha do inventário para ver o que dá para fazer com o objeto.
 
 - id: vestir
   title: Vestir e empunhar
   commands: [vestir, empunhar, segurar, remover]
   text: |
-    VESTIR <peça> põe uma armadura no lugar dela no corpo. VESTIR TUDO veste o que tiver lugar livre.
+    VESTIR <peça> veste uma armadura. VESTIR TUDO veste o que tiver lugar livre.
     EMPUNHAR <arma> põe a arma na mão. Sem arma você luta com os punhos.
     SEGURAR <objeto> segura uma tocha (que acende) ou outro objeto de mão.
     REMOVER <peça> tira e guarda na bolsa. REMOVER TUDO tira tudo.
     Se o lugar já estiver ocupado, a peça antiga volta para a bolsa.
     Algumas peças pedem um nível mínimo, e algumas classes não usam certas armas.
-    Cada arma é de uma família, e a sua proficiência nela soma ou tira ataque: veja AJUDA ESPADAS e a lista em PERICIAS.
-    Depois de vestir ou tirar, o jogo mostra o que mudou: defesa, ataque, dano, vida. E diz o que isso vale numa luta.
-    Antes de vestir, OLHAR <peça> mostra a mesma conta. Veja também AJUDA ATRIBUTOS.
+    Ao vestir ou tirar, o jogo diz o que mudou em você. OLHAR <peça> mostra isso antes.
 
 - id: comer
   title: Comer, beber e poções
   commands: [comer, beber, encher, tomar, recitar]
   text: |
-    Fome e sede chegam devagar e têm cinco níveis cada. A FICHA mostra em qual você está.
-    Bem alimentado: a vida volta 25% mais rápido. Bem hidratado: mana e movimento voltam 25% mais rápido.
-    Com fome ou com sede: voltam 25% mais devagar.
-    Faminto: a vida volta pela metade e o ataque cai 1. Sedento: mana e movimento voltam pela metade e a defesa cai 1.
-    Morrendo de fome ou desidratado: nada disso volta, ataque ou defesa caem 2 e você perde vida a cada minuto, até sobrar 1 ponto.
-    COMER <comida> mata a fome.
-    BEBER toma um gole do odre. Onde há fonte ou poço, BEBER FONTE mata a sede de uma vez.
-    ENCHER <odre> enche o odre numa fonte ou num poço.
+    Fome e sede chegam devagar. A FICHA mostra como você está.
+    Fome atrasa a volta da vida; sede, a da mana e do movimento. Bem alimentado e bem hidratado, voltam mais rápido.
+    Faminto ou sedento, você também luta pior. No último grau, perde vida a cada minuto, até sobrar 1 ponto.
+    COMER <comida> mata a fome. BEBER toma um gole do odre.
+    Onde há fonte ou poço: BEBER FONTE mata a sede de uma vez, e ENCHER <odre> enche o odre.
     TOMAR <poção> bebe uma poção. RECITAR <pergaminho> lê um pergaminho mágico.
-    Contra veneno, TOMAR ANTIDOTO. A botica de Valdoren vende, e aranhas e cobras às vezes deixam um para trás.
-    Na escola, Maelis dá pão a quem FALAR com ela, e Mestra Naeve, no Pátio Central, cura os aprendizes de graça.
+    Contra veneno, TOMAR ANTIDOTO. A botica de Valdoren vende.
+    Na escola, Maelis dá pão a quem FALAR com ela, e Mestra Naeve cura os aprendizes de graça.
 
 - id: loja
   title: Lojas
   commands: [lista, comprar, vender, avaliar]
   text: |
-    Onde há um vendedor, LISTA mostra o que ele tem e quanto custa.
-    No fim de cada linha vem o que o objeto faz: numa peça de vestir ou numa arma, o que muda em você comparado com o que você usa agora.
-    LISTA <objeto> (ou OLHAR <objeto>) mostra o objeto inteiro antes de pagar: descrição, o que faz, o que você usa hoje no lugar dele, os seus números de antes e de depois, e se a troca ajuda ou não.
+    LISTA mostra o que o vendedor tem e quanto custa. Em arma e armadura, diz também o que muda em você.
+    LISTA <objeto> (ou OLHAR <objeto>) mostra o objeto inteiro antes de pagar, e se a troca ajuda ou não.
     COMPRAR <objeto> leva um. COMPRAR 3 <objeto> leva três.
     VENDER <objeto> vende o que está na sua bolsa. A loja paga 40% do preço cheio e só compra o tipo de coisa com que trabalha.
     AVALIAR <objeto> diz quanto o vendedor paga, sem vender.
-    Na tela, toque no vendedor para ver a loja e numa linha da lista para ver o objeto ou comprar.
+    Na tela, toque no vendedor para ver a loja.
 
 - id: banco
   title: Banco e estalagem
@@ -249,8 +220,7 @@
     ALIAS oi dizer Olá, pessoal!   cria o apelido "oi".
     ALIAS oi                       apaga o apelido.
     ALIAS                          lista os seus apelidos.
-    O que você digitar depois do apelido vai junto: com ALIAS s sussurrar,
-    "s Berta oi" vira "sussurrar Berta oi".
+    O que você digitar depois do apelido vai junto: com ALIAS s sussurrar, "s Berta oi" vira "sussurrar Berta oi".
 
 - id: prompt
   title: Linha de estado
@@ -258,10 +228,8 @@
   text: |
     PROMPT LIGAR mostra, depois de cada bloco de texto, uma linha com a sua vida, mana e movimento.
     PROMPT DESLIGAR tira a linha. No celular as barras já mostram isso, então ela vem desligada.
-    Você pode montar a sua: PROMPT <texto>, com estes códigos:
-    %h vida, %H vida máxima, %m mana, %M mana máxima, %v movimento, %V movimento máximo,
-    %x experiência que falta para o próximo nível, %g ouro.
-    Exemplo: PROMPT [%h/%H vida, %m mana, falta %x]
+    Para montar a sua: PROMPT [%h/%H vida, %m mana, falta %x]
+    Códigos: %h vida, %H vida máxima, %m mana, %M mana máxima, %v movimento, %V movimento máximo, %x experiência que falta, %g ouro.
 
 - id: conta
   title: Salvar e sair
