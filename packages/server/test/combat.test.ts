@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { gainXp } from '../src/engine/advance';
 import { die } from '../src/engine/combat';
 import { PULSES } from '../src/engine/loop';
-import { blowTier, hitChance, killXp, mobDamage, mobHp, mobXp } from '../src/engine/rules';
+import { blowTier, hitChance, killXp, mobAttack, mobDamage, mobHp, mobXp } from '../src/engine/rules';
 import { clock, makeGame, TestClient } from './helpers';
 
 beforeEach(() => clock.install());
@@ -35,7 +35,8 @@ describe('the rules', () => {
     expect([1, 2, 3, 4, 5, 10, 15, 20, 50].map((l) => mobHp(t, l))).toEqual([15, 22, 31, 40, 51, 118, 211, 328, 1558]);
     expect([1, 5, 15].map((l) => mobXp(t, l))).toEqual([50, 250, 1450]);
     expect(mobDamage(t, 1)).toEqual([1, 4, 0]);
-    expect(mobDamage(t, 10)).toEqual([1, 13, 5]);
+    expect(mobDamage(t, 10)).toEqual([1, 13, 8]);
+    expect([1, 5, 10, 15].map((l) => mobAttack(t, l))).toEqual([3, 9, 17, 25]);
   });
 
   it('keeps the chance to hit between 5% and 95%', () => {

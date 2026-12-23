@@ -97,6 +97,7 @@
   commands: [missoes, aceitar, abandonar]
   text: |
     Morador com ! sobre a cabeça tem uma missão para você. FALAR <nome> ouve a proposta, e ACEITAR fica com ela.
+    Quem tem mais de uma missão oferece primeiro a do seu nível. FALAR de novo ouve a outra.
     MISSOES (ou DIARIO) mostra o que falta fazer em cada uma.
     Morador com ? sobre a cabeça espera você para fechar um passo: FALAR com ele.
     Abates feitos em grupo contam para todos os companheiros que estão na sala.

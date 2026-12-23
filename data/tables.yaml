@@ -32,7 +32,11 @@ mobXp: { base: 25, linear: 20, square: 5 }
 # Vida de uma criatura de nível L: base + linear*L + square*L^2, arredondado para baixo
 mobHp: { base: 8.5, linear: 6, square: 0.5 }
 # Golpe de uma criatura de nível L: 1d(sides + sidesPerLevel*L) + bonusPerLevel*L
-mobDamage: { sides: 3, sidesPerLevel: 1, bonusPerLevel: 0.5 }
+mobDamage: { sides: 3, sidesPerLevel: 1, bonusPerLevel: 0.8 }
+# Ataque de uma criatura de nível L: base + perLevel*L, arredondado.
+# Com 1.6 e o golpe acima, uma luta contra criatura do mesmo nível custa uns 15% da vida a quem está bem equipado
+# (antes custava 7%), bem mais a quem está mal vestido, e os chefes deixam de cair para um personagem sozinho.
+mobAttack: { base: 1, perLevel: 1.6 }
 combat:
   baseHit: 60        # chance de acerto, em %, com ataque igual à defesa
   hitPerPoint: 3     # o que cada ponto de diferença soma
@@ -48,7 +52,7 @@ death:
   corpseMinutes: 30
   mobCorpseTicks: 5
 # Fração do máximo recuperada por tick, em pé, e por quanto cada posição multiplica.
-regen: { hp: 0.07, mana: 0.07, move: 0.2, sitting: 1.5, resting: 2, sleeping: 3, inn: 2 }
+regen: { hp: 0.09, mana: 0.09, move: 0.2, sitting: 1.5, resting: 2, sleeping: 3, inn: 2 }
 # Fome e sede. Cada contador desce 1 por tick (1 minuto): de max até zero, e depois abaixo de zero até floor.
 # Os níveis vão do melhor para o pior; "from" é o menor valor do contador que ainda vale aquele nível.
 #   regen  multiplica a recuperação (fome: vida; sede: mana e movimento). 0 = não volta

@@ -196,17 +196,18 @@ Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura
 
 Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Patrulheiro e Ladrão 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: nível + 1.
+- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro e Bárbaro 1,0 · Paladino 0,9 · Patrulheiro e Ladrão 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: 1 + 1,6 × nível, arredondado (`tables.yaml › mobAttack`).
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
 - Ataques por rodada: 1, mais o de `segundo ataque` (60% de chance com a perícia em 100%). `esquivar` e `aparar` tiram 20% dos golpes cada; aparar exige arma na mão.
+- **Risco:** o golpe da criatura é 1d(3 + nível) + 0,8 × nível. Contra criatura do mesmo nível, quem está com o melhor equipamento perde uns 15% da vida por luta, e quem está mal vestido bem mais: três ou quatro lutas pedem descanso. Chefe não cai para um personagem sozinho.
 - As mensagens mudam com o tamanho do golpe, como no protótipo: arranha, acerta, golpeia com força, DILACERA.
 - `condição` e a barra do alvo mostram o estado do inimigo em faixas (em plena forma, arranhado, ferido, sangrando muito, quase morto).
 
 Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `assist` (ajuda as iguais), `wimpy` (foge com pouca vida), `wander` (anda entre salas da área), `sentinel` (não sai do lugar), `undead`, `boss`.
 
-**Fugir:** `fugir` tem 60% de chance, mais DES, e leva você para uma saída ao acaso. Custa uma fatia pequena de experiência. `covardia <vida>` faz você fugir sozinho abaixo daquele valor; o limite é um terço da vida máxima.
+**Fugir:** `fugir` tem 60% de chance, mais DES, e leva você para uma saída ao acaso. Custa uma fatia pequena de experiência. `covardia <vida>` faz você fugir sozinho abaixo daquele valor; o limite é metade da vida máxima.
 
 ### 5.4 Morte
 
@@ -345,9 +346,9 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Grupo | Comandos |
 |---|---|
 | Andar | `norte sul leste oeste cima baixo` (`n s l o c b`), `saidas`, `abrir fechar trancar destrancar`, `seguir` |
-| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `missoes`, `mapa`, `hora` |
+| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `hora`, `titulo`, `descricao` (o mapa é o botão da cena) |
 | Posição | `sentar`, `descansar`, `dormir`, `acordar`, `levantar` |
-| Luta | `matar`, `fugir`, `covardia`, `condicao`, `conjurar`, e cada perícia pelo nome |
+| Luta | `matar`, `fugir`, `covardia`, `considerar`, `conjurar`, e cada perícia pelo nome |
 | Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |
 | Comércio | `lista`, `comprar`, `vender`, `avaliar`, `depositar`, `sacar`, `saldo`, `alugar` |
 | Guilda | `praticar` (`treinar`, `aprender`), `pericias` (`magias`) |

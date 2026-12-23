@@ -77,8 +77,8 @@ export function offers(game: Game, p: Player, mobKey: string): Quest[] {
     if (quest.after && !p.data.quests[quest.after]?.done) continue;
     out.push(quest);
   }
-  // The easiest first, whatever the file it was written in.
-  return out.sort((a, b) => a.def.level - b.def.level);
+  // The one nearest the character's level first, whatever the file it was written in: a veteran is not sent after frogs before the king.
+  return out.sort((a, b) => b.def.level - a.def.level);
 }
 
 function carried(p: Player, objectKey: string): number {
@@ -128,11 +128,14 @@ function changed(game: Game, p: Player): void {
 
 /** The giver makes the offer. Returns false when it has none for `p`. */
 export function offer(game: Game, p: Player, mob: Mob): boolean {
-  const quest = offers(game, p, mob.key)[0];
+  const list = offers(game, p, mob.key);
+  // Whoever hears an offer and talks again, without taking it, hears the next one.
+  const quest = list[(list.findIndex((q) => q.key === p.offered) + 1) % Math.max(1, list.length)];
   if (!quest) return false;
   p.offered = quest.key;
   p.line('npc', `${mob.Name} diz: '${clean(quest.def.intro)}'`);
   p.line('quest', `Missão oferecida: ${quest.def.name}. Para aceitar: ACEITAR.`, [{ cmd: 'aceitar', label: 'Aceitar a missão' }]);
+  if (list.length > 1) p.line('system', `(${mob.Name} tem mais serviço para você. FALAR ${mob.handle.toUpperCase()} de novo para ouvir outro.)`);
   return true;
 }
 

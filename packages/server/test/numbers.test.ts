@@ -32,7 +32,7 @@ describe('what a piece is worth, told when it goes on and comes off', () => {
     expect(await say(c, 'vestir tunica')).toEqual([
       'Você veste uma túnica de aprendiz.',
       'Defesa 1 → 2',
-      'Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.',
+      'Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 66%.',
     ]);
     // The number that went up is green, the one it came from is quiet.
     expect(c.last('text')!.lines[1]!.r).toEqual([{ c: 'label', s: 'Defesa ' }, { c: 'dim', s: '1 → ' }, { c: 'good', s: '2' }]);
@@ -40,7 +40,7 @@ describe('what a piece is worth, told when it goes on and comes off', () => {
     // A torch lights the way and changes no number: nothing is said.
     expect(await say(c, 'segurar tocha')).toEqual(['Você acende e ergue uma tocha.']);
     const off = await say(c, 'remover tudo');
-    expect(off.slice(-2)).toEqual(['Defesa 2 → 1 · Dano 4 a 9 → 4 a 6', 'Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 60%.']);
+    expect(off.slice(-2)).toEqual(['Defesa 2 → 1 · Dano 4 a 9 → 4 a 6', 'Uma criatura do seu nível passa a acertar 66% dos golpes em você. Eram 63%.']);
     expect(c.last('text')!.lines.at(-2)!.r!.filter((piece) => piece.c === 'bad').map((piece) => piece.s)).toEqual(['1', '4 a 6']);
   });
 
@@ -49,7 +49,7 @@ describe('what a piece is worth, told when it goes on and comes off', () => {
     p.inventory.push(game.world.makeItem('school:leather-cap')!, game.world.makeItem('school:graduate-ring')!);
     const text = await say(c, 'vestir tudo');
     expect(text.at(-2)).toBe('Defesa 1 → 3 · Dano 4 a 6 → 4 a 9 · Vida máxima 20 → 25');
-    expect(text.at(-1)).toBe('Uma criatura do seu nível passa a acertar 57% dos golpes em você. Eram 63%.');
+    expect(text.at(-1)).toBe('Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 66%.');
   });
 
   it('tells the truth about the blows: the percentages are the ones the fight uses', async () => {
@@ -67,9 +67,9 @@ describe('what a piece is worth, before it goes on', () => {
     const { c, p, game } = await hero();
     const text = await say(c, 'olhar tunica');
     // What is in the place first, then the numbers, then the verdict.
-    expect(text.slice(-4)).toEqual(['Você não usa nada no tronco.', 'Com esta peça: Defesa 1 → 2', 'Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.', 'Ajuda você.']);
+    expect(text.slice(-4)).toEqual(['Você não usa nada no tronco.', 'Com esta peça: Defesa 1 → 2', 'Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 66%.', 'Ajuda você.']);
     expect(c.last('text')!.lines.at(-1)!.r).toEqual([{ c: 'good', s: 'Ajuda você.' }]);
-    expect(text).toContain('Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.');
+    expect(text).toContain('Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 66%.');
     // In the place of another: the dagger goes by Dexterity, which this warrior has less of, and by a handling it never practiced.
     p.inventory.push(game.world.makeItem('school:training-dagger')!);
     await say(c, 'empunhar espada');
@@ -158,7 +158,7 @@ describe('the shop shelf', () => {
       'Peso 1.',
       'Você não usa nada na cabeça.',
       'Com esta peça: Defesa 1 → 2',
-      'Uma criatura do seu nível passa a acertar 60% dos golpes em você. Eram 63%.',
+      'Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 66%.',
       'Ajuda você.',
       'COMPRAR GORRO leva por 8 de ouro. Você tem 15.',
     ]);
@@ -241,7 +241,7 @@ describe('where each number comes from', () => {
         'Você acerta 63% dos golpes numa criatura do seu nível. Cada ponto de ataque vale 3%.',
         'Defesa 2',
         'armadura 1 · Destreza +1',
-        'Uma criatura do seu nível acerta 60% dos golpes em você. Cada ponto de defesa tira 3%.',
+        'Uma criatura do seu nível acerta 63% dos golpes em você. Cada ponto de defesa tira 3%.',
         'Dano 4 a 9 por golpe',
         'uma espada de treino 1d6 · Força +3',
       ]),
@@ -393,7 +393,7 @@ describe('proficiency with weapons', () => {
     expect(await say(c, 'empunhar cajado')).toEqual([
       'Você empunha um cajado de treino.',
       'Defesa 0 → 1 · Dano 1 a 3 → 1 a 4',
-      'Uma criatura do seu nível passa a acertar 63% dos golpes em você. Eram 66%.',
+      'Uma criatura do seu nível passa a acertar 66% dos golpes em você. Eram 69%.',
     ]);
   });
 });

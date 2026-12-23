@@ -83,7 +83,7 @@ export function numbersOf(game: Game, p: Player): Numbers {
 /** Attack and defense put in terms of a fight: blows in a hundred that land, against a creature of the given level. */
 export function odds(game: Game, n: Pick<Numbers, 'attack' | 'defense'>, level: number): { hit: number; hurt: number } {
   const t = game.data.tables;
-  return { hit: hitChance(t, n.attack, mobDefense(level)), hurt: hitChance(t, mobAttack(level), n.defense) };
+  return { hit: hitChance(t, n.attack, mobDefense(level)), hurt: hitChance(t, mobAttack(t, level), n.defense) };
 }
 
 /** "+2", "−1", "+1,5": a difference as the screen writes it. */

@@ -52,8 +52,8 @@ export function mobDamage(tables: Tables, level: number): [number, number, numbe
 }
 
 /** Attack a creature of the given level is born with, when its area file does not say. */
-export function mobAttack(level: number): number {
-  return level + 1;
+export function mobAttack(tables: Tables, level: number): number {
+  return Math.round(tables.mobAttack.base + tables.mobAttack.perLevel * level);
 }
 
 /** Defense a creature of the given level is born with, when its area file does not say. */

@@ -590,6 +590,8 @@ export const tablesSchema = z
     mobHp: z.object({ base: z.number(), linear: z.number(), square: z.number() }).strict(),
     /** A creature of level L hits for 1d(sides + sidesPerLevel*L) + bonusPerLevel*L. */
     mobDamage: z.object({ sides: z.number(), sidesPerLevel: z.number(), bonusPerLevel: z.number() }).strict(),
+    /** Attack of a creature of level L, when its area file does not say: base + perLevel*L, rounded. */
+    mobAttack: z.object({ base: z.number(), perLevel: z.number() }).strict(),
     combat: z
       .object({
         /** Chance to hit, in percent, when attack equals defense, and what each point of difference adds. */

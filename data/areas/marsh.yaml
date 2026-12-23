@@ -1436,3 +1436,71 @@ quests:
           Quatro ramos, e com a raiz. Você sabe colher. Com isto eu faço antídoto para a guarda inteira e ainda
           sobra. Tome o que é seu, e leve estas duas, que quem anda no brejo sempre volta precisando.
     reward: { xp: 2500, gold: 150, items: [valdoren:healing-potion, valdoren:healing-potion] }
+
+  # Nível 6: caça miúda do brejo, para quem acabou de chegar.
+  marsh-stew:
+    name: Ensopado do Brejo
+    giver: valdoren:innkeeper
+    level: 6
+    intro: >-
+      Meu ensopado anda sem graça, e a freguesia já notou. A receita da minha avó levava coxa de sapo-boi e
+      pinça de caranguejo-do-lodo, e essas duas coisas só se acham no Brejo da Garoa, depois do Portão Leste.
+      Traga cinco pares de coxas e três pinças. Os sapos ficam na passarela e na lagoa. Os caranguejos se
+      enterram no baixio e no bosque afogado, e apertam com força.
+    steps:
+      - text: Leve cinco pares de coxas de sapo-boi para a Brenna, na Taverna do Javali Dourado. Os sapos-boi ficam na Passarela de Tábuas, na Lagoa dos Sapos e na Margem dos Juncos, no Brejo da Garoa.
+        goal: { deliver: frog-legs, count: 5, to: valdoren:innkeeper }
+        done: Cinco pares, e gordos. Isto já dá o caldo. Agora falta a pinça, que é o que dá o gosto.
+      - text: Leve três pinças de caranguejo-do-lodo para a Brenna. Os caranguejos ficam no Baixio da Névoa, no Bosque Afogado e no Paliteiro.
+        goal: { deliver: crab-claw, count: 3, to: valdoren:innkeeper }
+        done: >-
+          Agora sim. Sente aí, que a primeira panela é sua. E leve duas tigelas para a estrada, que ensopado
+          meu não se nega a quem foi buscar o tempero.
+    reward: { xp: 3000, gold: 180, items: [valdoren:stew-bowl, valdoren:stew-bowl] }
+
+  # Nível 8: os bandoleiros da paliçada, antes do chefe.
+  caravan-toll:
+    name: Pedágio na Calçada
+    giver: valdoren:banker
+    level: 8
+    intro: >-
+      Três carroças minhas saíram pelo Portão Leste este mês. Voltou uma, e vazia. Os bandoleiros do brejo
+      cobram pedágio de quem passa na calçada e levam o resto de quem reclama. O Conselho promete patrulha
+      desde a primavera. Eu prefiro pagar a quem resolve. Derrube quatro bandoleiros e três das arqueiras
+      deles, e a próxima carroça passa. Eles andam juntos, e quando um grita os outros vêm.
+    steps:
+      - text: Derrube quatro bandoleiros. Eles ficam na Trilha Batida, na Paliçada e no Acampamento dos Bandoleiros, no extremo leste do Brejo da Garoa. Um chama o outro, então leve companhia.
+        goal: { kill: bandit, count: 4 }
+        done: Quatro a menos na calçada. Faltam as arqueiras, que atiram de trás da paliçada.
+      - text: Derrube três arqueiras do bando, na Paliçada, no Acampamento e no Barracão do Saque.
+        goal: { kill: bandit-archer, count: 3 }
+        done: A paliçada ficou quieta. Corvin vai querer saber, no Cofre do Vale.
+      - text: Volte ao Cofre do Vale, em Valdoren, e conte ao Corvin.
+        goal: { talk: valdoren:banker }
+        done: >-
+          Sete. Eu anoto tudo, e anotei isso também. A carroça sai amanhã cedo, e o cocheiro vai dormir melhor
+          esta noite. Aqui está o combinado, contado duas vezes.
+    reward: { xp: 6000, gold: 400 }
+
+  # Nível 9: usa o ofício de cavar. O cálice está enterrado no oratório (sala `old-shrine`, campo `buried`).
+  what-the-mud-keeps:
+    name: O que o Lodo Guarda
+    giver: hermit
+    level: 9
+    intro: >-
+      Quando a água subiu, o último zelador do oratório enterrou o cálice de prata ao pé do altar, para os
+      vultos de lama não levarem. Era meu avô. Os vultos rondam o lugar desde então, e eu já não tenho perna
+      para eles. Dê fim nos dois, na Água Preta e no Sumidouro. Depois cave ao pé do altar e me traga o
+      cálice. Se você nunca cavou, Hroda ensina, na Tenda do Urso, em Valdoren. E leve uma pá, que com a mão
+      a terra do brejo não cede.
+    steps:
+      - text: Derrube dois vultos de lama. Um fica na Água Preta e o outro no Sumidouro, no Brejo da Garoa.
+        goal: { kill: mire-lurker, count: 2 }
+        done: O lodo fica quieto. Agora é o altar do Oratório Afundado.
+      - text: Vá ao Oratório Afundado, digite CAVAR e leve o cálice de prata ao Olmar, na Cabana do Eremita. Cavar é ofício, e quem ensina é Hroda, na Tenda do Urso. Com uma pá na mão é bem mais fácil.
+        goal: { deliver: shrine-silver, to: hermit }
+        done: >-
+          É ele. O sulco no fundo é o mesmo da pedra do altar. Meu avô dizia que a água lembra o caminho de
+          volta, e eu nunca entendi. Fico com o cálice, que tem lugar aqui. O que eu juntei vendendo enguia é
+          seu.
+    reward: { xp: 8000, gold: 250, practices: 1 }

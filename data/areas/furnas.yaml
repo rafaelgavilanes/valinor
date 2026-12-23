@@ -1687,3 +1687,98 @@ quests:
           beba nela onde todo mundo veja. Eu fico com o prego e com a história, que já enchem a taverna. Isto aqui
           é de vocês.
     reward: { xp: 9000, gold: 500, practices: 2 }
+
+  # Nível 10: a entrada das Furnas, para quem chega do brejo.
+  the-throat:
+    name: A Garganta das Furnas
+    giver: valdoren:warrior-master
+    level: 10
+    intro: >-
+      Os goblins das Furnas voltaram a subir pelo buraco do Bosque Velho. Antes de mandar gente minha lá para
+      dentro, quero saber quantos são na boca da caverna, e quero menos deles. Desça até o Acampamento dos
+      Lanceiros, veja o que há, e derrube três catadores e dois lanceiros. Um chama os outros. Leve luz, que
+      lá embaixo não há nenhuma, e leve companhia.
+    steps:
+      - text: Desça às Furnas de Grukk pela boca da caverna, no Bosque Velho, e chegue ao Acampamento dos Lanceiros. Leve uma luz.
+        goal: { visit: goblin-camp }
+        done: Fogueiras, peles esticadas e lanças fincadas no chão. São muitos, e estão em casa.
+      - text: Derrube três goblins catadores. Eles andam pela Galeria do Gotejo, pela Encruzilhada das Estalactites e pelo Monturo.
+        goal: { kill: goblin-scavenger, count: 3 }
+        done: Três catadores a menos. Faltam os lanceiros.
+      - text: Derrube dois lanceiros goblins, na Encruzilhada das Estalactites e no Acampamento dos Lanceiros.
+        goal: { kill: goblin-spearman, count: 2 }
+        done: O acampamento ficou mais vazio. A capitã vai querer a conta, no Quartel da Muralha.
+      - text: Volte ao Quartel da Muralha, em Valdoren, e conte à capitã Maera.
+        goal: { talk: valdoren:warrior-master }
+        done: >-
+          Então é acampamento, e não bando de passagem. Isso muda a ronda do portão. Você fez o serviço de
+          três batedores, e eu pago por três.
+    reward: { xp: 10000, gold: 450, practices: 1 }
+
+  # Nível 13: saque das criaturas do meio e do fundo das Furnas.
+  ember-caps:
+    name: Cogumelo-de-brasa
+    giver: valdoren:herbalist
+    level: 13
+    intro: >-
+      A poção forte que eu vendo leva duas coisas que não crescem em canteiro: cogumelo-de-brasa e pó de osso
+      velho. As duas vêm das Furnas. O cogumelo nasce nas costas dos rastejadores, na Gruta dos Cogumelos e no
+      Lago Cego, e o cozinheiro dos goblins guarda sempre um punhado. O pó é o que sobra dos esqueletos de
+      guarda e dos carniçais, lá no fundo, depois da Escadaria Partida. Quatro cogumelos e três punhados.
+    steps:
+      - text: Leve quatro cogumelos-de-brasa para a Maevra, na botica. Eles saem dos rastejadores-de-fungo, na Gruta dos Cogumelos e no Lago Cego, e do cozinheiro, na Cozinha do Caldeirão.
+        goal: { deliver: ember-cap, count: 4, to: valdoren:herbalist }
+        done: Ainda mornos. Estes vão direto para a estufa. Agora o pó.
+      - text: Leve três punhados de pó de osso para a Maevra. Saem dos esqueletos de guarda e dos carniçais, da Escadaria Partida para baixo.
+        goal: { deliver: bone-dust, count: 3, to: valdoren:herbalist }
+        done: >-
+          Frio até dentro do pote, do jeito que tem de ser. Com isto eu apuro uma dúzia de frascos. Os três
+          primeiros são seus, e não me pergunte o gosto.
+    reward: { xp: 18000, gold: 600, items: [valdoren:strong-healing-potion, valdoren:strong-healing-potion, valdoren:strong-healing-potion] }
+
+  # Nível 13: usa o ofício de minerar. O cobre sai do Monturo e do Canil dos Lobos (campo `ore` das salas).
+  copper-for-the-forge:
+    name: Cobre para a Forja
+    giver: valdoren:smith
+    level: 13
+    intro: >-
+      O cobre que chega pela estrada é caro e ruim. O bom está nas Furnas, nas galerias da mina velha. Quem
+      manda nelas agora é um capataz goblin chamado Brugo, que põe os outros para cavar debaixo de chicote.
+      Tire o Brugo do Portão Arrombado e me traga quatro pepitas. Elas saem da rocha no Monturo e no Canil
+      dos Lobos, com picareta. Se você nunca minerou, Hroda ensina, na Tenda do Urso.
+    steps:
+      - text: Derrube Brugo, o Capataz, no Portão Arrombado das Furnas de Grukk. Ele não está sozinho. Vá em grupo.
+        goal: { kill: goblin-overseer }
+        done: O chicote cai no chão antes dele. As galerias da mina estão sem dono.
+      - text: Leve quatro pepitas de cobre ao Odran, na ferraria. Com uma picareta na mão, digite MINERAR no Monturo ou no Canil dos Lobos. Minerar é ofício, e quem ensina é Hroda.
+        goal: { deliver: valdoren:copper-nugget, count: 4, to: valdoren:smith }
+        done: >-
+          Vermelho por dentro, sem veio de pedra. Isto é cobre de verdade. Vai virar rebite de cota para a
+          guarda inteira. O ouro é seu, e o que você aprendeu com a picareta também.
+    reward: { xp: 20000, gold: 700, practices: 1 }
+
+  # Nível 14: o chefe da cripta.
+  no-rest:
+    name: O Castelão Sem Descanso
+    giver: valdoren:paladin-master
+    level: 14
+    intro: >-
+      A fortaleza que os goblins ocupam foi de gente, antes. O último castelão da Casa de Pedra-Funda jurou
+      não largar o posto e cumpriu além da conta. Está de pé até hoje, no jazigo, e os mortos da guarda com
+      ele. Um juramento desses só se desfaz na espada. Abra caminho por três esqueletos de guarda, derrube o
+      Castelão e venha me contar, para eu riscar o nome dele do livro dos que ainda vigiam. Não é serviço
+      para um só.
+    steps:
+      - text: Derrube três esqueletos de guarda. Eles ficam na Escadaria Partida, no Ossário e na Fileira dos Jazigos, no fundo das Furnas de Grukk.
+        goal: { kill: skeleton-guard, count: 3 }
+        done: Os ossos ficam no chão. Adiante, a porta do jazigo está aberta, como sempre esteve.
+      - text: Derrube o Castelão Sem Descanso, no Jazigo do Castelão. Vá em grupo.
+        goal: { kill: castellan }
+        done: A armadura desaba vazia. O jazigo fica em silêncio pela primeira vez em muito tempo.
+      - text: Volte à Capela da Vigília, em Valdoren, e conte a Dom Averil.
+        goal: { talk: valdoren:paladin-master }
+        done: >-
+          Então o posto está rendido. Vou riscar o nome dele do livro e acender uma vela por quem guardou a
+          porta mais tempo do que qualquer um de nós vai guardar. A moeda da casa, se você a achou, é sua:
+          ele não deixou herdeiro. E isto é o que a Vigília paga a quem rende uma sentinela.
+    reward: { xp: 26000, gold: 900, practices: 2 }

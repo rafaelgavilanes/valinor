@@ -614,7 +614,8 @@ describe('poison', () => {
     await c.cmd('matar lobo');
     expect(c.text()).toContain('O veneno da sua lâmina entra no sangue de um lobo cinzento.');
     expect(hasFlag(wolf, 'poison')).toBe(true);
-    expect(wolf.attack).toBe(16 - 2);
+    // A level 15 creature attacks at 1 + 1.6 × 15 = 25.
+    expect(wolf.attack).toBe(25 - 2);
     // Out of the fight, the poison goes on working, and the kill still counts.
     p.fighting = null;
     wolf.fighting = null;

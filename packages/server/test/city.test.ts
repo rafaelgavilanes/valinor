@@ -251,7 +251,10 @@ describe('quests of the city', () => {
     made.game.rng = () => 0.5;
     const { c, p } = await join(made, 'Davi', 'warrior', 6);
     go(made.game, p, 'cloister');
+    // At level 6 the priest speaks of the bell first, and of the well to who asks again.
     await c.cmd('falar caldren');
+    await c.cmd('falar caldren');
+    expect(c.text()).toContain('Missão oferecida: Água Inquieta. Para aceitar: ACEITAR.');
     await c.cmd('aceitar');
     await c.cmd('empunhar espada');
     await c.cmd('segurar tocha');

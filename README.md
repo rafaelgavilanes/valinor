@@ -28,6 +28,17 @@ O plano completo da fase 1 está em [`docs/DESIGN.md`](docs/DESIGN.md).
 
 **Ofícios:** seis perícias de fora da luta, abertas a todas as classes, numa quarta lista, ensinadas por Hroda na Tenda do Urso: `acender fogueira` (gasta um feixe de lenha), `fatiar` (carne do corpo de um bicho de caça, com lâmina na mão), `cozinhar` (carne e peixe crus, diante de fogo; quem erra queima), `pescar` (vara na mão, em sala com peixe), `minerar` (picareta na mão, em sala com minério) e `cavar` (o que está enterrado; com pá rende o dobro), mais o comando `enterrar`. Nos dados: perícia com `craft`, objeto com `raw`, `fuel` ou `tool`, criatura com `meat`, sala com `fire`, `fish`, `ore` ou `buried`. O armazém vende lenha, vara, pá e picareta, e compra o que se pesca e se minera.
 
+**Jogabilidade (rodada de dezembro):**
+
+- **Saque automático:** o ouro e o que a criatura morta carregava vão sozinhos para quem deu o último golpe. `config` liga e desliga (`ouro`, `saque`, `breve`). `pegar tudo` esvazia também os corpos das criaturas.
+- **Comandos novos:** `onde`, `espiar`, `hora`, `titulo`, `descricao`. `covardia` aceita até metade da vida.
+- **Tela:** barra de experiência sob as de vida, mana e movimento.
+- **Morte:** o acólito Teodric, no Templo da Fonte, cura quem falar com ele: de graça até o nível 5 e para quem acabou de morrer, depois 2 de ouro por nível (`heals.cost`, `heals.freeUpTo`).
+- **Grupo:** o abate vale 50% a mais por companheiro. Dois recebem 75% cada, quatro 62% (`tables.yaml › group`).
+- **Forja:** Odran vende uma peça de cada família de arma nos níveis 2, 6 e 11, armadura de nível 8 e a botica tem poção forte. `lista` mostra o que serve à classe e ao nível; `lista tudo`, a prateleira inteira.
+- **Risco:** o ataque das criaturas cresce 1,6 por nível e o golpe 0,8 (`tables.yaml › mobAttack`, `mobDamage`). Uma luta contra criatura do mesmo nível custa uns 15% da vida a quem está bem equipado, e chefe não cai para um só. A vida e a mana voltam um pouco mais depressa (9% por minuto).
+- **Missões:** sete novas, para os níveis 6, 8, 9, 10, 13 (duas) e 14. Duas passam pelos ofícios (cavar o cálice do oratório, minerar cobre para a forja). As missões agora pagam 128.170 dos 468.300 de experiência até o nível 15. Quem tem mais de uma missão oferece primeiro a do nível do personagem; falar de novo ouve a outra.
+
 Com isso a fase 1 está completa no código. Falta só a publicação (seção Publicar), que depende de contas e chaves que são suas.
 
 ## Rodar no computador

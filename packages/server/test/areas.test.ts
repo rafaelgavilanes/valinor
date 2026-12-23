@@ -100,17 +100,22 @@ describe('the valley beyond the gates', () => {
     for (const id of ['oldwood:south-road', 'oldwood:woodcutter-hut', 'marsh:hermit-hut', 'furnas:guard-post']) expect(game.world.rooms.get(id)!.def.safe, id).toBe(true);
   });
 
-  it('offers the easiest quest first, whatever the file it comes from', async () => {
+  it('offers the quest nearest the level of the character first, and the next one to who talks again', async () => {
     const made = makeGame();
     const { c, p } = await join(made, 'Davi', 'warrior', 6);
     go(made.game, p, 'valdoren:south-gate');
     await c.cmd('falar raddock');
-    expect(c.text()).toContain('Missão oferecida: Ronda dos Portões. Para aceitar: ACEITAR.');
-    await c.cmd('recusar');
-    p.data.quests['valdoren:rounds'] = { step: 0, n: 0, done: true };
+    expect(c.text()).toContain('Missão oferecida: Olhos na trilha. Para aceitar: ACEITAR.');
+    expect(c.text().at(-1)).toBe('(O sargento Raddock tem mais serviço para você. FALAR RADDOCK de novo para ouvir outro.)');
     c.clear();
     await c.cmd('falar raddock');
-    expect(c.text()).toContain('Missão oferecida: Olhos na trilha. Para aceitar: ACEITAR.');
+    expect(c.text()).toContain('Missão oferecida: Ronda dos Portões. Para aceitar: ACEITAR.');
+    await c.cmd('aceitar');
+    expect(p.data.quests['valdoren:rounds']).toEqual({ step: 0, n: 0 });
+    // With one left, the offer comes alone.
+    c.clear();
+    await c.cmd('falar raddock');
+    expect(c.text().at(-1)).toBe('Missão oferecida: Olhos na trilha. Para aceitar: ACEITAR.');
   });
 
   it('Erva-da-lua: the herb is picked from the marsh floor and taken to the botica', async () => {
@@ -234,5 +239,82 @@ describe('the valley beyond the gates', () => {
       await c.cmd(`falar ${keeper.def.keywords[0]}`);
       expect(c.text()).toContain('Missão cumprida: A Caneca de Prata!');
     }
+  });
+
+  it('has a quest to take at every level from 6 to 14 that had none, and each one can be carried to the end', async () => {
+    const made = makeGame();
+    const { game } = made;
+    const { c, p } = await join(made, 'Davi', 'warrior', 15);
+    p.equipment.light = game.world.makeItem('valdoren:oil-lamp')!;
+    const all = game.data.areas.flatMap((a) => Object.entries(a.quests).map(([id, def]) => ({ key: `${a.id}:${id}`, area: a.id, def })));
+    const levels = new Set(all.map((q) => q.def.level));
+    for (const level of [6, 8, 9, 10, 13, 14]) expect(levels.has(level), `a quest for level ${level}`).toBe(true);
+    // Quests now pay more than a quarter of the way to the last level.
+    const paid = all.reduce((sum, q) => sum + q.def.reward.xp, 0);
+    expect(paid).toBe(128170);
+
+    const roomOf = (key: string): string => [...game.world.rooms.values()].find((r) => [...r.mobs].some((m) => m.key === key))!.id;
+    const full = (area: string, ref: string): string => (ref.includes(':') ? ref : `${area}:${ref}`);
+    const talk = async (key: string): Promise<void> => {
+      go(game, p, roomOf(key));
+      await c.cmd(`falar ${[...p.room.mobs].find((m) => m.key === key)!.def.keywords[0]}`);
+    };
+    const fresh = ['marsh:marsh-stew', 'marsh:caravan-toll', 'marsh:what-the-mud-keeps', 'furnas:the-throat', 'furnas:ember-caps', 'furnas:copper-for-the-forge', 'furnas:no-rest'];
+    // The old ones are behind this character, so that each resident has only the new one to offer.
+    for (const q of all) if (!fresh.includes(q.key)) p.data.quests[q.key] = { step: 0, n: 0, done: true };
+    for (const key of fresh) {
+      const quest = all.find((q) => q.key === key)!;
+      c.clear();
+      await talk(full(quest.area, quest.def.giver));
+      expect(c.text(), key).toContain(`Missão oferecida: ${quest.def.name}. Para aceitar: ACEITAR.`);
+      await c.cmd('aceitar');
+      for (const step of quest.def.steps) {
+        const goal = step.goal;
+        if ('visit' in goal) go(game, p, full(quest.area, goal.visit));
+        else if ('talk' in goal) await talk(full(quest.area, goal.talk));
+        else if ('kill' in goal) {
+          const mob = full(quest.area, goal.kill);
+          for (let n = 0; n < goal.count; n++) {
+            if (![...game.world.rooms.values()].some((r) => [...r.mobs].some((m) => m.key === mob))) game.world.resetArea(quest.area);
+            go(game, p, roomOf(mob));
+            await clear(made, c, p, mob);
+          }
+        } else {
+          const item = full(quest.area, goal.deliver);
+          for (let n = 0; n < goal.count; n++) p.inventory.push(game.world.makeItem(item)!);
+          await talk(full(quest.area, goal.to));
+        }
+      }
+      expect(c.text(), key).toContain(`Missão cumprida: ${quest.def.name}!`);
+      expect(p.data.quests[key], key).toMatchObject({ done: true });
+    }
+  });
+
+  it('leads two quests through the trades: the chalice is dug up, the copper is mined', async () => {
+    const made = makeGame();
+    const { game } = made;
+    const { c, p } = await join(made, 'Davi', 'warrior', 14);
+    p.equipment.light = game.world.makeItem('valdoren:oil-lamp')!;
+    p.data.skills.digging = 100;
+    p.data.skills.mining = 100;
+    game.rng = () => 0.2;
+    // The chalice of the shrine.
+    go(game, p, 'marsh:old-shrine');
+    await clear(made, c, p);
+    p.equipment.hold = game.world.makeItem('valdoren:shovel')!;
+    c.clear();
+    await c.cmd('cavar');
+    expect(c.text()).toContain('A pá bate em alguma coisa. Você desenterra um cálice de prata enegrecida!');
+    expect(p.inventory.some((i) => i.key === 'marsh:shrine-silver')).toBe(true);
+    // The copper of the old mine.
+    go(game, p, 'furnas:scrap-heap');
+    await clear(made, c, p);
+    p.equipment.hold = game.world.makeItem('valdoren:pickaxe')!;
+    for (let n = 0; n < 4; n++) {
+      p.wait = 0;
+      p.cooldowns.clear();
+      await c.cmd('minerar');
+    }
+    expect(p.inventory.filter((i) => i.key === 'valdoren:copper-nugget')).toHaveLength(4);
   });
 });

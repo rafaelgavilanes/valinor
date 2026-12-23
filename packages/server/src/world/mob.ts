@@ -44,7 +44,7 @@ export class Mob {
   ) {
     this.maxHp = def.hp ?? mobHp(tables, def.level);
     this.hp = this.maxHp;
-    this.baseAttack = def.attack ?? mobAttack(def.level);
+    this.baseAttack = def.attack ?? mobAttack(tables, def.level);
     this.baseDefense = def.defense ?? mobDefense(def.level);
     this.baseDamage = def.damage ?? mobDamage(tables, def.level);
   }
