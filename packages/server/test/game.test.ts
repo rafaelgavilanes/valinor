@@ -111,8 +111,8 @@ describe('walking and talking', () => {
   it('keeps "dizer" inside the room and sends "conversa" to everyone', async () => {
     const { ana, beto } = await twoPlayers();
     await ana.cmd("'Olá, Beto!");
-    expect(ana.text()).toContain("Você diz: 'Olá, Beto!'");
-    expect(beto.text()).toContain("Ana diz: 'Olá, Beto!'");
+    expect(ana.text()).toContain("Você exclama: 'Olá, Beto!'");
+    expect(beto.text()).toContain("Ana exclama: 'Olá, Beto!'");
     await beto.cmd('s');
     beto.clear();
     await ana.cmd('dizer Cadê você?');
@@ -161,7 +161,7 @@ describe('walking and talking', () => {
     const { ana, beto, store } = await twoPlayers();
     await ana.cmd('alias oi dizer Olá, pessoal!');
     await ana.cmd('oi');
-    expect(beto.text()).toContain("Ana diz: 'Olá, pessoal!'");
+    expect(beto.text()).toContain("Ana exclama: 'Olá, pessoal!'");
     await ana.cmd('salvar');
     const saved = await store.loadCharacter(ana.conn.player!.id);
     expect(saved!.data.aliases).toEqual({ oi: 'dizer Olá, pessoal!' });
@@ -185,7 +185,7 @@ describe('connections', () => {
     await back.hello('ana@example.com');
     const replay = back.msgs.find((m) => m.t === 'text' && m.replay);
     expect(replay).toBeDefined();
-    expect(back.text()).toContain("Beto diz: 'Ana, acorda!'");
+    expect(back.text()).toContain("Beto exclama: 'Ana, acorda!'");
     expect(back.last('room')).toMatchObject({ id: 'valdoren:square' });
     expect(beto.text()).toContain('Ana recuperou a conexão.');
     await back.cmd('dizer Voltei');

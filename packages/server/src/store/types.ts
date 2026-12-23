@@ -77,7 +77,9 @@ export interface CharData {
   /** False when the character only joins a companion's fight on command. Absent reads as true. */
   autoAssist?: boolean;
   /** What CONFIG turned on or off. What is absent reads as the standard of each setting. */
-  config?: { gold?: boolean; loot?: boolean; brief?: boolean };
+  config?: { gold?: boolean; loot?: boolean; brief?: boolean; damage?: boolean; tips?: boolean };
+  /** How the character fights. Absent reads as the standard: no edge either way. */
+  style?: 'defensive' | 'aggressive';
   /** Attribute points still to spend with MELHORAR. */
   attrPoints?: number;
   /** Renown: contracts fulfilled and bosses brought down. */

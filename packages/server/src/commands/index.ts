@@ -6,6 +6,7 @@ import { fightCommands } from './fight';
 import { infoCommands } from './info';
 import { itemCommands } from './items';
 import { configCommands } from './config';
+import { playCommands } from './play';
 import { compareCommands, lookCommands } from './look';
 import { movementCommands } from './movement';
 import { npcCommands } from './npc';
@@ -38,6 +39,7 @@ export function buildCommands(): CommandRegistry {
     ...attrCommands,
     ...compareCommands,
     ...configCommands,
+    ...playCommands,
     ...adminCommands,
   );
   return registry;

@@ -44,7 +44,7 @@ combat:
   maxHit: 95
   bareHands: [1, 3]  # 1d3
   fleeChance: 60
-  fleeXpLoss: 0.01   # fração da experiência do nível
+  fleeXpLoss: 0   # fração da experiência do nível que uma fuga custa. 0: fugir é de graça.
 death:
   room: valdoren:temple
   xpLoss: 0.10       # fração da experiência do nível
@@ -108,6 +108,10 @@ alignment: { good: 350, evil: -350, creature: -200, smite: 2, templeGood: 0.5, t
 # Contratos da guarda: `kills` abates (mínimo e máximo) de uma criatura até `levelsBelow` níveis abaixo do personagem.
 # Pagam `goldPerLevel` de ouro por abate e por nível da criatura, e `xpFactor` da experiência que os abates já deram.
 contracts: { kills: [4, 7], levelsBelow: 3, goldPerLevel: 4, xpFactor: 0.5 }
+# Estilos de luta, trocados com ESTILO. `armor` soma à defesa; `dealt` multiplica o dano dos golpes.
+styles:
+  defensive: { armor: 3, dealt: 0.8 }
+  aggressive: { armor: -3, dealt: 1.2 }
 # Renome: o que um contrato cumprido e um chefe abatido pagam, e o nome de cada degrau.
 renown:
   contract: 1
@@ -134,7 +138,8 @@ moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2, fie
 # Aprender: o mestre ensina cada coisa uma vez só. Ela começa em `learnAt` % (+ `perInt` por ponto de bônus de INT).
 # Daí até 100 só o uso melhora: `improveChance` % a cada tentativa, vezes `quickFactor` enquanto estiver abaixo de `quickBelow`.
 # A aula custa 1 prática + 1 a cada `sessionsEvery` níveis da perícia, e `goldPerLevel` de ouro por nível dela (0 desliga o ouro).
-practice: { learnAt: 50, perInt: 3, improveChance: 12, quickBelow: 75, quickFactor: 2.5, sessionsEvery: 5, goldPerLevel: 5 }
+# masterXp: fração da experiência do nível que dominar uma perícia por completo (100%) paga.
+practice: { learnAt: 50, perInt: 3, improveChance: 12, quickBelow: 75, quickFactor: 2.5, sessionsEvery: 5, goldPerLevel: 5, masterXp: 0.1 }
 # Perícias passivas: chance em % com a perícia em 100%.
 passives: { secondAttack: 60, dodge: 20, parry: 20 }
 # Proficiência em armas. O ataque que ela dá é floor(sabe / step) + base: 0% dá -2, 50% dá 0, 75% dá +1, 100% dá +2.

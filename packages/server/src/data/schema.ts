@@ -646,6 +646,10 @@ export const tablesSchema = z
     contracts: z
       .object({ kills: z.tuple([z.number().int().positive(), z.number().int().positive()]), levelsBelow: z.number().int().nonnegative(), goldPerLevel: z.number().positive(), xpFactor: z.number().nonnegative() })
       .strict(),
+    /** Fighting styles: what each adds to defence and how it scales the damage of the blows. */
+    styles: z
+      .object({ defensive: z.object({ armor: z.number().int(), dealt: z.number().positive() }).strict(), aggressive: z.object({ armor: z.number().int(), dealt: z.number().positive() }).strict() })
+      .strict(),
     /** Renown: what pays it, and the name of each step. */
     renown: z
       .object({ contract: z.number().int(), boss: z.number().int(), ranks: z.array(z.object({ at: z.number().int().nonnegative(), name: z.string().min(1) }).strict()).min(1) })
@@ -656,7 +660,7 @@ export const tablesSchema = z
      * A lesson costs one practice for each `sessionsEvery` levels of the thing begun, and `goldPerLevel` gold a level.
      */
     practice: z
-      .object({ learnAt: z.number().min(1).max(100), perInt: z.number(), improveChance: z.number(), quickBelow: z.number(), quickFactor: z.number().positive(), sessionsEvery: z.number().int().positive(), goldPerLevel: z.number().int().min(0) })
+      .object({ learnAt: z.number().min(1).max(100), perInt: z.number(), improveChance: z.number(), quickBelow: z.number(), quickFactor: z.number().positive(), sessionsEvery: z.number().int().positive(), goldPerLevel: z.number().int().min(0), masterXp: z.number().min(0).max(1) })
       .strict(),
     /** Passive skills: chance in percent when the skill is at 100%. */
     passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),

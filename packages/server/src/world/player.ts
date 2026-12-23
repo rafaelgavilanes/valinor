@@ -28,6 +28,9 @@ export class Player {
   readonly talked = new Map<string, number>();
   /** The last line the player sent, for REPETIR. */
   lastCommand = '';
+  /** When the player last sent anything, and the last piece of advice the game gave. */
+  lastInputAt = Date.now();
+  lastTip = '';
   /** Who this character is trading blows with. */
   fighting: Being | null = null;
   inventory: Item[] = [];

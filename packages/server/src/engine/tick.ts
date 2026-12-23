@@ -1,3 +1,4 @@
+import { autoTip } from './advice';
 import { tickSpecials } from './specials';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS } from '../world/item';
@@ -67,6 +68,7 @@ export function worldTick(game: Game): void {
     tickNeeds(game, p);
     burnLights(game, p);
     if (p.data.inn > 0 && --p.data.inn === 0) p.line('system', 'O aluguel do seu quarto venceu.');
+    autoTip(game, p);
   }
   for (const room of game.world.rooms.values()) {
     for (const mob of room.mobs) {

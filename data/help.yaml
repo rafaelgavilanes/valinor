@@ -2,8 +2,9 @@
 # Cada linha diz uma coisa só, de preferência com um exemplo. As contas ficam nos comandos (ATRIBUTOS, PERICIAS), não aqui.
 - id: andar
   title: Andar pelo mundo
-  commands: [norte, sul, leste, oeste, cima, baixo, saidas, espiar, onde, hora]
+  commands: [norte, sul, leste, oeste, cima, baixo, saidas, espiar, onde, areas, hora]
   text: |
+    AREAS lista as regiões, o nível de cada uma e o caminho de onde você está.
     Digite a direção: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO. Ou só a letra: N, S, L, O, C, B.
     SAIDAS mostra para onde cada saída leva. ESPIAR mostra quem está nas salas vizinhas.
     ONDE diz em que região você está, para que níveis ela serve e quem mais anda por ela.
@@ -109,19 +110,21 @@
 
 - id: sociais
   title: Gestos prontos
-  commands: [sociais]
+  commands: [sociais, rolar]
   text: |
     SOCIAIS mostra a lista de gestos: SORRIR, ACENAR, ABRAÇAR, RIR, APLAUDIR e muitos outros.
     Digite o gesto sozinho, ou com o nome de alguém que está na sala: ACENAR THALIA.
     Para um gesto que não está na lista, use EMOTE <texto>: EMOTE coça a cabeça.
+    ROLAR joga um dado de 6 lados à vista de todos. ROLAR 20 joga um de 20.
 
 - id: combate
   title: Combate
-  commands: [matar, fugir, covardia, considerar]
+  commands: [matar, fugir, covardia, considerar, estilo]
   text: |
     MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
     CONSIDERAR <alvo> compara a criatura com você, antes da luta.
-    FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, e custa um pouco de experiência.
+    FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, mas não custa nada.
+    ESTILO troca o jeito de lutar: DEFENSIVO apanha menos e bate menos, AGRESSIVO bate mais e apanha mais.
     COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor, até metade da sua vida. COVARDIA 0 desliga.
     O ouro e o saque da criatura morta vêm para a sua bolsa sozinhos. CONFIG muda isso.
     No meio da luta não dá para andar, sentar nem sair do jogo.
@@ -238,12 +241,15 @@
 
 - id: config
   title: Ajustes do jogo
-  commands: [config]
+  commands: [config, dica]
   text: |
+    DICA diz o que mais vale a pena fazer agora: comer, aprender, a missão em aberto, para onde ir.
     CONFIG mostra os seus ajustes. CONFIG <nome> liga e desliga.
     OURO: você recolhe sozinho o ouro do que matar. Vem ligado.
     SAQUE: você recolhe sozinho o que a criatura carregava. Vem ligado.
     BREVE: ao andar, some a descrição da sala e ficam o nome, as saídas e quem está nela. Vem desligado.
+    DANO: cada golpe mostra entre colchetes quanto tirou. Vem desligado.
+    DICAS: até o nível 5, o jogo sugere o próximo passo quando você fica parado. Vem ligado.
 
 - id: alias
   title: Apelidos e repetir

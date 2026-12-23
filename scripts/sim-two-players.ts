@@ -323,7 +323,7 @@ async function run(): Promise<void> {
 
     console.log('\nConversar');
     await ana.cmd("'Olá, Beto!");
-    await beto.text('ouve Ana', "Ana diz: 'Olá, Beto!'");
+    await beto.text('ouve Ana', "Ana exclama: 'Olá, Beto!'");
     await beto.cmd('oeste');
     await beto.room('valdoren:market-street');
     await beto.cmd('oeste');
@@ -369,7 +369,7 @@ async function run(): Promise<void> {
     await beto.cmd('olhar');
     await beto.text('vê Ana sem conexão', 'Ana está aqui. (sem conexão)');
     await beto.cmd('dizer Ana, cadê você?');
-    await beto.text('fala para a sala', "Você diz: 'Ana, cadê você?'");
+    await beto.text('fala para a sala', "Você pergunta: 'Ana, cadê você?'");
     await ana.connect();
     await ana.expect('recebe o que perdeu', (m) => m.t === 'text' && m.replay === true && m.lines.some((l) => l.s.includes('Ana, cadê você?')));
     await ana.room('valdoren:square');

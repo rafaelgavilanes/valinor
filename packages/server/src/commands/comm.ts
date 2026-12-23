@@ -18,8 +18,10 @@ export const commCommands: CommandDef[] = [
     run({ game, player: p, rest }) {
       if (!rest) return p.line('plain', 'Dizer o quê?');
       reveal(game, p);
-      p.line('say', `Você diz: '${rest}'`);
-      game.world.toRoom(p.room, 'say', `${p.name} diz: '${rest}'`, [p]);
+      // The way of saying follows the end of the sentence.
+      const [me, other] = rest.endsWith('?') ? ['pergunta', 'pergunta'] : rest.endsWith('!') ? ['exclama', 'exclama'] : ['diz', 'diz'];
+      p.line('say', `Você ${me}: '${rest}'`);
+      game.world.toRoom(p.room, 'say', `${p.name} ${other}: '${rest}'`, [p]);
     },
   },
   {

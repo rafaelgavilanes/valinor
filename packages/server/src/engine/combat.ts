@@ -31,7 +31,8 @@ export function attackOf(game: Game, b: Being): number {
 
 export function defenseOf(game: Game, b: Being): number {
   if (!isPlayer(b)) return b.defense;
-  return b.mod('armor') + attrBonus(b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0) + needMod(game, b, 'armor');
+  const style = b.data.style ? game.data.tables.styles[b.data.style].armor : 0;
+  return b.mod('armor') + attrBonus(b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0) + needMod(game, b, 'armor') + style;
 }
 
 /** What a character's plain blow is made of: the dice of the weapon, the attribute behind it and what is added to the roll. */
@@ -45,7 +46,8 @@ export function blowOf(game: Game, p: Player): { dice: [number, number]; attr: '
 export function rollDamage(game: Game, b: Being): number {
   if (!isPlayer(b)) return Math.max(1, Math.round((roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]) * b.rage));
   const { dice, bonus } = blowOf(game, b);
-  return Math.max(1, roll(game.rng, dice[0], dice[1]) + bonus);
+  const dealt = b.data.style ? game.data.tables.styles[b.data.style].dealt : 1;
+  return Math.max(1, Math.round((roll(game.rng, dice[0], dice[1]) + bonus) * dealt));
 }
 
 // ------------------------------------------------------------ who fights whom
@@ -143,8 +145,10 @@ function oneAttack(game: Game, a: Being, v: Being): void {
   }
   const amount = rollDamage(game, a) * (asleep ? 2 : 1);
   const tier = blowTier(amount, v.maxHp);
-  if (isPlayer(a)) a.line('hit', `Você ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}`);
-  if (isPlayer(v)) v.line('damage', `${a.Name} ${BLOW[tier]} você${BLOW_TAIL[tier]}`);
+  // Whoever asked for numbers reads the damage beside the blow.
+  const count = (p: Player): string => (setting(p, 'damage') ? ` [${amount}]` : '');
+  if (isPlayer(a)) a.line('hit', `Você ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}${count(a)}`);
+  if (isPlayer(v)) v.line('damage', `${a.Name} ${BLOW[tier]} você${BLOW_TAIL[tier]}${count(v)}`);
   world.toRoom(room, 'plain', `${a.Name} ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}`, [a, v]);
   hurt(game, v, amount, a);
   if (isPlayer(a) && v instanceof Mob && v.hp > 0 && v.room.mobs.has(v)) envenom(game, a, v);

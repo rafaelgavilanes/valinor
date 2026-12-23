@@ -10,6 +10,8 @@ export const SETTINGS = {
   ouro: { key: 'gold', label: 'Ouro automático', on: 'Você recolhe sozinho o ouro do que matar.', off: 'O ouro fica no corpo até você pegar: PEGAR OURO CORPO.', standard: true },
   saque: { key: 'loot', label: 'Saque automático', on: 'Você recolhe sozinho o que a criatura morta carregava.', off: 'O que a criatura carregava fica no corpo: PEGAR TUDO CORPO.', standard: true },
   breve: { key: 'brief', label: 'Descrição breve', on: 'Ao andar, você vê só o nome da sala, as saídas e quem está nela. OLHAR mostra o texto inteiro.', off: 'Ao andar, você lê a descrição inteira de cada sala.', standard: false },
+  dano: { key: 'damage', label: 'Dano em números', on: 'Cada golpe mostra entre colchetes quanto tirou.', off: 'Os golpes voltam a ser só palavras: arranha, acerta, golpeia, DILACERA.', standard: false },
+  dicas: { key: 'tips', label: 'Dicas', on: 'Quando você ficar um tempo parado, o jogo sugere o próximo passo. DICA pede uma na hora.', off: 'O jogo não sugere mais nada sozinho. DICA continua valendo.', standard: true },
 } as const;
 export type SettingKey = (typeof SETTINGS)[keyof typeof SETTINGS]['key'];
 

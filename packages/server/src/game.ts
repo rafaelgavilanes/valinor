@@ -177,6 +177,7 @@ export class Game {
   /** Runs one line of player input. Never throws: a broken command must not take the pulse down. */
   execute(p: Player, input: string): void {
     const text = cleanText(input, LIMITS.commandLength);
+    p.lastInputAt = Date.now();
     const expanded = expandAlias(text, p.data.aliases);
     const parsed = splitCommand(expanded);
     if (!parsed) return;

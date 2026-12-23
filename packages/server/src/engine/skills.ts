@@ -14,7 +14,8 @@ import type { Player } from '../world/player';
 import { addAffect, dropAffects, reveal } from './affects';
 import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { PULSES } from './loop';
-import { attrBonus, between, chance, improveOdds, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf } from './rules';
+import { attrBonus, between, chance, improveOdds, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf, xpToNext } from './rules';
+import { gainXp } from './advance';
 import { groupHere } from './group';
 import { useCraft } from './crafts';
 
@@ -172,7 +173,11 @@ export function improve(game: Game, p: Player, id: string, def: SkillDef, percen
   p.data.skills[id] = known + 1;
   p.dirty = true;
   p.skillsDirty = true;
-  p.line('good', known + 1 >= 100 ? `Você domina ${def.name} por completo!` : `Você está melhorando em ${def.name}. (${known + 1}%)`);
+  if (known + 1 < 100) return p.line('good', `Você está melhorando em ${def.name}. (${known + 1}%)`);
+  // Mastery is a feat of its own, and pays like one.
+  const prize = Math.floor(xpToNext(game.data.tables, p.level) * game.data.tables.practice.masterXp);
+  p.line('good', `Você domina ${def.name} por completo!`);
+  if (p.level < game.data.tables.levelCap) gainXp(game, p, prize);
 }
 
 function affectFrom(p: Player, id: string, e: Extract<SkillEffect, { type: 'affect' }>): Affect {

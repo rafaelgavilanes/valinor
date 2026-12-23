@@ -24,12 +24,14 @@ describe('settings and the small commands around them', () => {
       '  Ouro automático   ligado     CONFIG OURO',
       '  Saque automático  ligado     CONFIG SAQUE',
       '  Descrição breve   desligado  CONFIG BREVE',
+      '  Dano em números   desligado  CONFIG DANO',
+      '  Dicas             ligado     CONFIG DICAS',
       'CONFIG <nome> liga e desliga. Toque numa linha para trocar.',
     ]);
     expect(await say('config breve')).toEqual(['Descrição breve: ligado. Ao andar, você vê só o nome da sala, as saídas e quem está nela. OLHAR mostra o texto inteiro.']);
     expect(await say('config saque desligar')).toEqual(['Saque automático: desligado. O que a criatura carregava fica no corpo: PEGAR TUDO CORPO.']);
     expect(p.data.config).toEqual({ brief: true, loot: false });
-    expect(await say('config nada')).toEqual(['Não conheço esse ajuste. São estes: OURO, SAQUE, BREVE.']);
+    expect(await say('config nada')).toEqual(['Não conheço esse ajuste. São estes: OURO, SAQUE, BREVE, DANO, DICAS.']);
   });
 
   it('leaves the description of the room out of a step in brief mode, and OLHAR still shows it', async () => {
