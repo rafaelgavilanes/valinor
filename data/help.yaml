@@ -124,16 +124,31 @@
   title: Perícias, magias e armas
   commands: [pericias, praticar, conjurar, efeitos]
   text: |
-    PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende, em três listas: perícias, magias e armas.
+    PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende, em listas separadas: perícias, magias, armas e ofícios.
     Para aprender, vá ao mestre e digite PRATICAR <nome>. A aula gasta práticas e um pouco de ouro; cada nível traz mais práticas.
     O mestre ensina cada coisa uma vez só. Depois da aula, só o uso melhora: quanto mais você usa, mais dá certo.
-    Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen. PERICIAS diz em que casa está cada um.
+    Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen, ofícios com Hroda. PERICIAS diz em que casa está cada um.
     Mestre Aldric, na escola, ensina o começo de tudo, sem cobrar ouro.
     Perícia se usa pelo nome: CHUTAR RATO. Gasta movimento.
     Magia se usa com CONJURAR: CONJURAR CENTELHA RATO. Gasta mana.
     Arma não tem comando: quanto mais você sabe da família dela (espadas, adagas, maças, cajados, lanças, martelos), mais você acerta.
     EFEITOS mostra o que age sobre você agora: bênçãos, proteções, venenos.
     AJUDA <nome> explica cada uma: AJUDA CENTELHA, AJUDA ESPADAS.
+    Os ofícios são de fora da luta: veja AJUDA OFICIOS.
+
+- id: oficios
+  title: Ofícios
+  commands: [enterrar]
+  text: |
+    Ofícios são perícias de fora da luta, que qualquer classe aprende. Quem ensina é Hroda, na Tenda do Urso, em Valdoren.
+    ACENDER FOGUEIRA gasta um feixe de lenha e faz fogo onde você estiver. Taverna, cozinha e tenda já têm fogo.
+    FATIAR <corpo> tira carne do corpo de um bicho de caça. Precisa de uma lâmina na mão.
+    COZINHAR <comida> assa carne e peixe crus, diante de um fogo. Cru ninguém come, e assado mata mais fome que pão.
+    PESCAR tira peixe de riacho, lagoa e lago. Precisa de uma vara de pescar na mão.
+    MINERAR arranca pepitas da rocha das minas velhas. Precisa de uma picareta na mão.
+    CAVAR procura o que está enterrado onde você pisa. Com uma pá na mão é mais fácil.
+    ENTERRAR <objeto> esconde uma coisa sua debaixo da terra, para quem sabe cavar.
+    Lenha, vara, pá e picareta, o armazém de Valdoren vende. E compra o que você pescar e minerar.
 
 - id: portas
   title: Portas e fechaduras

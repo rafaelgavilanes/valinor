@@ -5,6 +5,7 @@ import type { Player } from '../world/player';
 import { hasFlag } from '../world/affects';
 import { tickAffects } from './affects';
 import { ageCorpses } from './corpses';
+import { burnFires } from './crafts';
 import { needLevel, tickNeeds } from './needs';
 import { attrBonus } from './rules';
 
@@ -77,4 +78,5 @@ export function worldTick(game: Game): void {
   tickSpecials(game);
   ageCorpses(game);
   sweepFloors(game);
+  burnFires(game);
 }

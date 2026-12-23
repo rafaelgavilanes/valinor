@@ -38,6 +38,7 @@ export function look(game: Game, p: Player): void {
   p.line('room', room.name);
   p.line('desc', squash(room.def.desc));
   p.line('exits', exitsLine(p));
+  if (room.fire > 0) p.line('item', room.fire <= 2 ? 'Uma fogueira arde baixo aqui, quase no fim.' : 'Uma fogueira arde aqui.');
   for (const { item, count } of game.world.floorPiles(room)) {
     const text = squash(item.def.room ?? `${item.Name} está no chão.`);
     p.line('item', count > 1 ? `(${count}) ${text}` : text);

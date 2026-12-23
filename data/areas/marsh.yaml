@@ -73,6 +73,7 @@ rooms:
 
   frog-pond:
     name: Lagoa dos Sapos
+    fish: [valdoren:raw-fish, valdoren:raw-fish, valdoren:old-boot]
     desc: >
       Uma lagoa rasa, coberta de aguapé e cercada de taboa, que o fim da tarde pinta de
       cobre. O coro dos sapos-boi para quando você chega e recomeça um instante depois, mais
@@ -176,6 +177,7 @@ rooms:
 
   reed-bank:
     name: Margem dos Juncos
+    fish: [valdoren:raw-fish, valdoren:raw-fish, valdoren:old-boot]
     desc: >
       Uma faixa de terra que quase merece o nome, coberta de juncos mais altos que um homem
       e molhada de garoa. O chão é de musgo, balança, mas aguenta. Alguém anda cortando
@@ -343,6 +345,7 @@ rooms:
 
   old-shrine:
     name: Oratório Afundado
+    buried: [shrine-silver]
     desc: >
       Um oratório de pedra, de antes do brejo, afundou até a cintura das colunas. Só uma
       ficou inteira. Do teto sobrou o entulho, e as paredes param em alturas diferentes,
@@ -1052,6 +1055,15 @@ mobs:
     mini: { body: humanoid, color: '#3a3a44', accent: '#c9a24a', hat: cap, held: sword, scale: 1.25 }
 
 objects:
+  shrine-silver:
+    name: um cálice de prata enegrecida
+    keywords: [calice, prata]
+    room: Um cálice de prata, preto de lodo, ficou caído aqui.
+    desc: Prata de altar, pesada, com um sulco redondo gravado no fundo. Passou muitos anos debaixo da terra e nenhum deles lhe fez bem. Ainda vale o que pesa.
+    type: treasure
+    weight: 1
+    value: 90
+
   # ---------------------------------------------------------------- Missões
 
   moon-herb:

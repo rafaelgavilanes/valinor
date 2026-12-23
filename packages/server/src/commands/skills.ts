@@ -1,9 +1,10 @@
 import { SUBJECTS, type SkillDef, type Subject } from '../data/schema';
 import { SUBJECT_NAME, classSkills, classSubjects, findSkill, learned, useSkill, whereToLearn } from '../engine/skills';
+import { CRAFT_USAGE, bury } from '../engine/crafts';
 import { signed } from '../engine/numbers';
 import { learnAt, lessonCost, proficiencyBonus, subjectOf, subjectsTaught } from '../engine/rules';
 import type { Game } from '../game';
-import { capitalize, joinList, kindName } from '../text/pt';
+import { capitalize, joinList, kindName, normalize } from '../text/pt';
 import { span } from '../text/rich';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
@@ -14,6 +15,7 @@ import type { CommandDef } from './registry';
 export function usage(def: SkillDef): string {
   const name = def.name.toUpperCase();
   const target = def.target === 'enemy' ? ' <alvo>' : def.target === 'friend' ? ' <jogador>' : def.target === 'door' ? ' <direção>' : '';
+  if (def.craft) return CRAFT_USAGE[def.craft];
   if (def.kind === 'passive') return name;
   return `${def.kind === 'spell' ? 'CONJURAR ' : ''}${name}${target}`;
 }
@@ -92,7 +94,7 @@ export const skillCommands: CommandDef[] = [
     whileAsleep: true,
     run({ game, player: p }) {
       const cls = kindName(game.data.classes[p.rec.cls], p.gender, p.rec.cls);
-      p.line('title', `Perícias, magias e armas de ${cls}`);
+      p.line('title', `O que ${cls} aprende`);
       showSkills(game, p);
       p.line('system', `${purse(p)} O que mostra preço ainda falta aprender: é a aula do mestre. Depois dela, só o uso melhora.`);
       const where = whereToLearn(game, p.rec.cls);
@@ -156,6 +158,24 @@ export const skillCommands: CommandDef[] = [
       else p.line('system', `${def.kind === 'passive' ? 'Funciona por conta própria, sem comando.' : `Para usar: ${usage(def)}.`} Ela sobe com o uso. ${paid}`);
       game.world.toRoom(p.room, 'plain', `${p.name} pratica com ${master.name}.`, [p]);
       game.world.refreshRoom(p.room);
+    },
+  },
+  {
+    name: 'enterrar',
+    aliases: ['bury'],
+    run({ game, player: p, args }) {
+      const dig = Object.entries(game.data.skills).find(([, def]) => def.craft === 'dig');
+      const level = dig?.[1].classes[p.rec.cls];
+      if (!dig || level === undefined || level > p.level || learned(p, dig[0]) <= 0) return p.line('plain', `Enterrar é para quem sabe cavar. ${whereToLearn(game, p.rec.cls, ['craft'])}`);
+      if (!args.length) return p.line('plain', 'Enterrar o quê? Exemplo: ENTERRAR ANEL.');
+      if (p.fighting) return p.line('plain', 'No meio da luta não dá.');
+      if (p.room.def.safe) return p.line('plain', 'Aqui não é lugar de abrir buraco.');
+      const word = normalize(args[0]!);
+      const item = p.inventory.find((i) => i.def.keywords.some((k) => normalize(k).startsWith(word)));
+      if (!item) return p.line('plain', 'Você não carrega isso.');
+      if (item.contents.length) return p.line('plain', `Esvazie ${item.name} primeiro.`);
+      if (p.room.buried.length >= 8) return p.line('plain', 'Este chão já foi revirado demais. Procure outro canto.');
+      bury(game, p, item);
     },
   },
   {

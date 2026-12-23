@@ -64,7 +64,7 @@ export function carriedActions(item: Item): TapAction[] {
   const actions: TapAction[] = [];
   switch (item.def.type) {
     case 'food':
-      actions.push({ cmd: `comer ${h}`, label: 'Comer' });
+      actions.push(item.def.raw ? { cmd: `cozinhar ${h}`, label: 'Cozinhar' } : { cmd: `comer ${h}`, label: 'Comer' });
       break;
     case 'drink':
       actions.push({ cmd: `beber ${h}`, label: 'Beber' });
@@ -77,6 +77,7 @@ export function carriedActions(item: Item): TapAction[] {
       break;
     default:
   }
+  if (item.def.fuel) actions.push({ cmd: 'acender fogueira', label: 'Acender fogueira' });
   if (item.def.wear) actions.push({ cmd: `vestir ${h}`, label: item.def.wear === 'wield' ? 'Empunhar' : item.def.wear === 'hold' || item.def.wear === 'light' ? 'Segurar' : 'Vestir' });
   actions.push({ cmd: `olhar ${h}`, label: 'Olhar' }, { cmd: `largar ${h}`, label: 'Largar' });
   return actions;

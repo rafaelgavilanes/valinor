@@ -14,7 +14,7 @@ import { addAffect, reveal, wake } from './affects';
 import { needMod } from './needs';
 import { passive, practiceWeapon, proficiencyMod } from './skills';
 import { barsTheWay, bossRound, special } from './specials';
-import { attrBonus, between, blowTier, chance, hitChance, playerAttack, roll, xpToNext } from './rules';
+import { attrBonus, between, blowTier, chance, hitChance, playerAttack, refKey, roll, xpToNext } from './rules';
 
 // ------------------------------------------------------------ numbers
 
@@ -210,7 +210,7 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
     if (drops.length) world.toRoom(room, 'item', drops.length === 1 ? `${drops[0]!.Name} cai no chão.` : 'Algumas coisas caem no chão.');
   } else {
     const corpse = world.makeCorpse(mob.name, mob.def.keywords);
-    corpse.corpse = { ticksLeft: data.tables.death.mobCorpseTicks };
+    corpse.corpse = { ticksLeft: data.tables.death.mobCorpseTicks, ...(mob.def.meat ? { meat: refKey(mob.areaId, mob.def.meat) } : {}) };
     corpse.contents = drops;
     corpse.gold = gold;
     room.items.push(corpse);

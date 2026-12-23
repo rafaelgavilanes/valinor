@@ -94,6 +94,7 @@ rooms:
 
   tavern:
     name: Taverna do Javali Dourado
+    fire: true
     desc: >
       O calor da lareira abraça você logo na porta. Paredes de madeira escura, mesas de carvalho,
       tonéis deitados no cavalete e o balcão de onde saem o ensopado e a cerveja. A escada do
@@ -504,11 +505,13 @@ rooms:
 
   bear-tent:
     name: Tenda do Urso
+    fire: true
     desc: >
       Por dentro, a tenda de peles é do tamanho de uma casa: é aqui que a gente do norte acampa
       quando desce ao vale. Uma fogueira que nunca apaga, esteiras de dormir pelos cantos, um
       tambor de guerra e um MASTRO enfeitado de crânios. Cheira a fumaça e a couro curtido. É
-      a casa dos bárbaros em Valdoren, e a chefe recebe quem é do norte. O portão fica a oeste.
+      a casa dos bárbaros em Valdoren, e é aqui que gente de toda classe aprende os ofícios da
+      estrada, do fogo à picareta: PRATICAR mostra o que a chefe ensina. O portão fica a oeste.
     exits:
       west: south-gate
     safe: true
@@ -1405,8 +1408,13 @@ mobs:
     level: 30
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a4a2a', accent: '#3a2a1a', skin: '#8fa56c', hat: hood, held: hammer, scale: 1.15 }
+    # Mestra de ofícios: ensina a todas as classes o que se faz fora da luta.
+    teaches: { subjects: [craft] }
     talk:
-      - No norte ninguém ensina. A gente apanha até aprender. Aqui tem mestre para tudo. Arma no Quartel da Muralha, com a capitã Maera. Perícia na casa ao lado, com a batedora Lysa.
+      - No norte quem não sabe fazer fogo, tirar a carne do bicho e assar não chega ao segundo inverno. Isso eu ensino, a qualquer classe. PRATICAR mostra.
+      - Pescar, cavar e minerar também. A vara, a pá e a picareta o Torben vende, no armazém. A lenha também.
+      - Dizem que a prata do oratório do brejo foi enterrada ao pé do altar quando a água subiu. E que no Lago Cego, lá nas Furnas, alguém escondeu um pote antes de sumir. Quem sabe CAVAR tira a dúvida.
+      - Arma é no Quartel da Muralha, com a capitã Maera. Perícia de luta é na casa ao lado, com a batedora Lysa.
       - Cabeçada primeiro. Pergunta depois. Se sobrar alguém para responder.
 
   # ---------------------------------------------------------------- gente da cidade
@@ -1449,6 +1457,7 @@ mobs:
     mini: { body: humanoid, color: '#7a5a3a', accent: '#d8d0c0', hat: cap }
     talk:
       - Tudo o que a estrada pede, menos arma. LISTA mostra. E eu compro o que sobrar da caçada, se não estiver podre.
+      - Lenha, vara de pescar, pá e picareta, tenho. Usar, quem ensina é a Hroda, na Tenda do Urso. Pepita de cobre e peixe fresco eu compro.
       - Tocha queima e acaba. Lamparina custa caro e não acaba nunca. Quem desce às galerias mais de uma vez faz a conta sozinho.
       - Ando perdendo saca de grão para rato. Não é rato de despensa. É rato que abre saca com faca. Vai entender.
 
@@ -2173,12 +2182,125 @@ objects:
     value: 120
     level: 5
 
+  # ---------------------------------------------------------------- ofícios
+  firewood:
+    name: um feixe de lenha
+    keywords: [lenha, feixe]
+    room: Um feixe de lenha seca, amarrado com cipó, ficou largado aqui.
+    desc: Galhos secos da grossura de um dedo, amarrados com cipó. Um feixe destes dá uma fogueira (ACENDER FOGUEIRA).
+    type: other
+    fuel: true
+    weight: 2
+    value: 2
+
+  fishing-rod:
+    name: uma vara de pescar
+    keywords: [vara, pescar, canico]
+    room: Uma vara de pescar ficou encostada num canto.
+    desc: Bambu comprido, linha encerada e um anzol de osso. Com ela na mão (SEGURAR VARA), dá para PESCAR onde houver peixe.
+    type: other
+    wear: hold
+    tool: rod
+    weight: 1
+    value: 12
+
+  pickaxe:
+    name: uma picareta
+    keywords: [picareta]
+    room: Uma picareta de cabo curto ficou largada aqui.
+    desc: Ferro de duas pontas num cabo curto de freixo. Com ela na mão (SEGURAR PICARETA), dá para MINERAR onde a rocha tiver o que dar.
+    type: other
+    wear: hold
+    tool: pick
+    weight: 4
+    value: 25
+
+  shovel:
+    name: uma pá
+    keywords: [pa]
+    room: Uma pá de ferro ficou espetada no chão.
+    desc: Cabo de carvalho e lâmina de ferro, já gasta de um lado. Com ela na mão (SEGURAR PA), CAVAR rende o dobro.
+    type: other
+    wear: hold
+    tool: shovel
+    weight: 3
+    value: 10
+
+  raw-meat:
+    name: um naco de carne crua
+    keywords: [carne, naco, crua]
+    room: Um naco de carne crua ficou largado aqui, juntando mosca.
+    desc: Carne de caça, vermelha e ainda morna. Crua ninguém come. Diante de um fogo, COZINHAR CARNE resolve.
+    type: food
+    fill: 30
+    raw: roast-meat
+    weight: 0.6
+    value: 2
+
+  roast-meat:
+    name: um naco de carne assada
+    keywords: [carne, naco, assada]
+    room: Um naco de carne assada ficou esquecido aqui.
+    desc: Dourada por fora, rosada por dentro, com cheiro de fumaça. Enche a barriga de uma vez.
+    type: food
+    fill: 40
+    weight: 0.5
+    value: 9
+
+  raw-fish:
+    name: um peixe cru
+    keywords: [peixe, cru]
+    room: Um peixe cru ficou largado aqui.
+    desc: Prateado, do tamanho de um palmo, com o olho ainda claro. Cru ninguém come. Diante de um fogo, COZINHAR PEIXE resolve.
+    type: food
+    fill: 20
+    raw: roast-fish
+    weight: 0.4
+    value: 2
+
+  roast-fish:
+    name: um peixe assado
+    keywords: [peixe, assado]
+    room: Um peixe assado ficou esquecido aqui.
+    desc: A pele estalou no fogo e a carne solta da espinha. Mata bem a fome.
+    type: food
+    fill: 30
+    weight: 0.3
+    value: 6
+
+  old-boot:
+    name: uma bota velha, cheia de lodo
+    keywords: [bota, velha, lodo]
+    room: Uma bota velha, cheia de lodo, ficou largada aqui.
+    desc: Sem par, sem sola e sem dono. Quem pesca em água parada acaba conhecendo uma destas.
+    type: other
+    weight: 1
+    value: 0
+
+  copper-nugget:
+    name: uma pepita de cobre
+    keywords: [pepita, cobre]
+    room: Uma pepita de cobre ficou caída aqui.
+    desc: Do tamanho de uma noz, vermelha onde a picareta bateu e verde no resto. O armazém compra.
+    type: treasure
+    weight: 0.5
+    value: 10
+
+  raw-lume:
+    name: uma lasca de lume bruto
+    keywords: [lasca, lume, bruto]
+    room: Uma lasca de pedra dourada, morna ao toque, ficou caída aqui.
+    desc: Pedra de lume ainda na rocha-mãe, dourada e morna. Sem lapidar não acende nada, mas a botica e o armazém pagam bem por ela.
+    type: treasure
+    weight: 0.3
+    value: 40
+
 shops:
   - keeper: smith
     sells: [short-sword, iron-mace, steel-dagger, oak-staff, leather-jerkin, wooden-shield, iron-helm, leather-boots]
     buys: [weapon, armor]
   - keeper: storekeeper
-    sells: [school:torch, oil-lamp, school:backpack, burlap-sack, belt-pouch, school:waterskin, tin-canteen, dried-meat, hard-cheese, leather-gloves, wool-leggings]
+    sells: [school:torch, oil-lamp, school:backpack, burlap-sack, belt-pouch, school:waterskin, tin-canteen, dried-meat, hard-cheese, leather-gloves, wool-leggings, firewood, fishing-rod, shovel, pickaxe]
     buys: [food, drink, light, container, treasure, other]
   - keeper: herbalist
     sells: [school:lume-vial, healing-potion, antidote, clarity-tonic, stamina-elixir]

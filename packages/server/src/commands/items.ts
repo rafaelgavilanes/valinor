@@ -421,6 +421,7 @@ export const itemCommands: CommandDef[] = [
       const item = pickOne(p.inventory, args[0]!);
       if (!item) return p.line('plain', 'Você não carrega isso.');
       if (item.def.type !== 'food') return p.line('plain', `${item.Name} não é de comer.`);
+      if (item.def.raw) return p.line('plain', `${item.Name} está cru. COZINHAR ${item.def.keywords[0]!.toUpperCase()} primeiro, diante de um fogo.`);
       const max = game.data.tables.needs.max;
       if (p.data.hunger >= max) return p.line('plain', 'Você está de barriga cheia.');
       remove(p.inventory, item);

@@ -2,7 +2,7 @@ import { barsTheWay } from './specials';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
 import { argWords } from '../commands/parser';
-import type { ObjectDef, SkillDef, SkillEffect, Subject, WeaponType } from '../data/schema';
+import { SUBJECTS, type ObjectDef, type SkillDef, type SkillEffect, type Subject, type WeaponType } from '../data/schema';
 import type { Game } from '../game';
 import { DIR_TEXT, capitalize, joinList, normalize } from '../text/pt';
 import type { Affect } from '../world/affects';
@@ -15,6 +15,7 @@ import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { PULSES } from './loop';
 import { attrBonus, between, chance, improveOdds, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf } from './rules';
 import { groupHere } from './group';
+import { useCraft } from './crafts';
 
 export interface SkillRef {
   id: string;
@@ -30,12 +31,12 @@ export function classSkills(game: Game, cls: string): Array<SkillRef & { level: 
 }
 
 /** The three things to learn, as the lists and the masters call them. */
-export const SUBJECT_NAME: Record<Subject, string> = { skill: 'perícias', spell: 'magias', weapon: 'armas' };
+export const SUBJECT_NAME: Record<Subject, string> = { skill: 'perícias', spell: 'magias', weapon: 'armas', craft: 'ofícios' };
 
 /** The subjects in which a class has anything to learn, in the order of the lists. */
 export function classSubjects(game: Game, cls: string): Subject[] {
   const has = new Set(classSkills(game, cls).map((s) => subjectOf(s.def)));
-  return (['skill', 'spell', 'weapon'] as const).filter((s) => has.has(s));
+  return SUBJECTS.filter((s) => has.has(s));
 }
 
 /** Who takes a class all the way in a subject, and where: the master with no limit of level, wherever it stands in the world. */
@@ -288,6 +289,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   if (p.data.position !== 'standing' && p.data.position !== 'fighting') return p.line('plain', 'Levante-se primeiro.');
   const left = p.cooldowns.get(id) ?? 0;
   if (left > 0) return p.line('plain', `Ainda não: ${def.name} fica ${left === 1 ? 'pronta na próxima rodada' : `pronta em ${left} rodadas`}.`);
+  if (def.craft) return useCraft(game, p, id, def, args, known);
   if (def.opener && p.fighting) return p.line('plain', `No meio da luta não dá para usar ${def.name}.`);
   const weapon = p.equipment.wield?.def.weapon;
   if (def.needs && !weapon) return p.line('plain', `Para ${def.name} você precisa de uma arma na mão.`);

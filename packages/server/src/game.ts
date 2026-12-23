@@ -181,15 +181,18 @@ export class Game {
     if (!parsed) return;
     // A whole command word wins, then a whole skill name of the character's class, then the beginning of a command,
     // then the beginning of one of its skills. A skill of another class answers last, only to say whose it is.
-    const words = [parsed.word, ...argWords(parsed.rest)];
+    let words = [parsed.word, ...argWords(parsed.rest)];
+    // ACENDER is how a torch is lit, and ACENDER FOGUEIRA is the trade of the campfire.
+    if (words[0] === 'acender' && /^fog/.test(words[1] ?? '')) words = words.slice(1);
+    const word = words[0]!;
     const kinds: Array<'skill' | 'spell' | 'passive'> = ['skill', 'spell', 'passive'];
-    let def = this.commands.whole(parsed.word, p.isAdmin);
+    let def = this.commands.whole(word, p.isAdmin);
     let skill = def ? null : findSkill(this, p, words, kinds, true, true);
     // A gesture answers to its whole word before anything is guessed from a beginning, and to its beginning last of all.
-    let social = def || skill ? null : findSocial(this, parsed.word, true);
-    if (!def && !skill && !social) def = this.commands.resolve(parsed.word, p.isAdmin);
+    let social = def || skill ? null : findSocial(this, word, true);
+    if (!def && !skill && !social) def = this.commands.resolve(word, p.isAdmin);
     if (!def && !skill && !social) skill = findSkill(this, p, words, kinds, false, true);
-    if (!def && !skill && !social) social = findSocial(this, parsed.word);
+    if (!def && !skill && !social) social = findSocial(this, word);
     if (!def && !skill && !social) skill = findSkill(this, p, words, kinds, true);
     if (!def && !skill && !social) {
       p.line('plain', 'Hã? Digite AJUDA para ver os comandos.');

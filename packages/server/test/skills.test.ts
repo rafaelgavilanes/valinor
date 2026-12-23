@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { SUBJECTS, type MobDef } from '../src/data/schema';
 import { lessonCost, subjectOf, subjectsTaught } from '../src/engine/rules';
 import { join as joinGroup } from '../src/engine/group';
+import { burnFires } from '../src/engine/crafts';
 import { classSkills } from '../src/engine/skills';
 import { PULSES } from '../src/engine/loop';
 import type { Game } from '../src/game';
@@ -73,12 +74,13 @@ describe('the data', () => {
       for (const subject of SUBJECTS) {
         if (!Object.values(data.skills).some((def) => def.classes[cls] !== undefined && subjectOf(def) === subject)) continue;
         const city = teachers.filter((t) => t.area === 'valdoren' && t.mob.teaches!.upTo === undefined && subjectsTaught(t.mob, cls).includes(subject));
-        expect(city.map((t) => t.mob.name), `${cls} ${subject}`).toEqual([{ skill: 'a batedora Lysa', spell: 'Mestre Orvalen', weapon: 'a capitã Maera' }[subject]]);
-        expect(teachers.some((t) => t.area === 'school' && subjectsTaught(t.mob, cls).includes(subject)), `${cls} ${subject}`).toBe(true);
+        expect(city.map((t) => t.mob.name), `${cls} ${subject}`).toEqual([{ skill: 'a batedora Lysa', spell: 'Mestre Orvalen', weapon: 'a capitã Maera', craft: 'Hroda, a Ursa' }[subject]]);
+        // The school begins everything but the trades, which are a thing of the road.
+        expect(teachers.some((t) => t.area === 'school' && subjectsTaught(t.mob, cls).includes(subject)), `${cls} ${subject}`).toBe(subject !== 'craft');
       }
     }
     // One master to a subject: nobody in the city teaches a class everything any more.
-    expect(teachers.filter((t) => t.area === 'valdoren').map((t) => t.mob.teaches!.subjects)).toEqual([['weapon'], ['spell'], ['skill']]);
+    expect(teachers.filter((t) => t.area === 'valdoren').map((t) => t.mob.teaches!.subjects)).toEqual([['weapon'], ['spell'], ['skill'], ['craft']]);
   });
 
   it('keeps skill names apart from command words', () => {
@@ -106,7 +108,9 @@ describe('learning', () => {
     expect(c.text()[0]).toBe('Mestre Aldric ensina perícias e armas');
     // What is not learned shows the price of the lesson. The school charges no gold.
     expect(c.text()).toContain(' 1 Chutar             1 prática');
-    expect(c.text().at(-1)).toBe('Práticas: 4 · Ouro: 15. PRATICAR <nome> paga a aula, que aqui não custa ouro. Depois dela, só o uso melhora.');
+    expect(c.text()).toContain('Práticas: 4 · Ouro: 15. PRATICAR <nome> paga a aula, que aqui não custa ouro. Depois dela, só o uso melhora.');
+    // The trades are not a thing of the school.
+    expect(c.text().at(-1)).toBe('O resto é com outro mestre. Em Valdoren: ofícios com Hroda, a Ursa (Tenda do Urso).');
     // The school only teaches the beginning.
     expect(c.text().some((l) => l.includes('Resgatar'))).toBe(false);
     c.clear();
@@ -205,7 +209,7 @@ describe('learning', () => {
     expect(arms[0]).toBe('A capitã Maera ensina armas');
     expect(arms.some((l) => l.includes('Espadas'))).toBe(true);
     expect(arms.some((l) => l.includes('Chutar') || l.includes('Imposição'))).toBe(false);
-    expect(arms.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores) e magias com Mestre Orvalen (Torre do Lume).');
+    expect(arms.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume) e ofícios com Hroda, a Ursa (Tenda do Urso).');
     expect(await say('praticar espadas')).toEqual(["A capitã Maera diz: 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
     expect(await say('praticar macas')).toEqual(['A capitã Maera ensina você: maças. (50%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe com os golpes que acertam. Custou 1 prática e 5 de ouro.']);
     expect(await say('praticar chutar')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'"]);
@@ -220,7 +224,7 @@ describe('learning', () => {
     // The house of the class is still there, and nobody teaches in it.
     go('valdoren:chapel');
     expect(await say('praticar')).toEqual([
-      'Aqui não há mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume) e armas com a capitã Maera (Quartel da Muralha). PERICIAS mostra o que você já sabe.',
+      'Aqui não há mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume), armas com a capitã Maera (Quartel da Muralha) e ofícios com Hroda, a Ursa (Tenda do Urso). PERICIAS mostra o que você já sabe.',
     ]);
   });
 
@@ -231,7 +235,7 @@ describe('learning', () => {
     expect(taps()).not.toContain('praticar');
     c.clear();
     await c.cmd('praticar');
-    expect(c.text()).toEqual(['Mestre Orvalen não tem o que ensinar à sua classe. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores) e armas com a capitã Maera (Quartel da Muralha).']);
+    expect(c.text()).toEqual(['Mestre Orvalen não tem o que ensinar à sua classe. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), armas com a capitã Maera (Quartel da Muralha) e ofícios com Hroda, a Ursa (Tenda do Urso).']);
     game.world.place(p, game.world.rooms.get('valdoren:barracks')!);
     expect(taps()).toContain('praticar');
   });
@@ -240,9 +244,9 @@ describe('learning', () => {
     const { c } = await hero('thief', 'valdoren:temple', 3);
     await c.cmd('pericias');
     const lines = c.text();
-    expect(lines[0]).toBe('Perícias, magias e armas de Ladrão');
+    expect(lines[0]).toBe('O que Ladrão aprende');
     // Each thing in its own list: a thief casts nothing, so there is no list of spells.
-    expect(lines.filter((l) => /^(Perícias|Magias|Armas)( ·|$)/.test(l))).toEqual(['Perícias', 'Armas · quanto você sabe de cada família']);
+    expect(lines.filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Armas · quanto você sabe de cada família', 'Ofícios']);
     expect(lines.some((l) => l.includes('Apunhalar') && l.includes('100%'))).toBe(true);
     expect(lines.some((l) => l.includes('Esconder') && l.includes('nível 4'))).toBe(true);
     c.clear();
@@ -759,5 +763,121 @@ describe('what goes to the client', () => {
     expect((c.last('skills') as SkillsMsg).list).toEqual([]);
     await c.cmd('praticar centelha');
     expect((c.last('skills') as SkillsMsg).list).toEqual([{ id: 'spark', name: 'Centelha', cmd: 'conjurar centelha', kind: 'spell', mana: 5, target: 'enemy', wait: 0 }]);
+  });
+});
+
+describe('trades, for outside a fight', () => {
+  /** A level 5 mage with every trade learned, the tools in the bag and the dice on its side. */
+  async function crafter(room: string) {
+    const made = await hero('mage', room, 5);
+    const { c, p, game } = made;
+    for (const [id, def] of Object.entries(game.data.skills)) if (def.craft) p.data.skills[id] = 60;
+    for (const key of ['valdoren:firewood', 'valdoren:fishing-rod', 'valdoren:shovel', 'valdoren:pickaxe']) p.inventory.push(game.world.makeItem(key)!);
+    game.rng = () => 0.4;
+    const say = async (cmd: string): Promise<string[]> => {
+      p.wait = 0;
+      p.cooldowns.clear();
+      c.clear();
+      await c.cmd(cmd);
+      return c.text();
+    };
+    return { ...made, say };
+  }
+
+  it('opens the six trades to every class, on a list of their own, taught by one master', async () => {
+    const { c, p, game } = await hero('mage', 'valdoren:bear-tent', 5);
+    const crafts = Object.values(game.data.skills).filter((def) => def.craft);
+    expect(crafts.map((def) => def.name).sort()).toEqual(['cavar', 'cozinhar', 'fatiar', 'fogueira', 'minerar', 'pescar']);
+    for (const def of crafts) expect(Object.keys(def.classes).sort(), def.name).toEqual(Object.keys(game.data.classes).sort());
+    p.data.gold = 100;
+    p.data.skills = {};
+    await c.cmd('praticar');
+    expect(c.text()[0]).toBe('Hroda, a Ursa ensina ofícios');
+    expect(c.text().slice(1, 8)).toEqual(['Ofícios', ' 1 Cozinhar           1 prática, 5 ouro', ' 1 Fatiar             1 prática, 5 ouro', ' 1 Fogueira           1 prática, 5 ouro', ' 2 Pescar             1 prática, 10 ouro', ' 3 Cavar              1 prática, 15 ouro', ' 4 Minerar            1 prática, 20 ouro']);
+    c.clear();
+    await c.cmd('praticar cozinhar');
+    expect(c.text()).toEqual(['Hroda, a Ursa ensina você: cozinhar. (59%)', 'Para usar: COZINHAR <comida>. Ela sobe com o uso. Custou 1 prática e 5 de ouro.']);
+    // A trade is typed, never a button of the fight.
+    expect(c.last('skills')!.list.some((s) => s.cmd === 'cozinhar')).toBe(false);
+    // Not learned, it says where to go.
+    c.clear();
+    await c.cmd('pescar');
+    expect(c.text()).toEqual(['Você ainda não aprendeu pescar. Procure quem ensina ofícios e use PRATICAR PESCAR.']);
+  });
+
+  it('carves the body of game, lights a fire and roasts the meat, which only then is food', async () => {
+    const { p, game, say } = await crafter('oldwood:fork-trail');
+    const room = p.room;
+    const body = game.world.makeCorpse('um cervo', ['cervo']);
+    body.corpse = { ticksLeft: 5, meat: 'valdoren:raw-meat' };
+    room.items.push(body);
+    // A staff is no blade.
+    expect(await say('fatiar cervo')).toEqual(['Para fatiar você precisa de uma lâmina na mão: espada, adaga, faca.']);
+    p.equipment.wield = game.world.makeItem('valdoren:steel-dagger')!;
+    expect(await say('fatiar cervo')).toEqual(['Você abre o corpo de um cervo e tira um naco de carne crua.']);
+    expect(await say('fatiar cervo')).toEqual(['Não há carne que se aproveite em o corpo de um cervo.']);
+    expect(await say('comer carne')).toEqual(['Um naco de carne crua está cru. COZINHAR CARNE primeiro, diante de um fogo.']);
+    expect((await say('cozinhar carne'))[0]).toContain('Para cozinhar é preciso fogo');
+    expect(await say('acender fogueira')).toEqual(['Você arma um feixe de lenha, sopra a brasa, e a fogueira pega. Dá para COZINHAR nela.']);
+    expect(room.fire).toBe(game.data.tables.crafts.fireTicks);
+    expect(await say('olhar')).toContain('Uma fogueira arde aqui.');
+    expect(await say('acender fogueira')).toEqual(['Já há fogo aceso aqui.']);
+    expect(await say('cozinhar carne')).toEqual(['Você vira um naco de carne crua no fogo até dourar. Agora é um naco de carne assada.']);
+    p.data.hunger = 0;
+    expect((await say('comer carne'))[0]).toContain('Você come um naco de carne assada.');
+    // A campfire burns down by itself.
+    room.fire = 1;
+    burnFires(game);
+    expect(room.fire).toBe(0);
+    expect(await say('cozinhar')).toEqual(['A fogueira dá o último estalo e se apaga. Sobra a cinza.', 'Para cozinhar é preciso fogo: uma lareira, um braseiro, ou uma fogueira que você mesmo acende com ACENDER FOGUEIRA.']);
+  });
+
+  it('burns the food of who gets it wrong, and cooks at a hearth without lighting anything', async () => {
+    const { p, game, say } = await crafter('valdoren:tavern');
+    p.inventory.push(game.world.makeItem('valdoren:raw-fish')!);
+    game.rng = () => 0.99;
+    expect(await say('cozinhar peixe')).toEqual(['Você se distrai um instante, e um peixe cru vira carvão.']);
+    expect(p.inventory.some((i) => i.key === 'valdoren:raw-fish' || i.key === 'valdoren:roast-fish')).toBe(false);
+  });
+
+  it('fishes where there is fish, with the rod in the hand', async () => {
+    const { p, game, say } = await crafter('oldwood:brook');
+    expect(await say('pescar')).toEqual(['Para pescar você precisa de uma vara de pescar na mão: SEGURAR VARA.']);
+    await say('segurar vara');
+    const move = p.data.move;
+    expect(await say('pescar')).toEqual(['Um puxão na linha! Você tira um peixe cru da água.']);
+    expect(p.data.move).toBe(move - 8);
+    expect(p.inventory.at(-1)!.def.raw).toBe('roast-fish');
+    game.world.place(p, game.world.rooms.get('oldwood:fork-trail')!);
+    expect(await say('pescar')).toEqual(['Aqui não há onde pescar.']);
+  });
+
+  it('mines the old galleries with a pick, and digs up what the file or a player buried', async () => {
+    const { p, game, say } = await crafter('furnas:scrap-heap');
+    p.equipment.light = game.world.makeItem('valdoren:oil-lamp')!;
+    expect(await say('minerar')).toEqual(['Para minerar você precisa de uma picareta na mão: SEGURAR PICARETA.']);
+    await say('segurar picareta');
+    expect(await say('minerar')).toEqual(['A rocha cede, e você solta uma pepita de cobre.']);
+    game.world.place(p, game.world.rooms.get('marsh:old-shrine')!);
+    // The file buried the silver of the altar here. Bare hands dig at half the chance: 60% of 0.5 is not enough for these dice.
+    expect(p.room.buried.map((i) => i.key)).toEqual(['marsh:shrine-silver']);
+    expect(await say('cavar')).toEqual(['Você cava com as mãos e não chega a lugar nenhum. Com uma pá na mão é bem mais fácil.']);
+    await say('segurar pa');
+    expect(p.equipment.hold?.key).toBe('valdoren:shovel');
+    expect(await say('cavar')).toEqual(['A pá bate em alguma coisa. Você desenterra um cálice de prata enegrecida!']);
+    expect(await say('cavar')).toEqual(['Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.']);
+    // What a player buries is out of sight until somebody digs.
+    expect(await say('enterrar calice')).toEqual(['Você abre um buraco, põe um cálice de prata enegrecida dentro e alisa a terra por cima. Só CAVAR traz de volta.']);
+    expect(p.room.items.some((i) => i.key === 'marsh:shrine-silver')).toBe(false);
+    expect((await say('cavar'))[0]).toContain('Você desenterra um cálice de prata enegrecida!');
+    // The reset of the area buries again what the file buries, once it is gone.
+    game.world.resetArea('marsh');
+    expect(p.room.buried.map((i) => i.key)).toEqual(['marsh:shrine-silver']);
+  });
+
+  it('leaves meat only in the bodies of game', async () => {
+    const { game } = await hero('warrior', 'oldwood:fork-trail', 15);
+    const withMeat = game.data.areas.flatMap((a) => Object.entries(a.mobs).filter(([, m]) => m.meat).map(([id]) => `${a.id}:${id}`));
+    expect(withMeat.sort()).toEqual(['furnas:cave-wolf', 'furnas:war-wolf', 'oldwood:boar', 'oldwood:old-boar', 'oldwood:stag', 'oldwood:wolf', 'oldwood:young-wolf']);
   });
 });

@@ -113,7 +113,12 @@ export function proficiencyBonus(tables: Tables, known: number): number {
 
 /** Which of the three things to learn a skill is: the handling of a weapon, a spell, or a skill used by name (the passive ones with them). */
 export function subjectOf(def: SkillDef): Subject {
-  return def.weapon ? 'weapon' : def.kind === 'spell' ? 'spell' : 'skill';
+  return def.weapon ? 'weapon' : def.craft ? 'craft' : def.kind === 'spell' ? 'spell' : 'skill';
+}
+
+/** A reference written in an area's file, as the global key of the thing: "id" is of that area, "área:id" of another. */
+export function refKey(areaId: string, ref: string): string {
+  return ref.includes(':') ? ref : `${areaId}:${ref}`;
 }
 
 /** What a lesson costs: practices by how advanced the thing is, and gold by its level. A master who teaches for free charges no gold. */

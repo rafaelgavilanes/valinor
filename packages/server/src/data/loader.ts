@@ -167,6 +167,24 @@ export function validateData(data: GameData): Problem[] {
         problems.push({ level: 'warning', where, message: `"${reset.mob}" pode ser atacada, mas nasce numa sala onde ninguém luta (safe)` });
       }
     });
+    // What the trades take from a room or turn an object into has to exist.
+    for (const [id, room] of Object.entries(area.rooms)) {
+      for (const [field, refs] of [['fish', room.fish], ['ore', room.ore], ['buried', room.buried]] as const) {
+        for (const r of refs ?? []) {
+          used.add(objectRef(area.id, r));
+          if (!objects.has(objectRef(area.id, r))) problems.push({ level: 'error', where: `${area.id} › rooms.${id}`, message: `o objeto "${r}" de \`${field}\` não existe` });
+        }
+      }
+      if (room.buried && room.safe) problems.push({ level: 'warning', where: `${area.id} › rooms.${id}`, message: 'tem coisa enterrada, mas ninguém cava numa sala `safe`' });
+    }
+    for (const [id, obj] of Object.entries(area.objects)) {
+      if (!obj.raw) continue;
+      const cooked = objects.get(objectRef(area.id, obj.raw));
+      used.add(objectRef(area.id, obj.raw));
+      if (!cooked) problems.push({ level: 'error', where: `${area.id} › objects.${id}`, message: `o objeto "${obj.raw}", em que ele vira ao cozinhar, não existe` });
+      else if (cooked.raw) problems.push({ level: 'error', where: `${area.id} › objects.${id}`, message: `"${obj.raw}" também está cru: cozinhar tem de dar comida pronta` });
+      if (obj.type !== 'food') problems.push({ level: 'error', where: `${area.id} › objects.${id}`, message: 'só comida (`type: food`) pode ser crua (`raw`)' });
+    }
     for (const [id, mob] of Object.entries(area.mobs)) {
       const where = `${area.id} › mobs.${id}`;
       const called = Object.values(area.mobs).some((m) => m.boss?.summon?.mob === id);
@@ -180,6 +198,12 @@ export function validateData(data: GameData): Problem[] {
         const key = objectRef(area.id, entry.item);
         used.add(key);
         if (!objects.has(key)) problems.push({ level: 'error', where, message: `o objeto "${entry.item}" do espólio não existe` });
+      }
+      if (mob.meat) {
+        const key = objectRef(area.id, mob.meat);
+        used.add(key);
+        if (!objects.has(key)) problems.push({ level: 'error', where, message: `a carne "${mob.meat}" não existe` });
+        if (mob.flags.includes('nocorpse')) problems.push({ level: 'warning', where, message: 'tem `meat`, mas não deixa corpo para fatiar' });
       }
       if (mob.gold && mob.gold[0] > mob.gold[1]) problems.push({ level: 'error', where, message: 'em `gold`, o primeiro número é o menor' });
       for (const attack of mob.attacks) {
@@ -228,7 +252,7 @@ export function validateData(data: GameData): Problem[] {
     for (const subject of SUBJECTS) {
       if (!Object.values(data.skills).some((def) => def.classes[cls] !== undefined && subjectOf(def) === subject)) continue;
       const who = masters.filter((mob) => subjectsTaught(mob, cls).includes(subject));
-      const what = { skill: 'perícias', spell: 'magias', weapon: 'armas' }[subject];
+      const what = { skill: 'perícias', spell: 'magias', weapon: 'armas', craft: 'ofícios' }[subject];
       if (!who.length) problems.push({ level: 'error', where: 'mestres', message: `ninguém ensina ${what} à classe "${cls}" até o fim (um morador com \`teaches\` sem \`upTo\`, posto numa sala)` });
       if (who.length > 1) problems.push({ level: 'warning', where: 'mestres', message: `${who.length} mestres ensinam ${what} à classe "${cls}": ${who.map((m) => m.name).join(', ')}` });
     }
@@ -253,7 +277,14 @@ export function validateData(data: GameData): Problem[] {
       }
     }
     for (const shop of area.shops) for (const r of shop.sells) findable.add(objectRef(area.id, r));
+    for (const room of Object.values(area.rooms)) for (const r of [...(room.fish ?? []), ...(room.ore ?? []), ...(room.buried ?? [])]) findable.add(objectRef(area.id, r));
+    for (const reset of area.resets) {
+      const meat = 'mob' in reset ? area.mobs[reset.mob]?.meat : undefined;
+      if (meat) findable.add(objectRef(area.id, meat));
+    }
   }
+  // Cooking makes findable what the raw thing turns into.
+  for (const [key, def] of objects) if (def.raw && findable.has(key)) findable.add(objectRef(key.split(':')[0]!, def.raw));
   for (const area of data.areas) {
     for (const [id, quest] of Object.entries(area.quests)) {
       const where = `${area.id} › quests.${id}`;
@@ -314,7 +345,8 @@ export function validateData(data: GameData): Problem[] {
     }
     if (skill.kind === 'passive' && !skill.passive && !skill.weapon) problems.push({ level: 'error', where, message: 'perícia passiva sem o campo `passive` nem `weapon`' });
     if (skill.weapon && skill.kind !== 'passive') problems.push({ level: 'error', where, message: 'proficiência em arma tem de ser `kind: passive`' });
-    if (skill.kind !== 'passive' && !skill.effects.length) problems.push({ level: 'error', where, message: 'perícia sem efeito nenhum' });
+    if (skill.kind !== 'passive' && !skill.craft && !skill.effects.length) problems.push({ level: 'error', where, message: 'perícia sem efeito nenhum' });
+    if (skill.craft && (skill.kind !== 'skill' || skill.effects.length)) problems.push({ level: 'error', where, message: 'ofício (`craft`) tem de ser `kind: skill`, sem `effects`: o que ele faz está no motor' });
     if (skill.kind === 'spell' && skill.cost.move) problems.push({ level: 'warning', where, message: 'magia que gasta movimento em vez de mana' });
     for (const effect of skill.effects) {
       if (effect.type === 'damage' && !effect.dice && !effect.weapon) problems.push({ level: 'error', where, message: 'efeito de dano sem `dice` e sem `weapon`' });

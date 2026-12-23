@@ -127,6 +127,7 @@ rooms:
 
   brook:
     name: Riacho das Pedras
+    fish: [valdoren:raw-fish]
     desc: >
       Um riacho raso corre sobre seixos redondos, contorna duas pedras cobertas de musgo
       e, à sombra de um salgueiro, forma um POÇO fundo o bastante para BEBER, ENCHER o
@@ -656,6 +657,7 @@ mobs:
 
   stag:
     name: um cervo
+    meat: valdoren:raw-meat
     label: Cervo
     keywords: [cervo, veado]
     room: Um cervo para de mastigar e levanta a cabeça a cada estalo.
@@ -669,6 +671,7 @@ mobs:
 
   young-wolf:
     name: um lobo novo
+    meat: valdoren:raw-meat
     label: Lobo novo
     keywords: [lobo, novo, lobinho]
     room: Um lobo novo fareja o chão, de orelha em pé e rabo baixo.
@@ -680,6 +683,7 @@ mobs:
 
   wolf:
     name: um lobo cinzento
+    meat: valdoren:raw-meat
     label: Lobo
     keywords: [lobo, cinzento]
     room: Um lobo cinzento encara você de cabeça baixa, sem piscar.
@@ -693,6 +697,7 @@ mobs:
 
   boar:
     name: um javali
+    meat: valdoren:raw-meat
     label: Javali
     keywords: [javali, porco]
     room: Um javali fuça a terra e bufa quando percebe você.
@@ -707,6 +712,7 @@ mobs:
 
   old-boar:
     name: um javali velho
+    meat: valdoren:raw-meat
     label: Javali velho
     keywords: [javali, velho, porco]
     room: Um javali velho, de presas amarelas e lombo cheio de cicatriz, raspa o casco no chão.

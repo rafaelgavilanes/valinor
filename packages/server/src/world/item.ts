@@ -56,6 +56,8 @@ export interface CorpseInfo {
   ownerId?: string;
   /** Id shared with the copy in the owner's save. */
   saveId?: string;
+  /** The meat a blade can still take from the corpse of a creature: the key of the object. */
+  meat?: string;
   /** Ticks left, for the corpse of a creature. */
   ticksLeft?: number;
   /** When it falls apart, as a timestamp, for the corpse of a character. */

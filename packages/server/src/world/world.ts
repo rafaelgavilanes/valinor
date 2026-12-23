@@ -2,7 +2,7 @@ import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMsg, t
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { isWarning, needIndex, needName, NEEDS } from '../engine/needs';
-import { subjectOf, subjectsTaught, xpToNext } from '../engine/rules';
+import { refKey, subjectOf, subjectsTaught, xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
 import { OPPOSITE, capitalize, g, normalize, type Gender } from '../text/pt';
 import { groupView } from '../engine/group';
@@ -28,6 +28,10 @@ export class Room {
   readonly mobs = new Set<Mob>();
   /** Objects on the floor, oldest first. */
   items: Item[] = [];
+  /** Ticks left of a campfire somebody lit here. */
+  fire = 0;
+  /** What lies under the ground here, out of sight, until somebody digs. */
+  buried: Item[] = [];
 
   constructor(
     readonly id: string,
@@ -79,6 +83,9 @@ export function positionText(position: string, gender: Gender): string {
 export function pickItems(list: readonly Item[], word: string): Item[] {
   const target = parseTarget(word);
   if (target.all) return target.keyword ? list.filter((i) => matchesKeywords(i.def.keywords, [target.keyword])) : [...list];
+  // A whole word beats a beginning: PA is the shovel, not the bread ("pao") that happens to come first.
+  const whole = target.index === 1 ? list.find((i) => i.def.keywords.some((k) => normalize(k) === normalize(target.keyword))) : undefined;
+  if (whole) return [whole];
   let n = 0;
   for (const item of list) {
     if (matchesKeywords(item.def.keywords, [target.keyword]) && ++n === target.index) return [item];
@@ -169,6 +176,15 @@ export class World {
         const locked = raw.locked === true;
         if (exit.closed && exit.locked === locked) continue;
         this.setDoor(room, dir, true, locked);
+      }
+    }
+    // What the file buries goes back under the ground, once somebody has dug it out.
+    for (const [local, def] of Object.entries(area.rooms)) {
+      const room = this.rooms.get(`${areaId}:${local}`);
+      for (const ref of (room && def.buried) || []) {
+        const key = refKey(areaId, ref);
+        const item = room!.buried.some((i) => i.key === key) ? null : this.makeItem(key);
+        if (item) room!.buried.push(item);
       }
     }
     area.resets.forEach((reset, index) => {
@@ -393,7 +409,7 @@ export class World {
   /** The skills and spells of the character's class that it has learned and uses by command. */
   learnedSkills(p: Player): Array<{ id: string; def: GameData['skills'][string] }> {
     return Object.entries(this.data.skills)
-      .filter(([id, def]) => def.kind !== 'passive' && def.classes[p.rec.cls] !== undefined && def.classes[p.rec.cls]! <= p.level && (p.data.skills[id] ?? 0) > 0)
+      .filter(([id, def]) => def.kind !== 'passive' && !def.craft && def.classes[p.rec.cls] !== undefined && def.classes[p.rec.cls]! <= p.level && (p.data.skills[id] ?? 0) > 0)
       .map(([id, def]) => ({ id, def }))
       .sort((a, b) => a.def.classes[p.rec.cls]! - b.def.classes[p.rec.cls]!);
   }
@@ -544,7 +560,7 @@ export class World {
     return this.floorPiles(room).map(({ item, count }) => {
       const look = { cmd: `olhar ${item.handle}`, label: 'Olhar' };
       const actions = item.corpse
-        ? [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo' }, look]
+        ? [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo' }, ...(item.corpse.meat ? [{ cmd: `fatiar ${item.handle}`, label: 'Fatiar a carne' }] : []), look]
         : item.def.flags.includes('notake')
           ? [look]
           : [{ cmd: `pegar ${count > 1 ? 'tudo.' : ''}${item.handle}`, label: count > 1 ? 'Pegar todos' : 'Pegar' }, look];

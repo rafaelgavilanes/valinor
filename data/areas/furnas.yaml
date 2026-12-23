@@ -74,6 +74,7 @@ rooms:
 
   wolf-pens:
     name: Canil dos Lobos
+    ore: [valdoren:copper-nugget]
     desc: >
       Um beco de mina velha, baixo, ainda escorado com vigas, que os goblins fecharam
       com estacas e correntes para criar lobos no escuro. O chão é palha podre e ossos
@@ -161,6 +162,8 @@ rooms:
 
   blind-lake:
     name: Lago Cego
+    fish: [valdoren:raw-fish]
+    buried: [buried-pot]
     desc: >
       Um lago negro, sem margem do outro lado que a luz alcance. A água é fria e boa de
       beber, e não devolve reflexo nenhum, nem dos cristais azulados que crescem na
@@ -191,6 +194,7 @@ rooms:
 
   scrap-heap:
     name: Monturo
+    ore: [valdoren:copper-nugget, valdoren:copper-nugget, valdoren:copper-nugget, valdoren:raw-lume]
     desc: >
       Uma galeria de mina que ninguém mais escava. Os trilhos ainda correm pelo chão,
       com um vagonete parado em cima deles. Tudo o que os goblins arrastam do bosque e
@@ -388,6 +392,7 @@ rooms:
 
   kitchen:
     name: Cozinha do Caldeirão
+    fire: true
     desc: >
       Um caldeirão onde caberia um boi ferve sobre brasas que ninguém deixa apagar, e a
       lareira do fundo ajuda. O que ferve dentro dele é melhor não perguntar. Ganchos
@@ -809,6 +814,7 @@ mobs:
 
   cave-wolf:
     name: um lobo-das-furnas
+    meat: valdoren:raw-meat
     label: Lobo
     keywords: [lobo, furnas]
     room: Um lobo-das-furnas, de pelo quase branco, mostra os dentes sem fazer barulho.
@@ -910,6 +916,7 @@ mobs:
 
   war-wolf:
     name: um lobo de guerra
+    meat: valdoren:raw-meat
     label: Lobo de guerra
     keywords: [lobo, guerra]
     room: Um lobo de guerra, com placas de couro amarradas ao lombo, rosna baixo.
@@ -1252,6 +1259,15 @@ mobs:
     mini: { body: goblin, color: '#4a5a2a', accent: '#c9a24a', skin: '#6a8a3a', hat: crown, held: hammer, scale: 1.8 }
 
 objects:
+  buried-pot:
+    name: um pote de barro lacrado com cera
+    keywords: [pote, barro, lacrado]
+    room: Um pote de barro, lacrado com cera, ficou largado aqui.
+    desc: Pesa mais do que água pesaria, e chacoalha. Quem o enterrou na beira do lago pretendia voltar. O armazém paga pelo que há dentro sem fazer pergunta.
+    type: treasure
+    weight: 2
+    value: 120
+
   # ---------------------------------------------------------------- Espólio de troca
 
   bat-wing:

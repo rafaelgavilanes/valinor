@@ -983,3 +983,63 @@ roar:
     victim: $n urra na sua cara. Suas pernas amolecem.
     room: $n urra na cara de $N.
     fail: $N nem pisca.
+
+# ------------------------------------------------------------------ Ofícios
+# Perícias de fora da luta, abertas a todas as classes (`craft`). O que cada uma faz está no motor (engine/crafts.ts):
+# kindle (fogueira, gasta um objeto `fuel`) · carve (carne do corpo de uma criatura com `meat`) · cook (objeto `raw`, diante de fogo)
+# fish (sala com `fish`, vara na mão) · mine (sala com `ore`, picareta na mão) · dig (o que está em `buried`; ENTERRAR guarda).
+
+campfire:
+  name: fogueira
+  aliases: [fogo, acampar, campfire]
+  kind: skill
+  craft: kindle
+  classes: { warrior: 1, mage: 1, cleric: 1, thief: 1, paladin: 1, ranger: 1, druid: 1, barbarian: 1 }
+  cost: { move: 5 }
+  desc: Com um feixe de lenha você acende uma fogueira onde estiver. Ela arde por um bom tempo e serve para COZINHAR. Em taverna, cozinha e tenda já há fogo aceso.
+
+carve:
+  name: fatiar
+  aliases: [carnear, esfolar, slice, carve]
+  kind: skill
+  craft: carve
+  classes: { warrior: 1, mage: 1, cleric: 1, thief: 1, paladin: 1, ranger: 1, druid: 1, barbarian: 1 }
+  cost: { move: 5 }
+  desc: Com uma lâmina na mão, você tira carne do corpo de um bicho de caça, como cervo, javali ou lobo. A carne sai crua, e é preciso COZINHAR antes de comer.
+
+cook:
+  name: cozinhar
+  aliases: [assar, cook]
+  kind: skill
+  craft: cook
+  classes: { warrior: 1, mage: 1, cleric: 1, thief: 1, paladin: 1, ranger: 1, druid: 1, barbarian: 1 }
+  cost: { move: 3 }
+  desc: Diante de um fogo, você assa carne e peixe crus. Comida assada mata muito mais fome que pão. Quem se distrai queima tudo.
+
+fishing:
+  name: pescar
+  aliases: [fish, pesca]
+  kind: skill
+  craft: fish
+  classes: { warrior: 2, mage: 2, cleric: 2, thief: 2, paladin: 2, ranger: 2, druid: 2, barbarian: 2 }
+  cost: { move: 8 }
+  desc: Com uma vara de pescar na mão, você tira peixe de riacho, lagoa e lago. O peixe sai cru, e é preciso COZINHAR antes de comer.
+
+digging:
+  name: cavar
+  aliases: [escavar, dig]
+  kind: skill
+  craft: dig
+  classes: { warrior: 3, mage: 3, cleric: 3, thief: 3, paladin: 3, ranger: 3, druid: 3, barbarian: 3 }
+  cost: { move: 12 }
+  desc: Você abre o chão atrás do que alguém enterrou. Com uma pá na mão é bem mais fácil. ENTERRAR <objeto> esconde uma coisa sua debaixo da terra.
+
+mining:
+  name: minerar
+  aliases: [mine, garimpar]
+  kind: skill
+  craft: mine
+  classes: { warrior: 4, mage: 4, cleric: 4, thief: 4, paladin: 4, ranger: 4, druid: 4, barbarian: 4 }
+  cost: { move: 15 }
+  cooldown: 2
+  desc: Com uma picareta na mão, você arranca pepitas e lascas da rocha das minas velhas. O que sai, o armazém compra.

@@ -28,7 +28,7 @@ describe('game data', () => {
   it('warns about a one-way exit and an unreachable room', () => {
     const { broken, city } = loadBroken();
     delete city.rooms['crafts-street']!.exits.west;
-    city.rooms['island'] = { name: 'Ilha', desc: 'Só água em volta.', exits: {}, extras: [], scene: { kind: 'clearing' }, dark: false, safe: false, water: false, inn: false };
+    city.rooms['island'] = { name: 'Ilha', desc: 'Só água em volta.', exits: {}, extras: [], scene: { kind: 'clearing' }, dark: false, safe: false, water: false, fire: false, inn: false };
     const problems = validateData(broken);
     expect(problems.some((p) => p.level === 'warning' && p.where === 'valdoren:square' && p.message.includes('não há volta'))).toBe(true);
     expect(problems.some((p) => p.level === 'warning' && p.where === 'valdoren:island')).toBe(true);
@@ -59,7 +59,7 @@ describe('game data', () => {
     const { broken, school } = loadBroken();
     school.resets = school.resets.filter((r) => !('mob' in r) || r.mob !== 'cellar-cat');
     // A second room east of the entrance would sit on top of nothing; one north of it lands on the courtyard.
-    school.rooms['twin'] = { name: 'Gêmea', desc: 'Igual.', exits: { south: 'lane' }, extras: [], scene: { kind: 'street' }, dark: false, safe: false, water: false, inn: false };
+    school.rooms['twin'] = { name: 'Gêmea', desc: 'Igual.', exits: { south: 'lane' }, extras: [], scene: { kind: 'street' }, dark: false, safe: false, water: false, fire: false, inn: false };
     school.rooms['lane']!.exits.north = 'twin';
     const warnings = validateData(broken).filter((p) => p.level === 'warning');
     expect(warnings.some((p) => p.where === 'school › mobs.cellar-cat')).toBe(true);

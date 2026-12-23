@@ -4,7 +4,17 @@ import { z } from 'zod';
 const slug = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use letras minúsculas, números e hífen');
 
 /** What there is to learn, and so what a master may teach: skills used by name, spells, and the handling of each family of weapons. */
-export const SUBJECTS = ['skill', 'spell', 'weapon'] as const;
+export const SUBJECTS = ['skill', 'spell', 'weapon', 'craft'] as const;
+/**
+ * Trades: skills for outside a fight, open to every class.
+ * carve: meat from the body of game. kindle: a campfire. cook: raw food into food, at a fire.
+ * fish: with a rod, where the room has fish. mine: with a pick, where the room has ore. dig: what is buried in the room.
+ */
+export const CRAFTS = ['carve', 'kindle', 'cook', 'fish', 'mine', 'dig'] as const;
+export type Craft = (typeof CRAFTS)[number];
+/** What has to be in the hand for a trade. */
+export const TOOLS = ['rod', 'pick', 'shovel'] as const;
+export type Tool = (typeof TOOLS)[number];
 export type Subject = (typeof SUBJECTS)[number];
 
 /** The families of weapons. Each is a proficiency of its own. */
@@ -70,6 +80,14 @@ const roomSchema = z
     safe: z.boolean().default(false),
     /** There is water to drink and to fill a waterskin with: a fountain, a well. */
     water: z.boolean().default(false),
+    /** A fire that is always lit, good to cook at: a hearth, a brazier. */
+    fire: z.boolean().default(false),
+    /** What a rod may pull out of the water here: "id" or "área:id". */
+    fish: z.array(z.string().min(1)).min(1).optional(),
+    /** What a pick may break loose from the rock here. */
+    ore: z.array(z.string().min(1)).min(1).optional(),
+    /** What lies buried here until somebody digs. The area's reset buries it again. */
+    buried: z.array(z.string().min(1)).min(1).optional(),
     /** A rented room: only whoever paid the innkeeper comes in, and rest here counts double. */
     inn: z.boolean().default(false),
   })
@@ -156,6 +174,12 @@ const objectSchema = z
     capacity: z.number().positive().optional(),
     /** Food: how much hunger a bite kills. */
     fill: int.positive().optional(),
+    /** Raw food: nobody eats it as it is, and cooking turns it into this object ("id" or "área:id"). */
+    raw: z.string().min(1).optional(),
+    /** Burns: one of these lights a campfire. */
+    fuel: z.boolean().optional(),
+    /** A tool of a trade, good while it is in the hand. */
+    tool: z.enum(TOOLS).optional(),
     /** Drink container: how many sips it holds. */
     sips: int.positive().optional(),
     /** Light: ticks it burns for. Leave out for a light that never goes out. */
@@ -202,6 +226,8 @@ const mobSchema = z
     align: int.min(-1000).max(1000).default(0),
     /** Gold it carries, as [least, most]. */
     gold: z.tuple([int.min(0), int.min(0)]).optional(),
+    /** Game: the meat that carving its body gives ("id" or "área:id"). */
+    meat: z.string().min(1).optional(),
     /** What it may leave in its corpse. `chance` is a percentage. */
     loot: z.array(z.object({ item: z.string().min(1), chance: z.number().min(0).max(100).default(100) }).strict()).default([]),
     /**
@@ -350,6 +376,8 @@ const skillSchema = z
     passive: z.enum(['second-attack', 'dodge', 'parry']).optional(),
     /** A proficiency: the family of weapons this skill is the handling of. */
     weapon: z.enum(WEAPON_TYPES).optional(),
+    /** A trade: what the engine does when the skill is used. Its words are the engine's, not `msg`. */
+    craft: z.enum(CRAFTS).optional(),
     /** One or two lines for AJUDA and for the guild master's list. */
     desc: z.string().min(1),
     effects: z.array(effectSchema).default([]),
@@ -616,6 +644,8 @@ export const tablesSchema = z
      * `start` is what a new character knows of the weapon it is born with; `improveChance` is the chance in percent of learning from a blow that lands.
      */
     weapons: z.object({ start: z.number().int().min(0).max(100), step: z.number().positive(), base: z.number().int(), improveChance: z.number().min(0) }).strict(),
+    /** Trades. `fireTicks`: how long a campfire burns. `noShovel`: what digging with bare hands is worth, as a share of the chance. */
+    crafts: z.object({ fireTicks: z.number().int().positive(), noShovel: z.number().positive().max(1) }).strict(),
     /** Chance in percent that a poisoned blade poisons with a blow. */
     venomChance: z.number(),
     /** A kill by a group is worth this much more for each companion in the room beyond the first, up to `maxBonus`. */
