@@ -25,7 +25,9 @@ async function start(room = 'valdoren:south-gate', level = 1) {
   /** Brings down, one blow each, `count` creatures of this key, wherever they live. */
   const hunt = async (key: string, count: number): Promise<void> => {
     const { world } = made.game;
-    for (let n = 0; n < count; n++) {
+    // A creature at its last breath may run instead of dying: the hunt follows it until the kill is counted.
+    const wanted = p.data.kills + count;
+    for (let n = 0; n < count * 8 && p.data.kills < wanted; n++) {
       let room = [...world.rooms.values()].find((r) => [...r.mobs].some((m) => m.key === key));
       if (!room) {
         world.resetArea(key.split(':')[0]!);
