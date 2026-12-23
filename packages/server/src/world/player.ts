@@ -31,6 +31,8 @@ export class Player {
   /** When the player last sent anything, and the last piece of advice the game gave. */
   lastInputAt = Date.now();
   lastTip = '';
+  /** The way with a warning on it that was just tried: trying it again goes through. */
+  warned = '';
   /** Who this character is trading blows with. */
   fighting: Being | null = null;
   inventory: Item[] = [];

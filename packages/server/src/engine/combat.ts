@@ -3,13 +3,14 @@ import { takeFromContainer } from '../commands/items';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
 import type { Game } from '../game';
-import { DIR_TEXT, OPPOSITE, g } from '../text/pt';
+import { DIR_TEXT, OPPOSITE, g, inPlace } from '../text/pt';
 import { isPlayer, type Being } from '../world/being';
 import { EQUIP_POSITIONS, type Item } from '../world/item';
 import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import { absorbOf, hasFlag } from '../world/affects';
 import type { Room } from '../world/world';
+import { areaWake, homeRoom, wakeIn } from './death';
 import { shareGold, shareKillXp } from './group';
 import { onKill } from './quests';
 import { addAffect, reveal, wake } from './affects';
@@ -261,9 +262,10 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   stopFighting(game, p);
   release(game, p, room);
 
-  // Everything carried and worn stays in the body, with the gold of the purse. The body is carried to where
-  // the character wakes: nobody has to cross the same danger naked to fetch it.
-  const dest = world.rooms.get(t.room) ?? world.startRoom();
+  // Everything carried and worn stays in the body, with the gold of the purse. The body waits where the character
+  // is going to wake: nobody has to cross the same danger naked to fetch it.
+  const here = areaWake(game, room);
+  const dest = here ?? homeRoom(game, p);
   const corpse = world.makeCorpse(p.name, [p.name]);
   corpse.contents = [...p.inventory, ...EQUIP_POSITIONS.map((pos) => p.equipment[pos]).filter((i): i is Item => i !== undefined)];
   corpse.gold = p.data.gold;
@@ -293,19 +295,24 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   p.dirty = true;
   p.vitalsDirty = true;
 
-  world.announceEntity(p, 'leave', undefined, room);
-  world.place(p, dest);
-  world.refreshRoom(room);
-  if (room.def.dark) world.relight(room);
-  world.toRoom(dest, 'player', `${p.name} surge junto à fonte, ${g(p.gender, 'pálido', 'pálida')} e sem fôlego.`, [p]);
-  world.announceEntity(p, 'enter');
-  p.line('title', `Você acorda em ${dest.name}.`);
-  if (carried) p.line('system', 'Os acólitos trouxeram o seu corpo: ele está aqui, com tudo o que você carregava. PEGAR TUDO CORPO.', [{ cmd: 'pegar tudo corpo', label: 'Pegar tudo do corpo' }]);
+  world.refreshRoom(dest);
   if (lost > 0) p.line('bad', `Você perdeu ${lost} pontos de experiência.`);
   else p.line('system', area?.gentle ? 'Na escola, morrer não custa experiência.' : `Até o nível ${t.freeUntilLevel}, morrer não custa experiência.`);
+  const path = here ? undefined : world.rooms.get(t.path);
+  if (!path) {
+    wakeIn(game, p, dest);
+    world.refreshRoom(room);
+    return;
+  }
+  // The walk of the dead: no way back, and at the end of it the body.
+  world.announceEntity(p, 'leave', undefined, room);
+  world.place(p, path);
+  world.refreshRoom(room);
+  if (room.def.dark) world.relight(room);
+  world.toRoom(path, 'player', `${p.name} surge na margem, ${g(p.gender, 'pálido', 'pálida')} e sem entender.`, [p]);
+  world.announceEntity(p, 'enter');
   look(game, p);
-  const healer = [...dest.mobs].find((m) => m.def.heals);
-  if (healer) p.line('system', `Você está com 1 de vida. FALAR ${healer.handle.toUpperCase()} enche a sua vida, de graça para quem acaba de voltar.`);
+  p.line('system', `${carried ? `O seu corpo espera por você ${inPlace(dest.name)}, com tudo o que você carregava. ` : `Você vai acordar ${inPlace(dest.name)}. `}É só seguir para o NORTE.`, [{ cmd: 'norte', label: 'Seguir para o norte' }]);
   world.sendScene(p);
   void game.save(p);
 }

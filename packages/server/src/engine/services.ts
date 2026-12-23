@@ -10,7 +10,7 @@ export function healPrice(game: Game, p: Player, heals: NonNullable<Mob['def']['
   if (!heals.cost || p.level <= (heals.freeUpTo ?? 0) || p.data.corpses.length > 0) return 0;
   // The temple looks at who asks: half for the good, double for the evil.
   const { alignment } = game.data.tables;
-  const s = standing(game.data.tables, p.data.align);
+  const s = heals.temple ? standing(game.data.tables, p.data.align) : 'neutral';
   return Math.max(1, Math.round(heals.cost * p.level * (s === 'good' ? alignment.templeGood : s === 'evil' ? alignment.templeEvil : 1)));
 }
 
@@ -36,7 +36,7 @@ export function serve(game: Game, p: Player, mob: Mob): boolean {
       const back = heals.cost !== undefined && p.data.corpses.length > 0;
       if (back) p.line('npc', quote(mob, 'Quem acaba de voltar não paga. Suas coisas estão no seu corpo, aqui ao lado: PEGAR TUDO CORPO.'));
       else if (heals.say) p.line('npc', quote(mob, heals.say));
-      const s = standing(game.data.tables, p.data.align);
+      const s = heals.temple ? standing(game.data.tables, p.data.align) : 'neutral';
       const why = s === 'good' ? ' (o templo cobra menos de quem é de bem)' : s === 'evil' ? ' (o templo cobra mais de quem é mau)' : '';
       p.data.gold -= price;
       dropAffects(game, p, (a) => a.flags?.includes('poison') === true);

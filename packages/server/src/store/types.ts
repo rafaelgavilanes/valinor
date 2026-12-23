@@ -70,6 +70,8 @@ export interface CharData {
   corpses: SavedCorpse[];
   kills: number;
   deaths: number;
+  /** The room chosen to wake in after dying (ABRIGO). Absent: the temple. */
+  home?: string;
   /** Temporary effects in force, with the ticks each has left. */
   affects: Affect[];
   /** Quests taken, by quest key ("area:id"). */

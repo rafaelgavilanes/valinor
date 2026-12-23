@@ -175,15 +175,17 @@
     Na cena, toque na seta de uma saída com porta para abrir.
 
 - id: morte
-  title: Morte
+  title: Morte e abrigo
+  commands: [abrigo]
   text: |
-    Quem morre acorda no Templo da Fonte com 1 de vida. FALAR ACOLITO, ali mesmo, enche a sua vida de graça.
-    Os acólitos trazem o seu corpo junto: ele fica ao seu lado, com suas coisas e o ouro da bolsa. PEGAR TUDO CORPO.
-    Só você, ou alguém do seu grupo, pode mexer no seu corpo.
-    O corpo dura 30 minutos. Se ele se desfizer, um acólito traz suas coisas de volta.
-    Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada.
+    Quem morre passa por um caminho curto, de mão única: siga para o NORTE até o fim.
+    Lá você acorda com 1 de vida e com o corpo ao lado, com suas coisas e o ouro da bolsa: PEGAR TUDO CORPO.
+    Você acorda no Templo da Fonte, ou no abrigo que escolher. ABRIGO mostra qual é.
+    Para escolher outro, vá até ele e use ABRIGO AQUI. Há um perto de cada região de caça. Alguns custam ouro.
+    Se houver quem cuide do abrigo, FALAR com a pessoa cura de graça quem acaba de voltar.
+    Só você, ou alguém do seu grupo, pode mexer no seu corpo. Ele dura 30 minutos; depois disso, suas coisas voltam à bolsa.
+    Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada, e você acorda lá mesmo.
     Ouro depositado no banco está a salvo.
-    Fora da morte, o acólito cura por 2 de ouro por nível seu (de graça até o nível 5).
 
 - id: objetos
   title: Objetos e bolsa
@@ -220,7 +222,7 @@
     Onde há fonte ou poço: BEBER FONTE mata a sede de uma vez, e ENCHER <odre> enche o odre.
     TOMAR <poção> bebe uma poção. RECITAR <pergaminho> lê um pergaminho mágico.
     Contra veneno, TOMAR ANTIDOTO. A botica de Valdoren vende.
-    Na escola, Maelis dá pão a quem FALAR com ela, e Mestra Naeve cura os aprendizes de graça.
+    Na escola, Maelis dá pão a quem FALAR com ela, e Mestra Naeve cura de graça.
 
 - id: loja
   title: Lojas

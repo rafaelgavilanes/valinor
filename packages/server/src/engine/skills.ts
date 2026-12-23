@@ -5,7 +5,7 @@ import { look } from '../commands/look';
 import { argWords } from '../commands/parser';
 import { SUBJECTS, type ObjectDef, type SkillDef, type SkillEffect, type Subject, type WeaponType } from '../data/schema';
 import type { Game } from '../game';
-import { DIR_TEXT, capitalize, joinList, normalize } from '../text/pt';
+import { DIR_TEXT, capitalize, inPlace, joinList, normalize } from '../text/pt';
 import type { Affect } from '../world/affects';
 import { hasFlag } from '../world/affects';
 import { isPlayer, type Being } from '../world/being';
@@ -13,6 +13,7 @@ import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import { addAffect, dropAffects, reveal } from './affects';
 import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
+import { areaWake, homeRoom, onThePath } from './death';
 import { PULSES } from './loop';
 import { attrBonus, between, chance, improveOdds, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf, xpToNext } from './rules';
 import { gainXp } from './advance';
@@ -200,10 +201,12 @@ function affectFrom(p: Player, id: string, e: Extract<SkillEffect, { type: 'affe
   };
 }
 
-/** Takes the character to the temple, as the scroll and the cleric's word do. */
+/** Takes the character to the temple, as the scroll and the cleric's word do. At the school, to where the school wakes its own. */
 export function recall(game: Game, p: Player): void {
   const { world } = game;
-  const dest = world.rooms.get(game.data.tables.death.room) ?? world.startRoom();
+  const own = areaWake(game, p.room);
+  // Whoever is on the way of the dead goes straight to the end of it.
+  const dest = own ?? (onThePath(game, p.room) ? homeRoom(game, p) : (world.rooms.get(game.data.tables.death.room) ?? world.startRoom()));
   if (dest === p.room) return p.line('plain', 'Nada acontece. Você já está aqui.');
   const guard = p.fighting ? barsTheWay(p.room) : null;
   if (guard) return p.line('bad', `O clarão se desfaz: ${guard.name} não deixa você ir agora.`);
@@ -216,7 +219,7 @@ export function recall(game: Game, p: Player): void {
   if (light && from.def.dark) world.relight(from);
   world.toRoom(dest, 'player', `${p.name} surge num clarão dourado.`, [p]);
   world.announceEntity(p, 'enter');
-  p.line('good', 'O mundo dobra, e você está no templo.');
+  p.line('good', `O mundo dobra, e você está ${inPlace(dest.name)}.`);
   look(game, p);
   world.sendScene(p);
 }

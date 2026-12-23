@@ -321,8 +321,8 @@ describe('levels', () => {
 });
 
 describe('death', () => {
-  it('sends the character to the temple and leaves everything in the body', async () => {
-    const { c, p, game, rounds } = await fighter('school:cellar');
+  it('sends the character down the way of the dead, with the body waiting in the temple', async () => {
+    const { c, p, game, rounds } = await fighter('valdoren:gallery-mouth');
     await c.cmd('vestir tudo');
     p.data.hp = 2;
     p.data.xp = 100;
@@ -330,24 +330,34 @@ describe('death', () => {
     p.fighting!.hp = 100;
     c.clear();
     rounds(1);
-    expect(c.text()).toEqual(expect.arrayContaining(['Uma ratazana acaba com você. Você morreu!', 'Você acorda em Templo da Fonte.', 'Na escola, morrer não custa experiência.']));
+    expect(c.text()).toEqual(expect.arrayContaining(['Uma ratazana-do-poço acaba com você. Você morreu!', 'Até o nível 3, morrer não custa experiência.', 'O seu corpo espera por você no Templo da Fonte, com tudo o que você carregava. É só seguir para o NORTE.']));
     expect(fx(c)).toContain('die');
-    expect(p.room.id).toBe('valdoren:temple');
+    expect(p.room.id).toBe('passage:shore');
     expect(p.data).toMatchObject({ hp: 1, gold: 0, xp: 100, deaths: 1, position: 'standing' });
     expect(p.inventory).toEqual([]);
     expect(p.equipment).toEqual({});
     expect(p.fighting).toBeNull();
     expect(p.data.corpses).toHaveLength(1);
-    // The body comes along: it lies in the temple, not in the cellar where the character fell.
+    // The body lies in the temple from the first moment, not in the gallery where the character fell.
     expect(p.data.corpses[0]).toMatchObject({ roomId: 'valdoren:temple', gold: 15 });
-    const cellar = game.world.rooms.get('school:cellar')!;
+    const cellar = game.world.rooms.get('valdoren:gallery-mouth')!;
     const temple = game.world.rooms.get('valdoren:temple')!;
     expect([...cellar.mobs].every((m) => m.fighting === null)).toBe(true);
     expect(cellar.items.some((i) => i.corpse)).toBe(false);
     expect(temple.items.find((i) => i.corpse)!.contents).toHaveLength(5);
-    expect(c.text()).toContain('Os acólitos trouxeram o seu corpo: ele está aqui, com tudo o que você carregava. PEGAR TUDO CORPO.');
+    // One way only: nobody turns back, and with no breath left the dead walk all the same.
+    p.data.move = 0;
+    for (const back of ['sul', 'fugir']) await c.cmd(back);
+    expect(p.room.id).toBe('passage:shore');
+    for (const room of ['passage:lanterns', 'passage:root-bridge', 'passage:spring-foot', 'valdoren:temple']) {
+      c.clear();
+      await c.cmd('norte');
+      expect(p.room.id).toBe(room);
+    }
+    expect(c.text()).toContain('Você acorda no Templo da Fonte.');
+    expect(c.text()).toContain('O seu corpo está aqui ao lado, com tudo o que você carregava. PEGAR TUDO CORPO.');
     // The acolyte of the temple heals who just came back, with no gold asked: the purse stayed in the body.
-    expect(c.text()).toContain('Você está com 1 de vida. FALAR TEODRIC enche a sua vida, de graça para quem acaba de voltar.');
+    expect(c.text()).toContain('FALAR TEODRIC enche a sua vida, de graça para quem acaba de voltar.');
     p.rec.level = 9;
     c.clear();
     await c.cmd('falar teodric');
@@ -378,10 +388,78 @@ describe('death', () => {
     void c;
   });
 
-  it('takes the body out of the world with its owner and brings it back', async () => {
-    const { c, p, game, gateway } = await fighter('school:yard');
+  it('wakes in the school whoever falls in the school, beside the body and with no walk', async () => {
+    const { c, p, game } = await fighter('school:cellar');
     die(game, p, null);
-    const yard = game.world.rooms.get('valdoren:temple')!;
+    expect(p.room.id).toBe('school:courtyard');
+    expect(p.data.corpses[0]).toMatchObject({ roomId: 'school:courtyard' });
+    game.loop.step();
+    expect(c.text()).toEqual(expect.arrayContaining(['Na escola, morrer não custa experiência.', 'Você acorda no Pátio Central.', 'FALAR NAEVE enche a sua vida, de graça para quem acaba de voltar.']));
+    await c.cmd('pegar tudo corpo');
+    expect(p.inventory).toHaveLength(5);
+    // The school is not a place anybody can choose to wake in.
+    c.clear();
+    await c.cmd('abrigo aqui');
+    expect(c.text()[0]).toMatch(/^Aqui ninguém acorda/);
+  });
+
+  it('keeps the way and the body for whoever leaves halfway', async () => {
+    const { c, p, game, gateway } = await fighter('valdoren:gallery-mouth');
+    die(game, p, null);
+    await c.cmd('norte');
+    await c.cmd('sair');
+    const again = new TestClient(gateway, game);
+    await again.hello('davi@example.com');
+    await again.cmd('1');
+    const back = game.world.findPlayer('Davi')!;
+    expect(back.room.id).toBe('passage:lanterns');
+    for (let i = 0; i < 3; i++) await again.cmd('norte');
+    expect(back.room.id).toBe('valdoren:temple');
+    await again.cmd('pegar tudo corpo');
+    expect(back.inventory).toHaveLength(5);
+  });
+
+  it('wakes in the refuge that was chosen, and goes back to the temple when the map loses it', async () => {
+    const { c, p, game } = await fighter('oldwood:woodcutter-hut');
+    p.rec.level = 3;
+    p.data.gold = 5;
+    c.clear();
+    await c.cmd('abrigo aqui');
+    expect(c.text()).toEqual(['Marcar o abrigo aqui custa 6 de ouro, e você tem 5.']);
+    p.data.gold = 10;
+    c.clear();
+    await c.cmd('abrigo aqui');
+    expect(c.text()[0]).toBe('Pronto. Se você morrer, acorda na Cabana do Lenhador. Custou 6 de ouro.');
+    expect(p.data).toMatchObject({ gold: 4, home: 'oldwood:woodcutter-hut' });
+    c.clear();
+    await c.cmd('abrigo aqui');
+    expect(p.data.gold).toBe(4);
+    game.world.place(p, game.world.rooms.get('oldwood:fork-trail')!);
+    die(game, p, null);
+    expect(p.data.corpses[0]).toMatchObject({ roomId: 'oldwood:woodcutter-hut' });
+    for (let i = 0; i < 4; i++) await c.cmd('norte');
+    expect(p.room.id).toBe('oldwood:woodcutter-hut');
+    await c.cmd('falar edrun');
+    expect(p.data.hp).toBe(p.maxHp);
+    await c.cmd('pegar tudo corpo');
+    // A word or a scroll still takes everybody to the city.
+    p.data.home = 'oldwood:gone';
+    c.clear();
+    await c.cmd('abrigo');
+    expect(c.text()[0]).toBe('Se você morrer, acorda no Templo da Fonte.');
+  });
+
+  it('puts whoever was in a room that is no longer on the map in the temple, or at the gate of the school', async () => {
+    const { p, game } = await fighter('school:yard');
+    expect(game.world.roomOr('valdoren:watchtower').id).toBe('valdoren:temple');
+    expect(game.world.roomOr(`${game.world.startRoom().areaId}:gone`)).toBe(game.world.startRoom());
+    void p;
+  });
+
+  it('takes the body out of the world with its owner and brings it back', async () => {
+    const { c, p, game, gateway } = await fighter('valdoren:gallery-mouth');
+    die(game, p, null);
+    const yard = game.world.rooms.get('valdoren:temple')!; // where the body waits
     expect(yard.items.some((i) => i.corpse)).toBe(true);
     await c.cmd('sair');
     expect(yard.items.some((i) => i.corpse)).toBe(false);
@@ -394,7 +472,7 @@ describe('death', () => {
   });
 
   it('hands everything back when the body falls apart', async () => {
-    const { c, p, game, ticks } = await fighter('school:yard');
+    const { c, p, game, ticks } = await fighter('valdoren:gallery-mouth');
     die(game, p, null);
     clock.advance(31 * 60_000);
     c.clear();

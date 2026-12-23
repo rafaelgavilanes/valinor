@@ -1,0 +1,133 @@
+# O Outro Lado da Fonte: por onde passa quem morreu. Só se chega aqui morrendo, só se anda para o norte
+# e, no fim, cada um acorda onde escolheu (ABRIGO), com o corpo ao lado. Ninguém volta andando.
+id: passage
+name: O Outro Lado da Fonte
+levels: [1, 50]
+gentle: true
+once: true
+
+rooms:
+  shore:
+    name: Margem sem Vento
+    desc: >
+      Você está de pé em cima de pedras redondas, na beira de uma água escura que não faz
+      barulho nenhum. Nada dói, e é isso que estranha. As suas mãos estão vazias, e as marcas
+      dos seus PÉS começam aqui, como se você não tivesse vindo de lugar algum. Não há sol
+      nem lua. A pouca claridade vem de longe, do norte, dourada e miúda como vela atrás de
+      uma janela. É só para lá que se anda.
+    exits:
+      north: { to: lanterns, oneWay: true }
+    extras:
+      - keywords: [pes, pe, marcas, pegadas]
+        text: Duas pegadas molhadas, lado a lado, viradas para o norte. Atrás delas a pedra está seca.
+      - keywords: [agua, beira, margem]
+        text: Escura e lisa como vidro. Você se debruça e ela não devolve o seu rosto. Devolve o teto do lugar onde você caiu.
+      - keywords: [claridade, luz, vela, norte]
+        text: Um ponto dourado, muito pequeno e muito firme. Quem já viu a bacia do templo reconhece a cor.
+    safe: true
+    scene:
+      kind: shore
+      seed: 501
+      mood: night
+      rim: none
+      trees: none
+      floor: rock
+      tint: '#4a5270'
+      air: [mist]
+      props:
+        - { piece: pond, at: [-2.2, 2.0], scale: 1.8, color: '#141c2e', tap: olhar agua }
+        - { piece: boulder, at: [-3.4, -2.2] }
+        - { piece: boulder, at: [3.5, -2.6], scale: 0.8 }
+        - { piece: rock, at: [2.8, 1.8] }
+        - { piece: rock, at: [-4.2, -0.4], scale: 0.7 }
+        - { piece: crystal, at: [1.6, -3.4], scale: 0.4, color: '#f0c860' }
+
+  lanterns:
+    name: Alameda das Lanternas
+    desc: >
+      O chão vira terra batida, e dos dois lados começam os postes, uns tortos, outros de pé.
+      De cada um pende uma LANTERNA de papel com um nome escrito a pincel. É costume de
+      Valdoren acender uma para quem saiu pelos portões e ainda não voltou, e é aqui, pelo
+      visto, que elas alumiam. A maioria está acesa. Quando você olha para trás, os postes
+      já não estão lá. A alameda segue para o norte.
+    exits:
+      north: { to: root-bridge, oneWay: true }
+    extras:
+      - keywords: [lanterna, lanternas, nome, nomes, papel]
+        text: Você lê três nomes que não conhece e, no quarto poste, encontra o seu. A vela está acesa e a tinta ainda brilha, fresca. Alguém lá em cima não perdeu tempo.
+      - keywords: [postes, poste]
+        text: Madeira de barco, cinzenta de sal. Não há mar em Valdoren.
+    safe: true
+    scene:
+      kind: road
+      seed: 502
+      mood: night
+      rim: none
+      trees: dead
+      floor: dirt
+      tint: '#5a5470'
+      air: [fireflies, mist]
+      props:
+        - { piece: lamp-post, at: [-2.4, -2.6] }
+        - { piece: lamp-post, at: [2.4, -2.6] }
+        - { piece: lamp-post, at: [-2.6, 0.2], tap: olhar lanterna }
+        - { piece: lamp-post, at: [2.6, 0.2] }
+        - { piece: lamp-post, at: [-2.8, 2.9] }
+        - { piece: lamp-post, at: [2.8, 2.9] }
+
+  root-bridge:
+    name: Ponte de Raiz
+    desc: >
+      Uma raiz mais larga que uma rua atravessa o vazio, lisa no meio de tanto pé que já
+      passou. A água escura passa por baixo sem barulho, e dela sobem, misturadas, todas as VOZES
+      que você ouviu hoje: a do companheiro que gritou, a do bicho que não gritou. A cada passo seu a raiz se
+      desfaz atrás de você, sem pressa e sem barulho. Do outro lado, ao norte, a claridade já
+      dá para esquentar as mãos.
+    exits:
+      north: { to: spring-foot, oneWay: true }
+    extras:
+      - keywords: [vozes, voz, agua]
+        text: Se você parar para escutar, uma delas é a sua, dizendo o que você ia fazer amanhã.
+      - keywords: [raiz, ponte]
+        text: Casca grossa, morna, com um fio dourado que corre por dentro dela na mesma direção em que você anda.
+    safe: true
+    scene:
+      kind: bridge
+      seed: 503
+      mood: night
+      floor: planks
+      tint: '#6a5a50'
+      air: [spores]
+      props:
+        - { piece: crystal, at: [-3.8, -3.0], scale: 0.7, color: '#f0c860' }
+        - { piece: crystal, at: [3.8, -3.1], scale: 0.9, color: '#f0c860' }
+        - { piece: giant-mushroom, at: [-3.9, 2.8], scale: 0.7 }
+
+  spring-foot:
+    name: Pé da Fonte
+    desc: >
+      Uma câmara redonda de pedra clara. No meio dela a água sobe em vez de cair: uma coluna
+      grossa, dourada por dentro, que atravessa o teto e leva a claridade embora com ela. Do
+      alto vem um barulho de gente, de balde, de vida, e alguém dizendo o seu NOME com a
+      paciência de quem já o disse muitas vezes. É só ir ao norte, para dentro da luz, e
+      acordar.
+    exits:
+      north: { to: valdoren:temple, home: true }
+    extras:
+      - keywords: [nome, alguem, barulho]
+        text: Não dá para saber de quem é a voz. Dá para saber que ela não vai desistir antes de você.
+      - keywords: [coluna, agua, fonte, luz]
+        text: A mesma água da bacia do templo, vista pelo lado de baixo. Ela não molha. Puxa.
+    safe: true
+    scene:
+      kind: grotto
+      seed: 504
+      tint: '#8a7a50'
+      air: [fireflies]
+      props:
+        - { piece: circle, at: [0, -1.6], scale: 1.4, color: '#f0c860' }
+        - { piece: crystal, at: [-1.9, -2.7], scale: 1.4, color: '#f0c860', tap: olhar fonte }
+        - { piece: crystal, at: [1.9, -2.7], scale: 1.4, color: '#f0c860', tap: olhar fonte }
+        - { piece: pillar, at: [-3.8, -1.2] }
+        - { piece: pillar, at: [3.8, -1.2] }
+        - { piece: broken-pillar, at: [-3.6, 2.4] }

@@ -58,22 +58,24 @@ describe('game data', () => {
   it('warns about a creature no reset places and about rooms that share a map cell', () => {
     const { broken, school } = loadBroken();
     school.resets = school.resets.filter((r) => !('mob' in r) || r.mob !== 'cellar-cat');
-    // A second room east of the entrance would sit on top of nothing; one north of it lands on the courtyard.
-    school.rooms['twin'] = { name: 'Gêmea', desc: 'Igual.', exits: { south: 'lane' }, extras: [], scene: { kind: 'street' }, dark: false, safe: false, water: false, fire: false, inn: false };
-    school.rooms['lane']!.exits.north = 'twin';
+    // North of the storeroom and west of the practice hall are the same cell of the map.
+    school.rooms['twin'] = { name: 'Gêmea', desc: 'Igual.', exits: { south: 'storeroom' }, extras: [], scene: { kind: 'street' }, dark: false, safe: false, water: false, fire: false, inn: false };
+    school.rooms['storeroom']!.exits.north = 'twin';
+    school.rooms['other'] = { ...school.rooms['twin']!, name: 'Outra', exits: { east: 'practice-hall' } };
+    school.rooms['practice-hall']!.exits.west = 'other';
     const warnings = validateData(broken).filter((p) => p.level === 'warning');
     expect(warnings.some((p) => p.where === 'school › mobs.cellar-cat')).toBe(true);
-    expect(warnings.some((p) => p.where === 'school:twin' && p.message.includes('mesmo ponto do mapa'))).toBe(true);
+    expect(warnings.some((p) => ['school:twin', 'school:other'].includes(p.where) && p.message.includes('mesmo ponto do mapa'))).toBe(true);
   });
 
   it('warns about two rooms of an area that would be drawn the same', () => {
     const { broken, school } = loadBroken();
     school.rooms['courtyard']!.scene = { kind: 'road', mood: 'dusk', props: [{ piece: 'oak', at: [-3, -2] }, { piece: 'cart', at: [2, -2] }] };
-    school.rooms['lane']!.scene = { kind: 'road', mood: 'dusk', props: [{ piece: 'cart', at: [-2, 2] }, { piece: 'oak', at: [3, -3] }] };
+    school.rooms['storeroom']!.scene = { kind: 'road', mood: 'dusk', props: [{ piece: 'cart', at: [-2, 2] }, { piece: 'oak', at: [3, -3] }] };
     const twins = validateData(broken).filter((p) => p.level === 'warning' && p.message.includes('a cena é igual'));
-    expect(twins.map((p) => p.where)).toContain('school:lane');
-    school.rooms['lane']!.scene!.mood = 'mist';
-    expect(validateData(broken).some((p) => p.where === 'school:lane' && p.message.includes('a cena é igual'))).toBe(false);
+    expect(twins.map((p) => p.where)).toContain('school:storeroom');
+    school.rooms['storeroom']!.scene!.mood = 'mist';
+    expect(validateData(broken).some((p) => p.where === 'school:storeroom' && p.message.includes('a cena é igual'))).toBe(false);
   });
 
   it('accepts the hour, the surfaces and the air of a scene, and refuses what the client does not know', () => {
@@ -106,12 +108,11 @@ describe('area map', () => {
     const school = loadGameData(DATA_DIR).data.areas.find((a) => a.id === 'school')!;
     const { cells, overlaps } = layoutArea(school);
     expect(overlaps).toEqual([]);
-    expect(cells.size).toBe(15);
+    expect(cells.size).toBe(8);
     const at = (id: string) => cells.get(id)!;
     expect(at('entrance')).toEqual({ x: 0, y: 0, z: 0 });
     expect(at('courtyard')).toEqual({ x: 0, y: -1, z: 0 });
-    expect(at('belfry')).toEqual({ x: 0, y: -1, z: 1 });
-    expect(at('cellar')).toEqual({ x: -2, y: -1, z: -1 });
+    expect(at('cellar')).toEqual({ x: -1, y: -1, z: -1 });
     expect(at('arch')).toEqual({ x: 0, y: -3, z: 0 });
     expect(at('shop')).toEqual({ x: 2, y: -1, z: 0 });
   });

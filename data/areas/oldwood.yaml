@@ -103,11 +103,13 @@ rooms:
       Uma cabana de troncos de um cômodo só, quente e com cheiro de resina. Cabem nela uma
       cama, uma mesa com um banco, a lareira acesa com a lenha do dia ao lado, e o dono; a
       PRATELEIRA e os sacos do canto são a venda dele. Nenhum bicho do bosque chega perto:
-      a fumaça e o machado atrás da porta resolvem. É um bom lugar para DESCANSAR, e LISTA
-      mostra o que Edrun vende. A trilha fica a leste.
+      a fumaça e o machado atrás da porta resolvem. É um bom lugar para DESCANSAR, LISTA
+      mostra o que Edrun vende, e quem caça por aqui paga para acordar nesta cama: ABRIGO
+      AQUI. A trilha fica a leste.
     exits:
       east: fork-trail
     safe: true
+    refuge: { cost: 2 }
     extras:
       - keywords: [prateleira, sacos, venda]
         text: Tochas, odres, carne seca e queijo duro, arrumados com o capricho de quem não tem mais nada para arrumar. LISTA mostra o preço de cada coisa.
@@ -673,8 +675,9 @@ mobs:
     level: 12
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a4a2a', accent: '#8a2a2a', hat: cap, held: hammer }
+    heals: { cost: 3, say: 'Banha de javali e erva-mansa. Fede, mas fecha. Fica quieto.' }
     talk:
-      - Aqui dentro bicho nenhum entra. Descanse o quanto quiser. Se faltar tocha ou comida, LISTA mostra o que eu tenho. E eu compro presa, pele e couro.
+      - Aqui dentro bicho nenhum entra. Descanse o quanto quiser. Machucado, eu remendo, e cobro pela banha. Por um pouco de ouro guardo a cama para quando você cair, e aí é ABRIGO AQUI. Se faltar tocha ou comida, LISTA mostra o que eu tenho. E eu compro presa, pele e couro.
       - Raposa e lobo novo você acha na orla e na forquilha, e eles não atacam primeiro. Do carvalho tombado para dentro, o lobo é feito e ataca. Javali fica a oeste do carvalho. Javali não avisa.
       - A leste da forquilha tem o riacho, com água boa, e depois a Clareira das Ervas. A erva-mansa de lá fecha corte. É só pegar e TOMAR.
       - Onde a mata fecha, olhe para cima. As aranhas descem. A picada delas envenena, e veneno não deixa você se recuperar direito. Leve cura.

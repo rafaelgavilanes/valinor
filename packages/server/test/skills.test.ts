@@ -573,10 +573,16 @@ describe('spells', () => {
   });
 
   it('makes bread and water out of a prayer, and takes the cleric home with a word', async () => {
-    const { c, p, rounds } = await hero('cleric', 'school:yard');
+    const { c, p, rounds, game } = await hero('cleric', 'school:yard');
     await c.cmd('conjurar fartura');
     expect(p.inventory.map((i) => i.key)).toEqual(expect.arrayContaining(['valdoren:lume-bread', 'valdoren:spring-flask']));
     rounds(1);
+    // In the school the word only gets as far as its courtyard: nobody leaves it that way.
+    await c.cmd('conjurar palavra de retorno');
+    expect(p.room.id).toBe('school:courtyard');
+    game.world.place(p, game.world.rooms.get('valdoren:south-gate')!);
+    p.data.mana = 200;
+    rounds(3);
     await c.cmd('conjurar palavra de retorno');
     expect(p.room.id).toBe('valdoren:temple');
   });

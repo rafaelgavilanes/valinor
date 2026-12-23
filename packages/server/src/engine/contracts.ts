@@ -18,6 +18,8 @@ interface Target {
 function targets(game: Game): Target[] {
   const out = new Map<string, Target>();
   for (const area of game.data.areas) {
+    // Nobody is sent to a place that lets nobody back in.
+    if (area.once) continue;
     for (const reset of area.resets) {
       if (!('mob' in reset)) continue;
       const key = reset.mob.includes(':') ? reset.mob : `${area.id}:${reset.mob}`;

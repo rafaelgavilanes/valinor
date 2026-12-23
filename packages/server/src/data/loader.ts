@@ -66,7 +66,8 @@ export function validateData(data: GameData): Problem[] {
         continue;
       }
       const back = exitTarget(dest.exits[OPPOSITE[dir]]);
-      if (!back || roomRef(dest.area.id, back) !== id) {
+      const oneWay = typeof room.exits[dir] === 'object' && (room.exits[dir].oneWay || room.exits[dir].home);
+      if (!oneWay && (!back || roomRef(dest.area.id, back) !== id)) {
         problems.push({ level: 'warning', where: id, message: `a saída ${dir} leva a "${target}", mas de lá não há volta por ${OPPOSITE[dir]}` });
       }
       const exit = room.exits[dir];
@@ -397,12 +398,25 @@ export function validateData(data: GameData): Problem[] {
     problems.push({ level: 'error', where: 'tables.yaml › death.room', message: `a sala "${data.tables.death.room}" não existe` });
   }
 
+  if (!rooms.has(data.tables.death.path)) {
+    problems.push({ level: 'error', where: 'tables.yaml › death.path', message: `a sala "${data.tables.death.path}" não existe` });
+  }
+  for (const area of data.areas) {
+    if (area.wake && !area.rooms[area.wake]) problems.push({ level: 'error', where: `${area.id} › wake`, message: `a sala "${area.wake}" não existe` });
+  }
+  // The dead have to get out: some way from the first room of the walk has to end where characters wake.
+  const walk = data.tables.death.path.split(':')[0];
+  const last = [...rooms].filter(([, r]) => r.area.id === walk && Object.values(r.exits).some((e) => typeof e === 'object' && e.home));
+  if (!last.length) problems.push({ level: 'error', where: 'tables.yaml › death.path', message: 'nenhuma saída deste caminho tem `home: true`: quem morre não teria como voltar' });
+
   const start = data.tables.creation.startRoom;
   if (!rooms.has(start)) {
     problems.push({ level: 'error', where: 'tables.yaml', message: `a sala inicial "${start}" não existe` });
   } else {
-    const seen = new Set([start]);
-    const queue = [start];
+    // Whoever starts and whoever dies: between the two, every room has to be reachable.
+    const doors = [start, ...(rooms.has(data.tables.death.path) ? [data.tables.death.path] : [])];
+    const seen = new Set(doors);
+    const queue = [...doors];
     while (queue.length) {
       const id = queue.pop()!;
       const room = rooms.get(id)!;

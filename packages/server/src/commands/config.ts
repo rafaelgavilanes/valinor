@@ -86,7 +86,8 @@ export const configCommands: CommandDef[] = [
           p.rich('plain', [span('label', name), span('dim', `uma porta ${exit.locked ? 'trancada' : 'fechada'}`)]);
           continue;
         }
-        if (!dest) continue;
+        if (exit.home) p.rich('plain', [span('label', name), span('dim', 'uma claridade forte demais para ver através dela')]);
+        if (!dest || exit.home) continue;
         if (dest.def.dark && ![...dest.players].some((o) => o.hasLight)) {
           p.rich('plain', [span('label', name), dest.name, span('dim', ': escuro demais para ver')]);
           continue;

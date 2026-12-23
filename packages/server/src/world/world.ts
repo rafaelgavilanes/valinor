@@ -23,6 +23,11 @@ export interface Exit {
   key?: string;
   /** Not shown among the exits to whoever has never been through it. */
   hidden?: boolean;
+  /** Leads to where each character wakes, and not to `to`. */
+  home?: boolean;
+  oneWay?: boolean;
+  /** Said once before letting anybody through. `unless` is the full key of a quest. */
+  warn?: { text: string; unless?: string };
 }
 
 export class Room {
@@ -152,7 +157,13 @@ export class World {
           const key = typeof raw === 'object' && raw.key ? roomRef(area.id, raw.key) : undefined;
           // A door starts shut. The area's reset shuts and locks it again.
           const hidden = typeof raw === 'object' && raw.hidden === true;
-          exits[dir] = { to: roomRef(area.id, target), door, closed: door, locked, ...(key ? { key } : {}), ...(hidden ? { hidden } : {}) };
+          const warn = typeof raw === 'object' ? raw.warn : undefined;
+          const passage = {
+            ...(typeof raw === 'object' && raw.home ? { home: true } : {}),
+            ...(typeof raw === 'object' && raw.oneWay ? { oneWay: true } : {}),
+            ...(warn ? { warn: { text: warn.text, ...(warn.unless ? { unless: roomRef(area.id, warn.unless) } : {}) } } : {}),
+          };
+          exits[dir] = { to: roomRef(area.id, target), door, closed: door, locked, ...(key ? { key } : {}), ...(hidden ? { hidden } : {}), ...passage };
         }
         const room = new Room(id, area.id, area.name, def, exits, layout.cells.get(local)!);
         const before = old.get(id);
@@ -165,11 +176,11 @@ export class World {
         this.rooms.set(id, room);
       }
     }
-    // Anyone whose room vanished goes back to the start, and nobody keeps fighting a creature that is gone.
+    // Anyone whose room vanished goes to the temple, or to the start of the school when that is where it was, and nobody keeps fighting a creature that is gone.
     for (const p of this.players.values()) {
       p.fighting = null;
       if (p.data.position === 'fighting') p.data.position = 'standing';
-      if (this.rooms.get(p.room.id) !== p.room) this.place(p, this.startRoom());
+      if (this.rooms.get(p.room.id) !== p.room) this.place(p, this.roomOr(p.room.id));
     }
     for (const area of data.areas) this.resetArea(area.id);
     this.residents.clear();
@@ -275,6 +286,18 @@ export class World {
     }
   }
 
+  /** The room with this id; when the map lost it, the start for whoever was still there, and the temple for everybody else. */
+  roomOr(id: string): Room {
+    const start = this.startRoom();
+    return this.rooms.get(id) ?? (id.split(':')[0] === start.areaId ? start : (this.rooms.get(this.data.tables.death.room) ?? start));
+  }
+
+  /** Where the character wakes when it dies. */
+  homeId(p: Player): string {
+    const chosen = p.data.home;
+    return chosen && this.rooms.get(chosen)?.def.refuge ? chosen : this.data.tables.death.room;
+  }
+
   startRoom(): Room {
     return this.rooms.get(this.data.tables.creation.startRoom)!;
   }
@@ -292,7 +315,7 @@ export class World {
 
   add(player: Player): void {
     this.players.set(player.id, player);
-    this.place(player, this.rooms.get(player.data.roomId) ?? this.startRoom());
+    this.place(player, this.roomOr(player.data.roomId));
   }
 
   remove(player: Player): void {
@@ -566,6 +589,8 @@ export class World {
     if (mob.has('contracts')) actions.push({ cmd: 'contrato', label: 'Contrato' });
     if (mob.has('pets')) actions.push({ cmd: 'mascote', label: 'Ver os bichos' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' }, { cmd: 'bau', label: 'Baú' });
+    // Whoever keeps a refuge also keeps a place for the character to wake in.
+    if (viewer && mob.room.def.refuge && mob.isNpc && this.homeId(viewer) !== mob.room.id) actions.push({ cmd: 'abrigo aqui', label: 'Acordar aqui' });
     if (mob.has('innkeeper')) actions.push({ cmd: 'alugar', label: 'Alugar quarto' });
     if (mob.def.talk.length && !mark) actions.push({ cmd: `falar ${mob.handle}`, label: 'Falar' });
     if (!mob.isNpc) {
@@ -631,11 +656,12 @@ export class World {
       const gate: Partial<Record<Direction, string>> = {};
       for (const dir of exits) {
         const dest = this.rooms.get(room.exits[dir]!.to);
-        if (!dest) continue;
+        if (!dest || room.exits[dir]!.home) continue;
         if (dest.areaId !== areaId) gate[dir] = dest.areaName;
         else if (seen.has(dest.id)) to[dir] = dest.id;
       }
       const found = this.residents.get(id);
+      const marks = [...(found?.marks ?? []), ...(this.homeId(p) === id ? ['wake' as const] : [])];
       const quests = (found?.mobs ?? []).map((key) => this.questMark?.(p, key));
       const quest = quests.includes('step') ? 'step' : quests.includes('offer') ? 'offer' : undefined;
       rooms.push({
@@ -645,7 +671,7 @@ export class World {
         exits,
         ...(Object.keys(to).length ? { to } : {}),
         ...(Object.keys(gate).length ? { gate } : {}),
-        ...(found?.marks.length ? { marks: found.marks } : {}),
+        ...(marks.length ? { marks } : {}),
         ...(quest ? { quest } : {}),
       });
     }

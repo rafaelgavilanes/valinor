@@ -5,6 +5,7 @@ import { DIR_TEXT } from '../text/pt';
 import type { Player } from '../world/player';
 import type { Room } from '../world/world';
 import { contractDone } from './contracts';
+import { onThePath } from './death';
 import { isWarning, needLevel } from './needs';
 import { routeTo } from './paths';
 import { active, offers } from './quests';
@@ -37,6 +38,7 @@ export function advice(game: Game, p: Player): Advice {
     if (d.hp < p.maxHp * 0.3) return { text: 'Sua vida está acabando. FUGIR tira você da luta; uma poção, TOMAR, devolve vida.', actions: [{ cmd: 'fugir', label: 'Fugir' }] };
     return { text: 'Você está lutando. A luta segue sozinha; as suas perícias (PERICIAS) dão golpes a mais.' };
   }
+  if (onThePath(game, p.room)) return { text: 'O caminho só segue para o norte. No fim dele você acorda, com o seu corpo ao lado.', actions: [{ cmd: 'norte', label: 'Seguir para o norte' }] };
   const corpse = d.corpses[0];
   if (corpse) {
     const way = wayTo(game, p, (r) => r.id === corpse.roomId);

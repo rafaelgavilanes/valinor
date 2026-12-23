@@ -311,7 +311,7 @@ describe('quests', () => {
       intro: 'A Kelda quer palha nova. Leve duas mãos cheias a ela.',
       steps: [
         { text: 'Leve dois punhados de palha à sargento Kelda.', goal: { deliver: 'straw', count: 2, to: 'sergeant' }, done: 'Serve. Agradeça à Vessa.', gives: [] },
-        { text: 'Suba à Torre do Sino.', goal: { visit: 'belfry' }, done: 'Daqui se vê tudo.', gives: ['bread'] },
+        { text: 'Vá até a Sala de Treino.', goal: { visit: 'practice-hall' }, done: 'O piso range, como sempre.', gives: ['bread'] },
       ],
       reward: { xp: 40, gold: 7, practices: 1, items: [] },
     },
@@ -445,13 +445,13 @@ describe('quests', () => {
     expect(tracker()[0]).toMatchObject({ progress: '2/2' });
     c.clear();
     await c.cmd('falar kelda');
-    expect(c.text()).toEqual(expect.arrayContaining(['Você entrega 2 × um punhado de palha a a sargento Kelda.', "A sargento Kelda diz: 'Serve. Agradeça à Vessa.'", '[Palha para a sargento] Suba à Torre do Sino.', 'Você recebe um pão dormido.']));
+    expect(c.text()).toEqual(expect.arrayContaining(['Você entrega 2 × um punhado de palha a a sargento Kelda.', "A sargento Kelda diz: 'Serve. Agradeça à Vessa.'", '[Palha para a sargento] Vá até a Sala de Treino.', 'Você recebe um pão dormido.']));
     expect(p.inventory.filter((i) => i.key === 'school:straw')).toHaveLength(1);
     const practices = p.data.practices;
     await c.cmd('oeste');
     c.clear();
-    await c.cmd('cima');
-    expect(c.text()).toEqual(expect.arrayContaining(['Daqui se vê tudo.', 'Missão cumprida: Palha para a sargento!', 'Você recebe 7 de ouro.', 'Você ganha 1 prática.']));
+    await c.cmd('norte');
+    expect(c.text()).toEqual(expect.arrayContaining(['O piso range, como sempre.', 'Missão cumprida: Palha para a sargento!', 'Você recebe 7 de ouro.', 'Você ganha 1 prática.']));
     expect(p.data.practices).toBe(practices + 1);
     // The sequel was closed until now.
     game.world.place(p, game.world.rooms.get('school:shop')!);

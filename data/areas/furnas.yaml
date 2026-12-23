@@ -302,7 +302,9 @@ rooms:
       que só deixa passar gente de lado. Os goblins não cabem com as lanças e desistiram
       dela faz tempo. Um CRISTAL de lume ainda brilha firme no canto, e ficaram o
       beliche, a mesa com o banco, uma armadura no cavalete e um barril de água limpa,
-      de goteira. É o único lugar das furnas onde dá para sentar de costas para a porta.
+      de goteira. É o único lugar das furnas onde dá para sentar de costas para a porta, e o
+      cristal ainda chama de volta quem encosta a mão nele: ABRIGO AQUI, e é aqui que você
+      acorda se cair.
       Na PAREDE, alguém riscou nomes. O portão fica ao norte, e o salão das colunas ao
       sul.
     exits:
@@ -310,6 +312,7 @@ rooms:
       south: pillared-hall
     safe: true
     water: true
+    refuge: {}
     extras:
       - keywords: [cristal, lume, nicho]
         text: Um cristal de lume do tamanho de um punho, claro e quieto, do jeito que o lume deve ser. Lá embaixo há um veio inteiro que já não é assim.
@@ -321,7 +324,7 @@ rooms:
       walls: stone
       floor: wood
       props:
-        - { piece: crystal, at: [-4.2, -3.2], scale: 0.6, color: '#f6d98a', tap: olhar cristal }
+        - { piece: crystal, at: [-4.2, -3.2], scale: 0.6, color: '#f6d98a', tap: abrigo aqui }
         - { piece: shield, at: [-2.8, -3.9], color: '#3a4a7a', tap: olhar parede }
         - { piece: armor-stand, at: [-1.3, -3.2] }
         - { piece: weapon-rack, at: [2.8, -3.4] }

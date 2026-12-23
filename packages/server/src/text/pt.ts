@@ -87,3 +87,8 @@ export function de(name: string): string {
 export function em(name: string): string {
   return contract('em', name);
 }
+
+/** "no Templo da Fonte", "na Cabana do Lenhador": the name of a place where somebody is. */
+export function inPlace(name: string): string {
+  return `${/a$/i.test(name.split(' ')[0]!) ? 'na' : 'no'} ${name}`;
+}

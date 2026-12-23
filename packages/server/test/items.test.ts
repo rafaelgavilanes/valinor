@@ -328,7 +328,7 @@ describe('hunger, thirst and light', () => {
     c.clear();
     await run(c, 'recitar pergaminho', 'tomar pao');
     expect(p.room.id).toBe('valdoren:temple');
-    expect(c.text()).toEqual(expect.arrayContaining(['O mundo dobra, e você está no templo.', 'Um pão dormido não é de tomar.']));
+    expect(c.text()).toEqual(expect.arrayContaining(['O mundo dobra, e você está no Templo da Fonte.', 'Um pão dormido não é de tomar.']));
     expect(p.inventory.some((i) => i.key === 'school:recall-scroll')).toBe(false);
   });
 });

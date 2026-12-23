@@ -1,10 +1,11 @@
 import { formatName } from '../account/creation';
 import { advice, wayTo } from '../engine/advice';
+import { homeRoom, refugePrice } from '../engine/death';
 import { petBonus, petKind, petOf, type PetDef } from '../engine/pets';
 import type { Game } from '../game';
 import type { Player } from '../world/player';
 import { between } from '../engine/rules';
-import { capitalize, normalize } from '../text/pt';
+import { capitalize, inPlace, normalize } from '../text/pt';
 import { span } from '../text/rich';
 import type { CommandDef } from './registry';
 
@@ -148,6 +149,8 @@ export const playCommands: CommandDef[] = [
       const cap = game.data.tables.levelCap;
       p.rich('title', ['Regiões de Aurinor']);
       for (const area of [...game.data.areas].sort((a, b) => a.levels[0] - b.levels[0] || a.levels[1] - b.levels[1])) {
+        // The school, for whoever has left it, and the way of the dead are not places to go to.
+        if (area.once && p.room.areaId !== area.id) continue;
         const [low, high] = area.levels;
         const open = high >= cap + 10;
         const mine = !open && p.level >= low && p.level <= high;
@@ -157,6 +160,39 @@ export const playCommands: CommandDef[] = [
         p.rich('plain', [span('dim', `      ${way}`)]);
       }
       p.rich('plain', [span('dim', 'Em verde, as do seu nível. O caminho é contado de onde você está.')]);
+    },
+  },
+  {
+    name: 'abrigo',
+    aliases: ['refugio', 'home'],
+    run({ game, player: p, args }) {
+      const now = homeRoom(game, p);
+      const here = p.room;
+      const price = refugePrice(p, here);
+      const free = here.def.refuge && here !== now;
+      if (args.length) {
+        if (!['aqui', 'marcar', 'sim'].includes(normalize(args[0]!))) return p.line('plain', 'ABRIGO mostra onde você acorda se morrer. ABRIGO AQUI troca para a sala onde você está.');
+        if (!here.def.refuge) return p.line('plain', 'Aqui ninguém acorda. Serve o templo, na cidade, ou um abrigo no caminho, daqueles onde ninguém luta. ABRIGO mostra os que você conhece.');
+        if (!free) return p.line('plain', `Já está marcado: se você morrer, acorda ${inPlace(here.name)}.`);
+        if (p.data.gold < price) return p.line('plain', `Marcar o abrigo aqui custa ${price} de ouro, e você tem ${p.data.gold}.`);
+        p.data.gold -= price;
+        if (here.id === game.data.tables.death.room) delete p.data.home;
+        else p.data.home = here.id;
+        p.dirty = true;
+        p.vitalsDirty = true;
+        p.line('good', `Pronto. Se você morrer, acorda ${inPlace(here.name)}${price ? `. Custou ${price} de ouro` : ''}.`);
+        game.world.refreshRoomFor(p);
+        p.send(game.world.mapView(p));
+        return;
+      }
+      p.rich('plain', ['Se você morrer, acorda ', span('value', inPlace(now.name)), '.']);
+      const known = [...game.world.rooms.values()].filter((r) => r.def.refuge && r !== now && p.data.visited.includes(r.id));
+      for (const r of known) {
+        const cost = refugePrice(p, r);
+        const text = [span('label', `  ${r.name}`.padEnd(30)), span('dim', `${cost ? `${cost} de ouro` : 'de graça'}${r === here ? '' : `, ${wayTo(game, p, (x) => x === r) || 'sem caminho daqui'}`}`)];
+        p.rich('plain', text, r === here ? [{ cmd: 'abrigo aqui', label: 'Acordar aqui' }] : []);
+      }
+      p.rich('plain', [span('dim', free ? 'ABRIGO AQUI marca esta sala.' : 'Para trocar, vá até um abrigo e use ABRIGO AQUI.')]);
     },
   },
   {

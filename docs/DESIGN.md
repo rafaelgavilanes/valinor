@@ -84,7 +84,7 @@ Gnomo, Meio-Orc, Paladino e Bárbaro saíram do jogo no mesmo dia, com as oito p
 | **Clérigo** | curandeiro | SAB | 6 a 9 | 5 a 8 | Claustro da Fonte |
 | **Ladino** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
 | **Ranger** | batedor | DES | 8 a 12 | 2 a 4 | Casa dos Batedores |
-| **Druida** | guardião | SAB | 6 a 8 | 5 a 9 | Bosque do Carvalho |
+| **Druida** | guardião | SAB | 6 a 8 | 5 a 9 | sem casa própria na cidade |
 
 A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
 
@@ -207,8 +207,10 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 ### 5.4 Morte
 
-- O personagem volta ao **Templo da Fonte** com 1 de vida.
-- Fica um **corpo** na sala da morte, com tudo que você carregava e vestia. O ouro da bolsa fica no corpo; o do banco está seguro.
+- Quem morre abre os olhos **do outro lado** (`data/areas/passage.yaml`, apontado por `tables.yaml › death.path`): quatro salas em fila, de mão única, sem criatura e sem custo de movimento. Só se anda para o norte, e a última saída (`home: true`) acorda o personagem com 1 de vida.
+- **Onde se acorda:** no Templo da Fonte ou no **abrigo** escolhido (`abrigo aqui`, numa sala com `refuge: { cost }`, preço por nível do personagem): Cabana do Lenhador (Bosque Velho), Cabana do Eremita (Brejo) e o posto de guarda das Furnas. O pergaminho e a palavra de retorno levam sempre ao templo.
+- O **corpo**, com tudo que se carregava e vestia e o ouro da bolsa, espera desde o instante da morte no lugar onde o personagem vai acordar: sair do jogo no meio do caminho não perde nada. O ouro do banco está seguro.
+- **Na escola** não há caminho: quem cai acorda no pátio dela (`wake` da área), sem perder nada.
 - Só o dono pega o que está no corpo (o grupo dele também, a partir do M5). O corpo dura 30 minutos de relógio e está gravado também na ficha do dono: sobrevive a reinício do servidor, sai do mundo quando o dono sai e volta com ele. Se o prazo vencer, tudo volta para a bolsa do dono, para ninguém perder tudo por um servidor caído.
 - No escuro, o dono acha o próprio corpo pelo tato: a tocha pode ter ficado lá dentro.
 - Perda: 10% da experiência do nível atual, sem descer de nível. Até o nível 3 e dentro da escola não se perde nada.
@@ -241,7 +243,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 - Tipos: arma, armadura, recipiente, comida, bebida (com odre que se enche na fonte), poção, pergaminho, luz, chave, tesouro, item de missão.
 - **Veneno e antídoto:** uma poção pode tirar efeitos (`use: { cure: [poison] }`). O frasco de antídoto é vendido na botica de Valdoren e pelo eremita do brejo, e às vezes fica no corpo de aranhas e cobras. `TOMAR ANTIDOTO` tira o veneno na hora.
-- **Socorro de aprendiz:** na escola, a curandeira (Mestra Naeve, no Pátio Central) cura vida e veneno de quem FALA com ela, de graça, até o nível 5; a cozinheira (Maelis, no Refeitório) entrega um pão a quem não tem nenhum. São os campos `heals` e `gives` da criatura, no arquivo da área.
+- **Socorro de aprendiz:** na escola, a curandeira (Mestra Naeve, no Pátio Central) cura vida e veneno de quem FALA com ela, de graça, até o nível 5; a cozinheira (Maelis, no Pátio Central) entrega um pão a quem não tem nenhum. São os campos `heals` e `gives` da criatura, no arquivo da área.
 - Posições do corpo (15): luz, cabeça, pescoço, tronco, costas, braços, mãos, dedo (2), cintura, pernas, pés, escudo, empunhado, segurado.
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
 - **Prêmio de uma vez só:** o reset da área repõe o que os arquivos deixam no chão e o que enterram, para o próximo personagem achar. Sem freio, bastaria esperar o reset, pegar de novo e vender. Por isso um reset de objeto pode levar `once: true`, e tudo o que é enterrado (`buried`) vale como `once`: cada personagem acha esse prêmio uma única vez (`found` no personagem, `engine/once.ts`). Para quem já achou, o objeto reposto não existe: não aparece na cena nem no texto, não se pega e não se desenterra. A exceção é uma missão em andamento que pede aquele objeto e o personagem não o tem mais. Hoje são `once` o estilete e o barrilete da despensa do Javali Dourado; ervas e o pão do refeitório continuam renováveis.
@@ -252,12 +254,12 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 ---
 
-## 6. O mundo da fase 1 (123 salas)
+## 6. O mundo da fase 1 (125 salas)
 
 | Área | Salas | Níveis | O que tem |
 |---|---|---|---|
-| **Pátio dos Aprendizes** | 15 | 1 a 2 | Escola. Cada sala ensina uma coisa: andar e olhar, pegar e vestir, lutar com o espantalho, comer e beber, descansar, comprar, praticar, falar e agrupar. Termina com a formatura e a porta para a praça. Quem já conhece pode pular |
-| **Valdoren** | 40 | 2 a 6 nas galerias | Templo da Fonte e claustro, Praça do Poço com o mural, Taverna do Javali Dourado, Ferraria do Odran, Cofre do Vale, as 8 guildas, Armazém do Torben, Botica da Maevra, Pena e Pergaminho, Padaria da Fenna, Rua do Mercado, Rua dos Ofícios, Rua da Balança, Largo e Casa do Conselho, portões Sul, Leste e Norte, adarve e Torre de Vigia, estrebaria, jardim, cemitério e, por uma grade na Travessa, as **Galerias do Poço**: 6 salas escuras com ratazanas, besouros, cobra, limos e, no fundo, Dente-Torto, o Rei dos Ratos (nível 6, com dois guardas, para grupo) |
+| **Pátio dos Aprendizes** | 8 | 1 a 2 | Escola. Cada sala ensina uma coisa: andar, comer, beber e descansar no pátio; vestir na despensa; lutar no terreiro e no porão; comprar na lojinha; praticar no salão. Termina no arco da formatura, por onde se passa **uma vez só** (`oneWay`): quem sai não volta, e quem sai sem se formar é avisado antes. Missão que ficou pela metade lá dentro sai do diário |
+| **Valdoren** | 45 | 2 a 8 nas galerias | **25 salas na cidade**, cada uma com um uso: templo, claustro, capela, praça com o mural, taverna e quartos, armazém, ferraria, botica, padaria, pergaminhos, banco, estrebaria (bichos), os mestres e as casas de classe, os portões Sul e Leste. Por uma grade na Travessa, as **Galerias do Poço**, 20 salas em dois andares. Em cima (níveis 2 a 6): ratazanas, grilos, lesmas, besouros, lacraias, limos e Dente-Torto, o Rei dos Ratos (nível 6, com dois guardas). Embaixo, depois da comporta (níveis 5 a 8): enguias, bichos-de-conta, contrabandistas e a contramestra Zulmira, a guarda velha, vultos d'água e a Borra (nível 8, para grupo) |
 | **Bosque Velho** | 20 | 1 a 5 | Sai do Portão Sul. Raposas, cervos, lobos, javalis, aranhas que envenenam, caçadores furtivos e batedores goblins na Boca da Caverna. Cabana do lenhador Edrun (loja, sala segura), Clareira das Ervas, e a Loba Velha na Toca da Alcateia (nível 6, para dois) |
 | **Brejo da Garoa** | 22 | 5 a 10 | Sai do Portão Leste. Sapos-boi, mutucas, jararacas (veneno), sanguessugas que se curam, caranguejos, fogo-fátuo, vultos de lama. A cabana do eremita Olmar (loja, sala segura), erva-da-lua no chão de quatro salas, e o acampamento dos bandoleiros com Rasco Meia-Orelha (nível 10, para dois ou mais) |
 | **Furnas de Grukk** | 25 | 10 a 15 | Entrada pela Boca da Caverna, no fundo do Bosque Velho. Caverna, masmorra tomada e cripta, quase tudo no escuro. Morcegos, lobos de guerra, goblins, xamãs, esqueletos, carniçais. Um posto de guarda abandonado serve de sala segura. Dois chefes menores (Brugo, o Capataz, nível 14; o Castelão Sem Descanso, nível 15), o Veio Azedo e, no fim, o Trono de Grukk |
@@ -265,42 +267,64 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 **A planta de Valdoren** segue o desenho clássico das cidades do gênero (pedido de 21/12/2026): a **Praça do Poço** no centro, o **Templo da Fonte** ao norte dela (onde se renasce), e uma rua saindo da praça para cada um dos outros lados. As lojas são portas que dão para as ruas; não se atravessa loja para chegar a outra rua.
 
 ```
-                        Lápides
-                           |
-                        Capela             Jardim — Portão Norte — Torre do Lume
-                           |                             |
- Padaria        Bosque — Claustro            Cofre — Largo do Conselho — Casa do Conselho
-    |                      |                             |
-Quartel — Travessa — Beco     Templo                Rua da Balança — Pena e Pergaminho
-              |        |        |                        |
-          Taverna — Rua do Mercado — PRAÇA — Rua dos Ofícios — Portão Leste → Brejo
-                       |               |     (Ferraria ao norte,      |
-                    Armazém      Rua do Portão   Botica ao sul)   Estrebaria
-                                       |
-                    Batedores — Portão Sul — Tenda do Urso
-                                       |
-                                  Bosque Velho
+Pena e Pergaminho          Capela
+        |                    |
+   Torre do Lume ——————— Claustro
+                             |
+     Padaria              Templo                 Cofre do Vale
+        |                    |                         |
+Quartel — Travessa — Beco    |      Ferraria           |
+              |        |     |         |               |
+          Taverna — Mercado — PRAÇA — Ofícios — Portão Leste → Brejo
+                       |     |         |               |
+                  Armazém    |      Botica         Estrebaria
+                             |
+                       Rua do Portão
+                             |
+             Batedores — Portão Sul — Tenda do Urso
+                             |
+                        Bosque Velho
 ```
 
-Do Templo, a oeste, sai o arco da escola. Da Taverna sobem os quartos, e a porta de serviço dá na Travessa da Grade. O alçapão do depósito fica no Beco do Gato e a grade das Galerias do Poço, na Travessa. As galerias ficam por baixo da praça e da Rua do Mercado.
+O arco da escola dá no Templo e se fecha atrás de quem passa. Da Taverna sobem os quartos, e a porta de serviço dá na Travessa da Grade. O alçapão do depósito fica no Beco do Gato e a grade das Galerias do Poço, na Travessa. As galerias ficam por baixo da cidade:
+
+```
+em cima (níveis 2 a 6)
+
+Viveiro — Boca (grade)
+   |        |
+ Ramal — Mercado — Tonéis — Fundo do Poço — Túnel das Raízes
+            |        |            |
+        Canteiro — Adega       Cisterna — Corte de Dente-Torto
+                                  |
+                               Comporta (desce)
+
+embaixo (níveis 5 a 8)
+
+Capela Alagada — Guarda Velha                          Nascente da Borra
+       |               |                                       |
+Cofre de Tijolo — Galeria Comprida — Pé da Escada — Toca — Canal Leitoso
+```
 
 **O chefe.** Grukk, o Rei Goblin, nível 17, cerca de 1.600 de vida, sala própria que não deixa fugir nos primeiros instantes. Chama dois guardas a cada quarto da vida, dá um berro que derruba quem está na frente e bate mais forte no fim. Foi feito para quatro jogadores de nível 13 a 15, com alguém resgatando e alguém curando. Sozinho no nível 15 não passa.
 
-No simulador (`npm run sim:areas`), com personagens bem equipados e jogando certo: sozinho ou em dupla no nível 15, Grukk vence sempre; quatro no nível 13 vencem metade das vezes; quatro no nível 15 vencem sempre, com folga. Uma criatura comum do mesmo nível quase não tira vida de quem está bem equipado, mas uma sala com três delas derruba um em cada quatro que entram sozinhos. Caçando só, do nível 1 ao 15 são cerca de 9 a 10 horas de luta e caminhada; com missões, compras, mortes e conversa, a conta fecha nas 12 a 15 horas planejadas.
+No simulador (`npm run sim:areas`), com personagens bem equipados e jogando certo: sozinho ou em dupla no nível 15, Grukk vence sempre; quatro no nível 13 também perdem; quatro no nível 15 vencem nove em cada dez, chegando ao fim com dois terços da vida. Uma criatura comum do mesmo nível quase não tira vida de quem está bem equipado, mas uma sala com três delas derruba um em cada quatro que entram sozinhos. Caçando só, do nível 1 ao 15 são cerca de 9 a 10 horas de luta e caminhada; com missões, compras, mortes e conversa, a conta fecha nas 12 a 15 horas planejadas.
 
 ### Missões
 
-São 14 no jogo:
+As principais (o jogo tem 24; a lista completa está em `quests:` de cada área):
 
 | Quem dá | Missão | Nível | Passos |
 |---|---|---|---|
 | Halrik, porteiro da escola | **Formatura** | 1 | derrubar um espantalho, matar 2 ratazanas, falar com o Mestre Aldric, apresentar-se à Mestra Ilvara |
-| Sargento Raddock, Portão Sul | **Ronda dos Portões** | 1 | pisar no Portão Leste, na Torre de Vigia e no Portão Norte, e voltar |
+| Sargento Raddock, Portão Sul | **Ronda da Cidade** | 1 | pisar no Portão Leste, na Torre do Lume e no Quartel, e voltar |
 | Maevra, boticária | **Unguento para o Jorren** | 1 | levar o pote ao caça-ratos e voltar |
 | Maevra | **Encomenda da Botica** (depois do unguento) | 2 | entregar 3 peles de ratazana-do-poço, depois 2 carapaças de besouro |
 | Jorren, caça-ratos | **Limpeza das Galerias** | 2 | matar 6 ratazanas-do-poço, matar 3 besouros, voltar |
 | Jorren | **O Rei dos Ratos** (depois da limpeza), em grupo | 4 | derrubar os 2 guardas, derrubar Dente-Torto, contar ao sargento |
 | Sacerdote-mor Caldren | **Água Inquieta** | 3 | chegar ao Fundo do Poço, matar 2 limos, voltar |
+| Sargento Raddock | **Carga sem Dono** | 5 | abater 3 contrabandistas nas Galerias de Baixo, derrubar Zulmira, voltar |
+| Caldren | **Água Inquieta — a nascente** (depois da Água Inquieta), em grupo | 6 | chegar à Nascente da Borra, acabar com a Borra, voltar |
 | Mestre Odran, ferreiro | **Presas e peles** | 2 | entregar 4 presas de lobo, depois 3 peles de javali (Bosque Velho) |
 | Sargento Raddock | **Olhos na trilha** | 3 | chegar à Boca da Caverna, abater 5 batedores goblins, voltar |
 | Maevra | **Erva-da-lua** | 5 | colher 4 ramos no Brejo da Garoa, onde as jararacas moram, e entregar |

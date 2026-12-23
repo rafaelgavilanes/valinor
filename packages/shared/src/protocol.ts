@@ -430,8 +430,8 @@ export interface FxMsg {
   by?: string;
 }
 
-/** What a room has for whoever is looking for something: a shop, the bank, a healer, an inn, a master, contracts, animals. */
-export type MapMark = 'shop' | 'bank' | 'heal' | 'inn' | 'master' | 'work' | 'pets';
+/** What a room has for whoever is looking for something: a shop, the bank, a healer, an inn, a master, contracts, animals, and where the character wakes. */
+export type MapMark = 'shop' | 'bank' | 'heal' | 'inn' | 'master' | 'work' | 'pets' | 'wake';
 
 /** The rooms of the current area the character has already visited, on a grid. */
 export interface MapMsg {

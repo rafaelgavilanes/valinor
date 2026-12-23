@@ -46,7 +46,7 @@ describe('the healer of the school', () => {
 
 describe('the cook of the school', () => {
   it('hands a loaf to whoever carries none, and only one', async () => {
-    const { c, p } = await hero('school:refectory');
+    const { c, p } = await hero('school:courtyard');
     const loaves = (): number => p.inventory.filter((i) => i.key === 'school:bread').length;
     p.inventory = p.inventory.filter((i) => i.key !== 'school:bread');
     await c.cmd('falar maelis');
@@ -55,7 +55,7 @@ describe('the cook of the school', () => {
     c.clear();
     await c.cmd('falar maelis');
     expect(loaves()).toBe(1);
-    expect(c.text().some((line) => line.startsWith("Maelis diz: 'Senta, menino."))).toBe(true);
+    expect(c.text().some((line) => line.startsWith("Maelis diz: 'Senta aí."))).toBe(true);
   });
 });
 
@@ -65,7 +65,7 @@ describe('antidote', () => {
     const sellers = game.data.areas.flatMap((a) => a.shops.filter((s) => s.sells.some((r) => r.endsWith('antidote'))).map((s) => `${a.id}:${s.keeper}`));
     expect(sellers.sort()).toEqual(['marsh:hermit', 'valdoren:herbalist']);
     const droppers = game.data.areas.flatMap((a) => Object.entries(a.mobs).filter(([, m]) => m.loot.some((l) => l.item.endsWith('antidote'))).map(([id]) => `${a.id}:${id}`));
-    expect(droppers.sort()).toEqual(['marsh:bog-viper', 'oldwood:weaver', 'oldwood:wood-spider']);
+    expect(droppers.sort()).toEqual(['marsh:bog-viper', 'oldwood:weaver', 'oldwood:wood-spider', 'valdoren:pale-centipede']);
   });
 
   it('takes the poison out of the blood, and says so when there was none', async () => {

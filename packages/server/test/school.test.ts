@@ -27,12 +27,27 @@ describe('the school', () => {
     expect(halrik.actions[0]).toEqual({ cmd: 'falar halrik', label: 'Missão' });
   });
 
-  it('lets a veteran reach the temple in four steps', async () => {
-    const { c } = await newcomer();
-    for (const step of ['n', 'n', 'n', 'l']) await c.cmd(step);
+  it('lets a veteran reach the temple in four steps, warns once, and closes behind for good', async () => {
+    const { c, game } = await newcomer();
+    await c.cmd('falar halrik');
+    await c.cmd('aceitar');
+    for (const step of ['n', 'n', 'n']) await c.cmd(step);
+    c.clear();
+    await c.cmd('leste');
+    expect(c.last('room')).toBeUndefined();
+    expect(c.text()).toHaveLength(1);
+    expect(c.text()[0]).toMatch(/não se volta|não volta|não abre/);
+    await c.cmd('leste');
     expect(c.last('room')).toMatchObject({ id: 'valdoren:temple' });
+    expect(c.text()).toContain('Atrás de você, a passagem se fecha. Por ali não se volta.');
+    // What was left undone there leaves the diary: there is no way to finish it.
+    expect(Object.keys(game.world.findPlayer('Ana')!.data.quests)).toEqual([]);
+    c.clear();
     await c.cmd('oeste');
-    expect(c.last('room')).toMatchObject({ id: 'school:arch' });
+    expect(c.text()).toEqual(['Você não pode ir nessa direção.']);
+    c.clear();
+    await c.cmd('areas');
+    expect(c.text().some((l) => l.includes('Pátio dos Aprendizes'))).toBe(false);
   });
 
   it('has every teacher say each line in turn and then start over', async () => {
@@ -78,7 +93,7 @@ describe('the school', () => {
 
   it('hides a dark room until the character holds a light', async () => {
     const { c } = await newcomer();
-    for (const step of ['n', 'o', 'o', 'b']) await c.cmd(step);
+    for (const step of ['n', 'o', 'b']) await c.cmd(step);
     expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: true });
     expect(c.last('entities')!.list.map((e) => e.kind)).toEqual(['player']);
     expect(c.text()).toContain('Escuridão');
@@ -108,7 +123,7 @@ describe('the school', () => {
     const { gateway, game } = makeGame({}, null);
     const c = new TestClient(gateway, game);
     await c.create('durin@test', 'Borin', 'dwarf');
-    for (const step of ['n', 'o', 'o', 'b']) await c.cmd(step);
+    for (const step of ['n', 'o', 'b']) await c.cmd(step);
     expect(c.last('room')).toMatchObject({ id: 'school:cellar', dark: false });
     expect(c.text()).toContain('Porão da Despensa');
   });
@@ -125,12 +140,12 @@ describe('the minimap', () => {
       rooms: [{ id: 'school:entrance', name: 'Portão dos Aprendizes', x: 0, y: 0, z: 0, exits: ['north'], quest: 'offer' }],
     });
     await c.cmd('norte');
-    await c.cmd('cima');
+    await c.cmd('oeste');
     const map = c.last('map')!;
-    expect(map.here).toBe('school:belfry');
-    expect(map.rooms.map((r) => r.id)).toEqual(['school:entrance', 'school:courtyard', 'school:belfry']);
-    expect(map.rooms[2]).toMatchObject({ x: 0, y: -1, z: 1, exits: ['down'] });
-    for (const step of ['b', 'n', 'n', 'l']) await c.cmd(step);
+    expect(map.here).toBe('school:storeroom');
+    expect(map.rooms.map((r) => r.id)).toEqual(['school:entrance', 'school:courtyard', 'school:storeroom']);
+    expect(map.rooms[2]).toMatchObject({ x: -1, y: -1, z: 0, exits: ['east', 'down'] });
+    for (const step of ['l', 'n', 'n', 'l', 'l']) await c.cmd(step);
     // In the city the map starts over: the school rooms are not part of it.
     expect(c.last('map')).toMatchObject({ area: 'Valdoren', rooms: [{ id: 'valdoren:temple' }] });
   });

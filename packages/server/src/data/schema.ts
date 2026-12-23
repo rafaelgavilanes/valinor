@@ -65,7 +65,21 @@ export const sceneSchema = z
 const exitSchema = z.union([
   z.string(),
   /** hidden: the way is not shown among the exits until the character has been through it once. */
-  z.object({ to: z.string(), door: z.boolean().optional(), locked: z.boolean().optional(), key: z.string().optional(), hidden: z.boolean().optional() }).strict(),
+  z
+    .object({
+      to: z.string(),
+      door: z.boolean().optional(),
+      locked: z.boolean().optional(),
+      key: z.string().optional(),
+      hidden: z.boolean().optional(),
+      /** There is no way back from the other side, and that is on purpose. */
+      oneWay: z.boolean().optional(),
+      /** The end of the way of the dead: leads to where the character wakes. `to` is where that is until another place is chosen. */
+      home: z.boolean().optional(),
+      /** Said to whoever takes this way for the first time, who then has to ask again. Not said once the quest `unless` is done. */
+      warn: z.object({ text: z.string().min(1), unless: z.string().min(1).optional() }).strict().optional(),
+    })
+    .strict(),
 ]);
 
 const roomSchema = z
@@ -91,6 +105,8 @@ const roomSchema = z
     buried: z.array(z.string().min(1)).min(1).optional(),
     /** A rented room: only whoever paid the innkeeper comes in, and rest here counts double. */
     inn: z.boolean().default(false),
+    /** A place a character can choose to wake in after dying (ABRIGO AQUI), for `cost` of gold per level. */
+    refuge: z.object({ cost: z.number().int().nonnegative().default(0) }).strict().optional(),
   })
   .strict();
 
@@ -240,7 +256,7 @@ const mobSchema = z
      * whoever has a body lying somewhere (just died) never pays.
      */
     heals: z
-      .object({ upTo: int.positive().optional(), cost: int.positive().optional(), freeUpTo: int.positive().optional(), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() })
+      .object({ upTo: int.positive().optional(), cost: int.positive().optional(), freeUpTo: int.positive().optional(), /** Of the temple: the price follows the good and the evil of who asks. */ temple: z.boolean().default(false), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() })
       .strict()
       .optional(),
     /**
@@ -481,6 +497,10 @@ export const areaSchema = z
     reset: z.object({ everyTicks: z.number().int().positive() }).strict().optional(),
     /** A place to learn: dying here costs no experience. */
     gentle: z.boolean().default(false),
+    /** Whoever falls in this area wakes in this room of it, without the walk of the dead. */
+    wake: slug.optional(),
+    /** A place one goes through a single time: nothing outside may send anybody here, and what was left undone stays behind. */
+    once: z.boolean().default(false),
     rooms: z.record(slug, roomSchema),
     mobs: z.record(slug, mobSchema).default({}),
     objects: z.record(slug, objectSchema).default({}),
@@ -610,7 +630,10 @@ export const tablesSchema = z
       .strict(),
     death: z
       .object({
+        /** Where whoever dies wakes, until it chooses another place, and where the scroll of recall leads. */
         room: z.string(),
+        /** First room of the walk of the dead. */
+        path: z.string(),
         /** Fraction of the level's experience lost. */
         xpLoss: z.number(),
         /** Up to this level, dying costs no experience. */

@@ -131,7 +131,7 @@ export const lookCommands: CommandDef[] = [
         const exit = p.room.sees(dir, p) ? p.room.exits[dir] : undefined;
         const dest = exit ? game.world.rooms.get(exit.to) : undefined;
         if (exit?.closed) return p.line('plain', `Uma porta ${exit.locked ? 'trancada' : 'fechada'} tapa a vista.`);
-        p.line('plain', dest ? `${DIR_TEXT[dir].toward.replace(/^para /, 'Para ')} fica: ${dest.name}.` : 'Não há saída nessa direção.');
+        p.line('plain', exit?.home ? 'A claridade é forte demais para ver o que há depois dela.' : dest ? `${DIR_TEXT[dir].toward.replace(/^para /, 'Para ')} fica: ${dest.name}.` : 'Não há saída nessa direção.');
         return;
       }
       p.line('plain', 'Você não vê isso aqui.');
@@ -146,7 +146,7 @@ export const lookCommands: CommandDef[] = [
         const dest = game.world.rooms.get(p.room.exits[dir]!.to);
         const exit = p.room.exits[dir]!;
         if (exit.closed) p.line('plain', `  ${DIR_TEXT[dir].name}: uma porta ${exit.locked ? 'trancada' : 'fechada'}`);
-        else if (dest) p.line('plain', `  ${DIR_TEXT[dir].name}: ${dest.name}${exit.door ? ' (porta aberta)' : ''}`);
+        else if (dest) p.line('plain', `  ${DIR_TEXT[dir].name}: ${exit.home ? 'a claridade' : dest.name}${exit.door ? ' (porta aberta)' : ''}`);
       }
     },
   },

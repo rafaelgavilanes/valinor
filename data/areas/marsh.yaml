@@ -142,11 +142,13 @@ rooms:
       com teto de palha. O eremita vive mais do lado de fora: o FOGÃO de barro fica na
       varanda, sempre com brasa e um fio de fumaça, perto da mesa onde ele limpa enguia, e a
       CANOA dorme encostada na beira. Um BARRIL junta a água da chuva, que é a única do
-      brejo que se pode beber. Aqui ninguém levanta a mão contra ninguém. A escada desce ao
-      sul, para a encruzilhada.
+      brejo que se pode beber. Aqui ninguém levanta a mão contra ninguém, e quem caça no
+      brejo pode pagar para acordar aqui: ABRIGO AQUI. A escada desce ao sul, para a
+      encruzilhada.
     exits:
       south: fork
     safe: true
+    refuge: { cost: 3 }
     water: true
     extras:
       - keywords: [barril, agua, chuva]
@@ -735,6 +737,7 @@ mobs:
     level: 14
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#6a6a4a', accent: '#8a7a5a', skin: '#b08a6a', hat: cap, held: staff }
+    heals: { cost: 3, say: 'Chá primeiro. É amargo. Depois a lama morna no corte. Não faça essa cara.' }
     talk:
       - Gente de Valdoren? Faz tempo que não sobe ninguém por essa escada sem ser para pedir remédio ou para fugir de alguma coisa. Sente. Não mexa nas enguias.
       - O brejo tem regra. Fique nas tábuas. Não beba da água parada, só da chuva, que eu junto naquele barril. E não siga luz. Luz aqui não é lamparina de ninguém.
@@ -742,6 +745,7 @@ mobs:
       - Jararaca daqui morde e deixa lembrança. A ferida arde por um bom tempo, e quem está envenenado descansa mal. Sanguessuga é pior de outro jeito. Ela bebe de você e fica mais forte com isso.
       - Os bandoleiros fizeram paliçada no fim do leste, depois do bosque afogado. Compravam enguia de mim, no começo. Depois passaram a levar sem pagar. Não suba lá sozinho. O chefe deles não deixa ninguém sair da tenda depois que a briga começa.
       - Outro dia passaram quatro deles pela passarela, de noite, carregando uma coisa comprida embrulhada em cobertor. Um tropeçou, e a coisa bateu na estaca. Aquilo tinha som de bronze. Bronze bom, de sino.
+      - Se o brejo derrubar você, há um catre a mais lá dentro. Custa um pouco de ouro, que catre eu não acho no mato. ABRIGO AQUI, e é aqui que você acorda.
       - LISTA mostra o que eu tenho. Não é muito. E eu compro pele, presa e o que mais o brejo der, que a boticária da cidade me paga por isso.
 
   # ---------------------------------------------------------------- Bichos do brejo
@@ -1425,7 +1429,7 @@ quests:
     giver: valdoren:herbalist
     level: 5
     intro: >-
-      Lembra que eu disse que contra veneno não tinha nada pronto? A erva que falta é a erva-da-lua, de folha
+      Lembra que eu disse que antídoto aqui é pouco e sai caro? A erva que falta é a erva-da-lua, de folha
       prateada, e ela só cresce no Brejo da Garoa, depois do Portão Leste. Preciso de quatro ramos. Vou avisando:
       ela nasce no seco, onde bate sol, e é bem ali que as jararacas gostam de ficar. Se uma morder você, não
       espere passar sozinho. E não vá só.

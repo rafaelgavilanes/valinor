@@ -56,8 +56,6 @@ describe('regions, dice and the way of speaking', () => {
     const { say } = await start();
     expect(await say('areas')).toEqual([
       'Regiões de Aurinor',
-      '  Pátio dos Aprendizes  níveis 1 a 2',
-      '      a 7 salas: norte, norte, norte, norte…',
       '  Bosque Velho          níveis 1 a 5',
       '      você está aqui',
       '  Valdoren              todos os níveis',
@@ -318,7 +316,7 @@ describe('the map of a region', () => {
     const map = c.last('map')!;
     const room = (id: string) => map.rooms.find((r) => r.id === id)!;
     expect(room('valdoren:bank').marks).toEqual(['bank']);
-    expect(room('valdoren:temple').marks).toEqual(['heal']);
+    expect(room('valdoren:temple').marks).toEqual(['heal', 'wake']);
     expect(room('valdoren:stables').marks).toEqual(['pets']);
     expect(room('valdoren:square').marks).toBeUndefined();
     // An exit is tied to its other end only when that end was visited.

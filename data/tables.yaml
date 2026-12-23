@@ -44,7 +44,8 @@ combat:
   fleeChance: 60
   fleeXpLoss: 0   # fração da experiência do nível que uma fuga custa. 0: fugir é de graça.
 death:
-  room: valdoren:temple
+  room: valdoren:temple   # onde se acorda, enquanto não se escolhe outro lugar (ABRIGO), e aonde o pergaminho leva
+  path: passage:shore     # onde começa o caminho de quem morreu
   xpLoss: 0.10       # fração da experiência do nível
   freeUntilLevel: 3  # até aqui, morrer não custa experiência
   corpseMinutes: 30

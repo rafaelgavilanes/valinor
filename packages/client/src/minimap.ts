@@ -13,6 +13,7 @@ export const MARKS: Record<MapMark, { letter: string; color: string; fill: strin
   master: { letter: 'M', color: '#b9a4ff', fill: '#4a4078', name: 'mestre' },
   work: { letter: 'C', color: '#ff9c8f', fill: '#6a3a3c', name: 'contratos' },
   pets: { letter: 'A', color: '#a8dc8c', fill: '#3d5a3a', name: 'animais' },
+  wake: { letter: 'R', color: '#ffd9f0', fill: '#6a3f5c', name: 'seu abrigo' },
 };
 
 const WORD: Record<Direction, string> = { north: 'norte', south: 'sul', east: 'leste', west: 'oeste', up: 'cima', down: 'baixo' };

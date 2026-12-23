@@ -17,6 +17,8 @@ export interface Quest {
   after?: string;
   steps: Array<{ def: QuestDef['steps'][number]; goal: Goal; gives: string[] }>;
   rewardItems: string[];
+  /** The area it belongs to, when that is a place nobody goes back to. */
+  onlyIn?: string;
 }
 
 type Goal =
@@ -56,6 +58,7 @@ export function quests(game: Game): Map<string, Quest> {
           return { def: step, goal, gives: step.gives.map(full) };
         }),
         rewardItems: def.reward.items.map(full),
+        ...(area.once ? { onlyIn: area.id } : {}),
       });
     }
   }
@@ -262,6 +265,13 @@ export function onKill(game: Game, sharers: Player[], mob: Mob): void {
 /** `p` set foot in a room. */
 export function onEnter(game: Game, p: Player, room: Room): void {
   if (!p.data.quests) return;
+  // What was left undone in a place nobody goes back to leaves the diary.
+  for (const { quest } of active(game, p)) {
+    if (!quest.onlyIn || quest.onlyIn === room.areaId) continue;
+    delete p.data.quests[quest.key];
+    p.line('system', `A missão "${quest.def.name}" ficou para trás e saiu do seu diário.`);
+    changed(game, p);
+  }
   for (const { quest, state, step } of active(game, p)) {
     if (step.goal.kind === 'visit' && step.goal.room === room.id) advance(game, p, quest, state);
   }

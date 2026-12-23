@@ -157,9 +157,9 @@ async function run(): Promise<void> {
     await beto.cmd('sentar');
     await ana.expect('vê Beto sentar', (m) => m.t === 'entity' && m.op === 'update' && m.entity?.name === 'Beto' && m.entity.pose === 'sit');
     await beto.cmd('levantar');
-    await ana.cmd('cima');
-    await ana.expect('encontra o sineiro na torre', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.name.includes('Orlen')));
-    await ana.cmd('baixo');
+    await ana.cmd('oeste');
+    await ana.expect('encontra o almoxarife na despensa', (m) => m.t === 'entities' && m.list.some((e) => e.kind === 'npc' && e.name.includes('Bramor')));
+    await ana.cmd('leste');
     await ana.room('school:courtyard');
 
     console.log('\nEquipamento, luta e loja');
@@ -212,9 +212,11 @@ async function run(): Promise<void> {
     console.log('\nCaminho de veterano até a cidade');
     for (const bot of [ana, beto]) {
       await bot.cmd('norte');
-      await bot.room('school:fellowship');
+      await bot.room('school:practice-hall');
       await bot.cmd('norte');
       await bot.room('school:arch');
+      await bot.cmd('leste');
+      await bot.text('é avisado de que por ali não se volta', 'não');
       await bot.cmd('leste');
       await bot.room('valdoren:temple');
     }
@@ -279,17 +281,13 @@ async function run(): Promise<void> {
     await ana.cmd('norte');
     await ana.room('valdoren:square');
 
-    await beto.cmd('leste');
-    await beto.room('valdoren:crafts-street');
-    await beto.cmd('leste');
-    await beto.room('valdoren:east-gate');
     await beto.cmd('norte');
-    await beto.room('valdoren:scale-street');
+    await beto.room('valdoren:temple');
+    await beto.cmd('oeste');
+    await beto.text('não volta para a escola', 'Você não pode ir nessa direção.');
     await beto.cmd('norte');
-    await beto.room('valdoren:council-square');
-    await beto.cmd('norte');
-    await beto.room('valdoren:north-gate');
-    await beto.cmd('leste');
+    await beto.room('valdoren:cloister');
+    await beto.cmd('oeste');
     await beto.room('valdoren:lume-tower');
     await beto.cmd('praticar centelha');
     await beto.text('aprende a centelha', 'ensina você: centelha');
@@ -298,17 +296,11 @@ async function run(): Promise<void> {
     await beto.text('não acha alvo onde não há criatura', 'Não há em quem usar isso aqui.');
     await beto.cmd('chutar');
     await beto.text('não usa o que é de outra classe', 'Chutar é coisa de Guerreiro');
-    await beto.cmd('oeste');
-    await beto.room('valdoren:north-gate');
+    await beto.cmd('leste');
+    await beto.room('valdoren:cloister');
     await beto.cmd('sul');
-    await beto.room('valdoren:council-square');
+    await beto.room('valdoren:temple');
     await beto.cmd('sul');
-    await beto.room('valdoren:scale-street');
-    await beto.cmd('sul');
-    await beto.room('valdoren:east-gate');
-    await beto.cmd('oeste');
-    await beto.room('valdoren:crafts-street');
-    await beto.cmd('oeste');
     await beto.room('valdoren:square');
     await beto.cmd('oeste');
     await beto.room('valdoren:market-street');
@@ -398,7 +390,16 @@ async function run(): Promise<void> {
     await ana.text('vê a criatura criada', 'surge do nada.');
     await ana.cmd('matar morcego');
     await mestre.text('vê Ana cair diante da criatura das Furnas', 'Ana cai morta.', 60_000);
+    await ana.expect('abre os olhos do outro lado', (m) => m.t === 'room' && m.id === 'passage:shore');
+    await ana.text('sabe onde o corpo espera', 'O seu corpo espera por você no Templo da Fonte');
+    for (const id of ['passage:lanterns', 'passage:root-bridge', 'passage:spring-foot']) {
+      await ana.cmd('norte');
+      await ana.room(id);
+    }
+    await ana.cmd('norte');
     await ana.expect('acorda no Templo da Fonte', (m) => m.t === 'room' && m.id === 'valdoren:temple');
+    await ana.cmd('pegar tudo corpo');
+    await ana.text('pega o que é seu', 'O corpo vazio se desfaz em pó.');
     await ana.cmd('olhar');
     await ana.text('está no templo', 'Templo da Fonte');
     await mestre.cmd('avisar teste de aviso');

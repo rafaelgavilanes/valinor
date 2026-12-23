@@ -40,9 +40,9 @@ async function clear(made: Made, c: TestClient, p: Player, wanted?: string): Pro
 }
 
 describe('the valley beyond the gates', () => {
-  it('has five areas, and every room can be reached on foot from the square', () => {
+  it('has its areas, and every hunting ground can be reached on foot from the square, which the school and the way of the dead cannot', () => {
     const { game } = makeGame();
-    expect(game.data.areas.map((a) => a.id).sort()).toEqual(['furnas', 'marsh', 'oldwood', 'school', 'valdoren']);
+    expect(game.data.areas.map((a) => a.id).sort()).toEqual(['furnas', 'marsh', 'oldwood', 'passage', 'school', 'valdoren']);
     const seen = new Set(['valdoren:square']);
     const queue = ['valdoren:square'];
     while (queue.length) {
@@ -55,9 +55,10 @@ describe('the valley beyond the gates', () => {
     }
     const all = [...game.world.rooms.values()];
     expect(all.length).toBeGreaterThanOrEqual(120);
-    expect(all.filter((r) => !seen.has(r.id)).map((r) => r.id)).toEqual([]);
+    expect([...new Set(all.filter((r) => !seen.has(r.id)).map((r) => r.areaId))].sort()).toEqual(['passage', 'school']);
+    expect(all.filter((r) => seen.has(r.id) && ['passage', 'school'].includes(r.areaId))).toEqual([]);
     const count = (area: string) => all.filter((r) => r.areaId === area).length;
-    expect([count('oldwood'), count('marsh'), count('furnas')]).toEqual([21, 22, 25]);
+    expect([count('oldwood'), count('marsh'), count('furnas'), count('school'), count('passage')]).toEqual([21, 22, 25, 8, 4]);
   });
 
   it('opens the South and East gates, and the cave at the back of the wood goes down to the Furnas', async () => {
@@ -73,9 +74,6 @@ describe('the valley beyond the gates', () => {
     expect(p.room.id).toBe('marsh:causeway');
     await c.cmd('oeste');
     expect(p.room.id).toBe('valdoren:east-gate');
-    go(made.game, p, 'valdoren:north-gate');
-    await c.cmd('norte');
-    expect(p.room.id).toBe('valdoren:north-gate');
     go(made.game, p, 'oldwood:cave-mouth');
     await clear(made, c, p);
     await c.cmd('descer');
@@ -105,11 +103,15 @@ describe('the valley beyond the gates', () => {
     const { c, p } = await join(made, 'Davi', 'warrior', 6);
     go(made.game, p, 'valdoren:south-gate');
     await c.cmd('falar raddock');
-    expect(c.text()).toContain('Missão oferecida: Olhos na trilha. Para aceitar: ACEITAR.');
+    expect(c.text()).toContain('Missão oferecida: Carga sem Dono. Para aceitar: ACEITAR.');
     expect(c.text().at(-1)).toBe('(O sargento Raddock tem mais serviço para você. FALAR RADDOCK de novo para ouvir outro.)');
     c.clear();
     await c.cmd('falar raddock');
-    expect(c.text()).toContain('Missão oferecida: Ronda dos Portões. Para aceitar: ACEITAR.');
+    expect(c.text()).toContain('Missão oferecida: Olhos na trilha. Para aceitar: ACEITAR.');
+    p.data.quests['valdoren:lost-cargo'] = { step: 0, n: 0, done: true };
+    c.clear();
+    await c.cmd('falar raddock');
+    expect(c.text()).toContain('Missão oferecida: Ronda da Cidade. Para aceitar: ACEITAR.');
     await c.cmd('aceitar');
     expect(p.data.quests['valdoren:rounds']).toEqual({ step: 0, n: 0 });
     // With one left, the offer comes alone.
@@ -143,7 +145,7 @@ describe('the valley beyond the gates', () => {
     const made = makeGame();
     made.game.rng = () => 0.5;
     const { c, p } = await join(made, 'Davi', 'warrior', 12);
-    p.data.quests['valdoren:restless-water'] = { step: 0, n: 0, done: true };
+    for (const key of ['valdoren:restless-water', 'valdoren:spring-heart']) p.data.quests[key] = { step: 0, n: 0, done: true };
     const caldren = async () => {
       go(made.game, p, 'valdoren:cloister');
       c.clear();
@@ -251,7 +253,7 @@ describe('the valley beyond the gates', () => {
     for (const level of [6, 8, 9, 10, 13, 14]) expect(levels.has(level), `a quest for level ${level}`).toBe(true);
     // Quests now pay more than a quarter of the way to the last level.
     const paid = all.reduce((sum, q) => sum + q.def.reward.xp, 0);
-    expect(paid).toBe(129670);
+    expect(paid).toBe(135870);
 
     const roomOf = (key: string): string => [...game.world.rooms.values()].find((r) => [...r.mobs].some((m) => m.key === key))!.id;
     const full = (area: string, ref: string): string => (ref.includes(':') ? ref : `${area}:${ref}`);

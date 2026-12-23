@@ -1,11 +1,15 @@
 # Pátio dos Aprendizes: a escola de quem chega. Cada sala ensina uma coisa.
 # Quem já conhece o caminho vai do portão ao arco em três passos para o norte.
+# São oito salas, e se passa por elas uma vez só: quem atravessa o arco não volta.
 id: school
 name: Pátio dos Aprendizes
 levels: [1, 2]
 reset: { everyTicks: 3 }
 # Aqui se aprende: morrer na escola não custa experiência.
 gentle: true
+# Quem cai aqui acorda aqui mesmo, ao lado da curandeira, sem passar pelo caminho dos mortos.
+wake: courtyard
+once: true
 
 rooms:
   entrance:
@@ -47,21 +51,26 @@ rooms:
     desc: >
       Um quadrado de lajes gastas por gerações de botas novas, fechado por casas caiadas de
       vigas à mostra e telhado de barro. Um chafariz baixo borbulha água do lume, clara e
-      morna, e um carvalho velho faz sombra no canto. Caminhos saem para os quatro lados e
-      uma escada de pedra sobe para a torre do sino. Há uma PLACA de madeira perto do chafariz.
+      morna, e à sombra de um carvalho velho um CALDEIRÃO de ensopado fumega o dia inteiro:
+      Maelis dá pão a quem FALAR com ela. É aqui que o aprendiz descansa, come e conversa. Uma
+      PLACA de madeira diz como. A despensa fica a oeste, o terreiro de treino a leste, o Salão
+      de Prática ao norte e o portão ao sul.
+    fire: true
     exits:
       south: entrance
-      north: fellowship
-      west: lane
+      north: practice-hall
+      west: storeroom
       east: yard
-      up: belfry
     extras:
       - keywords: [placa, madeira]
         text: |
-          "OESTE: passos, despensa, refeitório e dormitório."
-          "LESTE: terreiro de treino e lojinha."
-          "NORTE: roda dos companheiros, salas de estudo e o Arco da Formatura."
-          "SAIDAS mostra para onde cada caminho leva."
+          "Para andar depressa, só a primeira letra: N, S, L, O, C (cima) e B (baixo). SAIDAS mostra os caminhos."
+          "DESCANSAR e DORMIR devolvem vida, mana e fôlego. LEVANTAR põe você de pé."
+          "DIZER <texto> fala com quem está na sala. CONVERSA <texto> fala com todos os jogadores."
+          "SUSSURRAR <nome> <texto> fala com um só. QUEM mostra quem está no mundo."
+          "Esqueceu? AJUDA. O que fazer agora? DICA."
+      - keywords: [caldeirao, ensopado, panela]
+        text: Abóbora, cebola e alguma coisa que Maelis jura que é carne. Cheira melhor do que parece.
       - keywords: [chafariz, agua, fonte]
         text: A água sai morna da pedra e tem um brilho dourado bem fraco. É o lume do vale, manso como um gato dormindo. Dá para BEBER e para ENCHER o odre.
       - keywords: [carvalho, arvore, tronco]
@@ -76,77 +85,12 @@ rooms:
         - { piece: fountain, at: [1.2, -1.1], tap: olhar chafariz }
         - { piece: sign, at: [-1.0, -2.0], rot: 15, tap: olhar placa }
         - { piece: bench, at: [-3.3, 1.3], rot: 90 }
+        - { piece: cauldron, at: [3.4, -2.6], tap: olhar caldeirao }
         - { piece: bench, at: [2.8, 2.7] }
         - { piece: lamp-post, at: [-3.9, 3.1] }
         - { piece: oak, at: [-3.6, -2.6], scale: 1.1, tap: olhar carvalho }
         - { piece: flowers, at: [-2.6, -1.6], color: '#f28ea0' }
         - { piece: barrel, at: [-4.0, -0.9] }
-
-  belfry:
-    name: Torre do Sino
-    desc: >
-      O topo da torre é um terraço de pedra batido pelo vento, cercado de ameias, com uma
-      guarita no canto e a luz rosada do amanhecer. O sino da escola pende de uma trave
-      grossa, e um braseiro aquece quem fica de vigia. Daqui se vê Valdoren inteira: o poço
-      no meio da praça, a fumaça da ferraria, a muralha, e além dela o Bosque Velho subindo
-      a serra de granito. Uma INSCRIÇÃO corre pela borda do bronze.
-    exits:
-      down: courtyard
-    extras:
-      - keywords: [inscricao, sino, bronze, borda]
-        text: |
-          "Aurinor caiu. O vale ficou. Quem toca este sino promete voltar vivo."
-      - keywords: [vista, cidade, valdoren, bosque, serra]
-        text: Ao sul, depois do portão, a trilha some no Bosque Velho. A leste o chão baixa e vira névoa. É o Brejo da Garoa. Ao norte ficam as minas velhas, onde ninguém mais vai.
-    safe: true
-    scene:
-      kind: rampart
-      seed: 31
-      mood: dawn
-      props:
-        - { piece: bell, at: [0.0, -2.2], scale: 1.6, tap: olhar sino }
-        - { piece: brazier, at: [-2.5, -0.5] }
-        - { piece: bench, at: [-3.6, 1.7], rot: 90 }
-        - { piece: crate, at: [-3.5, 3.2] }
-        - { piece: stool, at: [3.5, -2.6] }
-
-  lane:
-    name: Alameda dos Passos
-    desc: >
-      Uma alameda calçada, a céu aberto, ao pé do muro de ameias da escola, entre duas
-      bétulas e um lampião. No chão há pegadas pintadas em três cores. Alguém teve paciência.
-      Uma PLACA ensina a andar depressa. A despensa fica a oeste, o refeitório ao sul, a sala
-      da conversa ao norte e o pátio a leste.
-    exits:
-      east: courtyard
-      west: storeroom
-      south: refectory
-      north: parlor
-    extras:
-      - keywords: [placa]
-        text: |
-          "Para andar depressa, use só a primeira letra: N, S, L, O, C (cima) e B (baixo)."
-          "OLHAR LESTE espia o que há para aquele lado, sem sair do lugar."
-          "No celular, toque nas setas douradas do chão."
-      - keywords: [pegadas, chao, cores]
-        text: Redondas, do tamanho de uma sola. As vermelhas vão para a despensa, as azuis para o refeitório e as amarelas andam em círculo. Ninguém confessa ter pintado as amarelas.
-    safe: true
-    scene:
-      kind: street
-      seed: 14
-      rim: wall
-      props:
-        - { piece: sign, at: [1.6, -1.9], rot: -10, tap: olhar placa }
-        - { piece: birch, at: [-3.3, -2.9] }
-        - { piece: birch, at: [3.2, -3.0], scale: 1.1 }
-        - { piece: lamp-post, at: [-3.7, 2.8] }
-        - { piece: rug, at: [-1.6, 0.25], scale: 0.3, color: '#c8402e', tap: olhar pegadas }
-        - { piece: rug, at: [-3.0, -0.25], scale: 0.3, color: '#c8402e', tap: olhar pegadas }
-        - { piece: rug, at: [-0.45, 2.75], scale: 0.3, color: '#3a6ac0', tap: olhar pegadas }
-        - { piece: rug, at: [0.45, 1.75], scale: 0.3, color: '#3a6ac0', tap: olhar pegadas }
-        - { piece: rug, at: [2.5, 1.0], scale: 0.3, color: '#e8c040', tap: olhar pegadas }
-        - { piece: rug, at: [3.5, 1.9], scale: 0.3, color: '#e8c040', tap: olhar pegadas }
-        - { piece: rug, at: [2.3, 2.7], scale: 0.3, color: '#e8c040', tap: olhar pegadas }
 
   storeroom:
     name: Despensa de Bramor
@@ -154,9 +98,9 @@ rooms:
       Prateleiras carregadas pelas paredes de tábua, caixotes empilhados, sacos, um cabide
       de armas de treino e uma armadura velha de pé no canto, como se vigiasse. O ar cheira
       a couro e a óleo de lamparina. Tudo aqui tem etiqueta, até a escada. Um alçapão no chão
-      desce para o porão, e a alameda fica a leste.
+      desce para o porão, e o pátio fica a leste.
     exits:
-      east: lane
+      east: courtyard
       down: cellar
     extras:
       - keywords: [etiqueta, etiquetas, prateleiras]
@@ -217,65 +161,6 @@ rooms:
         - { piece: sacks, at: [-3.9, 2.8] }
         - { piece: web, at: [-4.2, -3.1], tap: olhar teia }
         - { piece: bones, at: [2.8, 1.6], tap: olhar ossos }
-
-  refectory:
-    name: Refeitório
-    fire: true
-    desc: >
-      Mesas de tábua, bancos tortos e um caldeirão preto fumegando sobre as brasas. Ao fundo,
-      o forno de pão ainda está morno, ao lado das pipas, e o cheiro de ensopado de abóbora
-      lembra que aventureiro também sente fome. Há pão para quem quiser PEGAR, e Maelis dá
-      outro a quem FALAR com ela. O dormitório fica a oeste e a alameda ao norte.
-    exits:
-      north: lane
-      west: dormitory
-    extras:
-      - keywords: [caldeirao, ensopado, panela]
-        text: Abóbora, cebola e alguma coisa que Maelis jura que é carne. Cheira melhor do que parece.
-      - keywords: [forno, fornalha]
-        text: Tijolo vermelho, boca preta de fuligem e uma pá encostada do lado. É daqui que sai o pão da escola, que já nasce dormido.
-    safe: true
-    scene:
-      kind: tavern
-      seed: 8
-      props:
-        - { piece: cauldron, at: [3.2, -2.3], tap: olhar caldeirao }
-        - { piece: oven, at: [-2.6, -3.2], tap: olhar forno }
-        - { piece: long-table, at: [-2.6, 2.3] }
-        - { piece: table, at: [3.4, 0.9], rot: 90 }
-        - { piece: bench, at: [2.5, 0.9], rot: 90 }
-        - { piece: keg-rack, at: [-4.3, -1.9], rot: 90 }
-        - { piece: sacks, at: [1.1, -3.3] }
-
-  dormitory:
-    name: Dormitório
-    desc: >
-      Duas fileiras de beliches estreitos, de dois andares, com cobertores vermelhos e
-      cinzentos esticados com capricho militar. O silêncio aqui é lei, e o tapete do meio
-      ajuda a cumprir. Na parede do fundo, por cima de um baú, uma PLACA de pano azul pede,
-      em letras bordadas, que você descanse. O refeitório fica a leste.
-    exits:
-      east: refectory
-    extras:
-      - keywords: [placa, bordado, letras]
-        text: |
-          "SENTAR, DESCANSAR e DORMIR recuperam vida, mana e movimento, cada um mais que o outro."
-          "Dormindo você não vê nem ouve nada. ACORDAR ou LEVANTAR põe você de pé."
-          "Ninguém anda sentado. Levante antes de sair."
-    safe: true
-    scene:
-      kind: house
-      seed: 17
-      props:
-        - { piece: bunk, at: [-3.6, -3.1] }
-        - { piece: bunk, at: [-1.4, -3.1] }
-        - { piece: bunk, at: [0.8, -3.1] }
-        - { piece: bunk, at: [-4.2, 0.2], rot: 90 }
-        - { piece: bunk, at: [-4.2, 2.5], rot: 90 }
-        - { piece: rug, at: [0, 0.9], color: '#5a6a8a' }
-        - { piece: tapestry, at: [3.2, -3.9], color: '#3f5a7a', tap: olhar placa }
-        - { piece: chest, at: [3.6, -3.1] }
-        - { piece: candles, at: [3.9, 3.0] }
 
   yard:
     name: Terreiro dos Espantalhos
@@ -340,111 +225,6 @@ rooms:
         - { piece: crate, at: [-0.8, -3.2] }
         - { piece: rug, at: [-0.2, 1.1], color: '#8a4b2a' }
 
-  fellowship:
-    name: Roda dos Companheiros
-    desc: >
-      Um jardim fechado por sebes, com duas bétulas e um lampião, onde parece ser sempre fim
-      de tarde. Toras deitadas fazem roda em volta de uma fogueira que nunca apaga, e os
-      vaga-lumes já saíram. É aqui que os aprendizes aprendem a coisa mais importante da
-      escola: ninguém desce uma caverna sozinho. A sala da conversa fica a oeste, o salão de
-      prática a leste, o pátio ao sul e o Arco da Formatura ao norte.
-    exits:
-      south: courtyard
-      north: arch
-      west: parlor
-      east: practice-hall
-    extras:
-      - keywords: [fogueira, fogo]
-        text: A lenha está ali por costume e não queima. No meio dela, sem fumaça nenhuma, uma pedra do tamanho de um pão brilha como brasa. Lume do bom.
-      - keywords: [toras, circulo, roda]
-        text: Nomes riscados a faca cobrem as toras. Alguns têm uma cruz ao lado. A maioria, não.
-    safe: true
-    scene:
-      kind: garden
-      seed: 21
-      mood: dusk
-      trees: none
-      air: [fireflies]
-      props:
-        - { piece: campfire, at: [2.0, -1.0], tap: olhar fogueira }
-        - { piece: log, at: [0.9, -1.2], rot: 80, scale: 0.7, tap: olhar toras }
-        - { piece: log, at: [2.1, -3.0], rot: 5, scale: 0.7, tap: olhar toras }
-        - { piece: log, at: [3.3, -1.3], rot: 100, scale: 0.7, tap: olhar toras }
-        - { piece: birch, at: [-3.7, -2.9], scale: 1.1 }
-        - { piece: birch, at: [-1.9, -3.2] }
-        - { piece: stump, at: [-2.6, -1.6] }
-        - { piece: lamp-post, at: [-3.8, 2.6] }
-
-  parlor:
-    name: Sala da Conversa
-    desc: >
-      Paredes forradas de cortiça, para o barulho não vazar. Não adianta. Uma lareira acesa,
-      um tapete redondo, um banco comprido e almofadas pelo chão convidam a sentar e a falar,
-      de preferência um de cada vez. Uma PLACA resume as maneiras de se fazer ouvir. A
-      biblioteca fica a oeste, a roda dos companheiros a leste e a alameda ao sul.
-    exits:
-      east: fellowship
-      west: library
-      south: lane
-    extras:
-      - keywords: [placa]
-        text: |
-          "DIZER <texto> fala com quem está na sala. O atalho é ' no começo da linha."
-          "CONVERSA <texto> fala com todos os jogadores. O atalho é um ponto no começo da linha."
-          "SUSSURRAR <nome> <texto> fala só com uma pessoa. RESPONDER devolve o último sussurro."
-          "GRITAR é ouvido na área inteira. EMOTE descreve um gesto: EMOTE coça a cabeça."
-      - keywords: [lareira, fogo]
-        text: Lenha de verdade, que estala e cospe faísca. É a única coisa nesta sala que Elowen não consegue interromper.
-      - keywords: [cortica, paredes, parede]
-        text: Placas de cortiça pregadas do rodapé ao teto, cheias de furinhos de alfinete. São recados antigos, do tempo em que ninguém aqui conhecia SUSSURRAR.
-    safe: true
-    scene:
-      kind: house
-      seed: 26
-      walls: timber
-      tint: '#a8845a'
-      props:
-        - { piece: rug, at: [0.1, 0.7], scale: 1.4, color: '#a0492e' }
-        - { piece: fireplace, at: [2.2, -3.6], tap: olhar lareira }
-        - { piece: sign, at: [-0.7, -3.1], tap: olhar placa }
-        - { piece: bench, at: [-3.0, -3.2] }
-        - { piece: chair, at: [3.6, -1.3], rot: -90 }
-        - { piece: stool, at: [-2.9, -1.2] }
-        - { piece: cushions, at: [-2.6, 2.2], color: '#c9a24a' }
-        - { piece: cushions, at: [2.8, 2.3], rot: 140, color: '#3f7a6a' }
-
-  library:
-    name: Biblioteca dos Aprendizes
-    desc: >
-      Um salão de pilares de pedra, com estantes tortas de tanto peso entre um pilar e outro
-      e o silêncio mais bem guardado de Valdoren. Uma passadeira azul atravessa a sala até o
-      atril onde fica aberto o livro maior, preso por uma corrente: chama-se AJUDA. Num canto,
-      uma escrivaninha coberta de tinta. A sala da conversa fica a leste.
-    exits:
-      east: parlor
-    extras:
-      - keywords: [livro, ajuda, corrente]
-        text: |
-          "AJUDA lista os temas. AJUDA <tema> explica um deles: AJUDA ANDAR, AJUDA FALAR."
-          "ALIAS cria um apelido para um comando comprido: ALIAS oi dizer Olá, pessoal!"
-          "FICHA mostra quem você é. QUEM mostra quem está no mundo."
-      - keywords: [estante, estantes, livros]
-        text: Bestiários, mapas do vale, um tratado sobre a pedra de lume e doze cópias de "Como Não Morrer no Bosque Velho". Todas emprestadas e devolvidas.
-    safe: true
-    scene:
-      kind: hall
-      seed: 4
-      floor: wood
-      tint: '#3a5270'
-      props:
-        - { piece: bookshelf, at: [-2.45, -3.5], tap: olhar estantes }
-        - { piece: bookshelf, at: [0, -3.5], tap: olhar estantes }
-        - { piece: bookshelf, at: [2.45, -3.5], tap: olhar estantes }
-        - { piece: lectern, at: [-3.3, 0.2], rot: 90, tap: olhar livro }
-        - { piece: desk, at: [4.0, -2.3], rot: -90 }
-        - { piece: stool, at: [3.2, -2.9] }
-        - { piece: candles, at: [-3.4, 2.4] }
-
   practice-hall:
     name: Salão de Prática
     desc: >
@@ -452,10 +232,18 @@ rooms:
       duas tochas. De um lado, armas de madeira, uma armadura de treino e um boneco que já
       levou de tudo; do outro, círculos de conjuração desenhados com régua. Aqui o Mestre Aldric
       ensina o começo de tudo; na cidade, cada coisa tem o seu mestre: um para as armas, um para
-      as perícias, um para as magias. A roda dos companheiros fica a oeste.
+      as perícias, um para as magias. Num ATRIL fica o livro grosso da escola, preso por uma
+      corrente. O Arco da Formatura fica ao norte e o pátio ao sul.
     exits:
-      west: fellowship
+      south: courtyard
+      north: arch
     extras:
+      - keywords: [livro, atril, ajuda, corrente]
+        text: |
+          "AJUDA lista os temas. AJUDA <tema> explica um deles: AJUDA LUTA, AJUDA PERICIAS."
+          "Ninguém desce uma caverna sozinho. SEGUIR <nome> vai atrás de alguém, AGRUPAR <nome> junta o bando,
+          e o bando divide o que a caçada render."
+          "FICHA mostra quem você é."
       - keywords: [circulo, circulos, giz, chao]
         text: Linhas brancas, limpas, sem um borrão. No centro de cada círculo há uma lasca de pedra de lume, apagada, esperando quem saiba acender.
     safe: true
@@ -466,12 +254,13 @@ rooms:
         - { piece: weapon-rack, at: [-4.6, -2.2], rot: 90 }
         - { piece: dummy, at: [3.3, -2.5] }
         - { piece: armor-stand, at: [-4.2, 2.6], rot: 90 }
-        - { piece: shield, at: [0, -3.9], color: '#6a3d8a' }
-        - { piece: bench, at: [0.2, -3.4] }
+        - { piece: shield, at: [1.4, -3.9], color: '#6a3d8a' }
+        - { piece: lectern, at: [4.0, 0.9], rot: -90, tap: olhar livro }
+        - { piece: bench, at: [-4.4, 0.4], rot: 90 }
         - { piece: circle, at: [-1.9, -1.6], scale: 1.1, tap: olhar circulos }
-        - { piece: circle, at: [2.6, 1.9], scale: 0.9, color: '#b8c4f0', tap: olhar circulos }
-        - { piece: torch, at: [-2.6, -3.9] }
-        - { piece: torch, at: [2.6, -3.9] }
+        - { piece: circle, at: [2.4, 2.4], scale: 0.9, color: '#b8c4f0', tap: olhar circulos }
+        - { piece: torch, at: [-1.4, -3.9] }
+        - { piece: torch, at: [2.8, -3.9] }
 
   arch:
     name: Arco da Formatura
@@ -479,11 +268,19 @@ rooms:
       Uma sala de pedra clara, toda colunas e vitrais, onde uma estátua ergue a mão no canto.
       O Arco da Formatura fica a leste: um arco de pedra coberto de nomes entalhados por quem
       passou antes de você, com a flâmula dourada da escola num mastro ao lado. Do outro
-      lado, uma porta dá no Templo da Fonte e, dali, na praça de Valdoren. A escola fica para
-      trás, ao sul, e você pode voltar quando quiser.
+      lado, uma porta dá no Templo da Fonte e, dali, na praça de Valdoren. Por ele se passa uma
+      vez só: a escola fica ao sul enquanto você não atravessar, e depois fica para quem vem
+      atrás de você.
     exits:
-      south: fellowship
-      east: valdoren:temple
+      south: practice-hall
+      east:
+        to: valdoren:temple
+        oneWay: true
+        warn:
+          unless: graduation
+          text: >-
+            Quem atravessa o arco não volta à escola, e você ainda não se formou (MISSOES mostra o que falta; se não
+            pegou a missão, é com o Halrik, no portão). Para ir assim mesmo, LESTE de novo.
     extras:
       - keywords: [arco, nomes, entalhes, colunas, flamula]
         text: Centenas de nomes, de um pé do arco ao outro, passando pela pedra do meio. Os mais antigos quase sumiram. Há um canto ainda liso, à altura da sua mão.
@@ -514,20 +311,7 @@ mobs:
     talk:
       - Chegou agora? Então comece pelo começo. Digite OLHAR sempre que estiver perdido, e leia a placa do batente. Depois é só ir para o NORTE.
       - Cada sala lá dentro ensina uma coisa. Converse com os instrutores do jeito que está conversando comigo. Eles falam mais que eu.
-      - Se você já conhece esta dança, o Arco da Formatura fica três salas ao norte. Ninguém vai conferir o seu boletim.
-
-  janitor:
-    name: Dovan
-    keywords: [dovan, zelador]
-    room: Dovan, o zelador, varre um chão que já está limpo.
-    desc: Baixinho, de avental claro sobre a roupa azul, com uma vassoura mais alta que ele. Fala sussurrando, por hábito, até quando reclama.
-    level: 3
-    flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#5a6a8a', accent: '#d8d0c0', hat: hair, held: broom, scale: 0.9 }
-    talk:
-      - Psiu. Fale baixo. Aqui se aprende a recuperar o fôlego. SENTAR ajuda um pouco, DESCANSAR ajuda mais e DORMIR ajuda muito.
-      - Dormindo você não vê quem entra. Por isso se dorme na estalagem, e não no meio do bosque. Para se pôr de pé, ACORDAR ou LEVANTAR.
-      - Experimente. Deite numa cama, durma, acorde. Eu arrumo depois. Eu sempre arrumo.
+      - Se você já conhece esta dança, o Arco da Formatura fica três salas ao norte. Só não esqueça nada aqui. Pelo arco se passa uma vez, e para um lado só.
 
   quartermaster:
     name: Bramor
@@ -547,14 +331,14 @@ mobs:
     name: Maelis
     keywords: [maelis, cozinheira]
     room: Maelis mexe o caldeirão com uma colher do tamanho de um remo.
-    desc: Redonda, corada, de coque firme e avental por cima do vestido cor de tijolo. Anda armada de colher, e ninguém sai do refeitório dela com fome, queira ou não.
+    desc: Redonda, corada, de coque firme e avental por cima do vestido cor de tijolo. Anda armada de colher, e ninguém sai de perto dela com fome, queira ou não.
     level: 4
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#b0563a', accent: '#f1ead8', hat: bun, held: ladle }
     # Quem fala com ela e não carrega pão sai com um, de graça.
     gives: { item: bread, say: 'Toma, leva um pão. Aqui ninguém paga para comer, e ninguém sai de mão vazia.' }
     talk:
-      - Senta, menino. Herói de barriga vazia não recupera vida nem fôlego. Fome e sede chegam devagar, mas chegam.
+      - Senta aí. Herói de barriga vazia não recupera vida nem fôlego. Fome e sede chegam devagar, mas chegam.
       - Leve sempre pão e um odre cheio. Quando a barriga roncar, COMER PAO. Quando a boca secar, BEBER. Não tem segredo.
       - O odre você enche em qualquer fonte, com ENCHER ODRE. A do pátio serve, e a água de lá ainda esquenta os ossos.
 
@@ -569,8 +353,8 @@ mobs:
     mini: { body: humanoid, color: '#8a94a4', accent: '#b23a2e', skin: '#a8a29a', hat: helm, held: sword, scale: 0.9 }
     talk:
       - Luta aqui não é dança! Arma na mão, e MATAR ESPANTALHO. Daí em diante os golpes saem sozinhos, uma rodada atrás da outra, até alguém cair.
-      - Se a coisa ficar feia, FUGIR. Fugir não é vergonha. Vergonha é acordar no templo sem saber onde ficou a mochila.
-      - Quem morre acorda no templo e larga tudo no corpo. Lá fora ainda perde experiência. Então CONSIDERAR o bicho antes de puxar a espada.
+      - Se a coisa ficar feia, FUGIR. Fugir não é vergonha. Vergonha é cair duas vezes para o mesmo bicho.
+      - Aqui, quem cai acorda no pátio e ninguém comenta. Lá fora tem um caminho comprido até acordar, e ainda se perde experiência. Então CONSIDERAR o bicho antes de puxar a espada.
       - Espantalho não revida. Quer um bicho de verdade? Tem ratazana no porão da despensa. Leve luz.
 
   shopkeeper:
@@ -589,7 +373,7 @@ mobs:
     name: o velho Garrem
     label: Garrem
     keywords: [garrem, velho, veterano]
-    room: O velho Garrem aquece as mãos na fogueira e guarda um lugar vago ao lado.
+    room: O velho Garrem está sentado num banco, junto à parede, e guarda um lugar vago ao lado.
     desc: Um homem de barba cinzenta e capuz puído, apoiado num cajado. Faltam-lhe dois dedos da mão esquerda, e ele tem uma história para cada um.
     level: 14
     flags: [npc, sentinel]
@@ -598,19 +382,6 @@ mobs:
       - Senta aí. Quer um conselho de quem voltou? Ande em bando. Um segue o outro, o da frente guia, e todos dividem o que a caçada der.
       - Um bom grupo tem quem apanhe, quem bata, quem cure e quem abra as portas. Guerreiro, Mago, Clérigo, Ladino. Não é coincidência.
       - Lá embaixo, nas furnas, tem coisa que nenhum de vocês derruba sozinho. Eu tentei. Olhe a minha mão.
-
-  chatterbox:
-    name: Elowen
-    keywords: [elowen, tagarela]
-    room: Elowen fala sem parar, de costas para a lareira, e ainda sobra assunto.
-    desc: Uma elfa alta, de olhos claros enormes, que gesticula como quem rege uma orquestra. Veste roxo, para ser vista de longe, como se a voz não bastasse.
-    level: 3
-    flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#9a52c2', accent: '#f1ead8', skin: '#cfd8e0', hat: hair, scale: 1.08 }
-    talk:
-      - Oi! Com gente de verdade você não usa FALAR, usa DIZER. Ou só uma aspa simples no começo da linha. Experimente dizer olá!
-      - Quer que o mundo inteiro escute? CONVERSA. Quer segredo? SUSSURRAR e o nome da pessoa. Está tudo na placa, eu que escrevi.
-      - E QUEM mostra quem está acordado no mundo agora. Eu olho toda hora. Sou curiosa, não nego.
 
   healer:
     name: Mestra Naeve
@@ -630,19 +401,7 @@ mobs:
     talk:
       - Machucou, vem falar comigo. Enquanto você for aprendiz, eu fecho o corte e tiro o veneno, e não cobro nada.
       - Sem mim por perto, a vida volta sozinha, um pouco a cada minuto. SENTAR, DESCANSAR e DORMIR apressam. Barriga cheia e odre cheio também.
-      - Maelis, no Refeitório, dá pão a quem pedir. É só FALAR com ela. Ninguém aprende nada com fome.
-
-  librarian:
-    name: Tavian
-    keywords: [tavian, bibliotecario]
-    room: Tavian, o bibliotecário, lê em pé, sem tirar os olhos do livro.
-    desc: Um elfo magro de túnica azul e chapéu pontudo, com um dedo eternamente marcando a página. Responde antes de você terminar a pergunta.
-    level: 8
-    flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#3a5a9a', accent: '#c9a24a', skin: '#cfd8e0', hat: wizard, held: book, scale: 1.06 }
-    talk:
-      - Esqueceu um comando? AJUDA. Quer os detalhes? AJUDA e o nome do tema. O livro da corrente responde tudo, e não suspira quando você pergunta de novo.
-      - Um comando comprido demais pode ganhar um apelido curto com ALIAS. Os veteranos têm dezenas. É como eles parecem tão rápidos.
+      - Maelis, ali no caldeirão, dá pão a quem pedir. É só FALAR com ela. Ninguém aprende nada com fome.
 
   drillmaster:
     name: Mestre Aldric
@@ -672,22 +431,9 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#c9a24a', accent: '#f1ead8', hat: bun, held: staff }
     talk:
-      - Então você chegou ao arco. Bom. Do outro lado ficam o Templo da Fonte e a cidade. É ao templo que você volta quando a sorte acabar.
+      - Então você chegou ao arco. Bom. Do outro lado ficam o Templo da Fonte e a cidade. É no templo que se acorda quando a sorte acaba, enquanto você não escolher outro lugar.
       - Valdoren precisa de gente que desça às furnas e volte. O lume das minas velhas azedou, os goblins subiram, e a guarda não dá conta sozinha.
-      - Vá. Comece pelo Bosque Velho, ao sul do portão, e não vá sozinho. A escola continua aqui, se quiser rever uma lição.
-
-  bellringer:
-    name: Orlen
-    label: Orlen
-    keywords: [orlen, sineiro]
-    room: Orlen, o sineiro, lustra o bronze com a manga da camisa.
-    desc: Um rapaz sardento, de gorro enterrado até as orelhas. É meio surdo de um ouvido e muito orgulhoso do outro.
-    level: 2
-    flags: [npc, sentinel]
-    mini: { body: humanoid, color: '#8a5a36', accent: '#e8c170', hat: cap, scale: 0.92 }
-    talk:
-      - Bonito, né? Dá para ver tudo daqui. OLHAR e o nome de uma coisa mostra o detalhe dela. Tente OLHAR VISTA, ou OLHAR SINO.
-      - Aquele mato escuro ao sul é o Bosque Velho. Lobo, javali, aranha. Para quem está começando, é lá mesmo.
+      - Vá. Comece pelo Bosque Velho, ao sul do portão, e não vá sozinho. Quem passa por este arco não volta por ele. É assim que a gente sabe que ensinou direito.
 
   cellar-cat:
     name: um gato preto
@@ -893,22 +639,18 @@ shops:
 
 resets:
   - { mob: gatekeeper, room: entrance }
-  - { mob: bellringer, room: belfry }
   - { mob: quartermaster, room: storeroom }
   - { mob: cellar-cat, room: cellar }
-  - { mob: cook, room: refectory }
+  - { mob: cook, room: courtyard }
   - { mob: healer, room: courtyard }
-  - { mob: janitor, room: dormitory }
   - { mob: sergeant, room: yard }
   - { mob: shopkeeper, room: shop }
-  - { mob: veteran, room: fellowship }
-  - { mob: chatterbox, room: parlor }
-  - { mob: librarian, room: library }
+  - { mob: veteran, room: practice-hall }
   - { mob: drillmaster, room: practice-hall }
   - { mob: headmistress, room: arch }
   - { mob: scarecrow, room: yard, max: 2 }
   - { mob: cellar-rat, room: cellar, max: 3 }
-  - { object: bread, room: refectory, max: 2 }
+  - { object: bread, room: courtyard, max: 2 }
 
 # Missões: o que cada passo pede (goal) é um destes: talk, kill (com count), deliver (com count e to), visit.
 quests:
@@ -923,15 +665,15 @@ quests:
       - text: Derrube um espantalho no Terreiro dos Espantalhos, a leste do Pátio Central. Com a arma na mão, MATAR ESPANTALHO.
         goal: { kill: scarecrow }
         done: A palha voa para todo lado. A sargento Kelda quase sorri.
-      - text: Mate duas ratazanas no Porão da Despensa, que fica a oeste do Pátio Central, no fim da alameda. Lá embaixo é escuro, então SEGURAR TOCHA antes de descer.
+      - text: Mate duas ratazanas no Porão da Despensa, que fica debaixo da despensa, a oeste do Pátio Central. Lá embaixo é escuro, então SEGURAR TOCHA antes de descer.
         goal: { kill: cellar-rat, count: 2 }
         done: O porão fica em silêncio. Bramor vai dormir melhor esta noite.
-      - text: Procure o Mestre Aldric e fale com ele. O Salão de Prática fica a leste da Roda dos Companheiros, que fica ao norte do Pátio Central.
+      - text: Procure o Mestre Aldric e fale com ele. O Salão de Prática fica ao norte do Pátio Central.
         goal: { talk: drillmaster }
         done: >-
           Espantalho e ratazana? Então já dá para aprender a fazer direito. PRATICAR mostra o que eu ensino à sua
           classe. Gaste as suas práticas antes de ir.
-      - text: Apresente-se à Mestra Ilvara, no Arco da Formatura, ao norte da Roda dos Companheiros.
+      - text: Apresente-se à Mestra Ilvara, no Arco da Formatura, ao norte do Salão de Prática.
         goal: { talk: headmistress }
         done: >-
           Você fez a ronda inteira. Poucos têm essa paciência. Leve este anel e leve juízo. Do outro lado do arco

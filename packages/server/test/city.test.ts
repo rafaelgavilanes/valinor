@@ -36,10 +36,10 @@ const tracker = (c: TestClient) => (c.last('quests') as QuestsMsg | undefined)?.
 const mark = (c: TestClient, name: string) => (c.last('entities') as EntitiesMsg).list.find((e) => e.name === name)?.quest;
 
 describe('Valdoren', () => {
-  it('has forty rooms, and every one can be reached on foot from the square', () => {
+  it('has twenty-five rooms inside the walls and twenty under them, and every one can be reached on foot from the square', () => {
     const { game } = makeGame();
     const city = [...game.world.rooms.values()].filter((r) => r.areaId === 'valdoren');
-    expect(city).toHaveLength(40);
+    expect(city).toHaveLength(45);
     const seen = new Set(['valdoren:square']);
     const queue = ['valdoren:square'];
     while (queue.length) {
@@ -56,8 +56,8 @@ describe('Valdoren', () => {
   it('keeps the streets safe and the galleries dangerous', () => {
     const { game } = makeGame();
     const room = (id: string) => game.world.rooms.get(`valdoren:${id}`)!;
-    for (const id of ['square', 'market-street', 'crafts-street', 'east-gate', 'north-gate', 'grate-lane']) expect(room(id).def.safe, id).toBe(true);
-    for (const id of ['gallery-mouth', 'market-gallery', 'cask-gallery', 'well-bottom', 'cistern', 'rat-court']) expect(room(id).def.safe, id).toBeFalsy();
+    for (const id of ['square', 'market-street', 'crafts-street', 'east-gate', 'lume-tower', 'grate-lane']) expect(room(id).def.safe, id).toBe(true);
+    for (const id of ['gallery-mouth', 'market-gallery', 'cask-gallery', 'well-bottom', 'cistern', 'rat-court', 'sluice', 'lower-stair', 'smugglers-den', 'turbid-heart']) expect(room(id).def.safe, id).toBeFalsy();
     expect([...room('rat-court').mobs].map((m) => m.key).sort()).toEqual(['valdoren:rat-guard', 'valdoren:rat-guard', 'valdoren:rat-king']);
   });
 
@@ -151,22 +151,22 @@ describe('quests of the city', () => {
     expect(p.inventory.some((i) => i.key === 'valdoren:beetle-shell')).toBe(false);
   });
 
-  it('Ronda dos Portões: three places to set foot in, then back to the sergeant', async () => {
+  it('Ronda da Cidade: three places to set foot in, then back to the sergeant', async () => {
     const made = makeGame();
     const { c, p } = await join(made, 'Davi', 'warrior', 1);
     go(made.game, p, 'south-gate');
     await c.cmd('falar raddock');
     await c.cmd('aceitar');
-    go(made.game, p, 'north-gate');
+    go(made.game, p, 'barracks');
     expect(p.data.quests['valdoren:rounds']).toEqual({ step: 0, n: 0 });
-    for (const room of ['east-gate', 'watchtower', 'north-gate']) go(made.game, p, room);
+    for (const room of ['east-gate', 'lume-tower', 'barracks']) go(made.game, p, room);
     expect(p.data.quests['valdoren:rounds']).toEqual({ step: 3, n: 0 });
     await c.cmd('missoes');
     expect(tracker(c)[0]!.step).toMatch(/^Volte ao Portão Sul/);
     go(made.game, p, 'south-gate');
     const gold = p.data.gold;
     await c.cmd('falar raddock');
-    expect(c.text()).toContain('Missão cumprida: Ronda dos Portões!');
+    expect(c.text()).toContain('Missão cumprida: Ronda da Cidade!');
     expect(p.data.gold).toBe(gold + 25);
   });
 
