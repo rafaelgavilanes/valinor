@@ -199,10 +199,15 @@ function offerActions(name: string, actions: TapAction[], at: { x: number; y: nu
       return b;
     }),
   );
-  box.hidden = false;
-  // The menu lives in the game view, so that it can open over the scene or over the text.
+  // The menu lives in the game view, so that it can open over the scene or over the text. It is never wider than
+  // the part it opens over: the buttons that do not fit go to the next row.
   const host = $('view-game').getBoundingClientRect();
   const area = within.getBoundingClientRect();
+  box.style.transform = 'none';
+  box.style.maxWidth = `${area.width - 16}px`;
+  box.style.maxHeight = `${area.height - 16}px`;
+  box.scrollTop = 0;
+  box.hidden = false;
   const x = Math.max(area.left + 8, Math.min(area.right - box.offsetWidth - 8, at.x - box.offsetWidth / 2)) - host.left;
   const y = Math.max(area.top + 8, Math.min(area.bottom - box.offsetHeight - 8, at.y - box.offsetHeight - 14)) - host.top;
   box.style.transform = `translate(${x}px, ${y}px)`;
