@@ -622,37 +622,41 @@ button:focus-visible {
 #skills {
   display: flex;
   gap: 5px;
-  padding: 5px 8px;
+  padding: 1px 8px 4px;
   overflow-x: auto;
   flex: none;
-  border-bottom: 1px solid var(--line);
   scrollbar-width: none;
 }
 #skills::-webkit-scrollbar {
   display: none;
 }
+/* The same button as the ones above it, with a coloured edge: gold for a blow, blue for a spell. */
 #skills button {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 68px;
-  padding: 4px 9px;
-  line-height: 1.15;
+  padding: 9px 11px;
+  font-size: 13px;
+  white-space: nowrap;
   border-color: #6a5a2a;
 }
 #skills button.spell {
   border-color: #3f5796;
 }
 #skills button b {
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
+  font-weight: 500;
 }
 #skills button small {
-  font-size: 10.5px;
+  margin-left: 5px;
+  font-size: 11px;
   color: var(--dim);
-  min-height: 12px;
+}
+#skills button small:empty {
+  display: none;
+}
+#skills button small.mana {
+  color: #8fb0ff;
+}
+#skills button small.move {
+  color: var(--green);
 }
 #skills button:disabled {
   opacity: 0.45;
@@ -786,7 +790,8 @@ button:focus-visible {
   top: 44px;
 }
 /* While the keyboard is up the buttons are not needed: whoever is typing types. */
-.typing #pad {
+.typing #pad,
+.typing #skills {
   display: none;
 }
 .typing #cmd-form {
@@ -825,6 +830,14 @@ button:focus-visible {
   #pad button {
     font-size: 14px;
     padding: 11px 0;
+  }
+  #skills {
+    gap: 7px;
+    padding: 2px 14px 5px;
+  }
+  #skills button {
+    font-size: 14px;
+    padding: 11px 13px;
   }
   #cmd-form {
     padding-inline: 14px;
@@ -891,6 +904,9 @@ button:focus-visible {
   .typing #pad {
     display: grid;
   }
+  .typing #skills:not([hidden]) {
+    display: flex;
+  }
 }
 @media (min-width: 2200px) {
   #view-game {
@@ -909,6 +925,13 @@ button:focus-visible {
   #pad button {
     font-size: 12.5px;
     padding: 6px 0;
+  }
+  #skills {
+    padding-bottom: 3px;
+  }
+  #skills button {
+    font-size: 12.5px;
+    padding: 6px 10px;
   }
   #cmd-form {
     padding-top: 3px;
@@ -935,11 +958,9 @@ button:focus-visible {
   #labels .label {
     font-size: 14px;
   }
-  #skills button b {
-    font-size: 13.5px;
-  }
-  #skills button small {
-    font-size: 11.5px;
+  #skills button {
+    font-size: 14.5px;
+    padding: 12px 14px;
   }
   #room-name {
     font-size: 26px;
@@ -1641,7 +1662,8 @@ button:focus-visible {
 }
 
 /* Last, so that it wins over every size above: the player chose to hide the buttons. */
-.pad-closed #pad {
+.pad-closed #pad,
+.pad-closed #skills {
   display: none;
 }
 
