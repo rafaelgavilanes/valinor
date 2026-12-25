@@ -220,3 +220,9 @@ export function repeatFactor(tables: Tables, times: number): number {
   if (times >= limit) return 0;
   return ((limit - times) / limit) * (times > third ? 1 / 3 : times > half ? 1 / 2 : 1);
 }
+
+/** The chance in percent of whoever fell lightly mending a point, instead of losing one. */
+export function wakeOdds(tables: Tables, con: number): number {
+  const { odds, perCon, oddsMax } = tables.faint;
+  return Math.min(oddsMax, odds + Math.max(0, con - 10) * perCon);
+}

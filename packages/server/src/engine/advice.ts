@@ -7,7 +7,7 @@ import type { Room } from '../world/world';
 import { contractDone } from './contracts';
 import { onThePath } from './death';
 import { isWarning, needLevel } from './needs';
-import { isFainted, willWake } from './faint';
+import { isFainted, mayWake } from './faint';
 import { routeTo } from './paths';
 import { active, offers } from './quests';
 import { classSkills, learned, whereToLearn } from './skills';
@@ -35,7 +35,7 @@ export function advice(game: Game, p: Player): Advice {
   const { tables } = game.data;
   const d = p.data;
   const has = (test: (type: string) => boolean) => p.inventory.find((i) => test(i.def.type));
-  if (isFainted(p)) return willWake(game, p) ? { text: 'Você desmaiou, mas não é grave: espere um pouco, e você volta a si.' } : { text: 'Só um companheiro salva você agora: SOCORRER ou uma magia de cura. DESISTIR acaba com a espera.', actions: [{ cmd: 'desistir', label: 'Desistir' }] };
+  if (isFainted(p)) return mayWake(game, p) ? { text: 'Você desmaiou, e a ferida é rasa. A cada 10 segundos é na sorte: melhora ou piora. Um companheiro resolve na hora com SOCORRER.' } : { text: 'Só um companheiro salva você agora: SOCORRER ou uma magia de cura. DESISTIR acaba com a espera.', actions: [{ cmd: 'desistir', label: 'Desistir' }] };
   if (p.fighting) {
     if (d.hp < p.maxHp * 0.3) return { text: 'Sua vida está acabando. FUGIR tira você da luta; uma poção, TOMAR, devolve vida.', actions: [{ cmd: 'fugir', label: 'Fugir' }] };
     return { text: 'Você está lutando. A luta segue sozinha; as suas perícias (PERICIAS) dão golpes a mais.' };

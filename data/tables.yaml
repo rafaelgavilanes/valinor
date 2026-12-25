@@ -61,9 +61,10 @@ combat:
 flee: { tries: 8, cost: 0.02, failCost: 0.01, failOdds: 8, wimpy: 0.2, wimpyMax: 0.75 }
 # Criatura que persegue quem fugiu desiste depois de `steps` passos.
 hunt: { steps: 30 }
-# Quem chega a zero de vida desmaia. De 0 a `stun` volta sozinho, 1 ponto por vez; abaixo disso piora 1 ponto por vez
-# até passar de `floor` e morrer. Socorro serve até `aid`. A conta anda a cada `seconds`.
-faint: { floor: -10, stun: -2, aid: -5, seconds: 10 }
+# Quem chega a zero de vida desmaia. De 0 a `stun` é na sorte: melhora 1 ponto em `odds` % das vezes, mais `perCon` por ponto de
+# Constituição acima de 10, até `oddsMax`; nas outras piora 1. Abaixo de `stun` só piora: 1 ponto por vez, e `bleed` de `deep` para
+# baixo, até passar de `floor` e morrer. Socorro serve até `aid`. A conta anda a cada `seconds`.
+faint: { floor: -10, stun: -2, aid: -5, deep: -6, bleed: 4, odds: 70, perCon: 2, oddsMax: 90, seconds: 10 }
 death:
   room: valdoren:temple   # onde se acorda, enquanto não se escolhe outro lugar (ABRIGO), e aonde o pergaminho leva
   path: passage:shore     # onde começa o caminho de quem morreu

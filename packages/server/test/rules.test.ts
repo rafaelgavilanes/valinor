@@ -4,7 +4,7 @@ import { attackOf, die, flee, hurt, knockDown, oneAttack, startFight } from '../
 import { PULSES } from '../src/engine/loop';
 import { mindEdge, mindHit, troubleMind } from '../src/engine/mind';
 import { fadePrey, preyEdge, preyKinds, rememberKill, timesKilled } from '../src/engine/prey';
-import { damageFactor, kindOf, repeatFactor, saveChance, xpToNext } from '../src/engine/rules';
+import { damageFactor, kindOf, repeatFactor, saveChance, wakeOdds, xpToNext } from '../src/engine/rules';
 import { knownPassive, passiveOdds } from '../src/engine/skills';
 import { worldTick } from '../src/engine/tick';
 import { mendPrice, wearDown } from '../src/engine/wear';
@@ -160,7 +160,7 @@ describe('running away', () => {
 });
 
 describe('falling faint', () => {
-  it('comes round alone from a light fall', async () => {
+  it('comes round alone from a light fall when the dice are kind', async () => {
     const { game, p, spawn, steps, c, alone } = await hero();
     const wolf = spawn('oldwood:wolf');
     startFight(game, wolf, p);
@@ -169,12 +169,33 @@ describe('falling faint', () => {
     hurt(game, p, 6, wolf);
     p.flush();
     expect(p.data).toMatchObject({ hp: -1, position: 'fainted', deaths: 0 });
-    expect(c.text().at(-1)).toBe('Você cai sob um lobo cinzento e desmaia. Não é grave: logo você volta a si.');
+    expect(c.text().at(-1)).toBe('Você cai sob um lobo cinzento e desmaia. A ferida é rasa: com sorte, você volta a si.');
     // The creature loses interest in who no longer moves.
     expect(wolf.fighting).toBeNull();
     alone();
     steps(game.data.tables.faint.seconds * 10 * 3);
     expect(p.data).toMatchObject({ hp: 1, position: 'standing', deaths: 0 });
+  });
+
+  it('gets worse from a light fall when they are not, and then faster near the end', async () => {
+    const { game, p, steps, c, alone } = await hero();
+    alone();
+    hurt(game, p, 201, null);
+    game.rng = () => 0.99;
+    c.clear();
+    const lives: number[] = [];
+    for (let n = 0; n < 8 && p.data.deaths === 0; n++) {
+      steps(game.data.tables.faint.seconds * 10);
+      if (p.data.deaths === 0) lives.push(p.data.hp);
+    }
+    expect(lives).toEqual([-2, -3, -4, -5, -6, -10]);
+    expect(p.data.deaths).toBe(1);
+    expect(c.text()).toContain('A ferida se abre. Agora só um socorro salva você.');
+  });
+
+  it('rolls better for a tough body, within a limit', async () => {
+    const { tables } = await hero();
+    expect([8, 10, 14, 17, 25].map((con) => wakeOdds(tables, con))).toEqual([70, 70, 78, 84, 90]);
   });
 
   it('fades away from a deep one, unless a companion helps in time', async () => {
@@ -217,7 +238,7 @@ describe('falling faint', () => {
     alone();
     expect((await say('desistir'))[0]).toMatch(/^Você está vivo e inteiro/);
     hurt(game, p, 201, null);
-    expect((await say('desistir')).at(-1)).toBe('Não é o fim. Logo você volta a si.');
+    expect((await say('desistir')).at(-1)).toBe('Ainda não é o fim: com sorte, você volta a si.');
     p.data.hp = -6;
     await say('desistir');
     expect(p.data.deaths).toBe(1);

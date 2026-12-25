@@ -12,7 +12,7 @@ import { restoreCorpses, stowCorpses } from './engine/corpses';
 import { GameLoop, PULSE_MS, PULSES } from './engine/loop';
 import { assistRound, leaveWorld } from './engine/group';
 import { aggression, hunt, wander } from './engine/mobs';
-import { faintRound, isFainted, willWake } from './engine/faint';
+import { faintRound, isFainted, mayWake } from './engine/faint';
 import { onEnter, questMark, questsView } from './engine/quests';
 import { hasFound } from './engine/once';
 import { petView } from './engine/pets';
@@ -210,7 +210,7 @@ export class Game {
       return;
     }
     if (isFainted(p) && !def?.whileFainted && !def?.admin) {
-      p.line('bad', willWake(this, p) ? 'Você está sem sentidos. Logo volta a si.' : 'Você está sem sentidos. Só um socorro salva você, ou DESISTIR.', [{ cmd: 'desistir', label: 'Desistir' }]);
+      p.line('bad', mayWake(this, p) ? 'Você está sem sentidos. Com sorte, logo volta a si.' : 'Você está sem sentidos. Só um socorro salva você, ou DESISTIR.', [{ cmd: 'desistir', label: 'Desistir' }]);
       return;
     }
     if (skill) {
@@ -306,7 +306,7 @@ export class Game {
   async quit(p: Player, farewell: string): Promise<void> {
     if (p.gone) return;
     // Leaving is no way out of a deep wound.
-    if (isFainted(p) && !willWake(this, p)) hurt(this, p, p.maxHp * 10, null, true);
+    if (isFainted(p) && !mayWake(this, p)) hurt(this, p, p.maxHp * 10, null, true);
     const conn = p.conn as PlayerSink | null;
     p.flush();
     const room = p.room;

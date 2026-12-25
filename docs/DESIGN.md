@@ -197,7 +197,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 
 ### 5.4 Desmaio e morte
 
-- **Desmaio** (`faint`): quem chega a zero de vida cai. De 0 a −2 volta sozinho, 1 ponto a cada 10 segundos. De −3 a −10 vai piorando até morrer, a não ser que alguém use `socorrer` (até −5) ou uma magia de cura. Golpe que passa de −10 mata na hora. A fome e a sede em zero impedem de voltar sozinho. `desistir` encerra a espera.
+- **Desmaio** (`faint`): quem chega a zero de vida cai. A cada 10 segundos, de 0 a −2, um dado decide: melhora 1 ponto em 70% das vezes, mais 2% por ponto de Constituição acima de 10 (até 90%), ou piora 1. É escolha nossa (25/12/2026): no SMAUG volta sempre. De −3 para baixo só piora, 1 ponto por vez, e 4 por vez de −6 para baixo, até morrer, a não ser que alguém use `socorrer` (até −5) ou uma magia de cura. Golpe que passa de −10 mata na hora. A fome e a sede em zero impedem de voltar sozinho. `desistir` encerra a espera.
 
 - Quem morre abre os olhos **do outro lado** (`data/areas/passage.yaml`, apontado por `tables.yaml › death.path`): quatro salas em fila, de mão única, sem criatura e sem custo de movimento. Só se anda para o norte, e a última saída (`home: true`) acorda o personagem com 1 de vida.
 - **Onde se acorda:** no Templo da Fonte ou no **abrigo** escolhido (`abrigo aqui`, numa sala com `refuge: { cost }`, preço por nível do personagem): Cabana do Lenhador (Bosque Velho), Cabana do Eremita (Brejo) e o posto de guarda das Furnas. O pergaminho e a palavra de retorno levam sempre ao templo.

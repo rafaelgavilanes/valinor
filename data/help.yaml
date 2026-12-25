@@ -184,7 +184,7 @@
   commands: [abrigo, desistir]
   text: |
     Quem chega a zero de vida desmaia, e as criaturas largam quem caiu.
-    Se a ferida é leve, você volta a si sozinho, em meio minuto. Se é funda, a vida vai se apagando.
+    Se a ferida é rasa, é na sorte: aos poucos você volta a si, ou piora. Constituição alta ajuda. Se é funda, a vida vai se apagando.
     Um companheiro salva quem está no chão: SOCORRER <nome>, ou uma magia de cura.
     DESISTIR acaba com a espera, e você morre logo.
     Quem morre passa por um caminho curto, de mão única: siga para o NORTE até o fim.

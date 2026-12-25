@@ -675,8 +675,12 @@ export const tablesSchema = z
       .strict(),
     /** How many steps a creature hunts whoever ran from it. */
     hunt: z.object({ steps: z.number().int().positive() }).strict(),
-    /** Fainting at zero life: down to `stun` one comes round alone, below it one fades, past `floor` one dies. Aid works down to `aid`. */
-    faint: z.object({ floor: z.number().int().max(0), stun: z.number().int().max(0), aid: z.number().int().max(0), seconds: z.number().int().positive() }).strict(),
+    /**
+     * Fainting at zero life. Down to `stun`, each round mends a point in `odds`% of the times (plus `perCon` for each point of
+     * Constitution above 10, up to `oddsMax`) and costs one in the others. Below it one fades a point a round, and `bleed` from
+     * `deep` down; past `floor` one dies. Aid works down to `aid`.
+     */
+    faint: z.object({ floor: z.number().int().max(0), stun: z.number().int().max(0), aid: z.number().int().max(0), deep: z.number().int().max(0), bleed: z.number().int().positive(), odds: z.number().min(0).max(100), perCon: z.number().min(0), oddsMax: z.number().min(0).max(100), seconds: z.number().int().positive() }).strict(),
     death: z
       .object({
         /** Where whoever dies wakes, until it chooses another place, and where the scroll of recall leads. */
