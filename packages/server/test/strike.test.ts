@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { MobDef } from '../src/data/schema';
+import { flee, hurt } from '../src/engine/combat';
+import { payBlows } from '../src/engine/group';
 import { kindOf } from '../src/engine/rules';
+import { passive } from '../src/engine/skills';
 import { critChance, foeEdge, foesOf, strike } from '../src/engine/strike';
 import { Mob } from '../src/world/mob';
 import { TestClient, clock, makeGame } from './helpers';
@@ -100,5 +103,88 @@ describe('critical hits', () => {
     game.rng = () => 0.5;
     await c.cmd('matar lobo');
     expect(c.text().some((l) => l.includes('MASSACRA'))).toBe(false);
+  });
+});
+
+describe('the words of a blow', () => {
+  it('go by the weapon and by the share of life it takes', async () => {
+    const { game, c, p, spawn } = await hero('human', 'warrior');
+    game.rng = () => 0.45;
+    p.data.skills.daggers = 100;
+    const say = async (weapon: string | null, hp: number): Promise<string> => {
+      delete p.equipment.wield;
+      if (weapon) p.equipment.wield = game.world.makeItem(weapon)!;
+      p.fighting = null;
+      p.wait = 0;
+      spawn('oldwood:wolf', { hp });
+      c.clear();
+      await c.cmd('matar lobo');
+      return c.text().find((l) => /^Você (?!parte)/.test(l))!;
+    };
+    expect(await say('school:training-sword', 500)).toBe('Você arranha um lobo cinzento.');
+    expect(await say('school:training-sword', 50)).toBe('Você fere um lobo cinzento.');
+    expect(await say('school:training-dagger', 25)).toMatch(/^Você (fere|fura|perfura) um lobo cinzento[.!]$/);
+    expect(await say('school:training-mace', 500)).toBe('Você cutuca um lobo cinzento.');
+    expect(await say(null, 500)).toBe('Você cutuca um lobo cinzento.');
+    // Close to half a life in one plain blow is a massacre too, with no luck in it.
+    expect(await say('school:training-sword', 15)).toBe('Você MASSACRA um lobo cinzento!');
+  });
+});
+
+describe('dodging and parrying', () => {
+  it('come easier against who is weaker, and harder against who is stronger', async () => {
+    const { game, p, spawn } = await hero('human', 'ranger');
+    p.rec.level = 8;
+    p.data.skills.dodge = 100;
+    const dodges = (level: number, luck: number): boolean => {
+      game.rng = () => luck;
+      return passive(game, p, 'dodge', spawn('oldwood:wolf', { level }));
+    };
+    expect([dodges(8, 0.29), dodges(8, 0.31)]).toEqual([true, false]);
+    expect([dodges(4, 0.33), dodges(4, 0.35)]).toEqual([true, false]);
+    expect([dodges(12, 0.25), dodges(12, 0.27)]).toEqual([true, false]);
+  });
+});
+
+describe('a fight left halfway', () => {
+  it('pays for the health taken, once, and takes it off what the kill is worth', async () => {
+    const { game, p, c, spawn } = await hero('human', 'warrior');
+    p.rec.level = 5;
+    const wolf = spawn('oldwood:wolf', { level: 5, hp: 100, xp: 200 });
+    hurt(game, wolf, 50, p);
+    expect(p.data.xp).toBe(0);
+    c.clear();
+    payBlows(game, p, p.room);
+    p.flush();
+    // Half the health, and blows are worth half the creature.
+    expect(p.data.xp).toBe(50);
+    expect(c.text()).toEqual(['A luta não terminou, mas ensinou alguma coisa.', 'Você ganha 50 pontos de experiência.']);
+    payBlows(game, p, p.room);
+    expect(p.data.xp).toBe(50);
+    // It heals, and is hurt again: never more than one whole life is paid this way.
+    for (let i = 0; i < 5; i++) {
+      wolf.hp = 100;
+      hurt(game, wolf, 80, p);
+      payBlows(game, p, p.room);
+    }
+    expect(p.data.xp).toBe(100);
+    hurt(game, wolf, 500, p);
+    expect(p.data.xp).toBe(200);
+  });
+
+  it('is paid on running away, and a training dummy pays nothing', async () => {
+    const { game, p, c, spawn } = await hero('human', 'warrior', 'school:yard');
+    const wolf = spawn('oldwood:wolf', { level: 1, hp: 100, xp: 200 });
+    game.rng = () => 0.3;
+    hurt(game, wolf, 50, p);
+    p.fighting = wolf;
+    c.clear();
+    expect(flee(game, p)).toBe(true);
+    expect(p.data.xp).toBe(50);
+    p.data.xp = 0;
+    const dummy = spawn('school:scarecrow');
+    hurt(game, dummy, 5, p);
+    payBlows(game, p, p.room);
+    expect(p.data.xp).toBe(0);
   });
 });

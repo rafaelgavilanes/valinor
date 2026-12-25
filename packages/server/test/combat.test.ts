@@ -55,7 +55,7 @@ describe('the rules', () => {
   });
 
   it('names a blow by the share of health it takes', () => {
-    expect([1, 3, 6, 10].map((d) => blowTier(d, 20))).toEqual([0, 1, 2, 3]);
+    expect([1, 4, 8, 14, 22, 30, 40, 100].map((d) => blowTier(d, 100))).toEqual([0, 1, 2, 3, 4, 5, 6, 6]);
   });
 });
 
@@ -66,7 +66,7 @@ describe('a fight', () => {
     c.clear();
     await c.cmd('matar espantalho');
     // The first blow lands with the command: 1d6 at the middle is 4, plus 3 of strength.
-    expect(c.text()).toEqual(['Você parte para cima de um espantalho de treino!', 'Você golpeia um espantalho de treino com força.']);
+    expect(c.text()).toEqual(['Você parte para cima de um espantalho de treino!', 'Você DILACERA um espantalho de treino!']);
     expect(p.data.position).toBe('fighting');
     expect(c.last('vitals')).toMatchObject({ position: 'lutando', target: { name: 'um espantalho de treino', hp: 61 } });
     const target = c.last('entity')!.entity!;
@@ -79,8 +79,9 @@ describe('a fight', () => {
     c.clear();
     rounds(2);
     expect(c.text()).toEqual([
-      'Você golpeia um espantalho de treino com força.',
-      'Você golpeia um espantalho de treino com força.',
+      'Você DILACERA um espantalho de treino!',
+      'Você DILACERA um espantalho de treino!',
+      'Você está melhorando em espadas. (31%)',
       'O espantalho se desmancha num monte de palha. Alguém vai ter de remontar.',
       'Você ganha 20 pontos de experiência.',
     ]);
@@ -148,7 +149,7 @@ describe('a fight', () => {
     rat.hp = 24;
     rounds(1);
     // The rat bites at 57%: the middle of the dice lands. 1d4 at the middle is 3.
-    expect(c.text()).toContain('Uma ratazana acerta você.');
+    expect(c.text()).toContain('Uma ratazana machuca você.');
     expect(p.data.hp).toBe(p.maxHp - 3);
     expect(c.last('vitals')!.hp).toBe(p.maxHp - 3);
     rounds(3);
@@ -333,7 +334,7 @@ describe('death', () => {
     expect(c.text()).toEqual(expect.arrayContaining(['Uma ratazana-do-poço acaba com você. Você morreu!', 'Até o nível 3, morrer não custa experiência.', 'O seu corpo espera por você no Templo da Fonte, com tudo o que você carregava. É só seguir para o NORTE.']));
     expect(fx(c)).toContain('die');
     expect(p.room.id).toBe('passage:shore');
-    expect(p.data).toMatchObject({ hp: 1, gold: 0, xp: 100, deaths: 1, position: 'standing' });
+    expect(p.data).toMatchObject({ hp: 1, gold: 0, deaths: 1, position: 'standing' });
     expect(p.inventory).toEqual([]);
     expect(p.equipment).toEqual({});
     expect(p.fighting).toBeNull();

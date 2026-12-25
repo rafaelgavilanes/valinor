@@ -125,9 +125,10 @@
   text: |
     MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
     CONSIDERAR <alvo> compara a criatura com você, antes da luta.
-    Às vezes um golpe sai certeiro demais: é o acerto crítico. Você MASSACRA o bicho e tira o dobro. Magia também tem crítico, e as criaturas também.
+    A palavra do golpe conta o estrago: arranha é quase nada, retalha já dói, DILACERA é muito, MASSACRA leva quase metade da vida.
+    Às vezes um golpe sai certeiro demais: é o acerto crítico, que tira o dobro. Magia também tem crítico, e as criaturas também.
     Cada raça e cada classe bate 10% mais forte num tipo de criatura: animais, goblins, gente, mortos-vivos ou monstros. CONSIDERAR avisa, e ATRIBUTOS mostra os seus.
-    FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, mas não custa nada.
+    FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, mas não custa nada, e os golpes que você deu ainda valem um pouco de experiência.
     ESTILO troca o jeito de lutar: DEFENSIVO apanha menos e bate menos, AGRESSIVO bate mais e apanha mais.
     COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor, até metade da sua vida. COVARDIA 0 desliga.
     O ouro e o saque da criatura morta vêm para a sua bolsa sozinhos. CONFIG muda isso.
@@ -143,6 +144,7 @@
     Para aprender, vá ao mestre e digite PRATICAR <nome>. A aula gasta práticas e um pouco de ouro; cada nível traz mais práticas.
     O mestre ensina cada coisa uma vez só, e ela começa entre 25% e 50%, conforme a sua Inteligência. Depois da aula, só o uso melhora.
     Errar também ensina: 1 ponto. Acertar ensina mais: até 2. Perto dos 100% fica mais raro.
+    Perícia que faz esperar ensina mais a cada uso. Arma, esquiva e aparo aprendem a cada golpe da luta.
     Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen, ofícios com Hroda. PERICIAS diz em que casa está cada um.
     Mestre Aldric, na escola, ensina o começo de tudo, sem cobrar ouro.
     Perícia se usa pelo nome: CHUTAR RATO. Gasta movimento.

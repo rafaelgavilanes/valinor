@@ -141,15 +141,16 @@ describe('learning', () => {
     const dice = [0.999, 0];
     game.rng = () => dice.shift() ?? 0.5;
     await c.cmd('chutar espantalho');
-    expect(c.text()).toContain('Você aprende com o erro: chutar. (51%)');
-    expect(p.data.skills.kick).toBe(51);
+    expect(c.text()).toContain('Você aprende com o erro: chutar. (53%)');
+    // The kick makes its user wait three rounds: each use is worth three lessons.
+    expect(p.data.skills.kick).toBe(53);
     // One that lands teaches more.
     p.cooldowns.clear();
     p.wait = 0;
     c.clear();
     game.rng = () => 0.2;
     await c.cmd('chutar espantalho');
-    expect(c.text()).toContain('Você está melhorando em chutar. (53%)');
+    expect(c.text()).toContain('Você está melhorando em chutar. (59%)');
   });
 
   it('charges practices and gold for a lesson in the city, more for what is more advanced', async () => {

@@ -110,8 +110,8 @@ Como se aprende, no padrão Diku:
 - Mestre Aldric, na escola, ensina o começo das três coisas (níveis 1 e 2) a todas as classes. O mestre é uma criatura com `teaches: { subjects?: [skill, spell, weapon], classes?: [...], upTo? }` no arquivo da área; sem `subjects` ensina tudo, sem `classes` ensina a todas. O validador exige um mestre sem `upTo` para cada assunto de cada classe.
 - Ofícios (`craft` em `skills.yaml`): perícias de fora da luta, abertas a todas as classes, numa lista própria, com mestra própria (Hroda, Tenda do Urso). Fogueira, fatiar, cozinhar, pescar, minerar e cavar; o que cada uma faz está em `engine/crafts.ts`, e o que o mundo oferece a elas está nos dados (`meat` na criatura, `raw`/`fuel`/`tool` no objeto, `fire`/`fish`/`ore`/`buried` na sala). Não entram na fileira de botões da luta.
 - Depois da aula só o uso melhora, até 100%, e errar também ensina. Errar vale no máximo 1 ponto, e acertar até 2. Quem sabe K% ganha 2 pontos num acerto em (100 − K)% das vezes e 1 ponto em mais 25% delas; num erro, 1 ponto nas duas faixas juntas. Cada ponto de bônus de INT soma 2% à segunda faixa. A conta está em `rules.ts › lessonOfUse`, e os números em `tables.yaml › practice`.
-- Em usos, com INT 10: uns 50 para ir de 25% a 75%, e uns 105 até 100%. Antes de 25/12/2026 eram 83 de 50% a 75% e 290 até 100%.
-- Arma e perícia passiva são usadas muitas vezes numa luta: só 30% dos usos contam (`often`). O golpe que erra e a esquiva que não vem também ensinam.
+- É a regra do SMAUG 1.4a, a base de onde o Valinor partiu (`learn_from_success` e `learn_from_failure`), com o bônus de INT por nossa conta. Lá a aula para perto de 19%; aqui começa em 25% a 50%, a pedido.
+- Em lições, com INT 10: umas 50 para ir de 25% a 75%, e umas 105 até 100%. Arma e perícia passiva têm uma lição a cada golpe, certo ou errado, e só avisam de 5 em 5 pontos (`tellEvery`). Perícia com espera vale uma lição por rodada de espera, até 3 por uso (`waitMax`): no SMAUG o chute sai a cada rodada, aqui a cada três, e sem isso treinar levaria o triplo das lutas.
 - A chance de dar certo é o quanto se sabe. Magia que falha gasta metade da mana. Perícia marcada com `contest` também depende da diferença de nível para o alvo.
 - Perícia se usa pelo nome (`chutar rato`); magia, com `conjurar` (`conjurar centelha rato`, ou `cj cent rato`). Nome de mais de uma palavra não precisa de aspas.
 - Depois de usar uma perícia ou magia, o personagem só age de novo na rodada seguinte. Algumas ainda têm recarga própria, em rodadas.
@@ -197,16 +197,34 @@ Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 - **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
 - **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
-- Ataques por rodada: 1, mais o de `segundo ataque` (60% de chance com a perícia em 100%). `esquivar` e `aparar` tiram 20% dos golpes cada; aparar exige arma na mão.
+- Ataques por rodada: 1, mais o de `segundo ataque` (65% de chance com a perícia em 100%). `esquivar` e `aparar` tiram 30% dos golpes cada, mais 1% por nível acima de quem ataca (ou menos 1% por nível abaixo); aparar exige arma na mão (`tables.yaml › passives`).
 - **Risco:** o golpe da criatura é 1d(3 + nível) + 0,8 × nível. Contra criatura do mesmo nível, quem está com o melhor equipamento perde uns 15% da vida por luta, e quem está mal vestido bem mais: três ou quatro lutas pedem descanso. Chefe não cai para um personagem sozinho.
-- As mensagens mudam com o tamanho do golpe, como no protótipo: arranha, acerta, golpeia com força, DILACERA. O acerto crítico tem palavra própria: MASSACRA.
+- **Palavra do golpe:** sai da fração da vida máxima que ele tirou, em sete degraus (4%, 8%, 14%, 22%, 30%, 40%), com palavras próprias para corte, ponta, pancada e criatura: arranha, corta, fere, rasga, retalha, DILACERA, MASSACRA (`rules.ts › blowTier`, `combat.ts › BLOW`). O acerto crítico diz sempre MASSACRA.
+- **Luta largada no meio:** quem foge ou morre recebe pelos golpes que deu: metade da experiência da criatura, na proporção da vida que tirou (`unfinishedXp`). Cada criatura paga isso uma vida só, e o que pagou sai do que a morte dela vale (`group.ts › payBlows`).
 - **Acerto crítico:** o golpe que acerta pode sair com o dano em dobro. Chance: 5%, mais 1% por ponto de bônus de DES (nas magias, do atributo da magia), mais o da classe (Ladino 5, Ranger 3, Guerreiro 2). Criatura: 3%. Vale para golpe comum, perícia e magia de dano; golpe próprio de criatura e mordida de mascote não têm crítico (`tables.yaml › crit`, `engine/strike.ts`).
 - **Vantagem por tipo de criatura:** a raça e a classe batem 10% mais forte num tipo cada uma, no mínimo 1 ponto, e as duas somam quando o tipo é o mesmo (`foe` em `races.yaml` e `classes.yaml`, `tables.yaml › foeBonus`). Raças: Humano, gente; Anão e Halfling, animais; Elfo, monstros; Meio-Elfo, goblins. Classes: Guerreiro, goblins; Mago e Druida, monstros; Clérigo, mortos-vivos; Ladino, gente; Ranger, animais. O tipo da criatura vem do corpo da figura e da marca `undead`; `kind` no arquivo da área corrige o que a figura não conta (morcego, sapo). `considerar` e `atributos` mostram.
 - `condição` e a barra do alvo mostram o estado do inimigo em faixas (em plena forma, arranhado, ferido, sangrando muito, quase morto).
 
+**Comparação com o SMAUG 1.4a** (lido no código-fonte em 25/12/2026, só as regras; nenhum texto nem dado foi copiado):
+
+| | SMAUG 1.4a | Aurinor |
+|---|---|---|
+| Acertar | dado de 20 lados contra THAC0 − armadura; 0 sempre erra, 19 sempre acerta | dado de 100, em passos de 3%; nunca menos de 5% nem mais de 95% |
+| Rodada | 3 s | 2 s |
+| Perícia | dado de 100 abaixo do que se sabe | igual, e algumas contam a diferença de nível |
+| Magia que falha | metade da mana | igual |
+| Arma treinada | de −3 a +5 no dado de 20 (15% a menos a 25% a mais de acerto), a partir do nível 6 | de −2 a +4 no ataque (6% a menos a 12% a mais), desde o nível 1 |
+| Segundo ataque a 100% | 67% | 65% |
+| Esquivar e aparar a 100% | 50% cada, mais a diferença de nível | 30% cada, mais a diferença de nível |
+| Dormindo | dano em dobro | igual |
+| Acerto crítico ao acaso | não tem | 5% ou mais, dano em dobro (pedido de 25/12/2026) |
+| Tipo de criatura | resistência ou fraqueza a tipo de dano, 20% | raça e classe contra tipo de criatura, 10% cada |
+| Estilo de luta | 10% ou 20% a mais, 15% ou 20% a menos | 20% a mais ou a menos, e 3 de defesa |
+| Experiência | parte por golpe, parte pela morte | pela morte; por golpe quando a luta não termina |
+
 Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `assist` (ajuda as iguais), `wimpy` (foge com pouca vida), `wander` (anda entre salas da área), `sentinel` (não sai do lugar), `undead`, `boss`.
 
-**Fugir:** `fugir` tem 60% de chance, mais DES, e leva você para uma saída ao acaso. Custa uma fatia pequena de experiência. `covardia <vida>` faz você fugir sozinho abaixo daquele valor; o limite é metade da vida máxima.
+**Fugir:** `fugir` tem 60% de chance, mais DES, e leva você para uma saída ao acaso. Não custa experiência (`fleeXpLoss: 0`). `covardia <vida>` faz você fugir sozinho abaixo daquele valor; o limite é metade da vida máxima.
 
 ### 5.4 Morte
 

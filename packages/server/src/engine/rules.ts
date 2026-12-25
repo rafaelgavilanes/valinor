@@ -81,13 +81,13 @@ export function carryLimit(tables: Tables, str: number): number {
   return tables.carry.base + tables.carry.perStr * str;
 }
 
-/** How hard a blow landed, from 0 (a scratch) to 3, by the share of the victim's health it took. */
-export function blowTier(damage: number, victimMaxHp: number): 0 | 1 | 2 | 3 {
+/** From which share of the victim's health on a blow climbs to the next word. */
+const BLOW_STEPS = [0.04, 0.08, 0.14, 0.22, 0.3, 0.4] as const;
+
+/** How hard a blow landed, from 0 (a scratch) to 6 (close to half a life), by the share of the victim's health it took. */
+export function blowTier(damage: number, victimMaxHp: number): number {
   const share = damage / Math.max(1, victimMaxHp);
-  if (share < 0.1) return 0;
-  if (share < 0.25) return 1;
-  if (share < 0.5) return 2;
-  return 3;
+  return BLOW_STEPS.filter((s) => share >= s).length;
 }
 
 /** How someone looks, by the health left. */
@@ -108,8 +108,8 @@ export function weaponTypeOf(def: ObjectDef): WeaponType | null {
 
 /** The attack a proficiency adds or takes away, from how well the family is known (0 to 100). Only a family never learned takes any. */
 export function proficiencyBonus(tables: Tables, known: number): number {
-  const { step, base } = tables.weapons;
-  return known <= 0 ? base : Math.max(0, Math.floor(known / step) + base);
+  const { step, base, max } = tables.weapons;
+  return known <= 0 ? base : Math.max(0, Math.min(max, Math.floor(known / step) + base));
 }
 
 /** Which of the three things to learn a skill is: the handling of a weapon, a spell, or a skill used by name (the passive ones with them). */

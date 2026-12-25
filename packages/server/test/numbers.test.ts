@@ -316,7 +316,7 @@ describe('proficiency with weapons', () => {
     const { c, p, game } = await hero();
     await say(c, 'empunhar espada');
     const base = attackOf(game, p);
-    for (const [known, bonus] of [[0, -2], [1, 0], [25, 0], [50, 0], [75, 1], [99, 1], [100, 2]] as const) {
+    for (const [known, bonus] of [[0, -2], [1, 0], [25, 0], [45, 1], [60, 2], [75, 3], [90, 4], [100, 4]] as const) {
       p.data.skills.swords = known;
       expect(attackOf(game, p) - base, `${known}%`).toBe(bonus);
     }
@@ -341,7 +341,7 @@ describe('proficiency with weapons', () => {
     expect(c.text()).toContain('Arma         maças 0%  ataque −2');
     const account = await say(c, 'atributos');
     expect(account).toContain('Guerreiro de nível 1: 1 · Força +3 · proficiência em maças −2');
-    expect(account).toContain('Proficiência em maças: 0%. Sem aula −2, com a aula +0, 75% dá +1, 100% dá +2.');
+    expect(account).toContain('Proficiência em maças: 0%. Sem aula −2, com a aula +0, 45% dá +1, 60% dá +2, 75% dá +3, 90% dá +4.');
   });
 
   it('says so when the class never trains the family', async () => {
@@ -364,7 +364,11 @@ describe('proficiency with weapons', () => {
     practiceWeapon(game, p, false);
     expect(p.data.skills.swords).toBe(28);
     await c.cmd('salvar');
-    expect(c.text().slice(0, 2)).toEqual(['Você está melhorando em espadas. (27%)', 'Você aprende com o erro: espadas. (28%)']);
+    // Every blow teaches, and only each fifth point is worth a line.
+    expect(c.text().filter((l) => l.includes('espadas'))).toEqual([]);
+    practiceWeapon(game, p, true);
+    p.flush();
+    expect(c.text()).toContain('Você está melhorando em espadas. (30%)');
     // A family never learned teaches nothing by blows alone: the first lesson is the master's.
     p.inventory.push(game.world.makeItem('school:training-mace')!);
     await say(c, 'empunhar maca');
@@ -395,15 +399,17 @@ describe('proficiency with weapons', () => {
     const { c } = await hero();
     const text = await say(c, 'ajuda espadas');
     expect(text[0]).toBe('Espadas — proficiência em arma');
-    expect(text.at(-1)).toContain('Sem aula −2, com a aula +0, 75% dá +1, 100% dá +2.');
+    expect(text.at(-1)).toContain('Sem aula −2, com a aula +0, 45% dá +1, 60% dá +2, 75% dá +3, 90% dá +4.');
   });
 
   it('gives a staff a point of defense, for whoever fights with one', async () => {
     const { c } = await hero('mage', 'Lia');
     expect(await say(c, 'empunhar cajado')).toEqual([
       'Você empunha um cajado de treino.',
-      'Defesa 0 → 1 · Dano 1 a 3 → 1 a 4',
+      'Ataque 0 → 1 · Defesa 0 → 1 · Dano 1 a 3 → 1 a 4',
+      'Numa criatura do seu nível, você passa a acertar 54% dos golpes. Eram 51%.',
       'Uma criatura do seu nível passa a acertar 66% dos golpes em você. Eram 69%.',
+      'Sua proficiência em cajados: 47%, ataque +1.',
     ]);
   });
 });

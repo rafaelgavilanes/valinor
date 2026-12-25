@@ -717,8 +717,9 @@ export const tablesSchema = z
     /**
      * Learning. A master teaches a thing once: it starts between `startMin` and `startMax` percent, by the intelligence of who learns
      * (`startMin` at `intMin` or less, `startMax` at `intMax` or more). From there only use takes it further, right or wrong:
-     * see `lessonOfUse`. `right` is the most that getting it right teaches, `slack` keeps the last points within reach, and `often` is the
-     * share of the uses that count for what is used many times in one fight (weapons and passive skills). From `good` on, the lists show it in green.
+     * see `lessonOfUse`. `right` is the most that getting it right teaches and `slack` keeps the last points within reach. A skill that makes
+     * its user wait teaches once for each round of the wait, up to `waitMax`. What is used at every blow (weapons and passive skills) only
+     * speaks of its progress every `tellEvery` points. From `good` on, the lists show it in green.
      * A lesson costs one practice for each `sessionsEvery` levels of the thing begun, and `goldPerLevel` gold a level.
      */
     practice: z
@@ -729,24 +730,27 @@ export const tablesSchema = z
         intMax: z.number().int(),
         right: z.number().int().positive(),
         slack: z.number().min(0),
-        often: z.number().positive().max(1),
+        waitMax: z.number().int().positive(),
+        tellEvery: z.number().int().positive(),
         good: z.number(),
         sessionsEvery: z.number().int().positive(),
         goldPerLevel: z.number().int().min(0),
         masterXp: z.number().min(0).max(1),
       })
       .strict(),
+    /** The share of a creature's experience its blows are worth to whoever leaves the fight before the end, in proportion to the health taken. */
+    unfinishedXp: z.number().min(0).max(1),
     /** Critical hits. `base`: chance in percent, plus `perBonus` for each point of the attribute's bonus and what the class adds. `mob`: the chance of a creature. `times`: what the damage is multiplied by. */
     crit: z.object({ base: z.number().min(0), perBonus: z.number().min(0), mob: z.number().min(0), times: z.number().min(1) }).strict(),
     /** How much more damage, in percent, the race and the class each deal to the kind of creature they fight best. */
     foeBonus: z.number().min(0),
-    /** Passive skills: chance in percent when the skill is at 100%. */
-    passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),
+    /** Passive skills: chance in percent when the skill is at 100%. `perLevel`: what each level above the attacker adds to dodging and parrying, and each one below takes. */
+    passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number(), perLevel: z.number().min(0) }).strict(),
     /**
-     * Proficiency with a family of weapons. The attack it adds is floor(known / step) + base, never below zero once
+     * Proficiency with a family of weapons. The attack it adds, up to `max`, is floor(known / step) + base, never below zero once
      * the family is learned; one never learned is `base`.
      */
-    weapons: z.object({ step: z.number().positive(), base: z.number().int() }).strict(),
+    weapons: z.object({ step: z.number().positive(), base: z.number().int(), max: z.number().int() }).strict(),
     /** Trades. `fireTicks`: how long a campfire burns. `noShovel`: what digging with bare hands is worth, as a share of the chance. */
     crafts: z.object({ fireTicks: z.number().int().positive(), noShovel: z.number().positive().max(1) }).strict(),
     /** Chance in percent that a poisoned blade poisons with a blow. */

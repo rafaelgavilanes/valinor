@@ -11,7 +11,7 @@ import type { Player } from '../world/player';
 import { absorbOf, hasFlag } from '../world/affects';
 import type { Room } from '../world/world';
 import { areaWake, homeRoom, wakeIn } from './death';
-import { shareGold, shareKillXp } from './group';
+import { payBlows, shareGold, shareKillXp } from './group';
 import { onKill } from './quests';
 import { addAffect, reveal, wake } from './affects';
 import { needMod } from './needs';
@@ -113,10 +113,22 @@ export function startFight(game: Game, a: Being, v: Being): void {
 
 // ------------------------------------------------------------ blows
 
-const BLOW = ['arranha', 'acerta', 'golpeia', 'DILACERA'] as const;
-/** The verb of a critical hit, whatever the health it takes. */
+/** The verb of a blow that takes close to half a life, and of a critical hit whatever it takes. */
 export const CRIT = 'MASSACRA';
-const BLOW_TAIL = ['.', '.', ' com força.', '!'] as const;
+/** The words of a blow, from the scratch up, by what gives it. See `blowTier`. */
+const BLOW = {
+  slash: ['arranha', 'corta', 'fere', 'rasga', 'retalha', 'DILACERA', CRIT],
+  pierce: ['arranha', 'espeta', 'fere', 'fura', 'perfura', 'TRESPASSA', CRIT],
+  blunt: ['cutuca', 'acerta', 'golpeia', 'castiga', 'arrebenta', 'ESMAGA', CRIT],
+  creature: ['arranha', 'acerta', 'fere', 'machuca', 'castiga', 'DILACERA', CRIT],
+} as const;
+/** From this step on, the blow is said with an exclamation mark. */
+const LOUD = 4;
+
+/** The verb of a plain blow. Bare hands bruise, like a club does. */
+function blowVerb(a: Being, tier: number): string {
+  return BLOW[isPlayer(a) ? (a.equipment.wield?.def.weapon?.kind ?? 'blunt') : 'creature'][tier]!;
+}
 
 function oneAttack(game: Game, a: Being, v: Being): void {
   const { world } = game;
@@ -138,7 +150,7 @@ function oneAttack(game: Game, a: Being, v: Being): void {
   }
   // A trained body gets out of the way, a trained hand turns the blade aside.
   if (isPlayer(v) && !asleep && v.dazed <= 0) {
-    const how = passive(game, v, 'dodge') ? 'dodge' : v.equipment.wield && passive(game, v, 'parry') ? 'parry' : null;
+    const how = passive(game, v, 'dodge', a) ? 'dodge' : v.equipment.wield && passive(game, v, 'parry', a) ? 'parry' : null;
     if (how) {
       v.line('miss', how === 'dodge' ? `Você se esquiva do golpe de ${a.name}.` : `Você apara o golpe de ${a.name}.`);
       if (isPlayer(a)) a.line('miss', how === 'dodge' ? `${v.name} se esquiva do seu golpe.` : `${v.name} apara o seu golpe.`);
@@ -152,8 +164,8 @@ function oneAttack(game: Game, a: Being, v: Being): void {
   const tier = blowTier(amount, v.maxHp);
   // Whoever asked for numbers reads the damage beside the blow.
   const count = (p: Player): string => (setting(p, 'damage') ? ` [${amount}]` : '');
-  const verb = crit ? CRIT : BLOW[tier];
-  const tail = crit ? '! Acerto crítico.' : BLOW_TAIL[tier];
+  const verb = crit ? CRIT : blowVerb(a, tier);
+  const tail = crit ? '! Acerto crítico.' : tier >= LOUD ? '!' : '.';
   if (isPlayer(a)) a.line('hit', `Você ${verb} ${v.name}${tail}${count(a)}`);
   if (isPlayer(v)) v.line('damage', `${a.Name} ${verb} você${tail}${count(v)}`);
   world.toRoom(room, 'plain', `${a.Name} ${verb} ${v.name}${tail}`, [a, v]);
@@ -187,6 +199,8 @@ export function hurt(game: Game, v: Being, amount: number, by: Being | null, slo
   const room = v.room;
   let taken = Math.max(0, Math.round(amount));
   if (!slow && taken > 0) taken = Math.max(1, Math.round(taken * (1 - absorbOf(v) / 100)));
+  // What a blow takes counts for whoever gave it, even if the fight is never finished. See `payBlows`.
+  if (by && isPlayer(by) && v instanceof Mob) v.blows.set(by.id, (v.blows.get(by.id) ?? 0) + Math.min(taken, v.hp));
   v.hp = Math.max(0, v.hp - taken);
   game.world.fx(room, 'hit', v, by ?? undefined);
   for (const p of room.players) if (p.fighting === v) p.vitalsDirty = true;
@@ -267,6 +281,7 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   world.fx(room, 'die', p);
   stopFighting(game, p);
   release(game, p, room);
+  payBlows(game, p, room);
 
   // Everything carried and worn stays in the body, with the gold of the purse. The body waits where the character
   // is going to wake: nobody has to cross the same danger naked to fetch it.
@@ -366,6 +381,7 @@ export function flee(game: Game, p: Player, auto = false): boolean {
   stopFighting(game, p);
   release(game, p, from);
   p.line('good', `Você foge ${DIR_TEXT[dir].toward}!`);
+  payBlows(game, p, from);
   world.toRoom(from, 'player', `${p.name} foge ${DIR_TEXT[dir].toward}!`, [p]);
   world.announceEntity(p, 'leave', dir, from);
   world.place(p, dest);

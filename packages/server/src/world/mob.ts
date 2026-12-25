@@ -22,6 +22,10 @@ export class Mob {
   dazed = 0;
   /** A thief has already been through its pockets. */
   robbed = false;
+  /** Health each character took from it in a fight still open, by the character's id. */
+  readonly blows = new Map<string, number>();
+  /** The share of its health, from 0 to 1, already paid in experience to whoever left the fight halfway. */
+  paid = 0;
   /** Rounds of the fight it is in. */
   fightRounds = 0;
   /** Rounds left before each of its own blows is ready again, by the blow's name. */

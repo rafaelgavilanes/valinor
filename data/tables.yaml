@@ -180,17 +180,20 @@ moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2, fie
 # (`startMin` com `intMin` ou menos, `startMax` com `intMax` ou mais). Daí até 100 só o uso melhora, certo ou errado:
 # errar ensina 1 ponto; acertar ensina `right` pontos em (100 - o que sabe) % das vezes, e 1 ponto nas `slack` % seguintes
 # (+2 por ponto de bônus de INT). Errar vale nessas duas faixas juntas. Quanto menos falta, mais raro fica.
-# often: parte dos usos que conta para o que se usa muitas vezes numa luta só (armas e perícias passivas).
+# waitMax: perícia com espera vale uma lição por rodada de espera, até este tanto por uso.
+# tellEvery: arma e perícia passiva aprendem a cada golpe, e só avisam ao passar de tantos em tantos pontos.
 # good: a partir de quanto as listas mostram em verde.
 # A aula custa 1 prática + 1 a cada `sessionsEvery` níveis da perícia, e `goldPerLevel` de ouro por nível dela (0 desliga o ouro).
 # masterXp: fração da experiência do nível que dominar uma perícia por completo (100%) paga.
-practice: { startMin: 25, startMax: 50, intMin: 10, intMax: 18, right: 2, slack: 25, often: 0.3, good: 75, sessionsEvery: 5, goldPerLevel: 5, masterXp: 0.1 }
-# Perícias passivas: chance em % com a perícia em 100%.
-passives: { secondAttack: 60, dodge: 20, parry: 20 }
-# Proficiência em armas. Família nunca aprendida tira `base` do ataque. Aprendida, dá floor(sabe / step) + base, nunca abaixo de 0:
-# com a aula 0, com 75% +1, com 100% +2.
+practice: { startMin: 25, startMax: 50, intMin: 10, intMax: 18, right: 2, slack: 25, waitMax: 3, tellEvery: 5, good: 75, sessionsEvery: 5, goldPerLevel: 5, masterXp: 0.1 }
+# Perícias passivas: chance em % com a perícia em 100%. perLevel: o que cada nível acima de quem ataca soma em esquivar e aparar (e cada um abaixo tira).
+passives: { secondAttack: 65, dodge: 30, parry: 30, perLevel: 1 }
+# Proficiência em armas. Família nunca aprendida tira `base` do ataque. Aprendida, dá floor(sabe / step) + base, entre 0 e `max`:
+# com a aula 0, com 45% +1, com 60% +2, com 75% +3, com 90% +4.
 # O personagem novo sabe da arma com que nasce o mesmo que uma aula daria.
-weapons: { step: 25, base: -2 }
+weapons: { step: 15, base: -2, max: 4 }
+# Luta largada no meio (fuga ou morte): os golpes dados valem esta fração da experiência da criatura, na proporção da vida que tiraram.
+unfinishedXp: 0.5
 # Acerto crítico: chance em % de um golpe (ou magia) que acerta sair com o dano vezes `times`. `base`, mais `perBonus` por ponto de
 # bônus (Destreza nos golpes, o atributo da magia nas magias), mais o `crit` da classe. mob: a chance das criaturas.
 crit: { base: 5, perBonus: 1, mob: 3, times: 2 }

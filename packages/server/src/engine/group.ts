@@ -3,6 +3,7 @@ import type { Game } from '../game';
 import { hpPercent, isPlayer } from '../world/being';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
+import type { Room } from '../world/world';
 import { gainXp } from './advance';
 import { startFight } from './combat';
 import { killXp, mobXp } from './rules';
@@ -153,6 +154,33 @@ export function groupView(p: Player): GroupMsg {
   };
 }
 
+/** What is left to pay for a creature, once the fights nobody finished took their part. */
+function worthOf(game: Game, mob: Mob): number {
+  const { tables } = game.data;
+  return (mob.def.xp ?? mobXp(tables, mob.level)) * (1 - tables.unfinishedXp * mob.paid);
+}
+
+/**
+ * `p` leaves a fight that is not over, running or dead: the blows given are worth their part of the creature.
+ * One creature never pays more than its health once over, however many times somebody comes back to it, and what
+ * it pays this way comes off what its death is worth.
+ */
+export function payBlows(game: Game, p: Player, room: Room): void {
+  const { tables } = game.data;
+  let xp = 0;
+  for (const mob of room.mobs) {
+    const dealt = mob.blows.get(p.id) ?? 0;
+    mob.blows.delete(p.id);
+    if (dealt <= 0 || mob.has('passive')) continue;
+    const share = Math.min(1 - mob.paid, dealt / mob.maxHp);
+    xp += killXp((mob.def.xp ?? mobXp(tables, mob.level)) * tables.unfinishedXp * share, p.level, mob.level);
+    mob.paid += share;
+  }
+  if (xp <= 0) return;
+  p.line('plain', 'A luta não terminou, mas ensinou alguma coisa.');
+  gainXp(game, p, xp);
+}
+
 /**
  * A creature died: whoever struck the last blow and the companions in the room share what it was worth.
  * The total grows a little with each companion and is split by level; then each one's share goes through the usual
@@ -160,7 +188,7 @@ export function groupView(p: Player): GroupMsg {
  */
 export function shareKillXp(game: Game, killer: Player, mob: Mob): Player[] {
   const { tables } = game.data;
-  const base = mob.def.xp ?? mobXp(tables, mob.level);
+  const base = worthOf(game, mob);
   const sharers = groupHere(killer).filter((m) => m.hp > 0);
   if (sharers.length <= 1) {
     gainXp(game, killer, killXp(base, killer.level, mob.level));

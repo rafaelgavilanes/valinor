@@ -115,8 +115,8 @@ export function parseDirection(word: string | undefined): Direction | null {
   return DIRECTIONS.find((d) => w.length >= 2 && DIR_TEXT[d].name.startsWith(w)) ?? null;
 }
 
-/** The chance of a passive skill kicking in right now. Using it is how it improves. */
-export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passive']>): boolean {
+/** The chance of a passive skill kicking in right now, against `foe` when it is a way of not being hit. Using it is how it improves. */
+export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passive']>, foe?: Being): boolean {
   const t = game.data.tables.passives;
   const top = kind === 'second-attack' ? t.secondAttack : kind === 'dodge' ? t.dodge : t.parry;
   for (const [id, def] of Object.entries(game.data.skills)) {
@@ -124,8 +124,8 @@ export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passi
     const level = def.classes[p.rec.cls];
     const known = learned(p, id);
     if (level === undefined || level > p.level || known <= 0) continue;
-    const worked = chance(game.rng, (known / 100) * top);
-    improve(game, p, id, def, worked, game.data.tables.practice.often);
+    const worked = chance(game.rng, (known / 100) * top + (foe ? (p.level - foe.level) * t.perLevel : 0));
+    improve(game, p, id, def, worked);
     return worked;
   }
   return false;
@@ -164,19 +164,25 @@ export function proficiencyMod(game: Game, p: Player): number {
 /** Every blow teaches the hand that gave it, and the one that lands teaches more. */
 export function practiceWeapon(game: Game, p: Player, landed: boolean): void {
   const h = handling(game, p, p.equipment.wield?.def);
-  if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, landed, game.data.tables.practice.often);
+  if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, landed);
 }
 
-/** A master only begins a skill: from the lesson on, it grows with use, right or wrong. `share`: how many of the uses count. */
-export function improve(game: Game, p: Player, id: string, def: SkillDef, success: boolean, share = 1): void {
+/**
+ * A master only begins a skill: from the lesson on, it grows with use, right or wrong. One that keeps its user waiting
+ * is used less in a fight, so each use is worth a lesson for every round of the wait.
+ */
+export function improve(game: Game, p: Player, id: string, def: SkillDef, success: boolean): void {
+  const { practice } = game.data.tables;
   const known = learned(p, id);
   if (known <= 0 || known >= 100) return;
-  if (share < 1 && !chance(game.rng, share * 100)) return;
-  const now = Math.min(100, known + lessonOfUse(game.data.tables, game.rng, known, p.attr('int'), success));
+  let now = known;
+  for (let i = Math.max(1, Math.min(practice.waitMax, def.cooldown)); i > 0; i--) now = Math.min(100, now + lessonOfUse(game.data.tables, game.rng, now, p.attr('int'), success));
   if (now === known) return;
   p.data.skills[id] = now;
   p.dirty = true;
   p.skillsDirty = true;
+  // Weapons and passive skills learn at every blow: a line for each would bury the fight.
+  if (now < 100 && def.kind === 'passive' && Math.floor(now / practice.tellEvery) === Math.floor(known / practice.tellEvery)) return;
   if (now < 100) return p.line('good', success ? `Você está melhorando em ${def.name}. (${now}%)` : `Você aprende com o erro: ${def.name}. (${now}%)`);
   // Mastery is a feat of its own, and pays like one.
   const prize = Math.floor(xpToNext(game.data.tables, p.level) * game.data.tables.practice.masterXp);
