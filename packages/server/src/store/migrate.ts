@@ -1,5 +1,5 @@
 import type { GameData, Tables } from '../data/schema';
-import { weaponTypeOf } from '../engine/rules';
+import { learnAt, weaponTypeOf } from '../engine/rules';
 import type { SavedItem } from '../world/item';
 import type { CharData } from './types';
 
@@ -15,14 +15,14 @@ function weaponSkills(skills: GameData['skills'], cls: string): Array<{ id: stri
 }
 
 /** What a new character already knows: the handling of the weapon it is born with, as far as a first lesson goes. */
-export function starterSkills(data: GameData, cls: string): Record<string, number> {
+export function starterSkills(data: GameData, cls: string, int: number): Record<string, number> {
   const known: Record<string, number> = {};
   for (const { key } of starterKit(data.tables, cls)) {
     const [area, id] = key.split(':');
     const def = data.areas.find((a) => a.id === area)?.objects[id ?? ''];
     const type = def ? weaponTypeOf(def) : null;
     const skill = weaponSkills(data.skills, cls).find((s) => s.type === type && s.level <= 1);
-    if (skill) known[skill.id] = data.tables.weapons.start;
+    if (skill) known[skill.id] = learnAt(data.tables, int);
   }
   return known;
 }
@@ -56,9 +56,9 @@ export function upgradeCharData(data: CharData, tables: Tables, cls: string, ski
     old.schemaVersion = 4;
   }
   if (old.schemaVersion < 5) {
-    // Version 4 had no proficiency with weapons. Whoever was already out there fought with whatever came to hand: every family of the class starts as known as a first weapon is.
+    // Version 4 had no proficiency with weapons. Whoever was already out there fought with whatever came to hand: every family of the class starts as well known as a first lesson can leave it.
     old.skills ??= {};
-    for (const { id } of weaponSkills(skills, cls)) old.skills[id] = Math.max(old.skills[id] ?? 0, tables.weapons.start);
+    for (const { id } of weaponSkills(skills, cls)) old.skills[id] = Math.max(old.skills[id] ?? 0, tables.practice.startMax);
     old.schemaVersion = 5;
   }
   if (old.schemaVersion < 6) {

@@ -1,4 +1,4 @@
-import { SUBJECTS, WEAPON_TYPES, type Attrs, type ClassDef, type MobDef, type ObjectDef, type SkillDef, type Subject, type Tables, type WeaponType } from '../data/schema';
+import { SUBJECTS, WEAPON_TYPES, type Attrs, type ClassDef, type CreatureKind, type MobDef, type ObjectDef, type SkillDef, type Subject, type Tables, type WeaponType } from '../data/schema';
 
 /** A source of numbers in [0, 1). The game uses Math.random; tests and the simulator pass their own. */
 export type Rng = () => number;
@@ -106,9 +106,10 @@ export function weaponTypeOf(def: ObjectDef): WeaponType | null {
   return def.weapon.type ?? WEAPON_TYPES.find((t) => t === def.held) ?? null;
 }
 
-/** The attack a proficiency adds or takes away, from how well the family is known (0 to 100). */
+/** The attack a proficiency adds or takes away, from how well the family is known (0 to 100). Only a family never learned takes any. */
 export function proficiencyBonus(tables: Tables, known: number): number {
-  return Math.floor(known / tables.weapons.step) + tables.weapons.base;
+  const { step, base } = tables.weapons;
+  return known <= 0 ? base : Math.max(0, Math.floor(known / step) + base);
 }
 
 /** Which of the three things to learn a skill is: the handling of a weapon, a spell, or a skill used by name (the passive ones with them). */
@@ -127,16 +128,49 @@ export function lessonCost(tables: Tables, level: number, free = false): { sessi
   return { sessions: 1 + Math.floor(level / t.sessionsEvery), gold: free ? 0 : level * t.goldPerLevel };
 }
 
-/** How well a thing is known right after the lesson. A quick mind starts further ahead. */
+/** How well a thing is known right after the lesson: the quicker the mind, the further ahead it starts. */
 export function learnAt(tables: Tables, int: number): number {
-  const t = tables.practice;
-  return Math.max(5, Math.min(95, Math.round(t.learnAt + t.perInt * attrBonus(int))));
+  const { startMin, startMax, intMin, intMax } = tables.practice;
+  const share = Math.max(0, Math.min(1, (int - intMin) / (intMax - intMin)));
+  return Math.round(startMin + (startMax - startMin) * share);
 }
 
-/** The chance in percent of an attempt teaching something: quicker while the thing is still new. */
-export function improveOdds(tables: Tables, known: number, int: number, base = tables.practice.improveChance): number {
-  const t = tables.practice;
-  return Math.round((known < t.quickBelow ? base * t.quickFactor : base) + 2 * Math.max(0, attrBonus(int)));
+/** How far below what is already known a try may fall and still teach something. A quick mind has more room. */
+function slackOf(tables: Tables, int: number): number {
+  return tables.practice.slack + 2 * Math.max(0, attrBonus(int));
+}
+
+/** The chance in percent of one use teaching anything at all. The less there is left to learn, the rarer it gets. */
+export function learnOdds(tables: Tables, known: number, int: number): number {
+  return Math.max(0, Math.min(100, 100 - known + slackOf(tables, int)));
+}
+
+/** The points one use teaches. Getting it wrong is worth one at most; getting it right may be worth `right`. */
+export function lessonOfUse(tables: Tables, rng: Rng, known: number, int: number, success: boolean): number {
+  // One roll decides both: the best rolls teach the most.
+  const luck = rng() * 100;
+  if (luck >= learnOdds(tables, known, int)) return 0;
+  return success && luck < 100 - known ? tables.practice.right : 1;
+}
+
+/** What a creature is, for whoever is better against its kind. Null for what is no creature, like a training dummy. */
+export function kindOf(def: MobDef): CreatureKind | null {
+  if (def.flags.includes('passive') || def.flags.includes('npc')) return null;
+  if (def.kind) return def.kind;
+  if (def.flags.includes('undead')) return 'undead';
+  switch (def.mini.body) {
+    case 'humanoid':
+      return 'people';
+    case 'goblin':
+      return 'goblin';
+    case 'skeleton':
+      return 'undead';
+    case 'blob':
+    case 'wisp':
+      return 'monster';
+    default:
+      return 'animal';
+  }
 }
 
 /** The subjects a master teaches to a class, in the order of the lists. Empty for who teaches that class nothing. */

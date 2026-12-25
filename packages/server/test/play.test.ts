@@ -107,7 +107,7 @@ describe('fleeing, damage in numbers and mastery', () => {
     game.rng = () => 0;
     c.clear();
     const before = p.data.xp;
-    improve(game, p, id, game.data.skills[id]!);
+    improve(game, p, id, game.data.skills[id]!, true);
     await c.cmd('hora');
     const prize = Math.floor(xpToNext(game.data.tables, 1) * 0.1);
     expect(p.data.skills[id]).toBe(100);

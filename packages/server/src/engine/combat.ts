@@ -20,6 +20,7 @@ import { barsTheWay, bossRound, special } from './specials';
 import { contractKill } from './contracts';
 import { petForages, petRound } from './pets';
 import { gainRenown, shiftAlign, smite } from './standing';
+import { strike } from './strike';
 import { attrBonus, between, blowTier, chance, hitChance, playerAttack, refKey, roll, xpToNext } from './rules';
 
 // ------------------------------------------------------------ numbers
@@ -113,6 +114,8 @@ export function startFight(game: Game, a: Being, v: Being): void {
 // ------------------------------------------------------------ blows
 
 const BLOW = ['arranha', 'acerta', 'golpeia', 'DILACERA'] as const;
+/** The verb of a critical hit, whatever the health it takes. */
+export const CRIT = 'MASSACRA';
 const BLOW_TAIL = ['.', '.', ' com força.', '!'] as const;
 
 function oneAttack(game: Game, a: Being, v: Being): void {
@@ -127,12 +130,12 @@ function oneAttack(game: Game, a: Being, v: Being): void {
     if (isPlayer(a)) a.line('miss', `Você erra ${v.name}.`);
     if (isPlayer(v)) v.line('miss', `${a.Name} erra você.`);
     world.toRoom(room, 'miss', `${a.Name} erra ${v.name}.`, [a, v]);
+    if (isPlayer(a)) practiceWeapon(game, a, false);
     world.fx(room, 'miss', v, a);
     // Even a miss is a provocation.
     retaliate(game, v, a);
     return;
   }
-  if (isPlayer(a)) practiceWeapon(game, a);
   // A trained body gets out of the way, a trained hand turns the blade aside.
   if (isPlayer(v) && !asleep && v.dazed <= 0) {
     const how = passive(game, v, 'dodge') ? 'dodge' : v.equipment.wield && passive(game, v, 'parry') ? 'parry' : null;
@@ -145,13 +148,16 @@ function oneAttack(game: Game, a: Being, v: Being): void {
       return;
     }
   }
-  const amount = rollDamage(game, a) * (asleep ? 2 : 1);
+  const { amount, crit } = strike(game, a, v, rollDamage(game, a) * (asleep ? 2 : 1));
   const tier = blowTier(amount, v.maxHp);
   // Whoever asked for numbers reads the damage beside the blow.
   const count = (p: Player): string => (setting(p, 'damage') ? ` [${amount}]` : '');
-  if (isPlayer(a)) a.line('hit', `Você ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}${count(a)}`);
-  if (isPlayer(v)) v.line('damage', `${a.Name} ${BLOW[tier]} você${BLOW_TAIL[tier]}${count(v)}`);
-  world.toRoom(room, 'plain', `${a.Name} ${BLOW[tier]} ${v.name}${BLOW_TAIL[tier]}`, [a, v]);
+  const verb = crit ? CRIT : BLOW[tier];
+  const tail = crit ? '! Acerto crítico.' : BLOW_TAIL[tier];
+  if (isPlayer(a)) a.line('hit', `Você ${verb} ${v.name}${tail}${count(a)}`);
+  if (isPlayer(v)) v.line('damage', `${a.Name} ${verb} você${tail}${count(v)}`);
+  world.toRoom(room, 'plain', `${a.Name} ${verb} ${v.name}${tail}`, [a, v]);
+  if (isPlayer(a)) practiceWeapon(game, a, true);
   hurt(game, v, amount, a);
   if (isPlayer(a) && v instanceof Mob && v.hp > 0 && v.room.mobs.has(v)) envenom(game, a, v);
 }

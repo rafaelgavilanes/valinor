@@ -59,7 +59,7 @@ function showSkills(game: Game, p: Player, upTo?: number, subjects: Subject[] = 
           span('dim', `${String(level).padStart(2)} `),
           // The families have short names and a longer last column: their own widths, so the line still fits a phone.
           span(ahead ? 'dim' : known > 0 ? 'value' : 'label', capitalize(def.name).padEnd(def.weapon ? 10 : 18)),
-          span(ahead ? 'dim' : toLearn ? 'gold' : known >= t.practice.quickBelow ? 'good' : 'value', ` ${cost ? state.padEnd(13) : state}`),
+          span(ahead ? 'dim' : toLearn ? 'gold' : known >= t.practice.good ? 'good' : 'value', ` ${cost ? state.padEnd(13) : state}`),
           ...(cost ? [span(costClass, ` ${cost}`)] : []),
         ],
         [
@@ -154,8 +154,8 @@ export const skillCommands: CommandDef[] = [
       p.vitalsDirty = true;
       p.line('good', `${master.Name} ensina você: ${def.name}. (${now}%)`);
       const paid = `Custou ${priceText(cost).replace(', ', ' e ').replace(' ouro', ' de ouro')}.`;
-      if (def.weapon) p.line('system', `Com uma arma dessa família na mão: ataque ${signed(proficiencyBonus(data.tables, now))}. Ela sobe com os golpes que acertam. ${paid}`);
-      else p.line('system', `${def.kind === 'passive' ? 'Funciona por conta própria, sem comando.' : `Para usar: ${usage(def)}.`} Ela sobe com o uso. ${paid}`);
+      if (def.weapon) p.line('system', `Com uma arma dessa família na mão: ataque ${signed(proficiencyBonus(data.tables, now))}. Ela sobe a cada golpe, e mais com os que acertam. ${paid}`);
+      else p.line('system', `${def.kind === 'passive' ? 'Funciona por conta própria, sem comando.' : `Para usar: ${usage(def)}.`} Ela sobe com o uso: errar ensina, acertar ensina mais. ${paid}`);
       game.world.toRoom(p.room, 'plain', `${p.name} pratica com ${master.name}.`, [p]);
       game.world.refreshRoom(p.room);
     },

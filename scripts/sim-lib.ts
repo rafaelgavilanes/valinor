@@ -8,7 +8,7 @@ import { loadConfig } from '../packages/server/src/config';
 import { loadGameData } from '../packages/server/src/data/loader';
 import type { SkillDef } from '../packages/server/src/data/schema';
 import { levelUp } from '../packages/server/src/engine/advance';
-import { weaponTypeOf } from '../packages/server/src/engine/rules';
+import { learnAt, weaponTypeOf } from '../packages/server/src/engine/rules';
 import { classSkills } from '../packages/server/src/engine/skills';
 import { Game } from '../packages/server/src/game';
 import { DevAuth } from '../packages/server/src/net/auth';
@@ -84,6 +84,9 @@ export interface Fighter {
   items: Item[];
 }
 
+/** How well every skill is known, in percent. SIM_KNOWN changes it; 0 is what the lesson alone leaves. */
+const KNOWN = Number(process.env.SIM_KNOWN ?? 85);
+
 const newborn = new WeakMap<Player, { data: CharData; level: number }>();
 
 /** Takes a character to a level with average rolls, every skill of the level at 85% and the best gear of the data files. */
@@ -99,7 +102,7 @@ export function prepare(p: Player, cls: string, level: number): Fighter {
   game.rng = () => 0.5;
   while (p.level < level) levelUp(game, p);
   game.rng = rng;
-  for (const s of classSkills(game, cls)) if (s.level <= level) p.data.skills[s.id] = 85;
+  for (const s of classSkills(game, cls)) if (s.level <= level) p.data.skills[s.id] = KNOWN || learnAt(game.data.tables, p.attr('int'));
   p.data.affects = [];
   return { p, cls, level, snapshot: structuredClone(p.rec.data), items: gear(cls, level) };
 }

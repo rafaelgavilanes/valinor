@@ -811,6 +811,7 @@ mobs:
     desc: Asas de couro de um braço de envergadura e uma cara que é quase toda orelha. Vive do que voa, e você não voa. Se ninguém mexe com ele, fica onde está.
     level: 10
     flags: [wander]
+    kind: animal
     loot: [{ item: bat-wing, chance: 45 }]
     death: O morcego-das-furnas cai girando e fica quieto no chão.
     mini: { body: wisp, color: '#3a3038', accent: '#6a4a5a', scale: 0.8 }

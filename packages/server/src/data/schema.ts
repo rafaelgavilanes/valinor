@@ -131,6 +131,13 @@ const miniSchema = z
 export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', 'wimpy', 'undead', 'boss', 'passive', 'nocorpse', 'banker', 'innkeeper', 'contracts', 'pets'] as const;
 
 /**
+ * What a creature is, for whoever is better against its kind. Left out of the area file, it follows the body of the figure:
+ * see `kindOf`.
+ */
+export const CREATURE_KINDS = ['animal', 'goblin', 'people', 'undead', 'monster'] as const;
+export type CreatureKind = (typeof CREATURE_KINDS)[number];
+
+/**
  * What a temporary effect does besides its numbers.
  * sleep: the creature neither acts nor defends until it is hurt. poison: recovery drops by half.
  * light: the character shines as a torch does. sneak: aggressive creatures may not notice the character.
@@ -228,6 +235,8 @@ const mobSchema = z
     level: z.number().int().min(1).max(60).default(1),
     flags: z.array(z.enum(MOB_FLAGS)).default([]),
     mini: miniSchema.default({ body: 'humanoid' }),
+    /** What it is, when the body of the figure does not tell: a bat drawn as a wisp is an animal. */
+    kind: z.enum(CREATURE_KINDS).optional(),
     /** What the creature says to FALAR, one entry at a time, in order. */
     talk: z.array(z.string().min(1)).default([]),
     // Health, attack, defense, damage and experience come from the level, by the tables. Write them only to stray from it.
@@ -522,6 +531,8 @@ const raceSchema = z
     desc: z.string(),
     mods: z.partialRecord(attr, z.number().int()).default({}),
     extraPoints: z.number().int().default(0),
+    /** The kind of creature this people fights best: more damage against it. */
+    foe: z.enum(CREATURE_KINDS),
     perk: z.string(),
     /** What the perk does, for the engine. */
     traits: z
@@ -558,6 +569,10 @@ const classSchema = z
     hp: range,
     mana: range,
     attackFactor: z.number().positive(),
+    /** The kind of creature this class fights best: more damage against it. */
+    foe: z.enum(CREATURE_KINDS),
+    /** Added to the chance in percent of a critical hit. */
+    crit: z.number().min(0).default(0),
     /** Suggested split of the creation points, offered as a one-tap choice. */
     suggested: z.partialRecord(attr, z.number().int().nonnegative()),
   })
@@ -700,20 +715,38 @@ export const tablesSchema = z
       .object({ contract: z.number().int(), boss: z.number().int(), ranks: z.array(z.object({ at: z.number().int().nonnegative(), name: z.string().min(1) }).strict()).min(1) })
       .strict(),
     /**
-     * Learning. A master teaches a thing once: it starts at `learnAt` percent (plus `perInt` for each point of INT bonus) and from
-     * there only use takes it further, at `improveChance` percent an attempt, times `quickFactor` while it is below `quickBelow`.
+     * Learning. A master teaches a thing once: it starts between `startMin` and `startMax` percent, by the intelligence of who learns
+     * (`startMin` at `intMin` or less, `startMax` at `intMax` or more). From there only use takes it further, right or wrong:
+     * see `lessonOfUse`. `right` is the most that getting it right teaches, `slack` keeps the last points within reach, and `often` is the
+     * share of the uses that count for what is used many times in one fight (weapons and passive skills). From `good` on, the lists show it in green.
      * A lesson costs one practice for each `sessionsEvery` levels of the thing begun, and `goldPerLevel` gold a level.
      */
     practice: z
-      .object({ learnAt: z.number().min(1).max(100), perInt: z.number(), improveChance: z.number(), quickBelow: z.number(), quickFactor: z.number().positive(), sessionsEvery: z.number().int().positive(), goldPerLevel: z.number().int().min(0), masterXp: z.number().min(0).max(1) })
+      .object({
+        startMin: z.number().min(1).max(100),
+        startMax: z.number().min(1).max(100),
+        intMin: z.number().int(),
+        intMax: z.number().int(),
+        right: z.number().int().positive(),
+        slack: z.number().min(0),
+        often: z.number().positive().max(1),
+        good: z.number(),
+        sessionsEvery: z.number().int().positive(),
+        goldPerLevel: z.number().int().min(0),
+        masterXp: z.number().min(0).max(1),
+      })
       .strict(),
+    /** Critical hits. `base`: chance in percent, plus `perBonus` for each point of the attribute's bonus and what the class adds. `mob`: the chance of a creature. `times`: what the damage is multiplied by. */
+    crit: z.object({ base: z.number().min(0), perBonus: z.number().min(0), mob: z.number().min(0), times: z.number().min(1) }).strict(),
+    /** How much more damage, in percent, the race and the class each deal to the kind of creature they fight best. */
+    foeBonus: z.number().min(0),
     /** Passive skills: chance in percent when the skill is at 100%. */
     passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number() }).strict(),
     /**
-     * Proficiency with a family of weapons. The attack it adds is floor(known / step) + base, so a family never learned is `base`.
-     * `start` is what a new character knows of the weapon it is born with; `improveChance` is the chance in percent of learning from a blow that lands.
+     * Proficiency with a family of weapons. The attack it adds is floor(known / step) + base, never below zero once
+     * the family is learned; one never learned is `base`.
      */
-    weapons: z.object({ start: z.number().int().min(0).max(100), step: z.number().positive(), base: z.number().int(), improveChance: z.number().min(0) }).strict(),
+    weapons: z.object({ step: z.number().positive(), base: z.number().int() }).strict(),
     /** Trades. `fireTicks`: how long a campfire burns. `noShovel`: what digging with bare hands is worth, as a share of the chance. */
     crafts: z.object({ fireTicks: z.number().int().positive(), noShovel: z.number().positive().max(1) }).strict(),
     /** Chance in percent that a poisoned blade poisons with a blow. */

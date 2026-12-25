@@ -67,7 +67,7 @@ describe('attribute points', () => {
       'Força        16  bônus +3 (sobe no 18)  ataque e dano',
       'Destreza     12  bônus +1 (sobe no 14)  defesa e fuga',
       'Constituição 13  bônus +1 → +2  vida por nível',
-      'Inteligência 10  bônus +0 (sobe no 12)  mais por prática',
+      'Inteligência 10  bônus +0 (sobe no 12)  quanto você aprende',
       'Sabedoria    11  bônus +0 → +1  práticas por nível',
       'Você tem 1 ponto para gastar. MELHORAR FORÇA, ou toque numa linha. Não dá para desfazer.',
     ]);

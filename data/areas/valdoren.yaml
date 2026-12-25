@@ -1707,6 +1707,7 @@ mobs:
     desc: Maior que os outros, e mais esperto do que um rato tem direito de ser. Usa uma tampa de panela de couraça e um espeto de assar de lança, e leva o serviço a sério.
     level: 4
     flags: [sentinel, aggressive, assist]
+    kind: animal
     gold: [3, 8]
     loot:
       - { item: rawhide-bracers, chance: 20 }
@@ -1721,6 +1722,7 @@ mobs:
     desc: Um rato do tamanho de um homem, gordo, grisalho e coroado com um aro de arame e dentes. Um dos incisivos cresceu torto e lhe sai da boca como um punhal. Há inteligência naqueles olhos, e nenhuma boa vontade.
     level: 6
     flags: [sentinel, aggressive, boss]
+    kind: animal
     hp: 190
     damage: [2, 5, 3]
     xp: 800
@@ -1755,6 +1757,7 @@ mobs:
     desc: Cinzenta, fria e do tamanho de um cão deitado. Bate devagar e aguenta muito, porque quase tudo nela é lesma.
     level: 3
     flags: [sentinel]
+    kind: animal
     hp: 48
     attack: 4
     loot: [{ item: slug-gland, chance: 50 }]

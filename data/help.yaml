@@ -61,9 +61,9 @@
     ATRIBUTOS mostra o que cada número seu está dando agora, com a conta do ataque, da defesa e do dano.
     A cada 3 níveis você ganha 1 ponto de atributo. MELHORAR mostra onde gastar; MELHORAR FORÇA gasta.
     Força: ataque e dano com a maioria das armas, e o peso que você carrega.
-    Destreza: defesa, fuga, movimento, e ataque e dano com arma perfurante.
+    Destreza: defesa, fuga, movimento, acerto crítico, e ataque e dano com arma perfurante.
     Constituição: vida a cada nível e vida que volta com o tempo.
-    Inteligência: mana (menos para clérigos e druidas), dano das magias de mago e quanto rende cada PRATICAR.
+    Inteligência: mana (menos para clérigos e druidas), dano das magias de mago e aprendizado: o que o mestre ensina começa entre 25% e 50%, conforme ela.
     Sabedoria: práticas a cada nível. Para clérigos e druidas, também mana e dano das magias.
     Cada 2 pontos acima de 10 valem +1: com 12 é +1, com 14 é +2. Abaixo de 10, tira.
     Ataque contra defesa decide se o golpe acerta. Cada ponto de diferença vale 3% de chance.
@@ -125,6 +125,8 @@
   text: |
     MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
     CONSIDERAR <alvo> compara a criatura com você, antes da luta.
+    Às vezes um golpe sai certeiro demais: é o acerto crítico. Você MASSACRA o bicho e tira o dobro. Magia também tem crítico, e as criaturas também.
+    Cada raça e cada classe bate 10% mais forte num tipo de criatura: animais, goblins, gente, mortos-vivos ou monstros. CONSIDERAR avisa, e ATRIBUTOS mostra os seus.
     FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, mas não custa nada.
     ESTILO troca o jeito de lutar: DEFENSIVO apanha menos e bate menos, AGRESSIVO bate mais e apanha mais.
     COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor, até metade da sua vida. COVARDIA 0 desliga.
@@ -139,7 +141,8 @@
   text: |
     PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende, em listas separadas: perícias, magias, armas e ofícios.
     Para aprender, vá ao mestre e digite PRATICAR <nome>. A aula gasta práticas e um pouco de ouro; cada nível traz mais práticas.
-    O mestre ensina cada coisa uma vez só. Depois da aula, só o uso melhora: quanto mais você usa, mais dá certo.
+    O mestre ensina cada coisa uma vez só, e ela começa entre 25% e 50%, conforme a sua Inteligência. Depois da aula, só o uso melhora.
+    Errar também ensina: 1 ponto. Acertar ensina mais: até 2. Perto dos 100% fica mais raro.
     Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen, ofícios com Hroda. PERICIAS diz em que casa está cada um.
     Mestre Aldric, na escola, ensina o começo de tudo, sem cobrar ouro.
     Perícia se usa pelo nome: CHUTAR RATO. Gasta movimento.

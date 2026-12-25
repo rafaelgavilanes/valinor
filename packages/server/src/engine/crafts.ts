@@ -62,7 +62,7 @@ const JOBS: Record<Craft, (game: Game, p: Player, args: string[]) => Job> = {
     const body = word ? byWord(bodies, word) : (bodies.find((b) => b.corpse!.meat) ?? bodies[0]);
     if (!body) return bodies.length ? 'Não há corpo assim aqui.' : 'Não há corpo de caça aqui para fatiar.';
     const meat = body.corpse!.meat;
-    if (!meat) return `Não há carne que se aproveite em ${body.name}.`;
+    if (!meat) return `Não há carne que se aproveite n${body.name}.`;
     return {
       done() {
         delete body.corpse!.meat;
@@ -177,12 +177,13 @@ export function useCraft(game: Game, p: Player, id: string, def: SkillDef, args:
   p.dirty = true;
   reveal(game, p, false);
   const odds = Math.round(known * (job.odds ?? 1));
-  if (chance(game.rng, Math.max(5, Math.min(known >= 100 ? 100 : 97, odds)))) job.done();
+  const worked = chance(game.rng, Math.max(5, Math.min(known >= 100 ? 100 : 97, odds)));
+  if (worked) job.done();
   else {
     job.fail();
     game.world.toRoom(p.room, 'plain', `${capitalize(p.name)} tenta ${def.name} e não consegue.`, [p]);
   }
-  improve(game, p, id, def);
+  improve(game, p, id, def, worked);
 }
 
 /** Puts an object under the ground of the room, out of sight. */

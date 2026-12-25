@@ -12,13 +12,14 @@ import { isPlayer, type Being } from '../world/being';
 import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import { addAffect, dropAffects, reveal } from './affects';
-import { hurt, rollDamage, setFighting, whyNotAttack } from './combat';
+import { CRIT, hurt, rollDamage, setFighting, whyNotAttack } from './combat';
 import { areaWake, homeRoom, onThePath } from './death';
 import { PULSES } from './loop';
-import { attrBonus, between, chance, improveOdds, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf, xpToNext } from './rules';
+import { attrBonus, between, chance, lessonOfUse, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf, xpToNext } from './rules';
 import { gainXp } from './advance';
 import { groupHere } from './group';
 import { useCraft } from './crafts';
+import { strike } from './strike';
 
 export interface SkillRef {
   id: string;
@@ -123,9 +124,9 @@ export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passi
     const level = def.classes[p.rec.cls];
     const known = learned(p, id);
     if (level === undefined || level > p.level || known <= 0) continue;
-    if (!chance(game.rng, (known / 100) * top)) return false;
-    improve(game, p, id, def);
-    return true;
+    const worked = chance(game.rng, (known / 100) * top);
+    improve(game, p, id, def, worked, game.data.tables.practice.often);
+    return worked;
   }
   return false;
 }
@@ -160,21 +161,23 @@ export function proficiencyMod(game: Game, p: Player): number {
   return handling(game, p, p.equipment.wield?.def)?.bonus ?? 0;
 }
 
-/** A blow that lands teaches the hand that gave it. */
-export function practiceWeapon(game: Game, p: Player): void {
+/** Every blow teaches the hand that gave it, and the one that lands teaches more. */
+export function practiceWeapon(game: Game, p: Player, landed: boolean): void {
   const h = handling(game, p, p.equipment.wield?.def);
-  if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, game.data.tables.weapons.improveChance);
+  if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, landed, game.data.tables.practice.often);
 }
 
-/** A master only begins a skill: from the lesson on, it grows with use. */
-export function improve(game: Game, p: Player, id: string, def: SkillDef, percent = game.data.tables.practice.improveChance): void {
+/** A master only begins a skill: from the lesson on, it grows with use, right or wrong. `share`: how many of the uses count. */
+export function improve(game: Game, p: Player, id: string, def: SkillDef, success: boolean, share = 1): void {
   const known = learned(p, id);
   if (known <= 0 || known >= 100) return;
-  if (!chance(game.rng, improveOdds(game.data.tables, known, p.attr('int'), percent))) return;
-  p.data.skills[id] = known + 1;
+  if (share < 1 && !chance(game.rng, share * 100)) return;
+  const now = Math.min(100, known + lessonOfUse(game.data.tables, game.rng, known, p.attr('int'), success));
+  if (now === known) return;
+  p.data.skills[id] = now;
   p.dirty = true;
   p.skillsDirty = true;
-  if (known + 1 < 100) return p.line('good', `Você está melhorando em ${def.name}. (${known + 1}%)`);
+  if (now < 100) return p.line('good', success ? `Você está melhorando em ${def.name}. (${now}%)` : `Você aprende com o erro: ${def.name}. (${now}%)`);
   // Mastery is a feat of its own, and pays like one.
   const prize = Math.floor(xpToNext(game.data.tables, p.level) * game.data.tables.practice.masterXp);
   p.line('good', `Você domina ${def.name} por completo!`);
@@ -349,8 +352,8 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
     p.line('miss', def.msg.fail ? fill(def.msg.fail, 'você', targetName) : def.kind === 'spell' ? `Você perde a concentração, e ${def.name} se desfaz.` : `Você tenta ${def.name}, mas não dá certo.`);
     world.toRoom(p.room, 'plain', def.kind === 'spell' ? `${p.name} tropeça nas palavras de uma magia.` : `${p.name} tenta ${def.name} e erra.`, [p]);
     if (def.effects.some((e) => hostile(def, e) || e.type === 'steal')) for (const t of aimed.targets) if (t instanceof Mob) startFight(t);
-    // Getting it wrong teaches too.
-    improve(game, p, id, def);
+    // Getting it wrong teaches too, only less.
+    improve(game, p, id, def, false);
     return;
   }
   p.data.mana -= mana;
@@ -372,7 +375,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
     }
     if (target instanceof Mob && def.effects.some((e) => hostile(def, e))) startFight(target);
   }
-  improve(game, p, id, def);
+  improve(game, p, id, def, true);
 }
 
 function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: Being, dir?: Direction): void {
@@ -383,7 +386,12 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
       amount += e.perLevel * p.level + (e.attr ? Math.max(0, attrBonus(p.attr(e.attr))) : 0);
       amount *= e.times + e.timesPerLevel * p.level;
       if (target instanceof Mob && target.has('undead')) amount *= e.undead;
-      hurt(game, target, Math.max(1, Math.round(amount)), p);
+      const hit = strike(game, p, target, amount, e.weapon ? 'dex' : e.attr);
+      if (hit.crit) {
+        p.line('hit', `Acerto crítico! Você ${CRIT} ${target.name}.`);
+        world.toRoom(p.room, 'plain', `Acerto crítico! ${p.Name} ${CRIT} ${target.name}.`, [p]);
+      }
+      hurt(game, target, hit.amount, p);
       return;
     }
     case 'heal': {

@@ -41,7 +41,7 @@ describe('long answers as coloured text', () => {
       'Força          16  +3 ataque e dano',
       'Destreza       12  +1 defesa e fuga',
       'Constituição   13  +1 vida por nível',
-      'Inteligência   10  +0 mais por prática',
+      'Inteligência   10  +0 quanto você aprende',
       'Sabedoria      11  +0 práticas por nível',
       'Combate',
       'Ataque          4   Abates          0',

@@ -47,7 +47,7 @@ export function attrUses(data: GameData, cls: string, a: Attr): string[] {
     case 'con':
       return ['vida por nível', 'vida que volta no descanso'];
     case 'int':
-      return [...mana, ...skills, 'mais por prática'];
+      return [...mana, ...skills, 'quanto você aprende'];
     case 'wis':
       return [...mana, ...skills, 'práticas por nível'];
   }
@@ -159,11 +159,14 @@ export function oddsLines(game: Game, level: number, before: Numbers, after: Num
   return out;
 }
 
-/** The ladder of a proficiency in words: "0% dá −2, 25% dá −1, 50% dá +0, 75% dá +1, 100% dá +2". */
+/** The ladder of a proficiency in words: "sem aula −2, com a aula +0, 75% dá +1, 100% dá +2". */
 export function proficiencyScale(tables: Tables): string {
-  const marks: number[] = [];
-  for (let known = 0; known < 100; known += tables.weapons.step) marks.push(known);
-  return [...marks, 100].map((known) => `${known}% dá ${signed(proficiencyBonus(tables, known))}`).join(', ');
+  const steps = [`sem aula ${signed(proficiencyBonus(tables, 0))}`, `com a aula ${signed(proficiencyBonus(tables, 1))}`];
+  for (let known = 2; known <= 100; known++) {
+    const bonus = proficiencyBonus(tables, known);
+    if (bonus !== proficiencyBonus(tables, known - 1)) steps.push(`${known}% dá ${signed(bonus)}`);
+  }
+  return steps.join(', ');
 }
 
 /** Why the character cannot put this on, or null when it can. */

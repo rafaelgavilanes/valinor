@@ -758,6 +758,7 @@ mobs:
     desc: Verde-escuro, largo e mole, com olhos de ouro velho e uma boca que dá a volta na cabeça. Come o que couber nela. Se ninguém o incomoda, ele continua esperando mosca.
     level: 5
     flags: [wander, assist]
+    kind: animal
     loot:
       - { item: frog-legs, chance: 55 }
     death: O sapo-boi dá um último ronco, vira de barriga para cima e fica.
@@ -771,6 +772,7 @@ mobs:
     desc: Milhares de moscas gordas, que voam juntas como se fossem um bicho só. Cada uma tira um pedacinho. É difícil acertar um golpe com os olhos fechados.
     level: 5
     flags: [wander, aggressive, nocorpse]
+    kind: animal
     hp: 36
     defense: 9
     damage: [1, 5, 1]
@@ -902,6 +904,7 @@ mobs:
     desc: Um sapo-boi do tamanho de uma vaca deitada, cinzento de idade, com um olho cego e o outro atento. A língua dele alcança a beira da ilhota. Tudo o que pisa aqui é dele, ou é comida.
     level: 8
     flags: [sentinel, aggressive]
+    kind: animal
     hp: 150
     xp: 780
     loot:

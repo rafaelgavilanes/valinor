@@ -104,12 +104,14 @@ A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Tod
 Como se aprende, no padrão Diku:
 
 - O personagem nasce com 3 **práticas** e ganha, a cada nível, 2 + bônus de SAB (o Humano ganha uma a mais de tempos em tempos).
-- `praticar` diante de um mestre mostra a lista. `praticar <nome>` é a aula: o mestre ensina cada coisa uma vez só, e ela começa em 50% + 3% por ponto de bônus de INT.
+- `praticar` diante de um mestre mostra a lista. `praticar <nome>` é a aula: o mestre ensina cada coisa uma vez só, e ela começa entre 25% (INT 10 ou menos) e 50% (INT 18 ou mais), um pouco a mais por ponto de Inteligência (pedido de 25/12/2026). A arma com que o personagem nasce segue a mesma conta.
 - A aula custa práticas (1, mais 1 a cada 5 níveis da perícia) e ouro (5 por nível da perícia; na escola não custa ouro). Os números ficam em `tables.yaml › practice`.
 - Há três coisas para aprender, cada uma com a sua lista e o seu mestre: perícias, magias e armas (a proficiência em cada família de arma). Em Valdoren, cada mestre ensina a todas as classes: armas com a capitã Maera (Quartel da Muralha), perícias com a batedora Lysa (Casa dos Batedores) e magias com Mestre Orvalen (Torre do Lume). As outras cinco casas de classe continuam na cidade, sem ensino.
 - Mestre Aldric, na escola, ensina o começo das três coisas (níveis 1 e 2) a todas as classes. O mestre é uma criatura com `teaches: { subjects?: [skill, spell, weapon], classes?: [...], upTo? }` no arquivo da área; sem `subjects` ensina tudo, sem `classes` ensina a todas. O validador exige um mestre sem `upTo` para cada assunto de cada classe.
 - Ofícios (`craft` em `skills.yaml`): perícias de fora da luta, abertas a todas as classes, numa lista própria, com mestra própria (Hroda, Tenda do Urso). Fogueira, fatiar, cozinhar, pescar, minerar e cavar; o que cada uma faz está em `engine/crafts.ts`, e o que o mundo oferece a elas está nos dados (`meat` na criatura, `raw`/`fuel`/`tool` no objeto, `fire`/`fish`/`ore`/`buried` na sala). Não entram na fileira de botões da luta.
-- Depois da aula só o uso melhora, até 100%: 12% de chance a cada tentativa (acerto ou erro), 30% enquanto a perícia está abaixo de 75%. A proficiência em arma sobe com os golpes que acertam (6%, 15% abaixo de 75%).
+- Depois da aula só o uso melhora, até 100%, e errar também ensina. Errar vale no máximo 1 ponto, e acertar até 2. Quem sabe K% ganha 2 pontos num acerto em (100 − K)% das vezes e 1 ponto em mais 25% delas; num erro, 1 ponto nas duas faixas juntas. Cada ponto de bônus de INT soma 2% à segunda faixa. A conta está em `rules.ts › lessonOfUse`, e os números em `tables.yaml › practice`.
+- Em usos, com INT 10: uns 50 para ir de 25% a 75%, e uns 105 até 100%. Antes de 25/12/2026 eram 83 de 50% a 75% e 290 até 100%.
+- Arma e perícia passiva são usadas muitas vezes numa luta: só 30% dos usos contam (`often`). O golpe que erra e a esquiva que não vem também ensinam.
 - A chance de dar certo é o quanto se sabe. Magia que falha gasta metade da mana. Perícia marcada com `contest` também depende da diferença de nível para o alvo.
 - Perícia se usa pelo nome (`chutar rato`); magia, com `conjurar` (`conjurar centelha rato`, ou `cj cent rato`). Nome de mais de uma palavra não precisa de aspas.
 - Depois de usar uma perícia ou magia, o personagem só age de novo na rodada seguinte. Algumas ainda têm recarga própria, em rodadas.
@@ -136,8 +138,7 @@ Como se aprende, no padrão Diku:
 Como se aprende, no padrão Diku:
 
 - Cada nível dá **práticas**: 2 + bônus de SAB, mínimo 1.
-- `praticar` na guilda mostra a lista. `praticar <perícia>` gasta uma prática e sobe a perícia em 15% + INT, até 75%.
-- De 75% a 100% a perícia sobe sozinha, com o uso.
+- `praticar` diante de um mestre mostra a lista e paga a aula. Dali em diante só o uso melhora: os números estão na seção 4.
 - Perícia ativa e magia têm custo (mana ou movimento) e recarga em rodadas. `conjurar 'casca de pedra' <alvo>` ou a forma curta `c casca`.
 - Efeitos temporários duram em ticks e aparecem em `efeitos`: bênção, casca de pedra, amparo, veneno, torpor, quebranto, fúria.
 
@@ -198,7 +199,9 @@ Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
 - **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
 - Ataques por rodada: 1, mais o de `segundo ataque` (60% de chance com a perícia em 100%). `esquivar` e `aparar` tiram 20% dos golpes cada; aparar exige arma na mão.
 - **Risco:** o golpe da criatura é 1d(3 + nível) + 0,8 × nível. Contra criatura do mesmo nível, quem está com o melhor equipamento perde uns 15% da vida por luta, e quem está mal vestido bem mais: três ou quatro lutas pedem descanso. Chefe não cai para um personagem sozinho.
-- As mensagens mudam com o tamanho do golpe, como no protótipo: arranha, acerta, golpeia com força, DILACERA.
+- As mensagens mudam com o tamanho do golpe, como no protótipo: arranha, acerta, golpeia com força, DILACERA. O acerto crítico tem palavra própria: MASSACRA.
+- **Acerto crítico:** o golpe que acerta pode sair com o dano em dobro. Chance: 5%, mais 1% por ponto de bônus de DES (nas magias, do atributo da magia), mais o da classe (Ladino 5, Ranger 3, Guerreiro 2). Criatura: 3%. Vale para golpe comum, perícia e magia de dano; golpe próprio de criatura e mordida de mascote não têm crítico (`tables.yaml › crit`, `engine/strike.ts`).
+- **Vantagem por tipo de criatura:** a raça e a classe batem 10% mais forte num tipo cada uma, no mínimo 1 ponto, e as duas somam quando o tipo é o mesmo (`foe` em `races.yaml` e `classes.yaml`, `tables.yaml › foeBonus`). Raças: Humano, gente; Anão e Halfling, animais; Elfo, monstros; Meio-Elfo, goblins. Classes: Guerreiro, goblins; Mago e Druida, monstros; Clérigo, mortos-vivos; Ladino, gente; Ranger, animais. O tipo da criatura vem do corpo da figura e da marca `undead`; `kind` no arquivo da área corrige o que a figura não conta (morcego, sapo). `considerar` e `atributos` mostram.
 - `condição` e a barra do alvo mostram o estado do inimigo em faixas (em plena forma, arranhado, ferido, sangrando muito, quase morto).
 
 Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `assist` (ajuda as iguais), `wimpy` (foge com pouca vida), `wander` (anda entre salas da área), `sentinel` (não sai do lugar), `undead`, `boss`.

@@ -122,7 +122,7 @@ export const infoCommands: CommandDef[] = [
         const cost = [s.cost.mana ? `${s.cost.mana} de mana` : '', s.cost.move ? `${s.cost.move} de movimento` : ''].filter(Boolean);
         const tw = game.data.tables;
         const passive = s.weapon
-          ? `Vale sozinha, com uma arma dessa família na mão: quanto mais você sabe, mais ataque. Quem ensina armas dá a primeira lição; daí em diante ela sobe com os golpes que acertam. Arma de família que a sua classe não treina fica sempre em ${signed(proficiencyBonus(tw, 0))}. ${capitalize(proficiencyScale(tw))}.`
+          ? `Vale sozinha, com uma arma dessa família na mão: quanto mais você sabe, mais ataque. Quem ensina armas dá a primeira lição; daí em diante ela sobe a cada golpe, e mais com os que acertam. Arma de família que a sua classe não treina tira sempre ${-proficiencyBonus(tw, 0)} de ataque. ${capitalize(proficiencyScale(tw))}.`
           : 'Funciona por conta própria, sem comando. Quanto mais praticada, mais vezes acontece.';
         const how = `Como usar: ${usage(s)}.${cost.length ? ` Custa ${cost.join(' e ')}.` : ''}${s.cooldown ? ` Fica pronta de novo em ${s.cooldown} rodadas.` : ''}`;
         const parts: CardPart[] = [{ k: 'text', s: s.desc }];

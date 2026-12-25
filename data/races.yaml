@@ -1,4 +1,5 @@
 # Raças jogáveis. `mods` soma aos atributos de base; `extraPoints` soma aos pontos de criação.
+# `foe`: o tipo de criatura em que o povo bate mais forte (animal, goblin, people, undead, monster).
 # `nameF` é o nome no feminino, usado quando o personagem é tratado por "ela".
 human:
   name: Humano
@@ -7,6 +8,7 @@ human:
   desc: O povo mais numeroso de Valdoren. Não nasce com dom nenhum e aprende de tudo um pouco.
   mods: {}
   extraPoints: 2
+  foe: people
   perk: Dois pontos de atributo a mais na criação e uma prática extra a cada 3 níveis.
   traits: { practiceEvery: 3 }
 dwarf:
@@ -15,6 +17,7 @@ dwarf:
   plural: anões
   desc: Povo baixo e largo das minas e pedreiras, teimoso como a rocha que escava.
   mods: { str: 1, con: 2, dex: -1, int: -1 }
+  foe: animal
   perk: Enxerga no escuro, sem precisar de tocha.
   traits: { darkvision: true }
 elf:
@@ -23,6 +26,7 @@ elf:
   plural: elfos
   desc: Povo esguio das matas antigas, de olhos claros, ouvido fino e memória comprida.
   mods: { int: 2, wis: 1, con: -2 }
+  foe: monster
   perk: Dez por cento a mais de mana a cada nível.
   traits: { manaFactor: 1.1 }
 halfling:
@@ -31,6 +35,7 @@ halfling:
   plural: halflings
   desc: Gente pequena e ligeira das colinas, de passo silencioso e apetite famoso.
   mods: { dex: 2, wis: 1, str: -2 }
+  foe: animal
   perk: Mais difícil de acertar e gasta menos movimento ao andar.
   traits: { defense: 1, lightStep: 1 }
 half-elf:
@@ -40,5 +45,6 @@ half-elf:
   desc: Filhos de dois povos, à vontade na cidade e na mata. Têm um pouco do jeito de cada um.
   mods: { dex: 1, int: 1, con: -1 }
   extraPoints: 1
+  foe: goblin
   perk: Um ponto de atributo a mais na criação e cinco por cento a mais de mana.
   traits: { manaFactor: 1.05 }

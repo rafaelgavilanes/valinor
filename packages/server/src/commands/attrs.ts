@@ -4,7 +4,8 @@ import { blowOf } from '../engine/combat';
 import { needMod } from '../engine/needs';
 import { ATTR_NAME, SHEET_ORDER, attrUses, damageText, mentalAttr, numbersOf, odds, proficiencyScale, signed, skillsOn } from '../engine/numbers';
 import { handling } from '../engine/skills';
-import { attrBonus, improveOdds, learnAt } from '../engine/rules';
+import { attrBonus, learnAt, learnOdds } from '../engine/rules';
+import { critChance, foesOf, KIND_NAME } from '../engine/strike';
 import type { Game } from '../game';
 import { capitalize, joinList, kindName, normalize } from '../text/pt';
 import { span } from '../text/rich';
@@ -45,7 +46,7 @@ function attrRows(game: Game, p: Player, a: Attr): Row[] {
     case 'con':
       return [plain('Vida a cada nível', b), gain('Vida que volta por minuto', b)];
     case 'int':
-      return [...mana, ...skills, ...mind, ['O que o mestre ensina começa em', `${learnAt(t, p.attr(a))}%`, 'value'], ['Perícia sobe com o uso', `${improveOdds(t, 100, p.attr(a))}% por tentativa`, 'value']];
+      return [...mana, ...skills, ...mind, ['O que o mestre ensina começa em', `${learnAt(t, p.attr(a))}%`, 'value'], [`Com a perícia em ${t.practice.good}%, cada uso ensina`, `${learnOdds(t, t.practice.good, p.attr(a))}% das vezes`, 'value']];
     case 'wis':
       return [...mana, ...skills, ...mind, gain('Práticas a cada nível', b)];
   }
@@ -100,6 +101,8 @@ export const attrCommands: CommandDef[] = [
       p.rich('plain', [
         span('dim', sumOf([`${weapon ? weapon.name : 'punhos'} ${blow.dice[0]}d${blow.dice[1]}`, [ATTR_NAME[blow.attr], attrBonus(n.attrs[blow.attr])], ['equipamento', p.mod('dam') - dam], ['efeitos', dam]])),
       ]);
+      p.rich('plain', [span('head', 'Acerto crítico'), span('value', ` ${critChance(game, p)}%`), span('dim', ` dos golpes que acertam: dano ×${game.data.tables.crit.times}. Destreza e classe aumentam.`)]);
+      p.rich('plain', [span('head', 'Você bate mais forte em'), ...[...foesOf(game.data, p.rec.race, p.rec.cls)].flatMap(([kind, percent], i) => [span('dim', i ? ' · ' : ' '), span('label', `${KIND_NAME[kind]} `), span('good', `+${percent}%`)])]);
       p.rich('plain', [span('dim', 'Os pontos de atributo vêm da criação do personagem. Equipamento e magias somam por cima, e OLHAR <objeto> mostra o que cada peça muda.')]);
     },
   },

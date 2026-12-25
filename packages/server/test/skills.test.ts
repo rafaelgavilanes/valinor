@@ -95,7 +95,7 @@ describe('the data', () => {
     const now = upgradeCharData(old, data.tables, 'mage', data.skills);
     expect(now).toMatchObject({ schemaVersion: 6, quests: {}, affects: [], practices: 1 + data.tables.creation.startPractices });
     // Whoever was already playing fought with whatever came to hand: every family the class trains starts as a first weapon does.
-    expect(now.skills).toEqual({ daggers: data.tables.weapons.start, staves: data.tables.weapons.start });
+    expect(now.skills).toEqual({ daggers: 50, staves: 50 });
   });
 });
 
@@ -115,7 +115,7 @@ describe('learning', () => {
     expect(c.text().some((l) => l.includes('Resgatar'))).toBe(false);
     c.clear();
     await c.cmd('praticar chutar');
-    expect(c.text()).toEqual(['Mestre Aldric ensina você: chutar. (50%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso. Custou 1 prática.']);
+    expect(c.text()).toEqual(['Mestre Aldric ensina você: chutar. (25%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 1 prática.']);
     expect(p.data.practices).toBe(3);
     expect(p.data.gold).toBe(15);
     expect(c.last('skills')!.list.map((s) => s.cmd)).toEqual(['chutar']);
@@ -124,7 +124,7 @@ describe('learning', () => {
     await c.cmd('praticar chutar');
     expect(c.text()).toEqual(["Mestre Aldric diz: 'Chutar você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
     expect(p.data.practices).toBe(3);
-    expect(p.data.skills.kick).toBe(50);
+    expect(p.data.skills.kick).toBe(25);
     await c.cmd('praticar resgatar');
     expect(c.text().at(-1)).toBe("Mestre Aldric diz: 'Isso já passa do que eu ensino. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'");
     p.data.practices = 0;
@@ -141,8 +141,15 @@ describe('learning', () => {
     const dice = [0.999, 0];
     game.rng = () => dice.shift() ?? 0.5;
     await c.cmd('chutar espantalho');
-    expect(c.text()).toContain('Você está melhorando em chutar. (51%)');
+    expect(c.text()).toContain('Você aprende com o erro: chutar. (51%)');
     expect(p.data.skills.kick).toBe(51);
+    // One that lands teaches more.
+    p.cooldowns.clear();
+    p.wait = 0;
+    c.clear();
+    game.rng = () => 0.2;
+    await c.cmd('chutar espantalho');
+    expect(c.text()).toContain('Você está melhorando em chutar. (53%)');
   });
 
   it('charges practices and gold for a lesson in the city, more for what is more advanced', async () => {
@@ -163,7 +170,7 @@ describe('learning', () => {
     p.data.gold = 40;
     c.clear();
     await c.cmd('praticar derrubar');
-    expect(c.text()).toEqual(['A batedora Lysa ensina você: derrubar. (50%)', 'Para usar: DERRUBAR <alvo>. Ela sobe com o uso. Custou 2 práticas e 25 de ouro.']);
+    expect(c.text()).toEqual(['A batedora Lysa ensina você: derrubar. (25%)', 'Para usar: DERRUBAR <alvo>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 2 práticas e 25 de ouro.']);
     expect(p.data).toMatchObject({ practices: 1, gold: 15 });
     c.clear();
     await c.cmd('praticar chutar');
@@ -216,11 +223,11 @@ describe('learning', () => {
     expect(arms.some((l) => l.includes('Espadas'))).toBe(true);
     expect(arms.some((l) => l.includes('Chutar'))).toBe(false);
     expect(await davi.say('praticar espadas')).toEqual(["A capitã Maera diz: 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
-    expect(await davi.say('praticar macas')).toEqual(['A capitã Maera ensina você: maças. (50%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe com os golpes que acertam. Custou 1 prática e 5 de ouro.']);
+    expect(await davi.say('praticar macas')).toEqual(['A capitã Maera ensina você: maças. (25%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe a cada golpe, e mais com os que acertam. Custou 1 prática e 5 de ouro.']);
     expect(await davi.say('praticar chutar')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'"]);
     davi.go('valdoren:scouts-house');
     expect((await davi.say('praticar'))[0]).toBe('A batedora Lysa ensina perícias');
-    expect(await davi.say('praticar chutar')).toEqual(['A batedora Lysa ensina você: chutar. (50%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso. Custou 1 prática e 5 de ouro.']);
+    expect(await davi.say('praticar chutar')).toEqual(['A batedora Lysa ensina você: chutar. (25%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 1 prática e 5 de ouro.']);
     expect(davi.p.data.practices).toBe(3);
     // A cleric: the same master of arms sends the spells to the tower.
     const bia = await student('Bia', 'cleric', { maces: 50 });
@@ -230,7 +237,7 @@ describe('learning', () => {
     expect(await bia.say('praticar alivio')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: magias com Mestre Orvalen (Torre do Lume).'"]);
     bia.go('valdoren:lume-tower');
     expect((await bia.say('praticar'))[0]).toBe('Mestre Orvalen ensina magias');
-    expect((await bia.say('praticar alivio'))[0]).toBe('Mestre Orvalen ensina você: alívio. (53%)'); // a cleric's Wisdom gives a better start
+    expect((await bia.say('praticar alivio'))[0]).toBe('Mestre Orvalen ensina você: alívio. (31%)'); // a cleric's Wisdom gives a better start
     expect(bia.p.data.practices).toBe(4);
     // The old house of a class is still there, and nobody teaches in it.
     bia.go('valdoren:chapel');
@@ -826,7 +833,8 @@ describe('trades, for outside a fight', () => {
       p.cooldowns.clear();
       c.clear();
       await c.cmd(cmd);
-      return c.text();
+      // What the use taught has tests of its own.
+      return c.text().filter((l) => !/^Você (está melhorando em|aprende com o erro)/.test(l));
     };
     return { ...made, say };
   }
@@ -843,7 +851,7 @@ describe('trades, for outside a fight', () => {
     expect(c.text().slice(1, 8)).toEqual(['Ofícios', ' 1 Cozinhar           1 prática, 5 ouro', ' 1 Fatiar             1 prática, 5 ouro', ' 1 Fogueira           1 prática, 5 ouro', ' 2 Pescar             1 prática, 10 ouro', ' 3 Cavar              1 prática, 15 ouro', ' 4 Minerar            1 prática, 20 ouro']);
     c.clear();
     await c.cmd('praticar cozinhar');
-    expect(c.text()).toEqual(['Hroda, a Ursa ensina você: cozinhar. (59%)', 'Para usar: COZINHAR <comida>. Ela sobe com o uso. Custou 1 prática e 5 de ouro.']);
+    expect(c.text()).toEqual(['Hroda, a Ursa ensina você: cozinhar. (47%)', 'Para usar: COZINHAR <comida>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 1 prática e 5 de ouro.']);
     // A trade is typed, never a button of the fight.
     expect(c.last('skills')!.list.some((s) => s.cmd === 'cozinhar')).toBe(false);
     // Not learned, it says where to go.
@@ -862,7 +870,7 @@ describe('trades, for outside a fight', () => {
     expect(await say('fatiar cervo')).toEqual(['Para fatiar você precisa de uma lâmina na mão: espada, adaga, faca.']);
     p.equipment.wield = game.world.makeItem('valdoren:steel-dagger')!;
     expect(await say('fatiar cervo')).toEqual(['Você abre o corpo de um cervo e tira um naco de carne crua.']);
-    expect(await say('fatiar cervo')).toEqual(['Não há carne que se aproveite em o corpo de um cervo.']);
+    expect(await say('fatiar cervo')).toEqual(['Não há carne que se aproveite no corpo de um cervo.']);
     expect(await say('comer carne')).toEqual(['Um naco de carne crua está cru. COZINHAR CARNE primeiro, diante de um fogo.']);
     expect((await say('cozinhar carne'))[0]).toContain('Para cozinhar é preciso fogo');
     expect(await say('acender fogueira')).toEqual(['Você arma um feixe de lenha, sopra a brasa, e a fogueira pega. Dá para COZINHAR nela.']);

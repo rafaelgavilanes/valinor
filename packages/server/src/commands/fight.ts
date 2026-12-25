@@ -1,7 +1,8 @@
 import { contractDone } from '../engine/contracts';
 import { isEvil, smite } from '../engine/standing';
 import { attackOf, defenseOf, flee, startFight, whyNotAttack } from '../engine/combat';
-import { conditionText } from '../engine/rules';
+import { conditionText, kindOf } from '../engine/rules';
+import { KIND_NAME, KIND_ONE, foeEdge } from '../engine/strike';
 import type { CommandDef } from './registry';
 
 function measure(diff: number): string {
@@ -69,6 +70,9 @@ export const fightCommands: CommandDef[] = [
       const edge = Math.round((mob.attack - defenseOf(game, p) - (attackOf(game, p) - mob.defense)) / 3);
       p.line('plain', `${mob.Name}: ${measure(mob.level - p.level + Math.max(-1, Math.min(1, edge)))}`);
       p.line('plain', `${mob.Name} está ${conditionText(mob.hp, mob.maxHp)}${mob.asleep ? ', e dorme' : ''}.`);
+      const kind = kindOf(mob.def);
+      const foe = foeEdge(game, p, mob);
+      if (kind) p.line('plain', `É ${KIND_ONE[kind]}.${foe ? ` Você bate mais forte em ${KIND_NAME[kind]}: dano +${foe}%.` : ''}`);
       if (isEvil(game.data.tables, mob)) {
         const zeal = smite(game.data.tables, p, mob);
         p.line('plain', `É criatura má: abatê-la puxa você para o bem.${zeal ? ` Por ser de bem, você tem ataque +${zeal} contra ela.` : ''}`);

@@ -3,7 +3,7 @@
  * the skills and spells it has by then, and the table shows how often it wins, how long it takes,
  * what is left of its health and mana and how many kills a level costs.
  * Characters are humans with the suggested attributes, average health, every skill of their level
- * at 85% and the best gear the data files sell or drop for that level.
+ * at 85% (SIM_KNOWN=n changes it; 0 leaves what the lesson alone gives) and the best gear the data files sell or drop for that level.
  * Usage: npm run sim:combat [fights per row] [class]
  */
 import type { MobDef } from '../packages/server/src/data/schema';

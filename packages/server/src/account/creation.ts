@@ -2,7 +2,8 @@ import type { MenuMsg, MenuOption } from '@aurinor/shared';
 import { starterKit, starterSkills } from '../store/migrate';
 import { ATTR_NAME, attrUses, signed } from '../engine/numbers';
 import { attrBonus } from '../engine/rules';
-import { ATTRS, type Attr, type Attrs, type GameData } from '../data/schema';
+import { KIND_NAME } from '../engine/strike';
+import { ATTRS, type Attr, type Attrs, type CreatureKind, type GameData } from '../data/schema';
 import type { CharData } from '../store/types';
 import { capitalize, g, kindName, normalize, type Gender } from '../text/pt';
 
@@ -92,6 +93,11 @@ function modsText(mods: Partial<Record<Attr, number>>): string {
   return parts.length ? parts.join(', ') : 'sem ajuste de atributo';
 }
 
+/** The kind of creature a race or a class fights best. */
+function foeText(data: GameData, foe: CreatureKind): string {
+  return `Bate mais forte em ${KIND_NAME[foe]}: dano +${data.tables.foeBonus}%.`;
+}
+
 const BACK: MenuOption = { cmd: 'voltar', label: 'Voltar' };
 
 export function creationMenu(c: Creation, data: GameData): MenuMsg {
@@ -126,7 +132,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A raça de ${c.name}`,
         lines: [...lines, 'Qualquer raça pode seguir qualquer classe.'],
         options: [
-          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk}` })),
+          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk} ${foeText(data, r.foe)}` })),
           BACK,
         ],
       };
@@ -137,7 +143,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A classe de ${c.name}`,
         lines,
         options: [
-          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}.` })),
+          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}. ${foeText(data, k.foe)}` })),
           BACK,
         ],
       };
@@ -310,7 +316,7 @@ export async function creationInput(
             bank: 0,
             align: 0,
             practices: t.startPractices,
-            skills: starterSkills(data, c.cls),
+            skills: starterSkills(data, c.cls, finalAttrs(c, data).int),
             roomId: t.startRoom,
             position: 'standing',
             aliases: {},
