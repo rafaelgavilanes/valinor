@@ -1365,12 +1365,14 @@ mobs:
     room: Odran, o ferreiro, bate o ferro na bigorna sem tirar os olhos da brasa.
     desc: Um anão calvo, de braços grossos como toras, avental de couro e barba chamuscada nas pontas. Fala pouco, cobra o justo e não larga o martelo nem para coçar o nariz.
     level: 14
+    mends: true
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#5a4a3a', accent: '#2a2a30', skin: '#a8a29a', hat: none, held: hammer, scale: 0.9 }
     talk:
       - Arma boa e couro no lombo. O resto é conversa. LISTA mostra o que eu tenho pronto para o seu tamanho.
       - Tenho peça de três têmperas. A segunda eu só mostro a quem chegou perto do nível 6, e a terceira perto do nível 11. Não é desfeita. Aço bom na mão errada é aço perdido.
       - O que você trouxer da caçada, eu olho. Ferro e couro eu compro. Rabo de bicho, leve a outro.
+      - Pancada amassa, e ferro amassado não guarda ninguém. CONSERTAR, e eu desamasso. CONSERTAR TUDO, se a coisa foi feia.
 
   innkeeper:
     name: Brenna
@@ -1453,7 +1455,6 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#f1ead8', accent: '#3a7a9a', held: staff, scale: 0.98 }
     heals:
-      temple: true
       cost: 2
       freeUpTo: 5
       say: Senta aí na beira da bacia. A água da Fonte faz o trabalho, eu só seguro a atadura.
@@ -1693,7 +1694,7 @@ mobs:
     level: 4
     flags: [sentinel, aggressive]
     hp: 55
-    attack: 4
+    attack: 2
     gold: [3, 9]
     loot: [{ item: copper-ring, chance: 25 }]
     death: O limo perde a forma e se espalha na água, largando o que tinha engolido.
@@ -1706,6 +1707,7 @@ mobs:
     room: Um rato-guarda anda de pé, de espeto em punho, com uma tampa de panela amarrada no peito.
     desc: Maior que os outros, e mais esperto do que um rato tem direito de ser. Usa uma tampa de panela de couraça e um espeto de assar de lança, e leva o serviço a sério.
     level: 4
+    moves: [parry]
     flags: [sentinel, aggressive, assist]
     kind: animal
     gold: [3, 8]
@@ -1721,12 +1723,13 @@ mobs:
     room: Dente-Torto, o Rei dos Ratos, observa você do alto de um trono de sucata.
     desc: Um rato do tamanho de um homem, gordo, grisalho e coroado com um aro de arame e dentes. Um dos incisivos cresceu torto e lhe sai da boca como um punhal. Há inteligência naqueles olhos, e nenhuma boa vontade.
     level: 6
+    moves: [dodge]
+    blows: 1
     flags: [sentinel, aggressive, boss]
     kind: animal
-    hp: 190
+    hp: 255
     damage: [2, 5, 3]
     xp: 800
-    align: -400
     gold: [40, 80]
     death: Dente-Torto solta um guincho que ecoa por todas as galerias e desaba do trono. A coroa de arame rola pelo chão.
     loot:
@@ -1759,7 +1762,7 @@ mobs:
     flags: [sentinel]
     kind: animal
     hp: 48
-    attack: 4
+    attack: 2
     loot: [{ item: slug-gland, chance: 50 }]
     mini: { body: blob, color: '#8a8f86', accent: '#d8e0c8', scale: 0.8 }
 
@@ -1770,6 +1773,7 @@ mobs:
     room: Uma lacraia pálida desenrola o corpo de entre as pedras.
     desc: Da grossura de um braço e do comprimento de uma lança, com cem patas que fazem barulho de chuva. A picada queima por um bom tempo.
     level: 4
+    blows: 1
     flags: [sentinel, aggressive]
     loot: [{ item: centipede-jaw, chance: 50 }, { item: antidote, chance: 8 }]
     attacks:
@@ -1818,8 +1822,8 @@ mobs:
     room: Um contrabandista larga o fardo e leva a mão ao cinto.
     desc: Lenço no pescoço, capa oleada e botas que não fazem barulho em pedra molhada. Prefere que não haja testemunha.
     level: 6
+    moves: [dodge]
     flags: [sentinel, aggressive, assist]
-    align: -250
     gold: [8, 20]
     loot: [{ item: smuggler-knife, chance: 10 }, { item: oilskin-cloak, chance: 10 }]
     mini: { body: humanoid, color: '#3a3a44', accent: '#8a2a2a', hat: hood, held: dagger }
@@ -1831,9 +1835,9 @@ mobs:
     room: A contramestra Zulmira vira uma carta, olha para você e não gosta do jogo.
     desc: Mulher de ombro de remador, tatuada até o queixo, com um croque de abordagem na mão. Foi contramestra de um barco que afundou carregado, e ninguém lhe pergunta com o quê.
     level: 7
+    moves: [parry, trip, disarm]
     flags: [sentinel, aggressive, assist]
     hp: 120
-    align: -350
     gold: [25, 50]
     loot: [{ item: boarding-hook, chance: 35 }, { item: deck-boots, chance: 25 }]
     attacks:
@@ -1853,7 +1857,7 @@ mobs:
     level: 6
     flags: [sentinel, aggressive]
     hp: 85
-    attack: 8
+    attack: 5
     gold: [6, 16]
     loot: [{ item: copper-ring, chance: 40 }]
     death: O limo graúdo se abre no meio e devolve o que tinha engolido.
@@ -1866,6 +1870,7 @@ mobs:
     room: Um guarda velho, só osso e ferro, bate a lança no chão e barra a passagem.
     desc: O elmo é da guarda de Valdoren, de um feitio que ninguém forja há duzentos anos. Dentro dele não há rosto. Há ordem.
     level: 7
+    moves: [parry]
     flags: [sentinel, aggressive, assist, undead]
     loot: [{ item: old-helm, chance: 12 }, { item: guard-buckle, chance: 45 }]
     attacks:
@@ -1883,6 +1888,7 @@ mobs:
     room: Um vulto d'água se ergue, com ombros de gente e nada no lugar do rosto.
     desc: Água turva em pé. Quando você se mexe, ele se mexe um instante depois, como quem está aprendendo.
     level: 7
+    moves: [dodge]
     flags: [sentinel, aggressive, nocorpse]
     hp: 62
     defense: 12
@@ -1905,10 +1911,9 @@ mobs:
     desc: Não tem frente nem costas. É a sobra de cem anos de cidade, que desceu pelo ralo, juntou-se no escuro e aprendeu a querer. No meio dela há uma coisa clara, do tamanho de um punho, batendo.
     level: 8
     flags: [sentinel, aggressive, boss, nocorpse]
-    hp: 340
+    hp: 440
     damage: [2, 7, 5]
     xp: 1500
-    align: -300
     gold: [70, 130]
     death: A Borra incha, perde o fio que a segurava e desaba em água limpa. O que ela guardou por cem anos se espalha pelo chão.
     loot: [{ item: turbid-heartstone }, { item: turbid-ring, chance: 45 }, { item: silt-staff, chance: 35 }, { item: tide-mail, chance: 35 }]

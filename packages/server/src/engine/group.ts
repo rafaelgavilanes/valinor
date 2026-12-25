@@ -3,10 +3,10 @@ import type { Game } from '../game';
 import { hpPercent, isPlayer } from '../world/being';
 import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
-import type { Room } from '../world/world';
 import { gainXp } from './advance';
 import { startFight } from './combat';
-import { killXp, mobXp } from './rules';
+import { rememberKill, timesKilled } from './prey';
+import { killFactor, mobXp, repeatFactor } from './rules';
 
 /** People who walk and fight together. The leader is the one the others follow. */
 export class Group {
@@ -154,51 +154,53 @@ export function groupView(p: Player): GroupMsg {
   };
 }
 
-/** What is left to pay for a creature, once the fights nobody finished took their part. */
-function worthOf(game: Game, mob: Mob): number {
+/** What a creature is worth to this character: by its level, and by how many of it the character has killed lately. */
+function worthTo(game: Game, p: Player, mob: Mob): number {
   const { tables } = game.data;
-  return (mob.def.xp ?? mobXp(tables, mob.level)) * (1 - tables.unfinishedXp * mob.paid);
+  return (mob.def.xp ?? mobXp(tables, mob.level)) * killFactor(p.level, mob.level) * repeatFactor(tables, timesKilled(p, mob.key));
+}
+
+/** A blow of `p` took this much life from a creature: it is worth its part of it, there and then. The sum is told when the fight ends. */
+export function payBlow(game: Game, p: Player, mob: Mob, taken: number): void {
+  if (taken <= 0) return;
+  mob.blows.add(p.id);
+  // One creature never pays more than its health once over, however many times somebody comes back to it.
+  const share = Math.min(1 - mob.paid, taken / mob.maxHp);
+  if (share <= 0) return;
+  mob.paid += share;
+  p.xpRest += worthTo(game, p, mob) * game.data.tables.fightXp.blows * share;
+  const whole = Math.floor(p.xpRest + 1e-9);
+  if (whole <= 0) return;
+  p.xpRest -= whole;
+  p.fightXp += whole;
+  gainXp(game, p, whole, true);
+}
+
+/** `p` is out of the fight before its end: says what the blows were worth. */
+export function closeFight(game: Game, p: Player): void {
+  if (p.fightXp > 0 && p.level < game.data.tables.levelCap) p.line('plain', `A luta não terminou, mas rendeu ${p.fightXp} pontos de experiência.`);
+  p.fightXp = 0;
 }
 
 /**
- * `p` leaves a fight that is not over, running or dead: the blows given are worth their part of the creature.
- * One creature never pays more than its health once over, however many times somebody comes back to it, and what
- * it pays this way comes off what its death is worth.
- */
-export function payBlows(game: Game, p: Player, room: Room): void {
-  const { tables } = game.data;
-  let xp = 0;
-  for (const mob of room.mobs) {
-    const dealt = mob.blows.get(p.id) ?? 0;
-    mob.blows.delete(p.id);
-    if (dealt <= 0 || mob.has('passive')) continue;
-    const share = Math.min(1 - mob.paid, dealt / mob.maxHp);
-    xp += killXp((mob.def.xp ?? mobXp(tables, mob.level)) * tables.unfinishedXp * share, p.level, mob.level);
-    mob.paid += share;
-  }
-  if (xp <= 0) return;
-  p.line('plain', 'A luta não terminou, mas ensinou alguma coisa.');
-  gainXp(game, p, xp);
-}
-
-/**
- * A creature died: whoever struck the last blow and the companions in the room share what it was worth.
- * The total grows a little with each companion and is split by level; then each one's share goes through the usual
- * adjustment for the difference of level to the creature.
+ * A creature died. Each blow has already paid whoever gave it; what the death itself is worth is split evenly among the
+ * companions in the room, half a part to who did not fight. Who is too far in level from the leader gets none.
  */
 export function shareKillXp(game: Game, killer: Player, mob: Mob): Player[] {
   const { tables } = game.data;
-  const base = worthOf(game, mob);
-  const sharers = groupHere(killer).filter((m) => m.hp > 0);
-  if (sharers.length <= 1) {
-    gainXp(game, killer, killXp(base, killer.level, mob.level));
-    return [killer];
-  }
-  const bonus = Math.min(tables.group.maxBonus, tables.group.xpBonusPerMember * (sharers.length - 1));
-  const levels = sharers.reduce((sum, m) => sum + m.level, 0);
+  const leader = killer.group?.leader ?? killer;
+  const sharers = groupHere(killer).filter((m) => m === killer || (m.hp > 0 && Math.abs(m.level - leader.level) <= tables.group.levels));
   for (const m of sharers) {
-    const share = (base * (1 + bonus) * m.level) / levels;
-    gainXp(game, m, Math.max(1, killXp(share, m.level, mob.level)));
+    const fought = mob.blows.has(m.id) || m.fighting === mob || m === killer;
+    const times = timesKilled(m, mob.key);
+    const xp = Math.round((worthTo(game, m, mob) * (1 - tables.fightXp.blows) * (fought ? 1 : tables.group.idle)) / sharers.length);
+    const before = m.fightXp;
+    m.fightXp = 0;
+    // The word of the whole fight: what the blows paid along the way and what the death adds.
+    if (before + xp > 0) m.line('good', `Você ganha ${before + xp} pontos de experiência.`);
+    else if (times >= tables.repeat.limit) m.line('plain', 'Você já abateu tantos destes que não há mais o que aprender. Procure outra caça por um tempo.');
+    gainXp(game, m, xp, true);
+    if (fought) rememberKill(game, m, mob.key);
   }
   return sharers;
 }

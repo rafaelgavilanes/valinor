@@ -8,7 +8,7 @@ import { changeSpans, numbersOf, oddsLines, whyNotWear, type Numbers } from '../
 import { carryLimit } from '../engine/rules';
 import { normalize } from '../text/pt';
 import { showVault, storeInVault } from './trade';
-import { handling, recall } from '../engine/skills';
+import { handling, learned, recall } from '../engine/skills';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
@@ -144,6 +144,7 @@ const WEAR_TEXT: Partial<Record<EquipPos, [string, string]>> = {
   hold: ['Você segura', 'segura'],
   light: ['Você acende e ergue', 'acende'],
   shield: ['Você prende ao braço', 'prende ao braço'],
+  dual: ['Você empunha na outra mão', 'empunha na outra mão'],
 };
 
 function unwear(game: Game, p: Player, pos: EquipPos, quiet = false): Item | null {
@@ -151,9 +152,28 @@ function unwear(game: Game, p: Player, pos: EquipPos, quiet = false): Item | nul
   if (!item) return null;
   delete p.equipment[pos];
   p.inventory.push(item);
-  p.line('item', `Você ${item.def.type === 'light' ? 'apaga e guarda' : pos === 'wield' || pos === 'hold' || pos === 'shield' ? 'guarda' : 'tira'} ${item.name}.`);
+  p.line('item', `Você ${item.def.type === 'light' ? 'apaga e guarda' : pos === 'wield' || pos === 'dual' || pos === 'hold' || pos === 'shield' ? 'guarda' : 'tira'} ${item.name}.`);
   if (!quiet) game.world.toRoom(p.room, 'plain', `${p.name} guarda ${item.name}.`, [p]);
   return item;
+}
+
+/** With the first hand empty, the weapon of the other one comes to it. */
+function shiftHands(p: Player): void {
+  const second = p.equipment.dual;
+  if (!second || p.equipment.wield) return;
+  delete p.equipment.dual;
+  p.equipment.wield = second;
+  p.line('plain', `${second.Name} passa para a mão principal.`);
+}
+
+/** Why a second weapon does not go in the other hand now, or null when it does. */
+function whyNotDual(game: Game, p: Player, item: Item): string | null {
+  const skill = Object.entries(game.data.skills).find(([, s]) => s.passive === 'dual-wield');
+  if (!skill || learned(p, skill[0]) <= 0) return `Lutar com duas armas é perícia que se aprende. ${skill?.[1].classes[p.rec.cls] ? `A sua classe aprende no nível ${skill[1].classes[p.rec.cls]}.` : 'A sua classe não aprende.'}`;
+  if (item.def.wear !== 'wield') return `${item.Name} não é arma.`;
+  if (!p.equipment.wield) return 'Primeiro uma arma na mão principal: EMPUNHAR <arma>.';
+  if (p.equipment.shield || p.equipment.hold) return `A outra mão está ocupada com ${(p.equipment.shield ?? p.equipment.hold)!.name}. REMOVER primeiro.`;
+  return whyNotWear(p, item);
 }
 
 function wear(game: Game, p: Player, item: Item): boolean {
@@ -162,7 +182,7 @@ function wear(game: Game, p: Player, item: Item): boolean {
     p.line('plain', `${item.Name} não é coisa de vestir nem de empunhar.`);
     return false;
   }
-  const denied = whyNotWear(p, item);
+  const denied = whyNotWear(p, item) ?? (p.equipment.dual && (slot === 'shield' || slot === 'hold') ? 'Você tem uma arma em cada mão. REMOVER uma delas primeiro.' : null);
   if (denied) {
     p.line('plain', denied);
     return false;
@@ -407,6 +427,24 @@ export const itemCommands: CommandDef[] = [
   },
   wearCommand('vestir', ['usar', 'wear'], 'Vestir'),
   wearCommand('empunhar', ['wield'], 'Empunhar'),
+  {
+    name: 'duas',
+    aliases: ['dual', 'ambidestro'],
+    run({ game, player: p, args }) {
+      if (!args.length) return p.line('plain', 'DUAS <arma> põe uma segunda arma na outra mão. Exemplo: DUAS ADAGA.');
+      const item = pickOne(p.inventory, args[0]!);
+      if (!item) return p.line('plain', 'Você não carrega isso.');
+      const denied = whyNotDual(game, p, item);
+      if (denied) return p.line('plain', denied);
+      const before = numbersOf(game, p);
+      if (p.equipment.dual) unwear(game, p, 'dual', true);
+      remove(p.inventory, item);
+      p.equipment.dual = item;
+      p.line('item', `${WEAR_TEXT.dual![0]} ${item.name}.`);
+      game.world.toRoom(p.room, 'plain', `${p.name} ${WEAR_TEXT.dual![1]} ${item.name}.`, [p]);
+      equipmentChanged(game, p, false, before, item);
+    },
+  },
   wearCommand('segurar', ['acender', 'hold', 'light'], 'Segurar'),
   {
     name: 'remover',
@@ -424,6 +462,7 @@ export const itemCommands: CommandDef[] = [
         light ||= item.def.type === 'light';
         unwear(game, p, pos);
       }
+      shiftHands(p);
       equipmentChanged(game, p, light, before);
     },
   },

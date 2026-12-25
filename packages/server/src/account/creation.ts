@@ -1,8 +1,6 @@
 import type { MenuMsg, MenuOption } from '@aurinor/shared';
 import { starterKit, starterSkills } from '../store/migrate';
-import { ATTR_NAME, attrUses, signed } from '../engine/numbers';
-import { attrBonus } from '../engine/rules';
-import { KIND_NAME } from '../engine/strike';
+import { ATTR_NAME, attrEffect, attrUses } from '../engine/numbers';
 import { ATTRS, type Attr, type Attrs, type CreatureKind, type GameData } from '../data/schema';
 import type { CharData } from '../store/types';
 import { capitalize, g, kindName, normalize, type Gender } from '../text/pt';
@@ -93,11 +91,6 @@ function modsText(mods: Partial<Record<Attr, number>>): string {
   return parts.length ? parts.join(', ') : 'sem ajuste de atributo';
 }
 
-/** The kind of creature a race or a class fights best. */
-function foeText(data: GameData, foe: CreatureKind): string {
-  return `Bate mais forte em ${KIND_NAME[foe]}: dano +${data.tables.foeBonus}%.`;
-}
-
 const BACK: MenuOption = { cmd: 'voltar', label: 'Voltar' };
 
 export function creationMenu(c: Creation, data: GameData): MenuMsg {
@@ -132,7 +125,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A raça de ${c.name}`,
         lines: [...lines, 'Qualquer raça pode seguir qualquer classe.'],
         options: [
-          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk} ${foeText(data, r.foe)}` })),
+          ...Object.entries(data.races).map(([id, r]) => ({ cmd: id, label: kindName(r, c.gender), hint: `${r.desc} ${capitalize(modsText(r.mods))}. ${r.perk}${r.price === 1 ? '' : ` Nas lojas, paga ${Math.round(Math.abs(r.price - 1) * 100)}% ${r.price > 1 ? 'a mais' : 'a menos'}.`}` })),
           BACK,
         ],
       };
@@ -143,7 +136,7 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         title: `A classe de ${c.name}`,
         lines,
         options: [
-          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}. ${foeText(data, k.foe)}` })),
+          ...Object.entries(data.classes).map(([id, k]) => ({ cmd: id, label: kindName(k, c.gender), hint: `${capitalize(k.role)}. ${k.desc} Atributo principal: ${ATTR_NAME[k.primary]}.` })),
           BACK,
         ],
       };
@@ -158,9 +151,9 @@ function creationStepMenu(c: Creation, data: GameData): MenuMsg {
         lines: [
           ...lines,
           left > 0 ? `Pontos para distribuir: ${left}.` : left === 0 ? 'Todos os pontos foram distribuídos.' : `Você passou ${-left} ponto(s) do limite. Tire de algum atributo.`,
-          // One line each: the value, the bonus it is worth and what the bonus goes into for this class.
-          ...ATTRS.map((a) => `${SHORT[a].toUpperCase()} · ${ATTR_NAME[a]} ${attrs[a]} (${signed(attrBonus(attrs[a]))}): ${attrUses(data, c.cls, a).slice(0, 2).join(', ')}.${data.classes[c.cls]?.primary === a ? ' É o principal da classe.' : ''}`),
-          'O que conta é o bônus entre parênteses: +1 a cada 2 pontos acima de 10. Ele vem no 12, no 14, no 16; valor ímpar rende o mesmo que o par de baixo.',
+          // One line each: the value and what it gives a character of any class.
+          ...ATTRS.map((a) => `${SHORT[a].toUpperCase()} · ${ATTR_NAME[a]} ${attrs[a]}: ${attrEffect(data, a, attrs[a])}.${data.classes[c.cls]?.primary === a ? ' É o principal da classe.' : ''}`),
+          'De 8 a 14 pouca coisa muda; do 15 em diante cada ponto pesa. Os níveis não dão atributo: depois daqui, só o equipamento e as magias.',
           'Os valores já incluem o ajuste da raça. Cada atributo vai de 8 a 17 antes desse ajuste.',
         ],
         options: [
@@ -302,7 +295,7 @@ export async function creationInput(
           race: c.race,
           cls: c.cls,
           data: {
-            schemaVersion: 6,
+            schemaVersion: 7,
             gender: c.gender,
             attrs: finalAttrs(c, data),
             hp: t.startHp,
@@ -314,7 +307,7 @@ export async function creationInput(
             xp: 0,
             gold: t.startGold,
             bank: 0,
-            align: 0,
+            mind: 0,
             practices: t.startPractices,
             skills: starterSkills(data, c.cls, finalAttrs(c, data).int),
             roomId: t.startRoom,

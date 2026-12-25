@@ -1,7 +1,8 @@
 /** Pulses per second and the classic Diku cadences derived from it. */
 export const PULSE_MS = 100;
 export const PULSES = {
-  round: 20, // 2 s: combat
+  round: 30, // 3 s: combat
+  hunt: 40, // 4 s: creatures after who ran from them
   mobile: 80, // 8 s: wandering creatures
   tick: 600, // 60 s: regeneration, hunger, effects, saving
 } as const;

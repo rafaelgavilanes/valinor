@@ -1,3 +1,5 @@
+import { hurt } from '../engine/combat';
+import { isFainted, willWake } from '../engine/faint';
 import type { Game } from '../game';
 import type { Position } from '../store/types';
 import { g } from '../text/pt';
@@ -14,6 +16,18 @@ function change(game: Game, p: Player, to: Position, you: string, others: string
 }
 
 export const positionCommands: CommandDef[] = [
+  {
+    name: 'desistir',
+    aliases: ['morrer'],
+    whileAsleep: true,
+    whileFainted: true,
+    run({ game, player: p }) {
+      if (!isFainted(p)) return p.line('plain', `Você está ${g(p.gender, 'vivo e inteiro', 'viva e inteira')}. DESISTIR é para quem caiu sem sentidos e não quer esperar. Para largar uma missão: ABANDONAR <nome>.`);
+      if (willWake(game, p)) return p.line('plain', 'Não é o fim. Logo você volta a si.');
+      p.line('bad', 'Você solta o que ainda segurava.');
+      hurt(game, p, p.maxHp * 10, null, true);
+    },
+  },
   {
     name: 'levantar',
     aliases: ['stand'],

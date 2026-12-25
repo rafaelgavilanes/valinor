@@ -1,7 +1,7 @@
 import type { EntitiesMsg, FxMsg, SkillsMsg, VitalsMsg } from '@aurinor/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SUBJECTS, type MobDef } from '../src/data/schema';
-import { lessonCost, subjectOf, subjectsTaught } from '../src/engine/rules';
+import { subjectOf, subjectsTaught } from '../src/engine/rules';
 import { join as joinGroup } from '../src/engine/group';
 import { burnFires } from '../src/engine/crafts';
 import { classSkills } from '../src/engine/skills';
@@ -93,38 +93,36 @@ describe('the data', () => {
   it('brings an older character up to date: no effects, and the practices everyone now starts with', () => {
     const old = { schemaVersion: 2, practices: 1, skills: {} } as unknown as CharData;
     const now = upgradeCharData(old, data.tables, 'mage', data.skills);
-    expect(now).toMatchObject({ schemaVersion: 6, quests: {}, affects: [], practices: 1 + data.tables.creation.startPractices });
+    expect(now).toMatchObject({ schemaVersion: 7, quests: {}, affects: [], practices: 1 + data.tables.creation.startPractices });
     // Whoever was already playing fought with whatever came to hand: every family the class trains starts as a first weapon does.
     expect(now.skills).toEqual({ daggers: 50, staves: 50 });
   });
 });
 
 describe('learning', () => {
-  it('learns a skill from a master once, and from then on only by using it', async () => {
+  it('is begun by a master, one practice at a time, and only up to a fifth of the way', async () => {
     const { c, p, game } = await hero('warrior', 'school:practice-hall', 1);
     p.data.skills = {};
     p.data.practices = 4;
     await c.cmd('praticar');
     expect(c.text()[0]).toBe('Mestre Aldric ensina perícias e armas');
-    // What is not learned shows the price of the lesson. The school charges no gold.
-    expect(c.text()).toContain(' 1 Chutar             1 prática');
-    expect(c.text()).toContain('Práticas: 4 · Ouro: 15. PRATICAR <nome> paga a aula, que aqui não custa ouro. Depois dela, só o uso melhora.');
+    // What is not learned says how far this master goes.
+    expect(c.text()).toContain(' 1 Chutar             a aprender até 17%');
+    expect(c.text()).toContain('Práticas: 4. PRATICAR <nome> gasta 1 e ensina 17% (vem da Inteligência). Depois do limite do mestre, só o uso melhora.');
     // The trades are not a thing of the school.
     expect(c.text().at(-1)).toBe('O resto é com outro mestre. Em Valdoren: ofícios com Hroda, a Ursa (Tenda do Urso).');
     // The school only teaches the beginning.
     expect(c.text().some((l) => l.includes('Resgatar'))).toBe(false);
     c.clear();
     await c.cmd('praticar chutar');
-    expect(c.text()).toEqual(['Mestre Aldric ensina você: chutar. (25%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 1 prática.']);
-    expect(p.data.practices).toBe(3);
-    expect(p.data.gold).toBe(15);
+    expect(c.text()[0]).toBe('Você pratica chutar com Mestre Aldric: 17%. (Práticas: 3)');
+    expect(p.data).toMatchObject({ practices: 3, gold: 15 });
     expect(c.last('skills')!.list.map((s) => s.cmd)).toEqual(['chutar']);
-    // The master has no second lesson to give.
+    // A kick can reach 85% in the hands of a warrior: a master takes it to 17%, and use does the rest.
     c.clear();
     await c.cmd('praticar chutar');
-    expect(c.text()).toEqual(["Mestre Aldric diz: 'Chutar você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
+    expect(c.text()).toEqual(["Mestre Aldric diz: 'O que eu tinha para ensinar de chutar, você já sabe. Daqui em diante é usar: o uso leva você até 85%.'"]);
     expect(p.data.practices).toBe(3);
-    expect(p.data.skills.kick).toBe(25);
     await c.cmd('praticar resgatar');
     expect(c.text().at(-1)).toBe("Mestre Aldric diz: 'Isso já passa do que eu ensino. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'");
     p.data.practices = 0;
@@ -132,57 +130,37 @@ describe('learning', () => {
     c.clear();
     await c.cmd('praticar chutar');
     expect(c.text()).toEqual(['Você não tem práticas sobrando. Cada nível novo traz mais.']);
+    void game;
   });
 
-  it('grows with use from the first lesson on, and a miss teaches too', async () => {
+  it('grows with use, right or wrong, up to the cap of the class, and pays a little for it', async () => {
     const { c, p, game } = await hero('warrior', 'school:yard', 1);
     p.data.skills = { kick: 50 };
-    // The kick misses, and the hand learns from it all the same.
+    // The kick misses, and the leg learns from it all the same: a point, and no experience.
     const dice = [0.999, 0];
     game.rng = () => dice.shift() ?? 0.5;
     await c.cmd('chutar espantalho');
-    expect(c.text()).toContain('Você aprende com o erro: chutar. (53%)');
-    // The kick makes its user wait three rounds: each use is worth three lessons.
-    expect(p.data.skills.kick).toBe(53);
+    expect(c.text()).toContain('Você aprende com o erro: chutar. (51%)');
     // One that lands teaches more.
-    p.cooldowns.clear();
     p.wait = 0;
     c.clear();
     game.rng = () => 0.2;
     await c.cmd('chutar espantalho');
-    expect(c.text()).toContain('Você está melhorando em chutar. (59%)');
-  });
-
-  it('charges practices and gold for a lesson in the city, more for what is more advanced', async () => {
-    const { c, p, game } = await hero('warrior', 'valdoren:scouts-house', 6);
-    const { data } = game;
-    p.data.skills = {};
-    p.data.practices = 3;
-    p.data.gold = 20;
-    expect(lessonCost(data.tables, 1)).toEqual({ sessions: 1, gold: 5 });
-    expect(lessonCost(data.tables, 5)).toEqual({ sessions: 2, gold: 25 });
-    expect(lessonCost(data.tables, 12)).toEqual({ sessions: 3, gold: 60 });
-    expect(lessonCost(data.tables, 12, true)).toEqual({ sessions: 3, gold: 0 });
-    await c.cmd('praticar');
-    expect(c.text()).toContain(' 5 Derrubar           2 práticas, 25 ouro');
+    expect(c.text()).toContain('Você está melhorando em chutar. (53%)');
+    // Nothing goes past the cap, and getting it wrong never gives the last point.
+    p.data.skills.kick = 84;
+    p.wait = 0;
+    const again = [0.999, 0];
+    game.rng = () => again.shift() ?? 0.5;
+    await c.cmd('chutar espantalho');
+    expect(p.data.skills.kick).toBe(84);
+    p.wait = 0;
+    p.data.xp = 0;
+    game.rng = () => 0;
     c.clear();
-    await c.cmd('praticar derrubar');
-    expect(c.text()).toEqual(["A batedora Lysa diz: 'A aula de derrubar custa 25 de ouro, e você tem 20. Volte quando tiver.'"]);
-    p.data.gold = 40;
-    c.clear();
-    await c.cmd('praticar derrubar');
-    expect(c.text()).toEqual(['A batedora Lysa ensina você: derrubar. (25%)', 'Para usar: DERRUBAR <alvo>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 2 práticas e 25 de ouro.']);
-    expect(p.data).toMatchObject({ practices: 1, gold: 15 });
-    c.clear();
-    await c.cmd('praticar chutar');
-    await c.cmd('praticar resgatar');
-    expect(c.text().at(-1)).toBe('Você não tem práticas sobrando. Cada nível novo traz mais.');
-    p.data.practices = 1;
-    p.data.gold = 100;
-    p.rec.level = 7;
-    c.clear();
-    await c.cmd('praticar segundo ataque');
-    expect(c.text()).toEqual(['A aula de segundo ataque pede 2 práticas, e você tem 1. Cada nível novo traz mais.']);
+    await c.cmd('chutar espantalho');
+    expect(p.data.skills.kick).toBe(85);
+    expect(c.text()).toContain('Você domina chutar: 85% é o máximo da sua classe.');
   });
 
   it('needs the master of the right subject, and the right level', async () => {
@@ -223,22 +201,23 @@ describe('learning', () => {
     expect(arms[0]).toBe('A capitã Maera ensina armas');
     expect(arms.some((l) => l.includes('Espadas'))).toBe(true);
     expect(arms.some((l) => l.includes('Chutar'))).toBe(false);
-    expect(await davi.say('praticar espadas')).toEqual(["A capitã Maera diz: 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.'"]);
-    expect(await davi.say('praticar macas')).toEqual(['A capitã Maera ensina você: maças. (25%)', 'Com uma arma dessa família na mão: ataque +0. Ela sobe a cada golpe, e mais com os que acertam. Custou 1 prática e 5 de ouro.']);
+    expect(await davi.say('praticar espadas')).toEqual(["A capitã Maera diz: 'O que eu tinha para ensinar de espadas, você já sabe. Daqui em diante é usar: o uso leva você até 95%.'"]);
+    expect((await davi.say('praticar macas'))[0]).toBe('Você pratica maças com a capitã Maera: 17%. (Práticas: 4)');
     expect(await davi.say('praticar chutar')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).'"]);
     davi.go('valdoren:scouts-house');
     expect((await davi.say('praticar'))[0]).toBe('A batedora Lysa ensina perícias');
-    expect(await davi.say('praticar chutar')).toEqual(['A batedora Lysa ensina você: chutar. (25%)', 'Para usar: CHUTAR <alvo>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 1 prática e 5 de ouro.']);
-    expect(davi.p.data.practices).toBe(3);
+    expect((await davi.say('praticar chutar'))[0]).toBe('Você pratica chutar com a batedora Lysa: 17%. (Práticas: 3)');
+    // The practices are the whole price.
+    expect(davi.p.data).toMatchObject({ practices: 3, gold: 100 });
     // A cleric: the same master of arms sends the spells to the tower.
     const bia = await student('Bia', 'cleric', { maces: 50 });
     const armsOfBia = await bia.say('praticar');
-    expect(armsOfBia.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: magias com Mestre Orvalen (Torre do Lume) e ofícios com Hroda, a Ursa (Tenda do Urso).');
+    expect(armsOfBia.at(-1)).toBe('O resto é com outro mestre. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores), magias com Mestre Orvalen (Torre do Lume) e ofícios com Hroda, a Ursa (Tenda do Urso).');
     expect(armsOfBia.some((l) => l.includes('Alívio'))).toBe(false);
     expect(await bia.say('praticar alivio')).toEqual(["A capitã Maera diz: 'Isso não é comigo. Em Valdoren: magias com Mestre Orvalen (Torre do Lume).'"]);
     bia.go('valdoren:lume-tower');
     expect((await bia.say('praticar'))[0]).toBe('Mestre Orvalen ensina magias');
-    expect((await bia.say('praticar alivio'))[0]).toBe('Mestre Orvalen ensina você: alívio. (31%)'); // a cleric's Wisdom gives a better start
+    expect((await bia.say('praticar alivio'))[0]).toMatch(/^Você pratica alívio com Mestre Orvalen: 1\d%\. \(Práticas: 4\)$/);
     expect(bia.p.data.practices).toBe(4);
     // The old house of a class is still there, and nobody teaches in it.
     bia.go('valdoren:chapel');
@@ -265,13 +244,13 @@ describe('learning', () => {
     const lines = c.text();
     expect(lines[0]).toBe('O que Ladino aprende');
     // Each thing in its own list: a thief casts nothing, so there is no list of spells.
-    expect(lines.filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Armas · quanto você sabe de cada família', 'Ofícios']);
+    expect(lines.filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Armas · pesa do nível 6 em diante', 'Ofícios']);
     expect(lines.some((l) => l.includes('Apunhalar') && l.includes('100%'))).toBe(true);
-    expect(lines.some((l) => l.includes('Esconder') && l.includes('nível 4'))).toBe(true);
+    expect(lines.some((l) => l.includes('Estocada') && l.includes('100%'))).toBe(true);
     c.clear();
     await c.cmd('ajuda apunhalar');
     expect(c.text()[0]).toBe('Apunhalar — perícia');
-    expect(c.text().at(-1)).toBe('Como usar: APUNHALAR <alvo>. Custa 5 de movimento.');
+    expect(c.text().at(-1)).toMatch(/^Como usar: APUNHALAR <alvo>\. Ocupa \d+ segundos\.$/);
     c.clear();
     await c.cmd('ajuda casca de pedra');
     expect(c.text()[0]).toBe('Casca de pedra — magia');
@@ -282,27 +261,23 @@ describe('learning', () => {
 });
 
 describe('using a skill', () => {
-  it('kicks on top of the round, spends movement and waits for the cooldown', async () => {
+  it('kicks on top of the round, costs no movement and keeps the leg busy for two seconds', async () => {
     const { c, p, game, rounds } = await hero('warrior');
     const wolf = spawn(game, p.room, 15);
     await c.cmd('chutar lobo');
     expect(c.text()).toEqual(['Seu chute pega um lobo cinzento em cheio.']);
     expect(wolf.hp).toBeLessThan(wolf.maxHp);
-    expect(p.data.move).toBe(197);
+    expect(p.data.move).toBe(200);
     expect(p.fighting).toBe(wolf);
     expect(wolf.fighting).toBe(p);
-    expect(c.last('skills')!.list.find((s) => s.id === 'kick')).toMatchObject({ cmd: 'chutar', move: 3, target: 'enemy', wait: 3 });
-    // The skill takes its time: the next command waits for the round to pass.
-    c.clear();
-    await c.cmd('chutar');
-    expect(c.text().join(' ')).not.toContain('Ainda não');
-    rounds(1);
-    expect(c.text().join(' ')).toContain('Ainda não: chutar fica pronta em 2 rodadas.');
-    rounds(3);
+    expect(c.last('skills')!.list.find((s) => s.id === 'kick')).toMatchObject({ cmd: 'chutar', target: 'enemy' });
+    // The next one waits in the queue until the two seconds are over, and then goes by itself.
     c.clear();
     const before = wolf.hp;
     await c.cmd('chutar');
-    expect(c.text()[0]).toBe('Seu chute pega um lobo cinzento em cheio.');
+    expect(c.text()).toEqual([]);
+    rounds(1);
+    expect(c.text()).toContain('Seu chute pega um lobo cinzento em cheio.');
     expect(wolf.hp).toBeLessThan(before);
   });
 
@@ -317,11 +292,11 @@ describe('using a skill', () => {
     await c.cmd('segundo ataque');
     expect(c.text()).toEqual([
       'Você ainda não aprendeu chutar. Procure quem ensina perícias e use PRATICAR CHUTAR.',
-      'Derrubar só se aprende no nível 5.',
+      'Derrubar só se aprende no nível 15.',
       'Apunhalar é coisa de Ladino.',
       'Centelha é coisa de Mago.',
       'Você não conhece magia com esse nome. MAGIAS mostra as suas.',
-      'Segundo ataque só se aprende no nível 7.',
+      'Segundo ataque só se aprende no nível 5.',
     ]);
   });
 
@@ -333,11 +308,13 @@ describe('using a skill', () => {
     expect(c.text()).toEqual(['Seu chute passa longe de um lobo cinzento.']);
     expect(wolf.hp).toBe(wolf.maxHp);
     expect(p.fighting).toBe(wolf);
-    expect(p.data.move).toBe(197);
   });
 
   it('knocks a creature down for the rounds the skill says', async () => {
     const { c, p, game, rounds } = await hero('warrior');
+    // The die shows 12: enough for a creature of the same level, and too much for a guard half known.
+    game.rng = () => 0.6;
+    for (const id of ['parry', 'dodge']) delete p.data.skills[id];
     const wolf = spawn(game, p.room, 15, { hp: 5000 });
     await c.cmd('derrubar lobo');
     expect(wolf.dazed).toBe(2);
@@ -352,14 +329,15 @@ describe('using a skill', () => {
   it('strikes twice in a round with the second attack', async () => {
     const { c, p, game, rounds } = await hero('warrior');
     spawn(game, p.room, 15, { hp: 5000 });
+    delete p.data.skills['third-attack'];
     await c.cmd('matar lobo');
     c.clear();
     rounds(1);
-    expect(c.text().filter((l) => l.startsWith('Você ') && l.includes('lobo cinzento'))).toHaveLength(2);
+    expect(c.text().filter((l) => /^Você (?!apara|se esquiva)/.test(l) && l.includes('lobo cinzento'))).toHaveLength(2);
     p.data.skills['second-attack'] = 0;
     c.clear();
     rounds(1);
-    expect(c.text().filter((l) => l.startsWith('Você ') && l.includes('lobo cinzento'))).toHaveLength(1);
+    expect(c.text().filter((l) => /^Você (?!apara|se esquiva)/.test(l) && l.includes('lobo cinzento'))).toHaveLength(1);
   });
 
   it('dodges and parries some of the blows', async () => {
@@ -410,7 +388,7 @@ describe('spells', () => {
     const { c, p, game } = await hero('ranger', 'school:yard', 10);
     await c.cmd('pericias');
     // A ranger now has the four lists: it is the one class that fights by skill and also casts.
-    expect(c.text().filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Magias', 'Armas · quanto você sabe de cada família', 'Ofícios']);
+    expect(c.text().filter((l) => /^(Perícias|Magias|Armas|Ofícios)( ·|$)/.test(l))).toEqual(['Perícias', 'Magias', 'Armas · pesa do nível 6 em diante', 'Ofícios']);
     const ranger = Object.entries(game.data.skills).filter(([, def]) => def.kind === 'spell' && def.classes.ranger !== undefined);
     expect(ranger.map(([, def]) => `${def.name} ${def.classes.ranger}`).sort()).toEqual(['casca de carvalho 10', 'cegueira 7', 'seiva 5']);
     expect(game.data.skills.maces!.classes.ranger).toBe(1);
@@ -455,7 +433,7 @@ describe('spells', () => {
     c.clear();
     await c.cmd('conjurar labareda');
     expect(c.text()).toContain('Você perde a concentração, e labareda se desfaz.');
-    expect(p.data.mana).toBe(mana - 6);
+    expect(p.data.mana).toBe(mana - 5);
   });
 
   it('refuses a spell without the mana for it', async () => {
@@ -493,12 +471,13 @@ describe('spells', () => {
     c.clear();
     await c.cmd('conjurar alivio');
     expect(c.text()).toEqual(['Um calor bom corre pelo seu corpo, e os cortes se fecham.']);
-    // 1d8 at the middle is 5, plus one per level.
-    expect(p.data.hp).toBe(120);
+    // 1d8 at the middle is 5, plus half a point for each level.
+    expect(p.data.hp).toBe(113);
     expect(fx(c)).toContain('heal');
     for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
     await c.cmd('conjurar cura lia');
-    expect(lia.data.hp).toBe(100 + 15 + 30);
+    // 3d8 at the middle is 15, plus what the level adds.
+    expect(lia.data.hp).toBe(121);
     for (let i = 0; i < PULSES.round; i++) made.game.loop.step();
     p.data.hp = 100;
     lia.data.hp = 100;
@@ -518,12 +497,12 @@ describe('spells', () => {
     const { c, p, ticks, rounds } = await hero('cleric', 'valdoren:temple');
     const before = p.mod('hit');
     await c.cmd('conjurar bencao');
-    expect(p.mod('hit')).toBe(before + 2);
+    expect(p.mod('hit')).toBe(before + 3);
     expect((c.last('vitals') as VitalsMsg).affects).toEqual([{ name: 'bênção', ticks: 8 }]);
     rounds(1);
     c.clear();
     await c.cmd('efeitos');
-    expect(c.text()).toEqual(['Efeitos sobre você', '  Bênção                 cerca de 8 minutos', '    ataque +2, defesa +1']);
+    expect(c.text()).toEqual(['Efeitos sobre você', '  Bênção                 cerca de 8 minutos', '    ataque +3, defesa +1']);
     c.clear();
     ticks(8);
     expect(c.text()).toContain('A bênção que acompanhava você se desfaz.');
@@ -541,8 +520,8 @@ describe('spells', () => {
     rounds(1);
     p.data.hp = 200;
     rounds(1);
-    // Thirty percent off twenty.
-    expect(p.data.hp).toBe(186);
+    // Half off twenty: the sanctuary of the clerics.
+    expect(p.data.hp).toBe(190);
   });
 
   it('puts a creature to sleep, and the first blow on it counts double', async () => {
@@ -661,14 +640,16 @@ describe('poison', () => {
     await c.cmd('empunhar adaga');
     await c.cmd('envenenar');
     expect(hasFlag(p, 'venom')).toBe(true);
-    rounds(1);
-    game.rng = () => 0.2;
+    rounds(4);
+    // The blow lands, and the poison takes.
+    const dice = [0.95];
+    game.rng = () => dice.shift() ?? 0.2;
     c.clear();
     await c.cmd('matar lobo');
     expect(c.text()).toContain('O veneno da sua lâmina entra no sangue de um lobo cinzento.');
     expect(hasFlag(wolf, 'poison')).toBe(true);
-    // A level 15 creature attacks at 1 + 1.6 × 15 = 25.
-    expect(wolf.attack).toBe(25 - 2);
+    // A level 15 creature attacks at 16.
+    expect(wolf.attack).toBe(16 - 2);
     // Out of the fight, the poison goes on working, and the kill still counts.
     p.fighting = null;
     wolf.fighting = null;
@@ -740,7 +721,7 @@ describe('in a group', () => {
     await mage.c.cmd('olhar');
     const list = (mage.c.last('entities') as EntitiesMsg).list;
     const wolfView = list.find((e) => e.name === 'Lobo cinzento')!;
-    expect(wolfView.actions.map((a) => a.label)).toEqual(['Atacar', 'Torpor', 'Corisco', 'Quebranto', 'Medir forças', 'Olhar']);
+    expect(wolfView.actions.map((a) => a.label)).toEqual(['Atacar', 'Corisco', 'Vitral', 'Torpor', 'Medir forças', 'Olhar']);
     expect(wolfView.actions.some((a) => a.cmd === 'conjurar corisco lobo')).toBe(true);
     expect(list.find((e) => e.name === 'Davi')!.actions.map((a) => a.cmd)).toContain('conjurar casca de pedra Davi');
     void tank;
@@ -817,7 +798,7 @@ describe('what goes to the client', () => {
     await c.create('davi@example.com', 'Davi', 'human', 'mage');
     expect((c.last('skills') as SkillsMsg).list).toEqual([]);
     await c.cmd('praticar centelha');
-    expect((c.last('skills') as SkillsMsg).list).toEqual([{ id: 'spark', name: 'Centelha', cmd: 'conjurar centelha', kind: 'spell', mana: 5, target: 'enemy', wait: 0 }]);
+    expect((c.last('skills') as SkillsMsg).list).toEqual([{ id: 'spark', name: 'Centelha', cmd: 'conjurar centelha', kind: 'spell', mana: 5, target: 'enemy' }]);
   });
 });
 
@@ -831,11 +812,10 @@ describe('trades, for outside a fight', () => {
     game.rng = () => 0.4;
     const say = async (cmd: string): Promise<string[]> => {
       p.wait = 0;
-      p.cooldowns.clear();
       c.clear();
       await c.cmd(cmd);
       // What the use taught has tests of its own.
-      return c.text().filter((l) => !/^Você (está melhorando em|aprende com o erro)/.test(l));
+      return c.text().filter((l) => !/^Você (está melhorando em|aprende com o erro|ganha \d+ pontos de experiência)/.test(l));
     };
     return { ...made, say };
   }
@@ -849,10 +829,10 @@ describe('trades, for outside a fight', () => {
     p.data.skills = {};
     await c.cmd('praticar');
     expect(c.text()[0]).toBe('Hroda, a Ursa ensina ofícios');
-    expect(c.text().slice(1, 8)).toEqual(['Ofícios', ' 1 Cozinhar           1 prática, 5 ouro', ' 1 Fatiar             1 prática, 5 ouro', ' 1 Fogueira           1 prática, 5 ouro', ' 2 Pescar             1 prática, 10 ouro', ' 3 Cavar              1 prática, 15 ouro', ' 4 Minerar            1 prática, 20 ouro']);
+    expect(c.text().slice(1, 8)).toEqual(['Ofícios', ' 1 Cozinhar           a aprender até 19%', ' 1 Fatiar             a aprender até 19%', ' 1 Fogueira           a aprender até 19%', ' 2 Pescar             a aprender até 19%', ' 3 Cavar              a aprender até 19%', ' 4 Minerar            a aprender até 19%']);
     c.clear();
     await c.cmd('praticar cozinhar');
-    expect(c.text()).toEqual(['Hroda, a Ursa ensina você: cozinhar. (47%)', 'Para usar: COZINHAR <comida>. Ela sobe com o uso: errar ensina, acertar ensina mais. Custou 1 prática e 5 de ouro.']);
+    expect(c.text()[0]).toBe('Você pratica cozinhar com Hroda, a Ursa: 19%. (Práticas: 2)');
     // A trade is typed, never a button of the fight.
     expect(c.last('skills')!.list.some((s) => s.cmd === 'cozinhar')).toBe(false);
     // Not learned, it says where to go.
@@ -973,6 +953,7 @@ describe('trades, for outside a fight', () => {
     await say('segurar pa');
     expect(await say('cavar')).toEqual(['A pá bate em alguma coisa. Você desenterra um cálice de prata enegrecida!']);
     game.world.resetArea('marsh');
+    for (const m of [...p.room.mobs]) p.room.mobs.delete(m);
     expect(p.room.buried.map((i) => i.key)).toEqual(['marsh:shrine-silver']);
     expect(await say('cavar')).toEqual(['Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.']);
     expect(p.room.buried).toHaveLength(1);
@@ -981,6 +962,7 @@ describe('trades, for outside a fight', () => {
     p.data.quests['marsh:what-the-mud-keeps'] = { step: 1, n: 0 };
     expect(await say('cavar')).toEqual(['A pá bate em alguma coisa. Você desenterra um cálice de prata enegrecida!']);
     game.world.resetArea('marsh');
+    for (const m of [...p.room.mobs]) p.room.mobs.delete(m);
     expect(await say('cavar')).toEqual(['Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.']);
   });
 

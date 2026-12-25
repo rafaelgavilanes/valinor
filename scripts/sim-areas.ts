@@ -14,7 +14,7 @@
 import { killXp, mobXp, xpToNext } from '../packages/server/src/engine/rules';
 import { Mob } from '../packages/server/src/world/mob';
 import type { Room } from '../packages/server/src/world/world';
-import { act, buff, create, game, prepare, restore, type Fighter } from './sim-lib';
+import { buff, create, game, prepare, restore, turn, up, type Fighter } from './sim-lib';
 
 const FIGHTS = Number(process.argv[2] ?? 60);
 const ONLY = process.argv[3];
@@ -58,13 +58,13 @@ function battle(party: Fighter[], room: Room, mobs: Mob[], maxRounds: number): {
   for (const f of party) buff(f);
   for (const m of mobs) room.mobs.add(m);
   let rounds = 0;
-  const standing = (): Fighter[] => party.filter((f, i) => f.p.data.deaths === deaths[i] && f.p.room === room);
+  const standing = (): Fighter[] => party.filter((f, i) => f.p.data.deaths === deaths[i] && up(f.p) && f.p.room === room);
   for (; rounds < maxRounds; rounds++) {
     const foes = [...room.mobs].filter((m) => !m.isNpc && m.hp > 0);
     if (!foes.length || !standing().length) break;
     // Everybody on the same target: the one already being hit, the weakest first.
     const target = foes.find((m) => standing().some((f) => f.p.fighting === m)) ?? foes.sort((a, b) => a.maxHp - b.maxHp)[0]!;
-    for (const f of standing()) act(f, target, standing());
+    for (const f of standing()) turn(f, target, standing());
     game.round();
   }
   const left = standing();
@@ -238,25 +238,27 @@ async function packs(): Promise<void> {
 /** Hours from 1 to 15, counting the fight, the walk to the next creature and the rest to get health back. */
 function pace(): void {
   say('\n4. RITMO — conta de padaria, para um personagem sozinho, bem equipado, caçando criaturas do próprio nível.');
-  say('   Cada abate custa a luta medida acima (rodadas de 2 s), 25 s de caminhada e o descanso para repor a vida perdida.');
-  say('   Fica de fora o que não é caça: missões, compras, mortes, conversa. Em grupo cada um recebe de 58% a 75% do abate,');
+  say('   Cada abate custa a luta medida acima (rodadas de 3 s), 25 s de caminhada e o descanso para repor a vida perdida.');
+  say('   Fica de fora o que não é caça: missões, compras, mortes, conversa. Em grupo cada um recebe pelos próprios golpes,');
   say('   mas o grupo derruba criaturas mais altas, que valem mais, e os chefes.\n');
   // Levels nobody fought in this run borrow the numbers of the nearest level that was fought.
-  const near = (level: number): { rounds: number; lost: number } => {
+  const near = (level: number): { rounds: number; lost: number; life: number } => {
     const known = [...measured.keys()].sort((a, b) => Math.abs(a - level) - Math.abs(b - level))[0];
     const m = known === undefined ? null : measured.get(known)!;
-    return m ? { rounds: m.rounds / m.rows, lost: m.lost / m.rows } : { rounds: 4 + level * 0.3, lost: 0.12 };
+    const life = tables.creation.startHp + 9 * (level - 1);
+    return m ? { rounds: m.rounds / m.rows, lost: m.lost / m.rows, life } : { rounds: 4 + level * 0.3, lost: 0.12, life };
   };
-  const { hp: perTick, resting } = tables.regen;
   let total = 0;
   const marks: string[] = [];
   for (let level = 1; level < 15; level++) {
     const kills = Math.ceil(xpToNext(tables, level) / Math.max(1, killXp(mobXp(tables, level), level, level)));
     const { rounds, lost } = near(level);
-    const busy = rounds * 2 + 25;
+    const busy = rounds * 3 + 25;
     // Health comes back on its own while walking and fighting; what is still missing is rested away.
+    const life = near(level).life;
+    const perTick = Math.min(tables.regen.base, level) / life;
     const missing = Math.max(0, lost - (perTick * busy) / 60);
-    const rest = (missing / (perTick * resting)) * 60;
+    const rest = (missing / (perTick + (12 * tables.regen.hp.resting) / life)) * 60;
     total += kills * (busy + rest);
     if ([5, 10, 14].includes(level)) marks.push(`nível ${level + 1} com ${(total / 3600).toFixed(1)} h`);
   }

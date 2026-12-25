@@ -424,14 +424,13 @@ function renderSkills(list: SkillView[]): void {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = skill.kind;
-      b.disabled = skill.wait > 0;
       const name = document.createElement('b');
       name.textContent = skill.name;
       const cost = document.createElement('small');
       // One line: the name and what it costs, blue for mana and green for movement, like the bars above.
-      cost.textContent = skill.wait > 0 ? `em ${skill.wait}` : String(skill.mana || skill.move || '');
-      cost.className = skill.wait > 0 ? '' : skill.mana ? 'mana' : skill.move ? 'move' : '';
-      b.setAttribute('aria-label', `${skill.name}${skill.wait > 0 ? `, pronta em ${skill.wait}` : skill.mana ? `, ${skill.mana} de mana` : skill.move ? `, ${skill.move} de movimento` : ''}`);
+      cost.textContent = String(skill.mana || skill.move || '');
+      cost.className = skill.mana ? 'mana' : skill.move ? 'move' : '';
+      b.setAttribute('aria-label', `${skill.name}${skill.mana ? `, ${skill.mana} de mana` : skill.move ? `, ${skill.move} de movimento` : ''}`);
       b.append(name, cost);
       b.title = skill.cmd;
       b.addEventListener('click', () => {

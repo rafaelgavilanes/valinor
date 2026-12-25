@@ -126,11 +126,11 @@ describe('experience tables', () => {
     expect(xpToNext(tables, 2)).toBe(1020);
     expect(xpToNext(tables, 10)).toBe(43500);
     expect(xpToNext(tables, 15)).toBe(130500);
-    expect(mobXp(tables, 1)).toBe(50);
-    expect(mobXp(tables, 15)).toBe(1450);
+    expect(mobXp(tables, 1)).toBe(65);
+    expect(mobXp(tables, 15)).toBe(1997);
   });
 
-  it('takes 6 × n same-level creatures to gain a level', () => {
-    for (let n = 1; n < 50; n++) expect(xpToNext(tables, n) / mobXp(tables, n)).toBeCloseTo(6 * n, 6);
+  it('takes about 4.5 × n same-level creatures to gain a level', () => {
+    for (let n = 1; n < 50; n++) expect(xpToNext(tables, n) / mobXp(tables, n) / n).toBeCloseTo(4.4, 0);
   });
 });

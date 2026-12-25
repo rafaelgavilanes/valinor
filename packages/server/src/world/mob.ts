@@ -3,6 +3,7 @@ import { mobAttack, mobDamage, mobDefense, mobHp } from '../engine/rules';
 import { capitalize } from '../text/pt';
 import { affectMod, hasFlag, type Affect } from './affects';
 import type { Being } from './being';
+import type { Player } from './player';
 import type { Room } from './world';
 
 let nextId = 1;
@@ -22,10 +23,17 @@ export class Mob {
   dazed = 0;
   /** A thief has already been through its pockets. */
   robbed = false;
-  /** Health each character took from it in a fight still open, by the character's id. */
-  readonly blows = new Map<string, number>();
-  /** The share of its health, from 0 to 1, already paid in experience to whoever left the fight halfway. */
+  /** Rounds in which it cannot be knocked down again: it has just got up. */
+  steady = 0;
+  /** Who has hurt it, by the character's id: who fought gets a whole part of what its death is worth. */
+  readonly blows = new Set<string>();
+  /** The share of its health, from 0 to 1, already paid in experience, blow by blow. */
   paid = 0;
+  /** Who it is after, how many steps it still has in it, and the place it goes back to. */
+  hunting: Player | null = null;
+  huntSteps = 0;
+  strayed = false;
+  readonly home: Room;
   /** Rounds of the fight it is in. */
   fightRounds = 0;
   /** Rounds left before each of its own blows is ready again, by the blow's name. */
@@ -46,6 +54,7 @@ export class Mob {
     readonly resetIndex: number,
     tables: Tables,
   ) {
+    this.home = room;
     this.maxHp = def.hp ?? mobHp(tables, def.level);
     this.hp = this.maxHp;
     this.baseAttack = def.attack ?? mobAttack(tables, def.level);
@@ -67,6 +76,12 @@ export class Mob {
   /** What its blows are multiplied by: a chief in a rage hits harder. */
   get rage(): number {
     return this.enraged ? (this.def.boss?.enrage?.damage ?? 1) : 1;
+  }
+
+  /** What each blow keeps of its damage: who hits several times in a round hits lighter, and still a quarter more in all for each. */
+  get blowShare(): number {
+    const more = this.def.blows ?? 0;
+    return (1 + 0.25 * more) / (1 + more);
   }
 
   /** Put to sleep by a spell: it neither acts nor defends until something hurts it. */

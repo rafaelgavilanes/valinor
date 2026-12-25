@@ -5,9 +5,11 @@ import type { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import type { Shop } from '../world/world';
 import { span } from '../text/rich';
-import { Item } from '../world/item';
+import { EQUIP_POSITIONS, Item } from '../world/item';
+import { changeSpans, numbersOf } from '../engine/numbers';
+import { mendPrice, wearText } from '../engine/wear';
 import { matchesKeywords, parseTarget } from './parser';
-import { itemFacts, pickOne, pileText, piles, shelfTag, showWorth } from './describe';
+import { findOwned, itemFacts, pickOne, pileText, piles, shelfTag, showWorth } from './describe';
 import type { CommandDef } from './registry';
 
 function shopHere(game: Game, p: Player): { shop: Shop; keeper: Mob } | null {
@@ -47,6 +49,11 @@ function offer(game: Game, shop: Shop, def: ObjectDef): number {
   return types.includes(def.type) ? Math.floor(def.value * game.data.tables.shop.buyRate) : 0;
 }
 
+/** What a thing costs this character: each people haggles in its own way. */
+export function priceFor(game: Game, p: Player, def: ObjectDef): number {
+  return def.value > 0 ? Math.max(1, Math.round(def.value * (game.data.races[p.rec.race]?.price ?? 1))) : 0;
+}
+
 function amount(p: Player, word: string | undefined, have: number): number | null {
   if (word === 'tudo' || word === 'todo') return have;
   const n = Number(word);
@@ -71,14 +78,15 @@ export function shelfPick(game: Game, p: Player, word: string): Item | null {
 /** Writes to `p` one thing off the shelf: what it is, what it does, how it compares with what is in use, and the price. */
 export function showShelf(game: Game, p: Player, item: Item): void {
   const { def } = item;
-  p.rich('title', [item.Name, span('dim', ` · à venda por ${def.value} de ouro`)]);
+  const price = priceFor(game, p, def);
+  p.rich('title', [item.Name, span('dim', ` · à venda por ${price} de ouro`)]);
   if (def.desc) p.line('item', def.desc.replace(/\s+/g, ' ').trim());
   // The price is in the title, and the shelf is where it already is.
-  for (const fact of itemFacts(game, item)) p.line('plain', fact.replace(/ Numa loja, custa \d+ de ouro\.$/, ''));
+  for (const fact of itemFacts(game, item)) p.line('plain', fact.replace(/ Preço de tabela: \d+ de ouro\.$/, ''));
   showWorth(game, p, item);
-  const short = def.value - p.data.gold;
-  if (short > 0) p.rich('plain', [span('dim', `Custa ${def.value} de ouro. Você tem ${p.data.gold}: faltam ${short}.`)]);
-  else p.rich('item', [span('cmd', `COMPRAR ${def.keywords[0]!.toUpperCase()}`), span('dim', ` leva por ${def.value} de ouro. Você tem ${p.data.gold}.`)], [{ cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${def.value}` }]);
+  const short = price - p.data.gold;
+  if (short > 0) p.rich('plain', [span('dim', `Custa ${price} de ouro. Você tem ${p.data.gold}: faltam ${short}.`)]);
+  else p.rich('item', [span('cmd', `COMPRAR ${def.keywords[0]!.toUpperCase()}`), span('dim', ` leva por ${price} de ouro. Você tem ${p.data.gold}.`)], [{ cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${price}` }]);
 }
 
 /** What is in the character's chest at the bank, made into objects. */
@@ -152,10 +160,11 @@ export const tradeCommands: CommandDef[] = [
       p.rich('title', [`${here.keeper.Name} tem à venda`, span('dim', ' · preço em ouro')]);
       for (const { key, def } of stock) {
         const item = new Item(key, def);
+        const price = priceFor(game, p, def);
         const tag = shelfTag(game, p, item);
-        p.rich('item', [span('gold', `  ${String(def.value).padStart(3)}`), `  ${def.name}`, ...(tag.length ? [span('dim', '  '), ...tag] : [])], [
+        p.rich('item', [span('gold', `  ${String(price).padStart(3)}`), `  ${def.name}`, ...(tag.length ? [span('dim', '  '), ...tag] : [])], [
           { cmd: `lista ${def.keywords[0]}`, label: 'Ver' },
-          { cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${def.value}` },
+          { cmd: `comprar ${def.keywords[0]}`, label: `Comprar por ${price}` },
         ]);
       }
       p.rich('plain', [span('dim', 'No fim da linha: o que muda em você, contra o que você usa agora.')]);
@@ -178,7 +187,7 @@ export const tradeCommands: CommandDef[] = [
       const matches = stockOf(game, here.shop).filter((x) => matchesKeywords(x.def.keywords, [target.keyword]));
       const pick = matches[target.index - 1];
       if (!pick) return p.line('npc', `${here.keeper.Name} diz: 'Isso eu não tenho, freguês. Peça a LISTA.'`);
-      const price = pick.def.value * count;
+      const price = priceFor(game, p, pick.def) * count;
       if (price > p.data.gold) return p.line('npc', `${here.keeper.Name} diz: 'São ${price} de ouro, e você tem ${p.data.gold}.'`);
       if (p.load + pick.def.weight * count > carryLimit(game.data.tables, p.attr('str'))) return p.line('plain', 'É peso demais para você carregar agora.');
       for (let i = 0; i < count; i++) p.inventory.push(game.world.makeItem(pick.key)!);
@@ -208,6 +217,38 @@ export const tradeCommands: CommandDef[] = [
       p.vitalsDirty = true;
       p.line('item', `Você vende ${item.name} por ${price} de ouro.`);
       game.world.toRoom(p.room, 'plain', `${p.name} vende ${item.name}.`, [p]);
+      void game.save(p);
+    },
+  },
+  {
+    name: 'consertar',
+    aliases: ['reparar', 'repair', 'conserto'],
+    run({ game, player: p, args }) {
+      const smith = [...p.room.mobs].find((m) => m.def.mends);
+      if (!smith) return p.line('plain', 'Aqui ninguém conserta nada. Procure um ferreiro.');
+      const worn = [...EQUIP_POSITIONS.map((pos) => p.equipment[pos]), ...p.inventory].filter((i): i is Item => i !== undefined && i.wear > 0);
+      if (!worn.length) return p.line('npc', `${smith.Name} olha você de cima a baixo: 'Está tudo inteiro. Volte quando apanhar mais.'`);
+      const whole = Math.ceil(worn.reduce((sum, i) => sum + mendPrice(game, i), 0) * (1 + game.data.tables.wear.all));
+      if (!args.length) {
+        p.rich('title', [`O que ${smith.name} pode consertar`, span('dim', ' · preço em ouro')]);
+        for (const item of worn) p.rich('item', [span('gold', `  ${String(mendPrice(game, item)).padStart(3)}`), `  ${item.name}`, span('dim', `  ${wearText(item)}`)], [{ cmd: `consertar ${item.handle}`, label: 'Consertar' }]);
+        p.rich('plain', [span('cmd', 'CONSERTAR TUDO'), ` sai por ${whole} de ouro, com a pressa incluída. Você tem ${p.data.gold}.`], [{ cmd: 'consertar tudo', label: `Consertar tudo por ${whole}` }]);
+        return;
+      }
+      const all = args[0] === 'tudo';
+      const one = all ? null : pickOne(worn, args[0]!);
+      if (!all && !one) return p.line('plain', findOwned(p, args[0]!) ? 'Isso está inteiro.' : 'Você não tem isso.');
+      const price = one ? mendPrice(game, one) : whole;
+      if (price > p.data.gold) return p.line('npc', `${smith.Name} diz: 'São ${price} de ouro, e você tem ${p.data.gold}. Ferro não se conserta fiado.'`);
+      const before = numbersOf(game, p);
+      for (const item of one ? [one] : worn) item.wear = 0;
+      p.data.gold -= price;
+      p.dirty = true;
+      p.vitalsDirty = true;
+      p.line('npc', `${smith.Name} bate, aquece e bate de novo. ${one ? `${one.Name} volta como novidade` : 'Tudo o que é seu volta como novidade'}, por ${price} de ouro.`);
+      const changed = changeSpans(before, numbersOf(game, p));
+      if (changed.length) p.rich('plain', changed);
+      game.world.toRoom(p.room, 'plain', `${smith.Name} conserta o equipamento de ${p.name}.`, [p]);
       void game.save(p);
     },
   },

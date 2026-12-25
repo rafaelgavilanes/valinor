@@ -302,10 +302,11 @@ describe('the valley beyond the gates', () => {
     p.equipment.light = game.world.makeItem('valdoren:oil-lamp')!;
     p.data.skills.digging = 100;
     p.data.skills.mining = 100;
-    game.rng = () => 0.2;
-    // The chalice of the shrine.
+    // The chalice of the shrine. The dice land every blow, and find what is in the ground.
+    game.rng = () => 0.9;
     go(game, p, 'marsh:old-shrine');
     await clear(made, c, p);
+    game.rng = () => 0.2;
     p.equipment.hold = game.world.makeItem('valdoren:shovel')!;
     c.clear();
     await c.cmd('cavar');
@@ -313,11 +314,12 @@ describe('the valley beyond the gates', () => {
     expect(p.inventory.some((i) => i.key === 'marsh:shrine-silver')).toBe(true);
     // The copper of the old mine.
     go(game, p, 'furnas:scrap-heap');
+    game.rng = () => 0.9;
     await clear(made, c, p);
+    game.rng = () => 0.2;
     p.equipment.hold = game.world.makeItem('valdoren:pickaxe')!;
     for (let n = 0; n < 4; n++) {
       p.wait = 0;
-      p.cooldowns.clear();
       await c.cmd('minerar');
     }
     expect(p.inventory.filter((i) => i.key === 'valdoren:copper-nugget')).toHaveLength(4);

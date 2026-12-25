@@ -2,6 +2,9 @@ import type { NeedLevel, Tables } from '../data/schema';
 import type { Game } from '../game';
 import { g } from '../text/pt';
 import type { Player } from '../world/player';
+import { hurt } from './combat';
+import { isFainted } from './faint';
+import { clearMind, troubleMind } from './mind';
 
 export type Need = 'hunger' | 'thirst';
 export const NEEDS: readonly Need[] = ['hunger', 'thirst'];
@@ -28,7 +31,7 @@ export function needName(p: Player, level: NeedLevel): string {
 
 /** A level worth a warning on the screen: anything that slows the character down or hurts. */
 export function isWarning(level: NeedLevel): boolean {
-  return level.regen < 1 || !!level.drain;
+  return level.warn === true || level.regen < 1 || !!level.drain;
 }
 
 /** What a level does, in words, for the sheet and the help. */
@@ -41,20 +44,14 @@ export function needEffect(need: Need, level: NeedLevel): string {
   else if (level.regen === 0.5) out.push(`${what} ${back} pela metade`);
   else if (level.regen < 1) out.push(`${what} ${back} ${pct}% mais devagar`);
   else if (level.regen > 1) out.push(`${what} ${back} ${pct}% mais rápido`);
-  if (level.hit) out.push(`ataque ${level.hit > 0 ? '+' : '−'}${Math.abs(level.hit)}`);
-  if (level.armor) out.push(`defesa ${level.armor > 0 ? '+' : '−'}${Math.abs(level.armor)}`);
-  if (level.drain) out.push(`perde ${Math.round(level.drain * 100)}% da vida por minuto`);
+  if (level.drain) out.push(`perde ${level.drain} de vida por minuto, até matar`);
   return out.length ? out.join(' · ') : 'sem efeito';
 }
 
-/** What the two levels add to attack and to defence. */
-export function needMod(game: Game, p: Player, stat: 'hit' | 'armor'): number {
-  return NEEDS.reduce((sum, need) => sum + (needLevel(game, p, need)[stat] ?? 0), 0);
-}
-
-/** Eating and drinking start from empty: nobody has to pay back the time spent starving. */
+/** Eating and drinking also clear the head a little. */
 export function feed(game: Game, p: Player, need: Need, amount: number): void {
   const max = game.data.tables.needs.max;
+  clearMind(game, p, 2);
   p.data[need] = Math.min(max, Math.max(0, p.data[need]) + amount);
   p.dirty = true;
   p.vitalsDirty = true;
@@ -69,12 +66,10 @@ export function tickNeeds(game: Game, p: Player): void {
     const at = needIndex(tables, need, p.data[need]);
     const level = tables.needs[need][at]!;
     if (at > before && level.enter) p.line(isWarning(level) && (level.drain || level.regen <= 0.5) ? 'bad' : 'plain', level.enter);
-    if (level.drain && p.data.hp > 1) {
-      // It wears the character down to the last point of life and stops there: nobody dies of hunger alone.
-      p.data.hp = Math.max(1, p.data.hp - Math.max(1, Math.round(p.maxHp * level.drain)));
-      if (at === before && level.each) p.line('bad', level.each);
-      game.world.refreshEntity(p);
-    }
+    if (!level.drain || isFainted(p)) continue;
+    if (at === before && level.each) p.line('bad', level.each);
+    troubleMind(game, p, 1);
+    hurt(game, p, level.drain, null, true);
   }
   p.dirty = true;
   p.vitalsDirty = true;

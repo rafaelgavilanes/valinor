@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { levelUp } from '../src/engine/advance';
-import { healPrice } from '../src/engine/services';
-import { smite } from '../src/engine/standing';
 import { PULSES } from '../src/engine/loop';
 import { upgradeCharData } from '../src/store/migrate';
 import type { CharData } from '../src/store/types';
@@ -51,85 +49,33 @@ async function start(room = 'valdoren:south-gate', level = 1) {
 }
 
 describe('attribute points', () => {
-  it('gives one point every three levels, and MELHORAR spends it', async () => {
+  it('come with the birth of the character, and no level gives more', async () => {
     const { game, p, say } = await start();
-    expect(await say('melhorar forca')).toEqual(['Você não tem ponto de atributo para gastar. MELHORAR mostra quando vem o próximo.']);
-    expect((await say('melhorar')).at(-1)).toBe('Você não tem pontos agora. O próximo vem no nível 3.');
-    levelUp(game, p);
+    for (let n = 0; n < 6; n++) levelUp(game, p);
+    expect(p.level).toBe(7);
     expect(p.data.attrPoints ?? 0).toBe(0);
-    levelUp(game, p);
-    expect(p.level).toBe(3);
-    expect(p.data.attrPoints).toBe(1);
     await say('olhar');
-    expect(await say('melhorar')).toEqual([
-      'Melhorar um atributo',
-      'Você ganha 1 ponto a cada 3 níveis. Cada ponto sobe um atributo em 1, até 20. O bônus vem a cada 2.',
-      'Força        16  bônus +3 (sobe no 18)  ataque e dano',
-      'Destreza     12  bônus +1 (sobe no 14)  defesa e fuga',
-      'Constituição 13  bônus +1 → +2  vida por nível',
-      'Inteligência 10  bônus +0 (sobe no 12)  quanto você aprende',
-      'Sabedoria    11  bônus +0 → +1  práticas por nível',
-      'Você tem 1 ponto para gastar. MELHORAR FORÇA, ou toque numa linha. Não dá para desfazer.',
-    ]);
-    expect(await say('ficha')).toContain('Pontos       1 de atributo: MELHORAR');
-    expect(await say('melhorar coragem')).toEqual(['Melhorar o quê? Força, Destreza, Constituição, Inteligência ou Sabedoria.']);
-    expect(await say('melhorar con')).toEqual(['Constituição: 13 → 14. Bônus +1 → +2.', 'A vida a mais vem nos próximos níveis.', 'ATRIBUTOS mostra o que mudou nos seus números.']);
-    expect(p.data.attrs.con).toBe(14);
-    expect(p.data.attrPoints).toBe(0);
+    expect((await say('melhorar')).at(-1)).toBe('Você não tem pontos para gastar. Os atributos são os que você escolheu ao nascer: de lá para cá, só equipamento e magias somam.');
+  });
+
+  it('can still be spent by whoever had some saved from before', async () => {
+    const { p, say } = await start();
+    p.data.attrPoints = 2;
+    expect((await say('melhorar')).at(-1)).toBe('Você tem 2 pontos para gastar. MELHORAR FORÇA, ou toque numa linha. Não dá para desfazer.');
+    expect((await say('melhorar con'))[0]).toBe('Constituição: 14 → 15. Agora: vida +1 por nível, 18 por minuto no descanso.');
+    expect(p.data.attrs.con).toBe(15);
     // No attribute goes past the ceiling.
-    p.data.attrPoints = 1;
     p.data.attrs.str = 20;
     expect(await say('melhorar forca')).toEqual(['Força já está no máximo, 20.']);
     expect(p.data.attrPoints).toBe(1);
   });
 
-  it('hands to a character saved before the points existed the ones of the levels behind it', async () => {
+  it('are handed once to a character saved before they existed, for the levels already behind it', async () => {
     const { game, p } = await start();
     const old = { ...structuredClone(p.data), schemaVersion: 5 } as unknown as CharData;
-    expect(upgradeCharData(old, game.data.tables, 'warrior', game.data.skills, 10)).toMatchObject({ schemaVersion: 6, attrPoints: 3 });
+    expect(upgradeCharData(old, game.data.tables, 'warrior', game.data.skills, 10)).toMatchObject({ schemaVersion: 7, attrPoints: 3 });
     // Read again, nothing is handed twice.
     expect(upgradeCharData(old, game.data.tables, 'warrior', game.data.skills, 10).attrPoints).toBe(3);
-  });
-});
-
-describe('alignment', () => {
-  it('rises with the death of evil creatures, and being good pays: truer blows at evil, half price at the temple', async () => {
-    const { game, p, say, go, hunt } = await start('valdoren:temple', 8);
-    const { tables } = game.data;
-    const teodric = [...p.room.mobs].find((m) => m.key === 'valdoren:acolyte')!;
-    expect(healPrice(game, p, teodric.def.heals!)).toBe(16);
-    p.data.align = 340;
-    await hunt('oldwood:goblin-scout', 1);
-    expect(p.data.align).toBe(355);
-    const scout = [...game.world.rooms.values()].flatMap((r) => [...r.mobs]).find((m) => m.def.align <= -200)!;
-    const stag = [...game.world.rooms.values()].flatMap((r) => [...r.mobs]).find((m) => m.key === 'oldwood:stag')!;
-    expect(smite(tables, p, scout)).toBe(2);
-    expect(smite(tables, p, stag)).toBe(0);
-    go('valdoren:temple');
-    expect(await say('ficha')).toContain('Alinhamento  bom (355)  ataque +2 contra criatura má; o templo cobra 50%');
-    expect(healPrice(game, p, teodric.def.heals!)).toBe(8);
-    p.data.hp = 10;
-    p.data.gold = 100;
-    expect(await say('falar teodric')).toContain('O acólito Teodric cuida dos seus ferimentos. Você está com a vida cheia. Custou 8 de ouro (o templo cobra menos de quem é de bem).');
-    // The other end of the scale.
-    p.data.align = -400;
-    expect(healPrice(game, p, teodric.def.heals!)).toBe(32);
-    expect(smite(tables, p, scout)).toBe(0);
-    expect(await say('ficha')).toContain('Alinhamento  mau (-400)  o templo cobra 2 vezes o preço');
-  });
-
-  it('tells when the valley changes its mind about the character, and what a creature is worth', async () => {
-    const { game, p, c, say, go, hunt } = await start('valdoren:south-gate', 8);
-    // No dice: a scout that runs wounded would take the kill out of the room.
-    game.rng = () => 0.5;
-    p.data.align = 340;
-    c.clear();
-    await hunt('oldwood:goblin-scout', 1);
-    expect(c.text()).toContain('O vale passa a ver você como gente de bem: ataque +2 contra criatura má; o templo cobra 50%.');
-    const room = [...game.world.rooms.values()].find((r) => [...r.mobs].some((m) => m.key === 'oldwood:goblin-tracker'))!;
-    go(room.id);
-    p.equipment.light = game.world.makeItem('valdoren:oil-lamp')!;
-    expect((await say('considerar rastreador')).at(-1)).toBe('É criatura má: abatê-la puxa você para o bem. Por ser de bem, você tem ataque +2 contra ela.');
   });
 });
 

@@ -136,6 +136,12 @@ export const MOB_FLAGS = ['npc', 'sentinel', 'wander', 'aggressive', 'assist', '
  */
 export const CREATURE_KINDS = ['animal', 'goblin', 'people', 'undead', 'monster'] as const;
 export type CreatureKind = (typeof CREATURE_KINDS)[number];
+/** Kinds of damage: the three of the weapons, and the ones of spells. */
+export const DAMAGE_KINDS = ['slash', 'pierce', 'blunt', 'fire', 'cold', 'lightning', 'energy', 'earth', 'poison', 'holy'] as const;
+export type DamageKind = (typeof DAMAGE_KINDS)[number];
+/** What a creature may know of fighting, besides hitting. */
+export const MOB_MOVES = ['parry', 'dodge', 'trip', 'disarm'] as const;
+export type MobMove = (typeof MOB_MOVES)[number];
 
 /**
  * What a temporary effect does besides its numbers.
@@ -248,8 +254,15 @@ const mobSchema = z
     xp: int.min(0).optional(),
     /** What the room reads when it dies. Defaults to "<Name> tomba sem vida." */
     death: z.string().optional(),
-    /** From -1000 (evil) to 1000 (good). Killing it pulls the killer the other way. */
-    align: int.min(-1000).max(1000).default(0),
+    /** Damage it shrugs off part of, and damage that hurts it more. */
+    resist: z.array(z.enum(DAMAGE_KINDS)).default([]),
+    weak: z.array(z.enum(DAMAGE_KINDS)).default([]),
+    /** Blows it gives each round beyond the first. Left out, it now and then finds time for one more, the more the higher its level. */
+    blows: int.min(0).max(5).optional(),
+    /** What it knows of fighting: turns blows aside, dodges, trips, knocks the weapon out of a hand. */
+    moves: z.array(z.enum(MOB_MOVES)).default([]),
+    /** A smith who mends worn gear: CONSERTAR. */
+    mends: z.boolean().default(false),
     /** Gold it carries, as [least, most]. */
     gold: z.tuple([int.min(0), int.min(0)]).optional(),
     /** Game: the meat that carving its body gives ("id" or "área:id"). */
@@ -265,7 +278,7 @@ const mobSchema = z
      * whoever has a body lying somewhere (just died) never pays.
      */
     heals: z
-      .object({ upTo: int.positive().optional(), cost: int.positive().optional(), freeUpTo: int.positive().optional(), /** Of the temple: the price follows the good and the evil of who asks. */ temple: z.boolean().default(false), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() })
+      .object({ upTo: int.positive().optional(), cost: int.positive().optional(), freeUpTo: int.positive().optional(), say: z.string().min(1).optional(), tooStrong: z.string().min(1).optional() })
       .strict()
       .optional(),
     /**
@@ -277,7 +290,7 @@ const mobSchema = z
      * A master: what it teaches (`subjects`: skills, spells, the handling of weapons; every one when left out), to which classes
      * (every class when left out) and, when set, the highest skill level it knows.
      */
-    teaches: z.object({ subjects: z.array(z.enum(SUBJECTS)).min(1).optional(), classes: z.array(slug).min(1).optional(), upTo: int.positive().optional(), free: z.boolean().optional() }).strict().optional(),
+    teaches: z.object({ subjects: z.array(z.enum(SUBJECTS)).min(1).optional(), classes: z.array(slug).min(1).optional(), upTo: int.positive().optional() }).strict().optional(),
     /** Blows of its own, beyond the plain attack: a poisoned bite, a web, a curse, a healing chant. At most one a round. */
     attacks: z.array(z.lazy(() => mobAttackSchema)).default([]),
     /** What makes a chief more than a big creature. */
@@ -300,18 +313,23 @@ const mods = z.partialRecord(z.enum(ITEM_MODS), z.number());
 
 /** What a skill or spell does. A new skill that combines these needs no code. */
 const effectSchema = z.discriminatedUnion('type', [
-  /** Takes health: dice + perLevel × level + the bonus of `attr`. With `weapon`, the blow of the wielded weapon, `times` over. */
+  /** Takes health: dice + perLevel × level. With `weapon`, the blow of the wielded weapon, `times` over. */
   z
     .object({
       type: z.literal('damage'),
       dice: dice.optional(),
       perLevel: z.number().default(0),
-      attr: attr.optional(),
       weapon: z.boolean().default(false),
+      /** Damage of a spell: [base, per level]. What it takes is anything from half to twice base + per level × level. */
+      power: z.tuple([z.number().min(0), z.number().min(0)]).optional(),
+      /** What kind of damage it is, for creatures that resist it or are weak to it. A weapon's blow is of the weapon's kind. */
+      of: z.enum(DAMAGE_KINDS).optional(),
+      /** A target of enough level takes only half. */
+      save: z.boolean().default(false),
       times: z.number().positive().default(1),
+      /** A stab from behind: `times` grows by an eighth for each level above a quarter of the victim's, two at least. */
+      backstab: z.boolean().default(false),
       timesPerLevel: z.number().default(0),
-      /** Multiplier against the undead. */
-      undead: z.number().positive().default(1),
     })
     .strict(),
   z.object({ type: z.literal('heal'), dice, perLevel: z.number().default(0) }).strict(),
@@ -349,6 +367,8 @@ const effectSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('recall') }).strict(),
   /** Whoever was hitting the target turns to the one who uses the skill. */
   z.object({ type: z.literal('rescue') }).strict(),
+  /** Brings back somebody who has fainted. */
+  z.object({ type: z.literal('aid') }).strict(),
   /** The creature turns to the one who uses the skill. */
   z.object({ type: z.literal('taunt') }).strict(),
   /** Lifts gold from a creature. */
@@ -391,22 +411,25 @@ const skillSchema = z
     kind: z.enum(['skill', 'spell', 'passive']),
     /** Level at which each class can learn it. */
     classes: z.record(slug, int.min(1).max(60)),
+    /** How well each class can ever know it, in percent. What is left out is `practice.cap`. */
+    caps: z.record(slug, int.min(1).max(100)).default({}),
     cost: z.object({ mana: int.positive().optional(), move: int.positive().optional() }).strict().default({}),
-    /** Rounds before the same skill can be used again. */
-    cooldown: int.min(0).default(0),
+    /** Seconds its user is busy with it before doing anything else. */
+    wait: z.number().min(0).max(12).default(3),
     /**
      * enemy: a creature (the opponent, when none is named). self: whoever uses it. friend: a character in the room (oneself, when none is named).
      * room: every creature in the room. group: whoever uses it and its companions in the room. door: an exit.
      */
     target: z.enum(['enemy', 'self', 'friend', 'room', 'group', 'door']).default('self'),
-    /** Only works to open a fight, never in the middle of one. */
+    /** Only works to open a fight, never in the middle of one. With `fresh`, only on who is unhurt, or asleep. */
     opener: z.boolean().default(false),
+    fresh: z.boolean().default(false),
     /** What has to be in the hand. */
     needs: z.enum(['weapon', 'pierce']).optional(),
     /** Levels above the user's make it harder, levels below make it easier. */
     contest: z.boolean().default(false),
     /** Which of the engine's passive checks this skill feeds. */
-    passive: z.enum(['second-attack', 'dodge', 'parry']).optional(),
+    passive: z.enum(['second-attack', 'third-attack', 'dual-wield', 'enhanced', 'dodge', 'parry']).optional(),
     /** A proficiency: the family of weapons this skill is the handling of. */
     weapon: z.enum(WEAPON_TYPES).optional(),
     /** A trade: what the engine does when the skill is used. Its words are the engine's, not `msg`. */
@@ -531,8 +554,8 @@ const raceSchema = z
     desc: z.string(),
     mods: z.partialRecord(attr, z.number().int()).default({}),
     extraPoints: z.number().int().default(0),
-    /** The kind of creature this people fights best: more damage against it. */
-    foe: z.enum(CREATURE_KINDS),
+    /** What shops multiply their prices by for this people. */
+    price: z.number().positive().default(1),
     perk: z.string(),
     /** What the perk does, for the engine. */
     traits: z
@@ -567,12 +590,12 @@ const classSchema = z
     desc: z.string(),
     primary: attr,
     hp: range,
-    mana: range,
-    attackFactor: z.number().positive(),
-    /** The kind of creature this class fights best: more damage against it. */
-    foe: z.enum(CREATURE_KINDS),
-    /** Added to the chance in percent of a critical hit. */
-    crit: z.number().min(0).default(0),
+    /** Whether it gains mana with each level. */
+    mana: z.boolean(),
+    /** How far from landing a blow it is at level 0 and at level 32, on the die of 20. Less is better. */
+    aim: z.tuple([z.number(), z.number()]),
+    /** What the experience of using a skill, and of mastering one, is multiplied by. */
+    study: z.tuple([z.number().positive(), z.number().positive()]),
     /** Suggested split of the creation points, offered as a one-tap choice. */
     suggested: z.partialRecord(attr, z.number().int().nonnegative()),
   })
@@ -582,9 +605,8 @@ export const classesSchema = z.record(slug, classSchema);
 
 /**
  * One level of hunger or of thirst. `from` is the lowest value of the counter that still counts as this level.
- * `regen` multiplies recovery (hunger: life; thirst: mana and movement); `hit` and `armor` add to attack and defence;
- * `drain` is the share of the maximum life lost each tick, down to one point. `enter` is said on falling into the level,
- * `each` on every tick spent in it.
+ * `regen` multiplies recovery (hunger: life; thirst: mana and movement); `drain` is the life lost each tick, which can kill;
+ * `warn` puts it on the screen. `enter` is said on falling into the level, `each` on every tick spent in it.
  */
 const needLevelSchema = z
   .object({
@@ -592,15 +614,17 @@ const needLevelSchema = z
     name: z.string().min(1),
     nameF: z.string().min(1).optional(),
     regen: z.number().min(0),
-    hit: z.number().int().optional(),
-    armor: z.number().int().optional(),
-    drain: z.number().min(0).max(1).optional(),
+    warn: z.boolean().optional(),
+    drain: z.number().int().min(0).optional(),
     enter: z.string().optional(),
     each: z.string().optional(),
   })
   .strict();
 const needLevelsSchema = z.array(needLevelSchema).min(2);
 export type NeedLevel = z.infer<typeof needLevelSchema>;
+
+const perValue = z.array(z.number()).length(26);
+const restSchema = z.object({ resting: z.number(), sleeping: z.number() }).strict();
 
 export const tablesSchema = z
   .object({
@@ -630,26 +654,36 @@ export const tablesSchema = z
     mobDamage: z.object({ sides: z.number(), sidesPerLevel: z.number(), bonusPerLevel: z.number() }).strict(),
     /** Attack of a creature of level L, when its area file does not say: base + perLevel*L, rounded. */
     mobAttack: z.object({ base: z.number(), perLevel: z.number() }).strict(),
+    /** Intelligence of each kind of creature. */
+    mobInt: z.record(z.enum(CREATURE_KINDS), z.number().int()),
+    /** What each value of an attribute gives. The place in the list is the value, from 0 to 25. */
+    attributes: z
+      .object({ strHit: perValue, strDam: perValue, dexArmor: perValue, conHp: perValue, intLearn: perValue, wisPractices: perValue })
+      .strict(),
     combat: z
       .object({
-        /** Chance to hit, in percent, when attack equals defense, and what each point of difference adds. */
-        baseHit: z.number(),
-        hitPerPoint: z.number(),
-        minHit: z.number(),
-        maxHit: z.number(),
+        /** Points of defence worth one point of the die of 20. */
+        armorStep: z.number().positive(),
         bareHands: z.tuple([z.number().int().positive(), z.number().int().positive()]),
-        fleeChance: z.number(),
-        /** Fraction of the level's experience that running away costs. */
-        fleeXpLoss: z.number(),
+        /** With less movement than this, extra blows hardly come. */
+        tired: z.number().int().min(0),
       })
       .strict(),
+    /** Running away: tries, each in a direction drawn from all ten; the shares of the level's experience it costs; COVARDIA. */
+    flee: z
+      .object({ tries: z.number().int().positive(), cost: z.number().min(0), failCost: z.number().min(0), failOdds: z.number().positive(), wimpy: z.number().min(0).max(1), wimpyMax: z.number().min(0).max(1) })
+      .strict(),
+    /** How many steps a creature hunts whoever ran from it. */
+    hunt: z.object({ steps: z.number().int().positive() }).strict(),
+    /** Fainting at zero life: down to `stun` one comes round alone, below it one fades, past `floor` one dies. Aid works down to `aid`. */
+    faint: z.object({ floor: z.number().int().max(0), stun: z.number().int().max(0), aid: z.number().int().max(0), seconds: z.number().int().positive() }).strict(),
     death: z
       .object({
         /** Where whoever dies wakes, until it chooses another place, and where the scroll of recall leads. */
         room: z.string(),
         /** First room of the walk of the dead. */
         path: z.string(),
-        /** Fraction of the level's experience lost. */
+        /** Fraction lost of the experience gained since the last level. */
         xpLoss: z.number(),
         /** Up to this level, dying costs no experience. */
         freeUntilLevel: z.number().int(),
@@ -658,12 +692,22 @@ export const tablesSchema = z
         mobCorpseTicks: z.number().int().positive(),
       })
       .strict(),
-    /** Fraction of the maximum recovered each tick while standing, and what each position multiplies it by. */
+    /** What comes back each tick: almost nothing standing, and the attribute times these when resting or asleep. */
     regen: z
-      .object({ hp: z.number(), mana: z.number(), move: z.number(), sitting: z.number(), resting: z.number(), sleeping: z.number(), inn: z.number() })
+      .object({
+        base: z.number(),
+        moveBase: z.number(),
+        hp: restSchema,
+        mana: restSchema,
+        move: restSchema,
+        /** The share of what resting adds that sitting adds. */
+        sitting: z.number(),
+        poison: z.number(),
+        inn: z.number(),
+      })
       .strict(),
     /**
-     * Hunger and thirst. `max` is ticks from full to empty; the counters keep falling below zero down to `floor`.
+     * Hunger and thirst. `max` is ticks from full down to `floor`.
      * Each list of levels goes from the best to the worst.
      */
     needs: z
@@ -677,19 +721,26 @@ export const tablesSchema = z
           if (levels.at(-1)!.from !== needs.floor) ctx.addIssue({ code: 'custom', path: [need], message: `o último nível tem de começar em floor (${needs.floor})` });
         }
       }),
-    carry: z.object({ base: z.number(), perStr: z.number() }).strict(),
-    levelUp: z.object({ practices: z.number().int(), move: z.tuple([z.number().int(), z.number().int()]), attrEvery: z.number().int().positive(), attrMax: z.number().int().positive() }).strict(),
-    /** Where "bom" and "mau" start, and what each is worth. */
-    alignment: z
-      .object({ good: z.number().int(), evil: z.number().int(), creature: z.number().int().negative(), smite: z.number().int(), templeGood: z.number(), templeEvil: z.number(), theft: z.number().int() })
+    /** The state of the mind, from -100 to 100, best at 0. */
+    mind: z
+      .object({
+        /** How far from 0 it can be without getting in the way. */
+        calm: z.number().positive(),
+        /** Points away from 0 that take one from the die, and what a clear head adds to it. */
+        perHit: z.number().positive(),
+        hitBonus: z.number(),
+        /** What dying costs it. */
+        death: z.number().min(0),
+        /** What comes back each tick, by position, to who is fed and watered. */
+        rest: z.object({ standing: z.number(), sitting: z.number(), resting: z.number(), sleeping: z.number() }).strict(),
+      })
       .strict(),
+    /** The most one can carry, and what movement is multiplied by from each share of it on, heaviest first. */
+    carry: z.object({ base: z.number(), perStr: z.number(), steps: z.array(z.tuple([z.number(), z.number().min(1)])) }).strict(),
+    levelUp: z.object({ attrMax: z.number().int().positive() }).strict(),
     /** Contracts of the guard: how many kills, of creatures how far below the character, and what they pay. */
     contracts: z
       .object({ kills: z.tuple([z.number().int().positive(), z.number().int().positive()]), levelsBelow: z.number().int().nonnegative(), goldPerLevel: z.number().positive(), xpFactor: z.number().nonnegative() })
-      .strict(),
-    /** Fighting styles: what each adds to defence and how it scales the damage of the blows. */
-    styles: z
-      .object({ defensive: z.object({ armor: z.number().int(), dealt: z.number().positive() }).strict(), aggressive: z.object({ armor: z.number().int(), dealt: z.number().positive() }).strict() })
       .strict(),
     /** The animals a character can keep: what each costs, how it bites and what else it does. */
     pets: z.record(
@@ -715,48 +766,50 @@ export const tablesSchema = z
       .object({ contract: z.number().int(), boss: z.number().int(), ranks: z.array(z.object({ at: z.number().int().nonnegative(), name: z.string().min(1) }).strict()).min(1) })
       .strict(),
     /**
-     * Learning. A master teaches a thing once: it starts between `startMin` and `startMax` percent, by the intelligence of who learns
-     * (`startMin` at `intMin` or less, `startMax` at `intMax` or more). From there only use takes it further, right or wrong:
-     * see `lessonOfUse`. `right` is the most that getting it right teaches and `slack` keeps the last points within reach. A skill that makes
-     * its user wait teaches once for each round of the wait, up to `waitMax`. What is used at every blow (weapons and passive skills) only
-     * speaks of its progress every `tellEvery` points. From `good` on, the lists show it in green.
-     * A lesson costs one practice for each `sessionsEvery` levels of the thing begun, and `goldPerLevel` gold a level.
+     * Learning. Each practice with a master teaches what the intelligence of who learns allows (`attributes.intLearn`), up to
+     * `masterShare` of the class's cap. From there only use takes it further, right or wrong: see `lessonOfUse`. `right` is the
+     * most that getting it right teaches and `slack` keeps the last points within reach. What is used at every blow (weapons and
+     * passive skills) only speaks of its progress every `tellEvery` points. From `good` on, the lists show it in green.
+     * `useXp`: experience, for each level of the skill, of a success that taught; `masterXp`: share of the level's for reaching the cap.
      */
     practice: z
       .object({
-        startMin: z.number().min(1).max(100),
-        startMax: z.number().min(1).max(100),
-        intMin: z.number().int(),
-        intMax: z.number().int(),
+        masterShare: z.number().positive().max(1),
+        cap: z.number().int().positive().max(100),
         right: z.number().int().positive(),
         slack: z.number().min(0),
-        waitMax: z.number().int().positive(),
         tellEvery: z.number().int().positive(),
         good: z.number(),
-        sessionsEvery: z.number().int().positive(),
-        goldPerLevel: z.number().int().min(0),
+        useXp: z.number().min(0),
         masterXp: z.number().min(0).max(1),
       })
       .strict(),
-    /** The share of a creature's experience its blows are worth to whoever leaves the fight before the end, in proportion to the health taken. */
-    unfinishedXp: z.number().min(0).max(1),
-    /** Critical hits. `base`: chance in percent, plus `perBonus` for each point of the attribute's bonus and what the class adds. `mob`: the chance of a creature. `times`: what the damage is multiplied by. */
-    crit: z.object({ base: z.number().min(0), perBonus: z.number().min(0), mob: z.number().min(0), times: z.number().min(1) }).strict(),
-    /** How much more damage, in percent, the race and the class each deal to the kind of creature they fight best. */
-    foeBonus: z.number().min(0),
-    /** Passive skills: chance in percent when the skill is at 100%. `perLevel`: what each level above the attacker adds to dodging and parrying, and each one below takes. */
-    passives: z.object({ secondAttack: z.number(), dodge: z.number(), parry: z.number(), perLevel: z.number().min(0) }).strict(),
-    /**
-     * Proficiency with a family of weapons. The attack it adds, up to `max`, is floor(known / step) + base, never below zero once
-     * the family is learned; one never learned is `base`.
-     */
-    weapons: z.object({ step: z.number().positive(), base: z.number().int(), max: z.number().int() }).strict(),
+    /** What divides how well a passive skill is known to give its chance; `enhanced` gives the share of damage added. `mobGuard`: chance per level of a creature that parries or dodges, up to `mobGuardMax`. */
+    passives: z.object({ second: z.number().positive(), third: z.number().positive(), guard: z.number().positive(), enhanced: z.number().positive(), mobGuard: z.number(), mobGuardMax: z.number() }).strict(),
+    /** Proficiency with a family of weapons, from level `from` on: (known - center) / step on the die, and that / `damage` on the damage. */
+    weapons: z.object({ from: z.number().int(), center: z.number(), step: z.number().positive(), damage: z.number().positive() }).strict(),
+    /** The share of a creature's experience paid blow by blow. The rest is paid when it dies. */
+    fightXp: z.object({ blows: z.number().min(0).max(1) }).strict(),
+    /** Killing the same creature over and over pays less each time, down to nothing at `limit`, and makes it easier to hit. */
+    repeat: z.object({ limit: z.number().int().positive(), half: z.number().int(), third: z.number().int(), ease: z.number().positive(), forget: z.number().int().positive() }).strict(),
+    /** Saving against an attack spell: chance in percent of taking half. */
+    saves: z.object({ base: z.number(), perLevel: z.number(), min: z.number(), max: z.number(), veteran: z.number().int(), veteranEdge: z.number() }).strict(),
+    /** What damage is multiplied by when a creature resists its kind or is weak to it, and what each kind of creature resists and fears. */
+    damageKinds: z
+      .object({
+        resist: z.number().positive().max(1),
+        weak: z.number().min(1),
+        by: z.record(z.enum(CREATURE_KINDS), z.object({ resist: z.array(z.enum(DAMAGE_KINDS)).default([]), weak: z.array(z.enum(DAMAGE_KINDS)).default([]) }).strict()),
+      })
+      .strict(),
+    /** Wear of what is worn, and the smith's price to mend it, by point, as a share of the piece's. */
+    wear: z.object({ base: z.number(), perLevel: z.number(), chance: z.number(), weapon: z.number().int().positive(), broken: z.number().positive().max(1), cost: z.number().positive(), all: z.number().min(0) }).strict(),
     /** Trades. `fireTicks`: how long a campfire burns. `noShovel`: what digging with bare hands is worth, as a share of the chance. */
     crafts: z.object({ fireTicks: z.number().int().positive(), noShovel: z.number().positive().max(1) }).strict(),
     /** Chance in percent that a poisoned blade poisons with a blow. */
     venomChance: z.number(),
-    /** A kill by a group is worth this much more for each companion in the room beyond the first, up to `maxBonus`. */
-    group: z.object({ xpBonusPerMember: z.number().min(0), maxBonus: z.number().min(0), maxSize: z.number().int().positive() }).strict(),
+    /** Each member keeps the experience of its own blows, and the death is split evenly among who is there; `idle` is the share of who did not fight. */
+    group: z.object({ maxSize: z.number().int().positive(), levels: z.number().int().positive(), idle: z.number().min(0).max(1) }).strict(),
     shop: z.object({ buyRate: z.number() }).strict(),
     inn: z.object({ costPerLevel: z.number(), minCost: z.number().int(), ticks: z.number().int().positive() }).strict(),
     /** The chest each character has at the bank: how many objects it holds. */

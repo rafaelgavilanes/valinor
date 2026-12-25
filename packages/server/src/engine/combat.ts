@@ -2,6 +2,7 @@ import { setting } from '../commands/config';
 import { takeFromContainer } from '../commands/items';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
+import type { DamageKind } from '../data/schema';
 import type { Game } from '../game';
 import { DIR_TEXT, OPPOSITE, g, inPlace } from '../text/pt';
 import { isPlayer, type Being } from '../world/being';
@@ -11,46 +12,56 @@ import type { Player } from '../world/player';
 import { absorbOf, hasFlag } from '../world/affects';
 import type { Room } from '../world/world';
 import { areaWake, homeRoom, wakeIn } from './death';
-import { payBlows, shareGold, shareKillXp } from './group';
+import { closeFight, payBlow, shareGold, shareKillXp } from './group';
 import { onKill } from './quests';
-import { addAffect, reveal, wake } from './affects';
-import { needMod } from './needs';
-import { passive, practiceWeapon, proficiencyMod } from './skills';
+import { addAffect, dropAffects, reveal, wake } from './affects';
+import { faint } from './faint';
+import { mindHit, troubleMind } from './mind';
+import { handling, knownPassive, passive, practiceWeapon, proficiencyMod } from './skills';
 import { barsTheWay, bossRound, special } from './specials';
 import { contractKill } from './contracts';
 import { petForages, petRound } from './pets';
-import { gainRenown, shiftAlign, smite } from './standing';
-import { strike } from './strike';
-import { attrBonus, between, blowTier, chance, hitChance, playerAttack, refKey, roll, xpToNext } from './rules';
+import { preyEdge } from './prey';
+import { gainRenown } from './standing';
+import { attrGives, between, blowWord, carryLimit, chance, classAttack, damageFactor, hitNeeds, loadFactor, refKey, roll, xpToNext, type Rng } from './rules';
+import { mayWalk } from './walk';
+import { wearDown } from './wear';
+import { LOUD, blowVerb } from './words';
 
 // ------------------------------------------------------------ numbers
 
-export function attackOf(game: Game, b: Being): number {
+/** Points of the die: training, strength, the hand used to the weapon, what is worn and the state of the mind. */
+export function attackOf(game: Game, b: Being, weapon: Item | undefined = isPlayer(b) ? b.equipment.wield : undefined): number {
   if (!isPlayer(b)) return b.attack;
-  const weapon = b.equipment.wield?.def.weapon;
-  const attrs = { str: b.attr('str'), int: b.attr('int'), wis: b.attr('wis'), dex: b.attr('dex'), con: b.attr('con') };
-  return playerAttack(game.data.classes[b.rec.cls], b.level, attrs, weapon?.kind === 'pierce') + proficiencyMod(game, b) + b.mod('hit') + needMod(game, b, 'hit');
+  const { tables } = game.data;
+  return Math.floor(classAttack(game.data.classes[b.rec.cls], b.level)) + attrGives(tables, 'strHit', b.attr('str')) + proficiencyMod(game, b, weapon) + b.mod('hit') + mindHit(tables, b);
 }
 
 export function defenseOf(game: Game, b: Being): number {
   if (!isPlayer(b)) return b.defense;
-  const style = b.data.style ? game.data.tables.styles[b.data.style].armor : 0;
-  return b.mod('armor') + attrBonus(b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0) + needMod(game, b, 'armor') + style;
+  return b.mod('armor') + attrGives(game.data.tables, 'dexArmor', b.attr('dex')) + (game.data.races[b.rec.race]?.traits.defense ?? 0);
 }
 
-/** What a character's plain blow is made of: the dice of the weapon, the attribute behind it and what is added to the roll. */
-export function blowOf(game: Game, p: Player): { dice: [number, number]; attr: 'str' | 'dex'; bonus: number } {
-  const weapon = p.equipment.wield?.def.weapon;
-  // A point finds its way by skill, not by weight: piercing weapons take dexterity, like their attack does.
-  const attr = weapon?.kind === 'pierce' ? 'dex' : 'str';
-  return { dice: weapon?.dice ?? game.data.tables.combat.bareHands, attr, bonus: attrBonus(p.attr(attr)) + p.mod('dam') };
+/** What a character's plain blow is made of: the dice of the weapon, what is added to the roll and what the whole is multiplied by. */
+export function blowOf(game: Game, p: Player, weapon: Item | undefined = p.equipment.wield): { dice: [number, number]; bonus: number; times: number } {
+  const { tables } = game.data;
+  const heavy = knownPassive(game, p, 'enhanced')?.known ?? 0;
+  return {
+    dice: weapon?.def.weapon?.dice ?? tables.combat.bareHands,
+    bonus: attrGives(tables, 'strDam', p.attr('str')) + p.mod('dam') + Math.trunc(proficiencyMod(game, p, weapon) / tables.weapons.damage),
+    times: (1 + heavy / tables.passives.enhanced) * (weapon?.broken ? tables.wear.broken : 1),
+  };
 }
 
-export function rollDamage(game: Game, b: Being): number {
-  if (!isPlayer(b)) return Math.max(1, Math.round((roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]) * b.rage));
-  const { dice, bonus } = blowOf(game, b);
-  const dealt = b.data.style ? game.data.tables.styles[b.data.style].dealt : 1;
-  return Math.max(1, Math.round((roll(game.rng, dice[0], dice[1]) + bonus) * dealt));
+export function rollDamage(game: Game, b: Being, weapon?: Item): number {
+  if (!isPlayer(b)) return Math.max(1, Math.round((roll(game.rng, b.damage[0], b.damage[1]) + b.damage[2]) * b.rage * b.blowShare));
+  const { dice, bonus, times } = blowOf(game, b, weapon);
+  return Math.max(1, Math.round((roll(game.rng, dice[0], dice[1]) + bonus) * times));
+}
+
+/** The kind of damage of a plain blow. Bare hands bruise. */
+export function blowKind(b: Being, weapon: Item | undefined = isPlayer(b) ? b.equipment.wield : undefined): DamageKind {
+  return isPlayer(b) ? (weapon?.def.weapon?.kind ?? 'blunt') : 'slash';
 }
 
 // ------------------------------------------------------------ who fights whom
@@ -96,6 +107,12 @@ function release(game: Game, b: Being, room: Room): void {
   }
 }
 
+/** `b` is out of every fight in the room: it lowers its weapon, and whoever was on it turns away. */
+export function letGo(game: Game, b: Being): void {
+  stopFighting(game, b);
+  release(game, b, b.room);
+}
+
 /** Why `p` cannot attack `target` right now, or null when it can. */
 export function whyNotAttack(game: Game, p: Player, target: Being): string | null {
   if (isPlayer(target)) return target === p ? 'Bater em você mesmo não ajuda ninguém.' : 'Nesta fase, aventureiros não lutam entre si.';
@@ -113,65 +130,98 @@ export function startFight(game: Game, a: Being, v: Being): void {
 
 // ------------------------------------------------------------ blows
 
-/** The verb of a blow that takes close to half a life, and of a critical hit whatever it takes. */
-export const CRIT = 'MASSACRA';
-/** The words of a blow, from the scratch up, by what gives it. See `blowTier`. */
-const BLOW = {
-  slash: ['arranha', 'corta', 'fere', 'rasga', 'retalha', 'DILACERA', CRIT],
-  pierce: ['arranha', 'espeta', 'fere', 'fura', 'perfura', 'TRESPASSA', CRIT],
-  blunt: ['cutuca', 'acerta', 'golpeia', 'castiga', 'arrebenta', 'ESMAGA', CRIT],
-  creature: ['arranha', 'acerta', 'fere', 'machuca', 'castiga', 'DILACERA', CRIT],
-} as const;
-/** From this step on, the blow is said with an exclamation mark. */
-const LOUD = 4;
-
-/** The verb of a plain blow. Bare hands bruise, like a club does. */
-function blowVerb(a: Being, tier: number): string {
-  return BLOW[isPlayer(a) ? (a.equipment.wield?.def.weapon?.kind ?? 'blunt') : 'creature'][tier]!;
+/** Whether a creature that knows how to turns this blow aside. */
+function mobGuards(game: Game, v: Mob, a: Being): 'dodge' | 'parry' | null {
+  const t = game.data.tables.passives;
+  for (const move of ['parry', 'dodge'] as const) {
+    if (v.def.moves.includes(move) && chance(game.rng, Math.min(t.mobGuardMax, t.mobGuard * v.level) + v.level - a.level)) return move;
+  }
+  return null;
 }
 
-function oneAttack(game: Game, a: Being, v: Being): void {
+/** One blow of `a` on `v`, with the weapon in the hand or with the second one. */
+export function oneAttack(game: Game, a: Being, v: Being, weapon: Item | undefined = isPlayer(a) ? a.equipment.wield : undefined): void {
   const { world } = game;
+  const { tables } = game.data;
   const room = a.room;
   if (isPlayer(a)) reveal(game, a, false);
   const asleep = isPlayer(v) ? v.data.position === 'sleeping' : v.asleep;
-  // Whoever is known as good strikes truer at what is evil.
-  const zeal = isPlayer(a) && !isPlayer(v) ? smite(game.data.tables, a, v) : 0;
-  const percent = asleep ? 100 : hitChance(game.data.tables, attackOf(game, a) + zeal, defenseOf(game, v));
-  if (!chance(game.rng, percent)) {
+  const edge = isPlayer(a) && v instanceof Mob ? preyEdge(game, a, v) : 0;
+  // The die of 20, from 0 to 19: a 0 never lands and a 19 always does.
+  if (!asleep && between(game.rng, 0, 19) < hitNeeds(tables, attackOf(game, a, weapon) + edge, defenseOf(game, v))) {
     if (isPlayer(a)) a.line('miss', `Você erra ${v.name}.`);
     if (isPlayer(v)) v.line('miss', `${a.Name} erra você.`);
     world.toRoom(room, 'miss', `${a.Name} erra ${v.name}.`, [a, v]);
-    if (isPlayer(a)) practiceWeapon(game, a, false);
+    if (isPlayer(a)) practiceWeapon(game, a, false, weapon);
     world.fx(room, 'miss', v, a);
     // Even a miss is a provocation.
     retaliate(game, v, a);
     return;
   }
   // A trained body gets out of the way, a trained hand turns the blade aside.
-  if (isPlayer(v) && !asleep && v.dazed <= 0) {
-    const how = passive(game, v, 'dodge', a) ? 'dodge' : v.equipment.wield && passive(game, v, 'parry', a) ? 'parry' : null;
+  if (!asleep && v.dazed <= 0) {
+    const how = isPlayer(v) ? (v.equipment.wield && passive(game, v, 'parry', a) ? 'parry' : passive(game, v, 'dodge', a) ? 'dodge' : null) : mobGuards(game, v, a);
     if (how) {
-      v.line('miss', how === 'dodge' ? `Você se esquiva do golpe de ${a.name}.` : `Você apara o golpe de ${a.name}.`);
-      if (isPlayer(a)) a.line('miss', how === 'dodge' ? `${v.name} se esquiva do seu golpe.` : `${v.name} apara o seu golpe.`);
-      world.toRoom(room, 'miss', how === 'dodge' ? `${v.name} se esquiva do golpe de ${a.name}.` : `${v.name} apara o golpe de ${a.name}.`, [a, v]);
+      if (isPlayer(v)) v.line('miss', how === 'dodge' ? `Você se esquiva do golpe de ${a.name}.` : `Você apara o golpe de ${a.name}.`);
+      if (isPlayer(a)) a.line('miss', how === 'dodge' ? `${v.Name} se esquiva do seu golpe.` : `${v.Name} apara o seu golpe.`);
+      world.toRoom(room, 'miss', how === 'dodge' ? `${v.Name} se esquiva do golpe de ${a.name}.` : `${v.Name} apara o golpe de ${a.name}.`, [a, v]);
       world.fx(room, 'miss', v, a);
       retaliate(game, v, a);
       return;
     }
   }
-  const { amount, crit } = strike(game, a, v, rollDamage(game, a) * (asleep ? 2 : 1));
-  const tier = blowTier(amount, v.maxHp);
+  const raw = rollDamage(game, a, weapon) * (asleep ? 2 : 1) * (v instanceof Mob ? damageFactor(tables, v.def, blowKind(a, weapon)) : 1);
+  const amount = Math.max(1, Math.round(raw * (1 - absorbOf(v) / 100)));
+  const step = blowWord(amount, v.hp, v.maxHp);
   // Whoever asked for numbers reads the damage beside the blow.
   const count = (p: Player): string => (setting(p, 'damage') ? ` [${amount}]` : '');
-  const verb = crit ? CRIT : blowVerb(a, tier);
-  const tail = crit ? '! Acerto crítico.' : tier >= LOUD ? '!' : '.';
+  const verb = blowVerb(a, step, weapon?.def.weapon?.kind);
+  const tail = step >= LOUD ? '!' : '.';
   if (isPlayer(a)) a.line('hit', `Você ${verb} ${v.name}${tail}${count(a)}`);
   if (isPlayer(v)) v.line('damage', `${a.Name} ${verb} você${tail}${count(v)}`);
   world.toRoom(room, 'plain', `${a.Name} ${verb} ${v.name}${tail}`, [a, v]);
-  if (isPlayer(a)) practiceWeapon(game, a, true);
-  hurt(game, v, amount, a);
+  if (isPlayer(a)) {
+    practiceWeapon(game, a, true, weapon);
+    if (knownPassive(game, a, 'enhanced')) passive(game, a, 'enhanced');
+  }
+  if (isPlayer(v)) wearDown(game, v, amount);
+  hurt(game, v, raw, a);
   if (isPlayer(a) && v instanceof Mob && v.hp > 0 && v.room.mobs.has(v)) envenom(game, a, v);
+}
+
+/** Knocks somebody down for some rounds. Who has just got up keeps its feet for a while: nobody is held on the ground for good. */
+export function knockDown(game: Game, v: Being, rounds: number): boolean {
+  if (v.dazed > 0 || v.steady > 0 || v.hp <= 0) return false;
+  v.dazed = v instanceof Mob && v.has('boss') ? 1 : rounds;
+  if (isPlayer(v)) v.line('bad', 'Você vai ao chão!');
+  game.world.refreshBeing(v);
+  return true;
+}
+
+/** The tricks of a creature that knows how to fight, on top of its blows: a leg in the way, a knock on the weapon. */
+function mobTricks(game: Game, mob: Mob, v: Being): void {
+  if (!isPlayer(v) || !mob.def.moves.length || v.dazed > 0) return;
+  const { world } = game;
+  if (mob.def.moves.includes('trip') && v.steady <= 0 && chance(game.rng, 6 + mob.level - v.level)) {
+    v.line('damage', `${mob.Name} passa a perna em você!`);
+    world.toRoom(mob.room, 'plain', `${mob.Name} passa a perna em ${v.name}!`, [v]);
+    knockDown(game, v, 1);
+    return;
+  }
+  const weapon = v.equipment.wield;
+  if (weapon && mob.def.moves.includes('disarm') && chance(game.rng, 5 + mob.level - v.level) && !chance(game.rng, handling(game, v, weapon.def)?.known ?? 0)) {
+    // The weapon goes no further than the bag: what a character owns is not lost to a trick.
+    delete v.equipment.wield;
+    if (v.equipment.dual) {
+      v.equipment.wield = v.equipment.dual;
+      delete v.equipment.dual;
+    }
+    v.inventory.push(weapon);
+    v.dirty = v.vitalsDirty = true;
+    v.line('damage', `${mob.Name} desarma você! Você agarra ${weapon.name} no ar, mas fora da mão.`, [{ cmd: `empunhar ${weapon.handle}`, label: 'Empunhar' }]);
+    world.toRoom(mob.room, 'plain', `${mob.Name} desarma ${v.name}!`, [v]);
+    world.refreshEntity(v);
+  }
 }
 
 /** A poisoned blade may leave its poison in the wound. The dead and the bloodless do not mind. */
@@ -199,13 +249,19 @@ export function hurt(game: Game, v: Being, amount: number, by: Being | null, slo
   const room = v.room;
   let taken = Math.max(0, Math.round(amount));
   if (!slow && taken > 0) taken = Math.max(1, Math.round(taken * (1 - absorbOf(v) / 100)));
-  // What a blow takes counts for whoever gave it, even if the fight is never finished. See `payBlows`.
-  if (by && isPlayer(by) && v instanceof Mob) v.blows.set(by.id, (v.blows.get(by.id) ?? 0) + Math.min(taken, v.hp));
-  v.hp = Math.max(0, v.hp - taken);
+  // Each blow is worth its part of the creature to whoever gave it.
+  if (by && isPlayer(by) && v instanceof Mob) payBlow(game, by, v, Math.min(taken, v.hp));
+  v.hp = isPlayer(v) ? v.hp - taken : Math.max(0, v.hp - taken);
   game.world.fx(room, 'hit', v, by ?? undefined);
   for (const p of room.players) if (p.fighting === v) p.vitalsDirty = true;
+  if (isPlayer(v) && v.hp <= 0 && v.hp >= game.data.tables.faint.floor) return faint(game, v, by);
   if (v.hp <= 0) return die(game, v, by);
   if (v instanceof Mob) wake(game, v);
+  else {
+    // What hurts badly shakes the head too.
+    if (taken > v.maxHp / 4 && chance(game.rng, 12.5)) troubleMind(game, v, 1);
+    if (v.hp < v.maxHp / 4 && chance(game.rng, 25)) troubleMind(game, v, 1);
+  }
   if (by && !slow) retaliate(game, v, by);
   game.world.refreshBeing(v);
 }
@@ -257,8 +313,7 @@ function mobDies(game: Game, mob: Mob, killer: Being | null): void {
   if (killer && isPlayer(killer) && !killer.gone) {
     killer.data.kills++;
     petForages(game, killer, mob);
-    shiftAlign(game.data.tables, killer, -Math.round(mob.def.align / 20));
-    // The companions in the room share the experience, the gold that fell loose and the credit for the kill.
+    // The companions in the room share what the death is worth, the gold that fell loose and the credit for the kill.
     const sharers = shareKillXp(game, killer, mob);
     if (mob.has('nocorpse') && gold > 0) {
       killer.line('item', `Você recolhe ${gold} de ouro.`);
@@ -276,12 +331,14 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
   const t = data.tables.death;
   const room = p.room;
   const area = data.areas.find((a) => a.id === room.areaId);
-  p.line('bad', killer ? `${killer.Name} acaba com você. Você morreu!` : 'Você morreu!');
+  const by = killer ? killer.Name : p.fellTo;
+  p.fellTo = null;
+  p.line('bad', by ? `${by} acaba com você. Você morreu!` : 'Você morreu!');
   world.toRoom(room, 'bad', `${p.name} cai ${g(p.gender, 'morto', 'morta')}.`, [p]);
   world.fx(room, 'die', p);
   stopFighting(game, p);
   release(game, p, room);
-  payBlows(game, p, room);
+  closeFight(game, p);
 
   // Everything carried and worn stays in the body, with the gold of the purse. The body waits where the character
   // is going to wake: nobody has to cross the same danger naked to fetch it.
@@ -304,13 +361,15 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
 
   let lost = 0;
   if (p.level > t.freeUntilLevel && !area?.gentle) {
-    lost = Math.min(p.data.xp, Math.floor(xpToNext(data.tables, p.level) * t.xpLoss));
+    lost = Math.floor(p.data.xp * t.xpLoss);
     p.data.xp -= lost;
   }
   p.data.deaths++;
   // Death washes everything off: blessings and poisons alike.
   p.data.affects = [];
   p.dazed = 0;
+  p.steady = 0;
+  p.data.mind = Math.max(-100, -Math.abs(p.data.mind) - data.tables.mind.death);
   p.data.hp = 1;
   p.data.position = 'standing';
   p.dirty = true;
@@ -340,22 +399,36 @@ function playerDies(game: Game, p: Player, killer: Being | null): void {
 
 // ------------------------------------------------------------ running away
 
-function wayOut(game: Game, b: Being): Direction | null {
-  const options = DIRECTIONS.filter((dir) => {
-    const exit = b.room.exits[dir];
-    // Nobody runs through a way they have never found.
-    const known = exit && (isPlayer(b) ? b.room.sees(dir, b) : !exit.hidden);
-    const dest = exit && known && !exit.closed ? game.world.rooms.get(exit.to) : undefined;
-    if (!dest || dest.def.inn) return false;
-    // Creatures keep to their area and out of the places where nobody fights.
-    return isPlayer(b) || (dest.areaId === b.areaId && !dest.def.safe);
-  });
-  return options.length ? options[between(game.rng, 0, options.length - 1)]! : null;
+/** Whether a frightened character can run this way. */
+function mayRun(game: Game, p: Player, dir: Direction): boolean {
+  const exit = p.room.exits[dir];
+  // Nobody runs through a way they have never found.
+  const dest = exit && !exit.closed && p.room.sees(dir, p) ? game.world.rooms.get(exit.to) : undefined;
+  return !!dest && !dest.def.inn;
+}
+
+/** A character runs blind: some tries, each one way out of ten, whether there is anything that way or not. */
+export function fleeWay(rng: Rng, tries: number, open: (dir: Direction) => boolean): Direction | null {
+  for (let i = 0; i < tries; i++) {
+    const dir = DIRECTIONS[between(rng, 0, 9)];
+    if (dir && open(dir)) return dir;
+  }
+  return null;
+}
+
+/** Takes a share of the level's experience, never more than was gained in it. Says how much. */
+function payFlight(game: Game, p: Player, share: number): number {
+  if (game.data.areas.find((a) => a.id === p.room.areaId)?.gentle) return 0;
+  const lost = Math.min(p.data.xp, Math.floor(xpToNext(game.data.tables, p.level) * share));
+  p.data.xp -= lost;
+  p.dirty = p.vitalsDirty = true;
+  return lost;
 }
 
 /** A character tries to run from the fight. Returns true when it got away. */
 export function flee(game: Game, p: Player, auto = false): boolean {
   const { world, data } = game;
+  const t = data.tables.flee;
   if (!p.fighting) {
     if (!auto) p.line('plain', 'Você não está lutando.');
     return false;
@@ -364,24 +437,36 @@ export function flee(game: Game, p: Player, auto = false): boolean {
     p.line('bad', 'Você está no chão: primeiro levantar, depois correr!');
     return false;
   }
+  if (p.data.move <= 0) {
+    p.line('bad', 'Suas pernas não respondem: você está sem fôlego para correr!');
+    return false;
+  }
   const guard = barsTheWay(p.room);
   if (guard) {
     p.line('bad', `${guard.Name} barra a saída! Não dá para fugir agora.`);
     return false;
   }
-  const dir = wayOut(game, p);
-  const percent = Math.max(20, Math.min(95, data.tables.combat.fleeChance + 5 * attrBonus(p.attr('dex'))));
-  if (!dir || !chance(game.rng, percent)) {
-    p.line('bad', dir ? 'Você tenta fugir, mas não acha por onde!' : 'Não há para onde fugir!');
+  const dir = fleeWay(game.rng, t.tries, (d) => mayRun(game, p, d));
+  if (!dir) {
+    const cost = chance(game.rng, 100 / t.failOdds) ? payFlight(game, p, t.failCost) : 0;
+    p.line('bad', `Você tenta fugir, mas não acha por onde!${cost ? ` O susto custou ${cost} pontos de experiência.` : ''}`);
     world.toRoom(p.room, 'plain', `${p.name} tenta fugir, mas não consegue.`, [p]);
     return false;
   }
   const from = p.room;
   const dest = world.rooms.get(from.exits[dir]!.to)!;
+  const lost = payFlight(game, p, t.cost);
+  // Who was on the character does not forget it: see `hunt`.
+  for (const mob of from.mobs) {
+    if (mob.fighting !== p || mob.has('sentinel') || mob.has('passive') || mob.isNpc) continue;
+    mob.hunting = p;
+    mob.huntSteps = data.tables.hunt.steps;
+  }
   stopFighting(game, p);
   release(game, p, from);
+  dropAffects(game, p, (a) => a.flags?.includes('sneak') === true);
   p.line('good', `Você foge ${DIR_TEXT[dir].toward}!`);
-  payBlows(game, p, from);
+  closeFight(game, p);
   world.toRoom(from, 'player', `${p.name} foge ${DIR_TEXT[dir].toward}!`, [p]);
   world.announceEntity(p, 'leave', dir, from);
   world.place(p, dest);
@@ -391,14 +476,7 @@ export function flee(game: Game, p: Player, auto = false): boolean {
     if (from.def.dark) world.relight(from);
     if (dest.def.dark) for (const o of dest.players) if (o !== p) world.sendScene(o);
   }
-  const area = data.areas.find((a) => a.id === from.areaId);
-  if (!area?.gentle) {
-    const lost = Math.min(p.data.xp, Math.floor(xpToNext(data.tables, p.level) * data.tables.combat.fleeXpLoss));
-    if (lost > 0) {
-      p.data.xp -= lost;
-      p.line('system', `A fuga custou ${lost} pontos de experiência.`);
-    }
-  }
+  if (lost > 0) p.line('system', `A fuga custou ${lost} pontos de experiência.`);
   look(game, p);
   world.sendScene(p);
   return true;
@@ -406,8 +484,9 @@ export function flee(game: Game, p: Player, auto = false): boolean {
 
 function mobFlees(game: Game, mob: Mob): void {
   const { world } = game;
-  const dir = wayOut(game, mob);
-  if (!dir || mob.has('sentinel') || !chance(game.rng, 50)) return;
+  const ways = DIRECTIONS.filter((d) => mayWalk(game, mob, d));
+  if (!ways.length || mob.has('sentinel') || !chance(game.rng, 50)) return;
+  const dir = ways[between(game.rng, 0, ways.length - 1)]!;
   const from = mob.room;
   const dest = world.rooms.get(from.exits[dir]!.to)!;
   world.toRoom(from, 'mob', `${mob.Name} foge ${DIR_TEXT[dir].toward}!`);
@@ -417,13 +496,49 @@ function mobFlees(game: Game, mob: Mob): void {
   from.mobs.delete(mob);
   dest.mobs.add(mob);
   mob.room = dest;
+  mob.strayed = !mob.has('wander');
   world.toRoom(dest, 'mob', `${mob.Name} chega correndo ${DIR_TEXT[OPPOSITE[dir]].from}.`);
   world.announceMob(mob, 'enter', OPPOSITE[dir]);
 }
 
 // ------------------------------------------------------------ the round
 
-/** One combat round: everyone in a fight attacks once, then the frightened run and the loyal join in. */
+/** Every blow a character gives in a round: the first, the second weapon and what training adds. Fighting tires, more with a loaded bag. */
+function playerRound(game: Game, p: Player, v: Being): void {
+  const { tables } = game.data;
+  const on = (): boolean => p.fighting === v && v.hp > 0 && v.room === p.room && inRoom(v) && p.hp > 0;
+  const tired = p.data.move < tables.combat.tired;
+  oneAttack(game, p, v);
+  let bonus = 0;
+  if (p.equipment.dual) {
+    const hand = knownPassive(game, p, 'dual-wield')?.known ?? 0;
+    bonus = tired ? -20 : Math.floor(hand / 10);
+    if (on() && passive(game, p, 'dual-wield', undefined, tired ? -20 : 0)) oneAttack(game, p, v, p.equipment.dual);
+  } else if (tired) bonus = -20;
+  if (on() && passive(game, p, 'second-attack', undefined, bonus)) oneAttack(game, p, v);
+  if (on() && passive(game, p, 'third-attack', undefined, 1.5 * bonus)) oneAttack(game, p, v);
+  // The animal at the heels of a character has its go too.
+  if (on()) petRound(game, p, v);
+  const step = tables.moveCost[p.room.def.scene?.kind ?? 'street'] ?? 1;
+  p.data.move = Math.max(0, p.data.move - Math.max(1, Math.floor(step * loadFactor(tables, p.load, carryLimit(tables, p.attr('str'))))));
+  if (p.data.move <= 0 && !tired) p.line('bad', 'Você está sem fôlego.');
+  p.dirty = p.vitalsDirty = true;
+}
+
+/** Every blow a creature gives in a round: one of its own kind or a plain one, and the ones it has time for. */
+function mobRound(game: Game, mob: Mob, v: Being): void {
+  const on = (): boolean => mob.fighting === v && v.hp > 0 && v.room === mob.room && inRoom(v) && mob.hp > 0;
+  mob.fightRounds++;
+  bossRound(game, mob);
+  // One of its own blows takes the place of the plain one.
+  if (mob.def.attacks.length && special(game, mob, v)) return;
+  oneAttack(game, mob, v);
+  const more = mob.def.blows ?? (chance(game.rng, mob.level) ? 1 : 0);
+  for (let i = 0; i < more && on(); i++) oneAttack(game, mob, v);
+  if (on()) mobTricks(game, mob, v);
+}
+
+/** One combat round: everyone in a fight attacks, then the frightened run and the loyal join in. */
 export function combatRound(game: Game): void {
   const { world } = game;
   const fighters: Being[] = [];
@@ -440,21 +555,14 @@ export function combatRound(game: Game): void {
     // Knocked down: the round goes into getting up.
     if (a.dazed > 0) {
       a.dazed--;
-      if (isPlayer(a)) a.line('bad', a.dazed > 0 ? 'Você ainda está no chão!' : 'Você se levanta, ainda zonzo.');
+      if (a.dazed === 0) a.steady = 3;
+      if (isPlayer(a)) a.line('bad', a.dazed > 0 ? 'Você ainda está no chão!' : 'Você se levanta, ainda sem equilíbrio.');
       else world.toRoom(a.room, 'plain', a.dazed > 0 ? `${a.Name} tenta se levantar.` : `${a.Name} se põe de pé.`);
       continue;
     }
-    if (a instanceof Mob) {
-      if (a.asleep) continue;
-      a.fightRounds++;
-      bossRound(game, a);
-      // One of its own blows takes the place of the plain one.
-      if (a.def.attacks.length && special(game, a, v)) continue;
-    }
-    oneAttack(game, a, v);
-    if (isPlayer(a) && a.fighting === v && v.hp > 0 && inRoom(v) && a.hp > 0 && passive(game, a, 'second-attack')) oneAttack(game, a, v);
-    // The animal at the heels of a character has its go too.
-    if (isPlayer(a) && a.fighting === v && v.hp > 0 && inRoom(v) && a.hp > 0) petRound(game, a, v);
+    if (a.steady > 0) a.steady--;
+    if (isPlayer(a)) playerRound(game, a, v);
+    else if (!a.asleep) mobRound(game, a, v);
   }
 
   for (const b of fighters) {

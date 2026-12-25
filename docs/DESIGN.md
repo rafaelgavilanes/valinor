@@ -77,72 +77,50 @@ Gnomo, Meio-Orc, Paladino e Bárbaro saíram do jogo no mesmo dia, com as oito p
 
 ## 4. Classes
 
-| Classe | Papel | Atributo | Vida por nível | Mana por nível | Guilda em Valdoren |
-|---|---|---|---|---|---|
-| **Guerreiro** | combatente | FOR | 10 a 14 | 1 a 2 | Quartel da Muralha |
-| **Mago** | conjurador | INT | 5 a 7 | 6 a 10 | Torre do Lume |
-| **Clérigo** | curandeiro | SAB | 6 a 9 | 5 a 8 | Claustro da Fonte |
-| **Ladino** | furtivo | DES | 7 a 10 | 2 a 4 | Beco do Gato |
-| **Ranger** | batedor | DES | 8 a 12 | 2 a 4 | Casa dos Batedores |
-| **Druida** | guardião | SAB | 6 a 8 | 5 a 9 | sem casa própria na cidade |
+| Classe | Papel | Atributo | Vida por nível | Mana ao subir | Acerto no nível 1 e no 15 | Guilda em Valdoren |
+|---|---|---|---|---|---|---|
+| **Guerreiro** | combatente | FOR | 11 a 15 | não ganha | 2 · 8 | Quartel da Muralha |
+| **Mago** | conjurador | INT | 6 a 8 | ganha | 2 · 6 | Torre do Lume |
+| **Clérigo** | curandeiro | SAB | 7 a 10 | ganha | 2 · 5 | Claustro da Fonte |
+| **Ladino** | furtivo | DES | 8 a 13 | não ganha | 2 · 7 | Beco do Gato |
+| **Ranger** | batedor | DES | 11 a 15 | ganha | 2 · 8 | Casa dos Batedores |
+| **Druida** | guardião | SAB | 9 a 14 | ganha | 2 · 7 | sem casa própria na cidade |
 
-A vida por nível soma o bônus de CON; a mana soma o do atributo principal. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
+À vida por nível soma-se o que a Constituição dá. Quem ganha mana recebe de 2 a (2 × INT + SAB) ÷ 8 por nível. O movimento sobe conforme a Destreza. Todos começam com 20 de vida, 100 de mana e 100 de movimento.
 
 ### Perícias e magias (níveis 1 a 15)
 
-63 ao todo, em `data/skills.yaml`: 57 das seis classes e 6 ofícios. O Ranger é a única classe que luta por perícia e também lança magia (pedido de 23/12/2026, para ficar como o Ranger do MUD Valinor: várias armas, magias em si e no inimigo, da cura leve à cegueira). A lista exata do Valinor não está mais publicada; o que entrou segue a descrição da ajuda de lá. O número é o nível em que a classe aprende.
+72 ao todo, em `data/skills.yaml`: 60 de classe, 6 proficiências de arma e 6 ofícios. O número é o nível em que a classe aprende. Os níveis seguem os do SMAUG onde a perícia existe lá; as que lá passam do nosso teto foram trazidas para dentro dos 15 níveis. O Ranger segue a descrição da ajuda do MUD Valinor (várias armas, magias em si e no inimigo).
 
 | Classe | O que aprende |
 |---|---|
-| **Guerreiro** | 1 `chutar` · 3 `resgatar` · 5 `derrubar` · 7 `segundo ataque` (passiva) · 9 `desarmar` · 10 `aparar` (passiva) · 12 `fúria` · 14 `provocar` |
-| **Mago** | 1 `centelha` · 2 `lume` · 3 `casca de pedra` · 5 `labareda` · 7 `torpor` · 9 `corisco` · 11 `quebranto` · 13 `chuva de pedras` |
-| **Clérigo** | 1 `alívio` · 2 `castigo` · 3 `fartura` · 4 `bênção` · 5 `purificar` · 7 `cura` · 9 `ira da fonte` · 10 `palavra de retorno` · 12 `amparo` · 13 `roda de cura` |
-| **Ladino** | 1 `apunhalar` · 2 `esgueirar` · 3 `estocada` · 4 `esconder` · 5 `gazua` · 7 `esquivar` (passiva) · 9 `rasteira` · 10 `furtar` · 10 `segundo ataque` (passiva) · 14 `envenenar` |
-| **Ranger** | 1 `golpe certeiro` · 2 `forragear` · 3 `esgueirar` · 4 `cataplasma` · 5 `seiva` (magia: cura leve) · 6 `esquivar` (passiva) · 7 `cegueira` (magia: o inimigo erra mais e se defende pior) · 8 `segundo ataque` (passiva) · 9 `laço` · 10 `casca de carvalho` (magia: defesa) · 11 `marca do caçador` · 13 `golpe duplo` |
-| **Druida** | 1 `espinhos` · 2 `seiva` · 3 `frutos do bosque` · 4 `casca de carvalho` · 5 `purificar` · 6 `raízes` · 8 `enxame` · 10 `renovo` · 12 `relâmpago` · 14 `tempestade` |
+| **Guerreiro** | 1 `aparar` (passiva) · 1 `chutar` · 1 `golpe pesado` (passiva) · 4 `resgatar` · 5 `segundo ataque` (passiva) · 6 `socorrer` · 8 `provocar` · 10 `fúria` · 11 `segunda arma` (passiva) · 12 `desarmar` · 12 `esquivar` (passiva) · 13 `terceiro ataque` (passiva) · 15 `derrubar` |
+| **Mago** | 1 `centelha` · 2 `quebranto` · 3 `mão de geada` · 4 `lume` · 5 `casca de pedra` · 5 `labareda` · 7 `tranco` · 8 `cegueira` · 9 `corisco` · 10 `segundo ataque` (passiva) · 10 `socorrer` · 11 `vitral` · 14 `torpor` · 15 `chuva de pedras` |
+| **Clérigo** | 1 `alívio` · 1 `castigo` · 1 `malha de luz` · 3 `fartura` · 4 `socorrer` · 5 `bênção` · 5 `cura` · 7 `ira da fonte` · 9 `cura maior` · 9 `purificar` · 11 `palavra de retorno` · 13 `amparo` · 14 `roda de cura` · 15 `segundo ataque` (passiva) |
+| **Ladino** | 1 `apunhalar` · 1 `esconder` · 1 `esgueirar` · 1 `esquivar` (passiva) · 1 `furtar` · 1 `gazua` · 4 `estocada` · 6 `rasteira` · 10 `desarmar` · 10 `segundo ataque` (passiva) · 14 `envenenar` · 15 `socorrer` |
+| **Ranger** | 1 `golpe certeiro` · 2 `forragear` · 3 `chutar` · 3 `esgueirar` · 4 `cataplasma` · 5 `seiva` · 6 `esquivar` (passiva) · 7 `cegueira` · 8 `segundo ataque` (passiva) · 9 `laço` · 10 `casca de carvalho` · 10 `segunda arma` (passiva) · 11 `marca do caçador` · 13 `golpe duplo` · 14 `aparar` (passiva) · 14 `socorrer` · 15 `esconder` · 15 `resgatar` |
+| **Druida** | 1 `casca de carvalho` · 1 `espinhos` · 2 `seiva` · 3 `frutos do bosque` · 5 `bênção` · 5 `cegueira` · 6 `chutar` · 6 `raízes` · 6 `socorrer` · 8 `enxame` · 8 `purificar` · 10 `renovo` · 12 `relâmpago` · 13 `tempestade` · 15 `segundo ataque` (passiva) |
 
-Como se aprende, no padrão Diku:
+**Como se aprende:**
 
-- O personagem nasce com 3 **práticas** e ganha, a cada nível, 2 + bônus de SAB (o Humano ganha uma a mais de tempos em tempos).
-- `praticar` diante de um mestre mostra a lista. `praticar <nome>` é a aula: o mestre ensina cada coisa uma vez só, e ela começa entre 25% (INT 10 ou menos) e 50% (INT 18 ou mais), um pouco a mais por ponto de Inteligência (pedido de 25/12/2026). A arma com que o personagem nasce segue a mesma conta.
-- A aula custa práticas (1, mais 1 a cada 5 níveis da perícia) e ouro (5 por nível da perícia; na escola não custa ouro). Os números ficam em `tables.yaml › practice`.
-- Há três coisas para aprender, cada uma com a sua lista e o seu mestre: perícias, magias e armas (a proficiência em cada família de arma). Em Valdoren, cada mestre ensina a todas as classes: armas com a capitã Maera (Quartel da Muralha), perícias com a batedora Lysa (Casa dos Batedores) e magias com Mestre Orvalen (Torre do Lume). As outras cinco casas de classe continuam na cidade, sem ensino.
-- Mestre Aldric, na escola, ensina o começo das três coisas (níveis 1 e 2) a todas as classes. O mestre é uma criatura com `teaches: { subjects?: [skill, spell, weapon], classes?: [...], upTo? }` no arquivo da área; sem `subjects` ensina tudo, sem `classes` ensina a todas. O validador exige um mestre sem `upTo` para cada assunto de cada classe.
-- Ofícios (`craft` em `skills.yaml`): perícias de fora da luta, abertas a todas as classes, numa lista própria, com mestra própria (Hroda, Tenda do Urso). Fogueira, fatiar, cozinhar, pescar, minerar e cavar; o que cada uma faz está em `engine/crafts.ts`, e o que o mundo oferece a elas está nos dados (`meat` na criatura, `raw`/`fuel`/`tool` no objeto, `fire`/`fish`/`ore`/`buried` na sala). Não entram na fileira de botões da luta.
-- Depois da aula só o uso melhora, até 100%, e errar também ensina. Errar vale no máximo 1 ponto, e acertar até 2. Quem sabe K% ganha 2 pontos num acerto em (100 − K)% das vezes e 1 ponto em mais 25% delas; num erro, 1 ponto nas duas faixas juntas. Cada ponto de bônus de INT soma 2% à segunda faixa. A conta está em `rules.ts › lessonOfUse`, e os números em `tables.yaml › practice`.
-- É a regra do SMAUG 1.4a, a base de onde o Valinor partiu (`learn_from_success` e `learn_from_failure`), com o bônus de INT por nossa conta. Lá a aula para perto de 19%; aqui começa em 25% a 50%, a pedido.
-- Em lições, com INT 10: umas 50 para ir de 25% a 75%, e umas 105 até 100%. Arma e perícia passiva têm uma lição a cada golpe, certo ou errado, e só avisam de 5 em 5 pontos (`tellEvery`). Perícia com espera vale uma lição por rodada de espera, até 3 por uso (`waitMax`): no SMAUG o chute sai a cada rodada, aqui a cada três, e sem isso treinar levaria o triplo das lutas.
-- A chance de dar certo é o quanto se sabe. Magia que falha gasta metade da mana. Perícia marcada com `contest` também depende da diferença de nível para o alvo.
-- Perícia se usa pelo nome (`chutar rato`); magia, com `conjurar` (`conjurar centelha rato`, ou `cj cent rato`). Nome de mais de uma palavra não precisa de aspas.
-- Depois de usar uma perícia ou magia, o personagem só age de novo na rodada seguinte. Algumas ainda têm recarga própria, em rodadas.
-- Efeitos temporários duram em ticks e aparecem em `efeitos` e na barra do celular: bênção, casca de pedra, amparo, veneno, torpor, quebranto, fúria.
+- O personagem nasce com 3 **práticas** e ganha mais a cada nível, conforme a Sabedoria (2 com SAB 10, 3 com 15, 5 com 18). O Humano ganha uma a mais a cada 3 níveis.
+- `praticar <nome>` diante do mestre gasta 1 prática e ensina o que a Inteligência permite (17% com INT 10, 37% com INT 17), até 20% do teto da classe naquela perícia (`caps` e `practice.cap`). Não custa ouro.
+- Daí em diante só o uso melhora, e errar também ensina: errar vale 1 ponto; acertar vale 2 em (100 − K)% das vezes e 1 em mais 25%, para quem sabe K%. O último ponto só vem de um acerto. Perícia passiva e arma têm uma lição a cada golpe, e avisam de 5 em 5.
+- Cada classe tem um **teto** por perícia. Chegar nele paga 5% da experiência do nível, e cada acerto que ensina paga um pouco; Mago, Clérigo e Druida recebem mais por isso (`study`).
+- Há quatro listas, cada uma com o seu mestre em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen, ofícios com Hroda. Mestre Aldric, na escola, ensina o começo das três primeiras. No arquivo da área: `teaches: { subjects?, classes?, upTo? }`. O validador exige um mestre sem `upTo` para cada assunto de cada classe.
+- Ofícios (`craft`): perícias de fora da luta, abertas a todas as classes. O que cada um faz está em `engine/crafts.ts`. São os únicos que ainda gastam movimento.
 
-**Formato de uma perícia** em `data/skills.yaml`: `name`, `aliases`, `kind` (`skill`, `spell` ou `passive`), `classes` (classe → nível), `cost` (`mana` ou `move`), `cooldown` em rodadas, `target` (`enemy`, `self`, `friend`, `room`, `group`, `door`), `opener` (só abre a luta), `needs` (`weapon` ou `pierce`), `contest`, `desc`, `msg` (`you`, `victim`, `room`, `fail`, com `$n` para quem faz e `$N` para o alvo) e a lista de `effects`. O motor conhece estes efeitos: `damage`, `heal`, `affect` (modificadores, absorção de dano, dano por tick e as marcas `sleep`, `poison`, `light`, `sneak`, `hidden`, `venom`), `daze`, `create`, `cure`, `recall`, `rescue`, `taunt`, `steal`, `unlock`; e as passivas `second-attack`, `dodge`, `parry`. Perícia nova que combina efeitos existentes não exige código. O validador recusa perícia cujo nome começa com a palavra de um comando.
+**Como se usa:**
+
+- A chance de dar certo é o quanto se sabe, mais 10% com a cabeça fria. Magia que falha gasta metade da mana. Perícia com `contest` conta também a diferença de nível.
+- Não há recarga nem custo de movimento. Cada perícia ocupa quem usa por alguns segundos (`wait`), e o comando seguinte espera na fila.
+- **Resistir à magia:** criatura do mesmo nível leva só metade em 50% das vezes, 5% a mais ou a menos por nível de diferença (`saves`).
+- **Tipo de dano:** corte, ponta, impacto, fogo, frio, raio, energia, terra, veneno e sagrado. Cada tipo de criatura resiste a alguns (−20%) e é fraco a outros (+20%), em `damageKinds`; `considerar` mostra.
+- Efeitos temporários duram em ticks e aparecem em `efeitos`.
+
+**Formato de uma perícia** em `data/skills.yaml`: `name`, `aliases`, `kind` (`skill`, `spell` ou `passive`), `classes` (classe → nível), `caps` (classe → teto), `cost` (`mana`; `move` nos ofícios), `wait` em segundos, `target` (`enemy`, `self`, `friend`, `room`, `group`, `door`), `opener` (só abre a luta), `needs` (`weapon` ou `pierce`), `contest`, `desc`, `msg` (`you`, `victim`, `room`, `fail`, com `$n` para quem faz e `$N` para o alvo) e a lista de `effects`. O cabeçalho do arquivo lista os efeitos que o motor conhece. Perícia nova que combina efeitos existentes não exige código. O validador recusa perícia cujo nome começa com a palavra de um comando.
 
 **Esconder e esgueirar.** Quem está escondido não aparece na sala, na lista nem na cena dos outros, e criatura agressiva não o ataca; andar, falar, atacar ou usar outra perícia revela. Quem se esgueira é notado por criatura agressiva só uma vez em quatro.
-
----|---|---|---|---|
-| 1 | `chutar` | `apunhalar` (abre a luta com dano multiplicado) | `centelha` (dano) | `alívio` (cura leve) |
-| 2 | | `esgueirar` (anda sem ser notado) | `lume` (cria luz) | |
-| 3 | `resgatar` (toma para si o inimigo do amigo) | | `casca de pedra` (armadura mágica) | `fartura` (cria pão e água) |
-| 4 | | `esconder` | | `bênção` (acerto e resistência) |
-| 5 | `derrubar` (alvo perde a rodada) | `gazua` (abre fechadura) | `labareda` (dano) | `purificar` (tira veneno) |
-| 7 | `segundo ataque` (passiva) | `esquivar` (passiva) | `torpor` (adormece) | `cura` |
-| 9 | `desarmar` | `rasteira` | `corisco` (dano forte) | `castigo` (dano; dobra em morto-vivo) |
-| 10 | `aparar` (passiva) | `furtar` (só de criaturas) | | `palavra de retorno` (volta ao templo) |
-| 11 | | | `quebranto` (enfraquece) | |
-| 12 | `fúria` (mais dano, menos defesa) | `segundo ataque` (passiva) | | `amparo` (reduz o dano recebido) |
-| 13 | | | `chuva de pedras` (todos os inimigos da sala) | `roda de cura` (cura o grupo) |
-| 14 | `provocar` (a criatura passa a atacar você) | `envenenar` (lâmina com veneno) | | |
-
-Como se aprende, no padrão Diku:
-
-- Cada nível dá **práticas**: 2 + bônus de SAB, mínimo 1.
-- `praticar` diante de um mestre mostra a lista e paga a aula. Dali em diante só o uso melhora: os números estão na seção 4.
-- Perícia ativa e magia têm custo (mana ou movimento) e recarga em rodadas. `conjurar 'casca de pedra' <alvo>` ou a forma curta `c casca`.
-- Efeitos temporários duram em ticks e aparecem em `efeitos`: bênção, casca de pedra, amparo, veneno, torpor, quebranto, fúria.
-
-As perícias ficam em `data/skills.yaml`. O motor conhece cerca de 15 tipos de efeito (dano, cura, modificador temporário, derrubar, invocar item…). Perícia nova que combina tipos existentes não exige código.
 
 ---
 
@@ -154,79 +132,72 @@ Os números abaixo são o ponto de partida. No M3 e no M6 um simulador roda milh
 
 - Cinco atributos: força, inteligência, sabedoria, destreza, constituição.
 - Criação: base 10, mais a raça, mais **10 pontos** para distribuir. Máximo 17 antes da raça.
-- Bônus = (atributo − 10) ÷ 2, arredondado para baixo.
-- FOR: dano e carga. DES: defesa e acerto com arma perfurante. CON: vida por nível e regeneração. INT: mana e velocidade de aprendizado. SAB: práticas por nível e mana do Clérigo.
-- Alinhamento de −1000 a +1000. Começa em 0 e muda com o que você mata. Na fase 1 aparece na ficha, restringe alguns itens e muda o dano do `castigo`.
+- O que cada valor rende está em `tables.yaml › attributes`, uma linha por efeito, de 0 a 25. FOR: acerto, dano e carga. DES: defesa (a partir de 15), movimento e recuperação dele. CON: vida por nível, recuperação e cabeça firme. INT: quanto cada prática ensina e mana. SAB: práticas por nível e mana.
+- O nível não dá atributo: depois da criação, só equipamento e magia somam. Quem tinha ponto guardado de antes ainda gasta com `melhorar`.
 
 ### 5.2 Níveis e experiência
 
-Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. Criatura de nível L vale **25 + 20L + 5L²**. A conta resulta em 6 × n criaturas do seu nível para subir sozinho.
+Experiência para passar do nível n ao n+1: **30n³ + 120n² + 150n**. É a nossa conta: a do SMAUG ficou de fora, a pedido, para o jogo não demorar demais. Criatura de nível L vale **32 + 26L + 7L²**, uns 30% mais do que antes da rodada de 3 segundos, para o ritmo ficar igual.
 
 | Nível | Para o próximo | Acumulado | Criatura do nível vale | Vida da criatura | Abates para subir |
 |---|---|---|---|---|---|
-| 1 | 300 | 0 | 50 | 15 | 6 |
-| 2 | 1.020 | 300 | 85 | 22 | 12 |
-| 3 | 2.340 | 1.320 | 130 | 31 | 18 |
-| 4 | 4.440 | 3.660 | 185 | 40 | 24 |
-| 5 | 7.500 | 8.100 | 250 | 51 | 30 |
-| 6 | 11.700 | 15.600 | 325 | 62 | 36 |
-| 7 | 17.220 | 27.300 | 410 | 75 | 42 |
-| 8 | 24.240 | 44.520 | 505 | 88 | 48 |
-| 9 | 32.940 | 68.760 | 610 | 103 | 54 |
-| 10 | 43.500 | 101.700 | 725 | 118 | 60 |
-| 11 | 56.100 | 145.200 | 850 | 135 | 66 |
-| 12 | 70.920 | 201.300 | 985 | 152 | 72 |
-| 13 | 88.140 | 272.220 | 1.130 | 171 | 78 |
-| 14 | 107.940 | 360.360 | 1.285 | 190 | 84 |
-| 15 | 130.500 | 468.300 | 1.450 | 211 | 90 |
-| 20 | 291.000 | 1.407.900 | 2.425 | 328 | 120 |
-| 30 | 922.500 | 6.768.600 | 5.125 | 638 | 180 |
-| 40 | 2.118.000 | 20.833.800 | 8.825 | 1.048 | 240 |
-| 50 | — | 50.053.500 | 13.525 | 1.558 | — |
+| 1 | 300 | 0 | 65 | 15 | 5 |
+| 2 | 1.020 | 300 | 112 | 23 | 10 |
+| 3 | 2.340 | 1.320 | 173 | 32 | 14 |
+| 4 | 4.440 | 3.660 | 248 | 43 | 18 |
+| 5 | 7.500 | 8.100 | 337 | 55 | 23 |
+| 6 | 11.700 | 15.600 | 440 | 68 | 27 |
+| 7 | 17.220 | 27.300 | 557 | 82 | 31 |
+| 8 | 24.240 | 44.520 | 688 | 98 | 36 |
+| 9 | 32.940 | 68.760 | 833 | 115 | 40 |
+| 10 | 43.500 | 101.700 | 992 | 133 | 44 |
+| 11 | 56.100 | 145.200 | 1.165 | 152 | 49 |
+| 12 | 70.920 | 201.300 | 1.352 | 172 | 53 |
+| 13 | 88.140 | 272.220 | 1.553 | 193 | 57 |
+| 14 | 107.940 | 360.360 | 1.768 | 216 | 62 |
+| 15 | 130.500 | 468.300 | 1.997 | 240 | 66 |
+| 20 | 291.000 | 1.407.900 | 3.352 | 378 | 87 |
+| 30 | 922.500 | 6.768.600 | 7.112 | 743 | 130 |
+| 40 | 2.118.000 | 20.833.800 | 12.272 | 1.228 | 173 |
+| 50 | — | 50.053.500 | 18.832 | 1.833 | — |
 
-- Do 1 ao 15 são 630 abates solo. A cerca de um minuto por abate (luta, descanso, caminho), dá umas 10 horas, mais escola e missões. As missões pagam entre um terço e meio nível cada.
+- **Ritmo medido no simulador** (`npm run sim:areas`): nível 6 com cerca de 1 hora, 11 com 4,5 a 5 e 15 com 10 a 11,5, fora missões. As missões pagam entre um terço e meio nível cada.
+- **Por golpe:** 85% da experiência da criatura é paga conforme a vida que cada golpe tira, e o resto na morte. Cada criatura paga uma vida só, mesmo que se cure (`fightXp`, `group.ts`).
 - Criatura mais forte que você vale 10% a mais por nível de diferença, até +50%. Mais fraca vale 15% a menos por nível. Oito níveis abaixo não vale nada.
-- **Grupo:** a experiência do abate ganha 50% por membro além do primeiro e é dividida em proporção ao nível de quem está na sala. Dois jogadores recebem 75% cada, quatro recebem 62%, e matam bem mais rápido e mais alto: andar junto rende mais que andar sozinho.
+- **Repetir a mesma criatura** (`repeat`): cada abate dela faz o próximo render menos, até zero em 20. Ao mesmo tempo ela fica mais fácil de acertar para quem é mais inteligente que ela. A memória guarda (nível + 3) ÷ 2 criaturas diferentes e esquece um abate de cada a cada 3 minutos.
+- **Grupo:** cada um leva a experiência dos próprios golpes, e a parte da morte é dividida igual entre os presentes; quem não lutou leva metade do quinhão. Só recebe quem está a até 10 níveis do líder.
 - O teto da fase 1 é o nível 15. A tabela e os dados já vão até o 50; liberar é mudar um número.
 
 ### 5.3 Combate
 
-Rodada a cada 2 segundos. Quem está lutando ataca sozinho.
+A base é o motor do **SMAUG 1.4a**, de onde o MUD Valinor partiu (decidido em 25/12/2026, item por item). Do código-fonte dele vieram só as regras; o código, os textos e os dados daqui são nossos. Rodada a cada 3 segundos. Quem está lutando ataca sozinho.
 
-- **Ataque** = nível × fator da classe + bônus de FOR (ou DES, com arma perfurante) + acerto do equipamento e dos efeitos. Fator: Guerreiro 1,0 · Ranger e Ladino 0,85 · Clérigo 0,66 · Druida 0,6 · Mago 0,5. Criatura: 1 + 1,6 × nível, arredondado (`tables.yaml › mobAttack`).
-- **Defesa** = soma da defesa das peças vestidas + bônus de DES + efeitos. Criatura: nível + 2.
-- **Chance de acerto** = 60% + 3% × (ataque − defesa), entre 5% e 95%.
-- **Dano** = dado da arma (exemplo: espada curta 2d4) + bônus de FOR (de DES, com arma perfurante) + dano do equipamento e dos efeitos. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro; alvo derrubado perde as rodadas no chão.
-- Ataques por rodada: 1, mais o de `segundo ataque` (65% de chance com a perícia em 100%). `esquivar` e `aparar` tiram 30% dos golpes cada, mais 1% por nível acima de quem ataca (ou menos 1% por nível abaixo); aparar exige arma na mão (`tables.yaml › passives`).
-- **Risco:** o golpe da criatura é 1d(3 + nível) + 0,8 × nível. Contra criatura do mesmo nível, quem está com o melhor equipamento perde uns 15% da vida por luta, e quem está mal vestido bem mais: três ou quatro lutas pedem descanso. Chefe não cai para um personagem sozinho.
-- **Palavra do golpe:** sai da fração da vida máxima que ele tirou, em sete degraus (4%, 8%, 14%, 22%, 30%, 40%), com palavras próprias para corte, ponta, pancada e criatura: arranha, corta, fere, rasga, retalha, DILACERA, MASSACRA (`rules.ts › blowTier`, `combat.ts › BLOW`). O acerto crítico diz sempre MASSACRA.
-- **Luta largada no meio:** quem foge ou morre recebe pelos golpes que deu: metade da experiência da criatura, na proporção da vida que tirou (`unfinishedXp`). Cada criatura paga isso uma vida só, e o que pagou sai do que a morte dela vale (`group.ts › payBlows`).
-- **Acerto crítico:** o golpe que acerta pode sair com o dano em dobro. Chance: 5%, mais 1% por ponto de bônus de DES (nas magias, do atributo da magia), mais o da classe (Ladino 5, Ranger 3, Guerreiro 2). Criatura: 3%. Vale para golpe comum, perícia e magia de dano; golpe próprio de criatura e mordida de mascote não têm crítico (`tables.yaml › crit`, `engine/strike.ts`).
-- **Vantagem por tipo de criatura:** a raça e a classe batem 10% mais forte num tipo cada uma, no mínimo 1 ponto, e as duas somam quando o tipo é o mesmo (`foe` em `races.yaml` e `classes.yaml`, `tables.yaml › foeBonus`). Raças: Humano, gente; Anão e Halfling, animais; Elfo, monstros; Meio-Elfo, goblins. Classes: Guerreiro, goblins; Mago e Druida, monstros; Clérigo, mortos-vivos; Ladino, gente; Ranger, animais. O tipo da criatura vem do corpo da figura e da marca `undead`; `kind` no arquivo da área corrige o que a figura não conta (morcego, sapo). `considerar` e `atributos` mostram.
-- `condição` e a barra do alvo mostram o estado do inimigo em faixas (em plena forma, arranhado, ferido, sangrando muito, quase morto).
+- **Acertar:** um dado de 20, de 0 a 19. O 0 sempre erra e o 19 sempre acerta; no meio, acerta quem tira pelo menos 10 + defesa ÷ 2 − ataque.
+- **Ataque** = classe e nível (`aim`) + Força + proficiência na arma + equipamento e efeitos + cabeça fria (+2) + o que se conhece da caça. Criatura: 1 + nível.
+- **Defesa** = peças vestidas + Destreza + efeitos. Criatura: nível + 2.
+- **Dano** = dado da arma + Força + equipamento e efeitos + um quarto da proficiência, vezes o tipo de dano. Mãos nuas: 1d3. Alvo dormindo é acertado sempre e leva o dobro. Não há acerto crítico ao acaso.
+- **Golpe pesado** (Guerreiro): soma o que se sabe ÷ 380 ao dano, até uns 25%. No SMAUG soma bem mais; baixou para o Guerreiro não passar tão à frente das outras classes.
+- **Proficiência:** até o nível 5 não pesa. Do 6 em diante, (o que se sabe − 50) ÷ 10 pontos do dado: de −5 para quem nunca praticou a +4.
+- **Mais golpes por rodada:** `segundo ataque` sai em (o que se sabe ÷ 1,5)% das vezes, `terceiro ataque` em metade, e `segunda arma` (comando `duas`) dá um golpe com a outra mão.
+- **Esquivar e aparar:** metade do que se sabe, mais ou menos 1% por nível de diferença; aparar pede arma na mão. Criatura também apara, derruba e desarma, e algumas dão mais de um golpe (`attacks` e `moves` no arquivo da área). O golpe a mais de criatura é mais leve.
+- **No chão:** derrubado perde rodadas. Quem acaba de se levantar não cai de novo por umas 3 rodadas.
+- **Palavra do golpe:** 24 degraus, conforme a parte da vida do alvo que o golpe tirou (`rules.ts › blowWord`, `engine/words.ts`).
+- **Cansaço e peso:** lutar gasta movimento, e quem carrega mais de 75% do que aguenta gasta mais ao lutar e ao andar (`carry.steps`). Com menos de 10 de movimento, os golpes a mais quase não saem.
+- **Estado mental** (`mind`): cabeça fria dá +2 no ataque e 10% nas perícias. Apanhar, desmaiar, passar fome e morrer pesam; descansar e dormir de barriga cheia limpam.
+- **Desgaste** (`wear`): golpe forte estraga a peça do lugar atingido, que protege menos. Gasta de vez, para de valer, mas não some. `consertar` com o ferreiro devolve.
+- `condição` e a barra do alvo mostram o estado do inimigo em faixas.
 
-**Comparação com o SMAUG 1.4a** (lido no código-fonte em 25/12/2026, só as regras; nenhum texto nem dado foi copiado):
+**Fugir:** `fugir` faz 8 tentativas, cada uma num dos dez rumos ao acaso; sai se houver saída aberta ali. Sair custa 2% da experiência do nível, e não sair custa 1% uma vez em cada oito, nunca mais do que se ganhou no nível. Na escola é de graça. Sem movimento não se foge. `covardia` sem número é 20% da vida, e vai até 75%.
 
-| | SMAUG 1.4a | Aurinor |
-|---|---|---|
-| Acertar | dado de 20 lados contra THAC0 − armadura; 0 sempre erra, 19 sempre acerta | dado de 100, em passos de 3%; nunca menos de 5% nem mais de 95% |
-| Rodada | 3 s | 2 s |
-| Perícia | dado de 100 abaixo do que se sabe | igual, e algumas contam a diferença de nível |
-| Magia que falha | metade da mana | igual |
-| Arma treinada | de −3 a +5 no dado de 20 (15% a menos a 25% a mais de acerto), a partir do nível 6 | de −2 a +4 no ataque (6% a menos a 12% a mais), desde o nível 1 |
-| Segundo ataque a 100% | 67% | 65% |
-| Esquivar e aparar a 100% | 50% cada, mais a diferença de nível | 30% cada, mais a diferença de nível |
-| Dormindo | dano em dobro | igual |
-| Acerto crítico ao acaso | não tem | 5% ou mais, dano em dobro (pedido de 25/12/2026) |
-| Tipo de criatura | resistência ou fraqueza a tipo de dano, 20% | raça e classe contra tipo de criatura, 10% cada |
-| Estilo de luta | 10% ou 20% a mais, 15% ou 20% a menos | 20% a mais ou a menos, e 3 de defesa |
-| Experiência | parte por golpe, parte pela morte | pela morte; por golpe quando a luta não termina |
+**Perseguição:** a criatura de quem se fugiu vai atrás, dentro da própria área, e desiste depois de 30 passos.
+
+**Onde Aurinor é diferente do SMAUG, de propósito:** não há estilos de luta, alinhamento, Sorte, Carisma nem bebedeira; a experiência por nível é nossa; criação com pontos; golpe pesado mais fraco; arma arrancada vai para a bolsa, e não para o chão; peça gasta não some; criatura deixa em paz quem caiu, e há `desistir`; conta do desmaio a cada 10 s; a memória de caça também some com o tempo; sem o desconto de quem sobe depressa.
 
 Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `assist` (ajuda as iguais), `wimpy` (foge com pouca vida), `wander` (anda entre salas da área), `sentinel` (não sai do lugar), `undead`, `boss`.
 
-**Fugir:** `fugir` tem 60% de chance, mais DES, e leva você para uma saída ao acaso. Não custa experiência (`fleeXpLoss: 0`). `covardia <vida>` faz você fugir sozinho abaixo daquele valor; o limite é metade da vida máxima.
+### 5.4 Desmaio e morte
 
-### 5.4 Morte
+- **Desmaio** (`faint`): quem chega a zero de vida cai. De 0 a −2 volta sozinho, 1 ponto a cada 10 segundos. De −3 a −10 vai piorando até morrer, a não ser que alguém use `socorrer` (até −5) ou uma magia de cura. Golpe que passa de −10 mata na hora. A fome e a sede em zero impedem de voltar sozinho. `desistir` encerra a espera.
 
 - Quem morre abre os olhos **do outro lado** (`data/areas/passage.yaml`, apontado por `tables.yaml › death.path`): quatro salas em fila, de mão única, sem criatura e sem custo de movimento. Só se anda para o norte, e a última saída (`home: true`) acorda o personagem com 1 de vida.
 - **Onde se acorda:** no Templo da Fonte ou no **abrigo** escolhido (`abrigo aqui`, numa sala com `refuge: { cost }`, preço por nível do personagem): Cabana do Lenhador (Bosque Velho), Cabana do Eremita (Brejo) e o posto de guarda das Furnas. O pergaminho e a palavra de retorno levam sempre ao templo.
@@ -234,30 +205,20 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 - **Na escola** não há caminho: quem cai acorda no pátio dela (`wake` da área), sem perder nada.
 - Só o dono pega o que está no corpo (o grupo dele também, a partir do M5). O corpo dura 30 minutos de relógio e está gravado também na ficha do dono: sobrevive a reinício do servidor, sai do mundo quando o dono sai e volta com ele. Se o prazo vencer, tudo volta para a bolsa do dono, para ninguém perder tudo por um servidor caído.
 - No escuro, o dono acha o próprio corpo pelo tato: a tocha pode ter ficado lá dentro.
-- Perda: 10% da experiência do nível atual, sem descer de nível. Até o nível 3 e dentro da escola não se perde nada.
+- Perda: metade do que se ganhou dentro do nível atual, sem descer de nível. Até o nível 3 e dentro da escola não se perde nada.
 
 ### 5.5 Tempo do servidor
 
 | Laço | Intervalo | O que faz |
 |---|---|---|
-| Pulso | 100 ms | Lê a fila de comandos de cada jogador e conta as recargas |
-| Rodada | 2 s | Combate |
+| Pulso | 100 ms | Lê a fila de comandos de cada jogador e conta o tempo de cada perícia |
+| Rodada | 3 s | Combate |
 | Movimento de criaturas | 8 s | Criaturas que vagam, caçam e fogem |
 | Tick | 60 s | Regeneração, fome e sede, duração dos efeitos e das luzes, salvamento |
 | Reset de área | 8 a 15 ticks (3 na escola) | Repõe criaturas e objetos conforme os resets do arquivo |
 
-- Regeneração por tick: depende de nível, CON e posição. Dormindo recupera 3 vezes mais que em pé; descansando, 2 vezes. Quarto de estalagem dobra.
-- **Fome e sede:** dois contadores que descem 1 a cada tick, de 40 até zero e depois até −10. Cada um tem cinco níveis, descritos em `data/tables.yaml` (`needs`), e o motor só lê a tabela. A fome pesa na volta da vida e no ataque; a sede, na volta da mana e do movimento e na defesa.
-
-  | Contador | Fome | Sede | Efeito |
-  |---|---|---|---|
-  | 32 a 40 | bem alimentado | bem hidratado | recuperação 25% mais rápida |
-  | 12 a 31 | sem fome | sem sede | nenhum |
-  | 1 a 11 | com fome | com sede | recuperação 25% mais lenta |
-  | 0 a −9 | faminto | sedento | recuperação pela metade; ataque −1 (fome) ou defesa −1 (sede) |
-  | −10 | morrendo de fome | desidratado | não recupera; ataque ou defesa −2; perde 5% da vida máxima por tick |
-
-  A perda de vida para em 1 ponto: fome e sede sozinhas não matam, mas deixam o personagem a um golpe da morte. Comer e beber partem do zero, e não do valor negativo: um pão tira qualquer um do pior nível. A ficha mostra os dois níveis e o que cada um faz; os três piores aparecem também na linha de avisos da tela.
+- Recuperação por tick (`regen`): em pé volta quase nada. Descansando ou dormindo soma o atributo vezes um fator: Constituição na vida, Inteligência na mana, Destreza no movimento. Quarto e taverna dobram; veneno corta.
+- **Fome e sede** (`needs`): dois contadores de 48 a zero, que descem 1 por tick. Em zero, a recuperação cai à metade e a vida vai embora: 1 ponto por minuto de fome, 2 de sede, até matar. Antes disso só há aviso. A fome pesa na vida; a sede, na mana e no movimento.
 - **Luz:** caverna e masmorra são salas escuras. Sem tocha, lampião, a magia `lume` ou olhos de anão, você não vê a descrição nem os objetos. A tocha dura um número de ticks.
 
 ### 5.6 Itens e economia
@@ -269,7 +230,7 @@ Criaturas têm marcas no arquivo da área: `aggressive` (ataca quem entra), `ass
 - Cada item tem peso, valor, nível mínimo e, às vezes, classes que não podem usar. Carga máxima: 20 + 5 × FOR.
 - **Prêmio de uma vez só:** o reset da área repõe o que os arquivos deixam no chão e o que enterram, para o próximo personagem achar. Sem freio, bastaria esperar o reset, pegar de novo e vender. Por isso um reset de objeto pode levar `once: true`, e tudo o que é enterrado (`buried`) vale como `once`: cada personagem acha esse prêmio uma única vez (`found` no personagem, `engine/once.ts`). Para quem já achou, o objeto reposto não existe: não aparece na cena nem no texto, não se pega e não se desenterra. A exceção é uma missão em andamento que pede aquele objeto e o personagem não o tem mais. Hoje são `once` o estilete e o barrilete da despensa do Javali Dourado; ervas e o pão do refeitório continuam renováveis.
 - **Portas:** a saída de uma sala pode ter `door: true`, `locked: true` e `key: <objeto>`. Começam fechadas, os dois lados andam juntos e o reset da área fecha e tranca de novo quando não há ninguém por perto. `abrir`, `fechar`, `trancar`, `destrancar`; quem carrega a chave abre direto, e o Ladino tem a `gazua`. Porta fechada segura jogador, criatura que vaga e quem foge.
-- Moeda única: moedas de ouro. A loja vende pelo preço cheio e compra por 40%; só compra os tipos que o arquivo da área lista. O dono da loja é um NPC. No M3 o estoque não acaba.
+- Moeda única: moedas de ouro. A loja vende pelo preço cheio, que muda um pouco com a raça de quem compra (`price` em `races.yaml`), e compra por 40%; só compra os tipos que o arquivo da área lista. O dono da loja é um NPC. No M3 o estoque não acaba.
 - **Banco** (Cofre do Vale): `depositar`, `sacar`, `saldo`.
 - **Estalagem** (Javali Dourado): `alugar` um quarto recupera tudo em poucos ticks, por um preço que sobe com o nível.
 
@@ -388,9 +349,9 @@ Tudo aceita abreviação pelo começo (`ol`, `inv`), com uma ordem de prioridade
 | Grupo | Comandos |
 |---|---|
 | Andar | `norte sul leste oeste cima baixo` (`n s l o c b`), `saidas`, `abrir fechar trancar destrancar`, `seguir` |
-| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `contrato`, `hora`, `titulo`, `descricao`, `melhorar`, `areas`, `dica`, `estilo`, `rolar`, `mascote`, `bau` (o mapa é o botão da cena) |
+| Ver | `olhar`, `examinar`, `ficha`, `inventario`, `equipamento`, `efeitos`, `pericias`, `quem`, `onde`, `espiar`, `missoes`, `contrato`, `hora`, `titulo`, `descricao`, `melhorar`, `areas`, `dica`, `rolar`, `mascote`, `bau` (o mapa é o botão da cena) |
 | Posição | `sentar`, `descansar`, `dormir`, `acordar`, `levantar` |
-| Luta | `matar`, `fugir`, `covardia`, `considerar`, `conjurar`, e cada perícia pelo nome |
+| Luta | `matar`, `fugir`, `covardia`, `considerar`, `duas`, `consertar`, `desistir`, `conjurar`, e cada perícia pelo nome |
 | Itens | `pegar`, `largar`, `colocar`, `dar`, `vestir`, `empunhar`, `segurar`, `remover`, `comer`, `beber`, `encher`, `tomar` (poção), `recitar` (pergaminho) |
 | Comércio | `lista`, `comprar`, `vender`, `avaliar`, `depositar`, `sacar`, `saldo`, `alugar` |
 | Guilda | `praticar` (`treinar`, `aprender`), `pericias` (`magias`) |

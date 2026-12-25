@@ -7,11 +7,12 @@ import { doSocial, findSocial } from './commands/social';
 import type { Config } from './config';
 import { DataError, loadGameData, type Problem } from './data/loader';
 import type { GameData } from './data/schema';
-import { combatRound, stopFighting } from './engine/combat';
+import { combatRound, stopFighting, hurt } from './engine/combat';
 import { restoreCorpses, stowCorpses } from './engine/corpses';
 import { GameLoop, PULSE_MS, PULSES } from './engine/loop';
 import { assistRound, leaveWorld } from './engine/group';
-import { aggression, wander } from './engine/mobs';
+import { aggression, hunt, wander } from './engine/mobs';
+import { faintRound, isFainted, willWake } from './engine/faint';
 import { onEnter, questMark, questsView } from './engine/quests';
 import { hasFound } from './engine/once';
 import { petView } from './engine/pets';
@@ -59,6 +60,8 @@ export class Game {
     this.world.questsView = (p) => questsView(this, p);
     this.loop.every(PULSES.round, () => this.round());
     this.loop.every(PULSES.mobile, () => wander(this));
+    this.loop.every(PULSES.hunt, () => hunt(this));
+    this.loop.every(Math.round((data.tables.faint.seconds * 1000) / PULSE_MS), () => faintRound(this));
     this.loop.every(PULSES.tick, () => this.tick());
     // Last, so that whatever the other tasks wrote goes out in the same pulse.
     this.loop.every(1, () => this.pulse());
@@ -139,18 +142,15 @@ export class Game {
     for (const [p, n, moved] of steps) if (!p.gone) p.send({ t: 'step', n, moved });
   }
 
-  /** One round: blows are traded, creatures pick their prey, and every skill used is a round closer to ready. */
+  /** One round: blows are traded, and creatures pick their prey. */
   round(): void {
     combatRound(this);
     assistRound(this);
     aggression(this);
     for (const p of this.world.players.values()) {
-      if (!p.fighting && p.dazed > 0) p.dazed--;
-      for (const [id, left] of p.cooldowns) {
-        if (left > 1) p.cooldowns.set(id, left - 1);
-        else p.cooldowns.delete(id);
-        p.skillsDirty = true;
-      }
+      if (p.fighting) continue;
+      if (p.dazed > 0) p.dazed--;
+      else if (p.steady > 0) p.steady--;
     }
   }
 
@@ -205,8 +205,12 @@ export class Game {
       return;
     }
     if (def?.name !== 'repetir') p.lastCommand = text;
-    if (p.data.position === 'sleeping' && !def?.whileAsleep) {
+    if (p.data.position === 'sleeping' && !def?.whileAsleep && !def?.admin) {
       p.line('plain', 'Você está dormindo. Digite ACORDAR primeiro.');
+      return;
+    }
+    if (isFainted(p) && !def?.whileFainted && !def?.admin) {
+      p.line('bad', willWake(this, p) ? 'Você está sem sentidos. Logo volta a si.' : 'Você está sem sentidos. Só um socorro salva você, ou DESISTIR.', [{ cmd: 'desistir', label: 'Desistir' }]);
       return;
     }
     if (skill) {
@@ -245,6 +249,7 @@ export class Game {
     p.conn = conn;
     // Nobody walks into the world asleep or mid-fight.
     rec.data.position = 'standing';
+    rec.data.hp = Math.max(1, rec.data.hp);
     p.inventory = rec.data.inventory.map((s) => this.world.loadItem(s)).filter((i): i is Item => i !== null);
     for (const pos of EQUIP_POSITIONS) {
       const saved = rec.data.equipment[pos];
@@ -300,6 +305,8 @@ export class Game {
   /** Takes the character out of the world and saves it. */
   async quit(p: Player, farewell: string): Promise<void> {
     if (p.gone) return;
+    // Leaving is no way out of a deep wound.
+    if (isFainted(p) && !willWake(this, p)) hurt(this, p, p.maxHp * 10, null, true);
     const conn = p.conn as PlayerSink | null;
     p.flush();
     const room = p.room;

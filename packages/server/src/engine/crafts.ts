@@ -5,7 +5,7 @@ import { EQUIP_POSITIONS, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import type { Room } from '../world/world';
 import { reveal } from './affects';
-import { PULSES } from './loop';
+import { PULSE_MS } from './loop';
 import { chance, refKey } from './rules';
 import { hasFound, markFound } from './once';
 import { onDig } from './quests';
@@ -169,8 +169,7 @@ export function useCraft(game: Game, p: Player, id: string, def: SkillDef, args:
   if (typeof job === 'string') return p.line('plain', job);
   const move = def.cost.move ?? 0;
   if (p.data.move < move) return p.line('plain', `Você está sem fôlego para ${def.name}. DESCANSAR devolve o movimento.`);
-  p.wait = PULSES.round;
-  if (def.cooldown > 0) p.cooldowns.set(id, def.cooldown);
+  p.wait = Math.round((def.wait * 1000) / PULSE_MS);
   p.data.move -= move;
   p.skillsDirty = true;
   p.vitalsDirty = true;

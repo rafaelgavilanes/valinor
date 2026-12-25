@@ -5,7 +5,7 @@ import { span } from '../text/rich';
 import { EQUIP_POSITIONS, positionsFor, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { attackOf, blowOf, defenseOf } from './combat';
-import { carryLimit, hitChance, mobAttack, mobDefense, proficiencyBonus } from './rules';
+import { attrGives, carryLimit, hitChance, mobAttack, mobDefense, proficiencyBonus } from './rules';
 
 export const ATTR_NAME: Record<Attr, string> = {
   str: 'Força',
@@ -18,38 +18,36 @@ export const ATTR_NAME: Record<Attr, string> = {
 /** The attributes as the sheet lists them: body first, then mind. */
 export const SHEET_ORDER: readonly Attr[] = ['str', 'dex', 'con', 'int', 'wis'];
 
-/** The attribute a class draws its mana from: Wisdom for those who pray, Intelligence for everybody else. */
-export function mentalAttr(data: GameData, cls: string): 'int' | 'wis' {
-  return data.classes[cls]?.primary === 'wis' ? 'wis' : 'int';
-}
-
-/** The skills and spells of a class that hit harder with an attribute, by name. */
-export function skillsOn(data: GameData, cls: string, a: Attr): string[] {
-  return Object.values(data.skills)
-    .filter((s) => s.classes[cls] !== undefined && s.effects.some((e) => e.type === 'damage' && e.attr === a))
-    .sort((x, y) => x.classes[cls]! - y.classes[cls]!)
-    .map((s) => s.name);
-}
-
-/**
- * What an attribute is good for, to a character of a class, in a few words each and the most important first.
- * The sheet shows the first; the creation screen shows them all.
- */
-export function attrUses(data: GameData, cls: string, a: Attr): string[] {
-  const casts = Object.values(data.skills).some((s) => s.kind === 'spell' && s.classes[cls] !== undefined);
-  const mana = casts && mentalAttr(data, cls) === a ? ['mana por nível'] : [];
-  const skills = skillsOn(data, cls, a).length ? [casts && (a === 'int' || a === 'wis') ? 'dano das magias' : 'dano das perícias'] : [];
+/** What an attribute is good for, in a few words each and the most important first. */
+export function attrUses(a: Attr): string[] {
   switch (a) {
     case 'str':
-      return ['ataque e dano', ...skills, 'peso que carrega'];
+      return ['acerto e dano', 'peso que carrega'];
     case 'dex':
-      return ['defesa e fuga', 'ataque e dano com arma perfurante', ...skills, 'movimento'];
+      return ['defesa', 'movimento'];
     case 'con':
-      return ['vida por nível', 'vida que volta no descanso'];
+      return ['vida por nível', 'vida que volta no descanso', 'cabeça firme'];
     case 'int':
-      return [...mana, ...skills, 'quanto você aprende'];
+      return ['quanto cada prática ensina', 'mana', 'conhecer a caça'];
     case 'wis':
-      return [...mana, ...skills, 'práticas por nível'];
+      return ['práticas por nível', 'mana'];
+  }
+}
+
+/** What a value of an attribute gives, in numbers: "acerto +1, dano +2, carrega 105". */
+export function attrEffect(data: GameData, a: Attr, value: number): string {
+  const t = data.tables;
+  switch (a) {
+    case 'str':
+      return `acerto ${signed(attrGives(t, 'strHit', value))}, dano ${signed(attrGives(t, 'strDam', value))}, carrega ${carryLimit(t, value)}`;
+    case 'dex':
+      return `defesa ${signed(attrGives(t, 'dexArmor', value))}, ${Math.max(5, Math.floor(value / 4))} de fôlego por nível`;
+    case 'con':
+      return `vida ${signed(attrGives(t, 'conHp', value))} por nível, ${Math.floor(value * t.regen.hp.resting)} por minuto no descanso`;
+    case 'int':
+      return `cada prática ensina ${attrGives(t, 'intLearn', value)}%, mana`;
+    case 'wis':
+      return `${attrGives(t, 'wisPractices', value)} práticas por nível, mana`;
   }
 }
 
@@ -67,12 +65,13 @@ export interface Numbers {
 }
 
 export function numbersOf(game: Game, p: Player): Numbers {
-  const { dice, bonus } = blowOf(game, p);
+  const { dice, bonus, times } = blowOf(game, p);
+  const least = (n: number): number => Math.max(1, Math.round((n + bonus) * times));
   return {
     attrs: Object.fromEntries(ATTRS.map((a) => [a, p.attr(a)])) as Attrs,
     attack: attackOf(game, p),
     defense: defenseOf(game, p),
-    damage: [Math.max(1, dice[0] + bonus), Math.max(1, dice[0] * dice[1] + bonus)],
+    damage: [least(dice[0]), least(dice[0] * dice[1])],
     hp: p.maxHp,
     mana: p.maxMana,
     move: p.maxMove,
@@ -88,7 +87,7 @@ export function odds(game: Game, n: Pick<Numbers, 'attack' | 'defense'>, level: 
 
 /** "+2", "−1", "+1,5": a difference as the screen writes it. */
 export function signed(n: number): string {
-  return `${n < 0 ? '−' : '+'}${String(Math.abs(n)).replace('.', ',')}`;
+  return n === 0 ? '+0' : `${n < 0 ? '−' : '+'}${String(Math.abs(n)).replace('.', ',')}`;
 }
 
 export function damageText(d: [number, number]): string {
@@ -159,14 +158,11 @@ export function oddsLines(game: Game, level: number, before: Numbers, after: Num
   return out;
 }
 
-/** The ladder of a proficiency in words: "sem aula −2, com a aula +0, 75% dá +1, 100% dá +2". */
+/** The ladder of a proficiency in words: "Até o nível 5 não pesa. Daí em diante..." */
 export function proficiencyScale(tables: Tables): string {
-  const steps = [`sem aula ${signed(proficiencyBonus(tables, 0))}`, `com a aula ${signed(proficiencyBonus(tables, 1))}`];
-  for (let known = 2; known <= 100; known++) {
-    const bonus = proficiencyBonus(tables, known);
-    if (bonus !== proficiencyBonus(tables, known - 1)) steps.push(`${known}% dá ${signed(bonus)}`);
-  }
-  return steps.join(', ');
+  const { from, center, damage } = tables.weapons;
+  const at = (known: number): string => `${known}% dá ${signed(proficiencyBonus(tables, known, from))}`;
+  return `até o nível ${from - 1} não pesa; do ${from} em diante, quem nunca praticou tem ${signed(proficiencyBonus(tables, 0, from))} de ataque, ${at(center)}, ${at(75)} e ${at(tables.practice.cap)}. Cada ${damage} pontos mexem 1 no dano`;
 }
 
 /** Why the character cannot put this on, or null when it can. */

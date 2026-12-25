@@ -364,11 +364,9 @@ export interface SkillView {
   mana?: number;
   move?: number;
   target: 'enemy' | 'self' | 'friend' | 'room' | 'group' | 'door';
-  /** Rounds before it can be used again. Zero when it is ready. */
-  wait: number;
 }
 
-/** Everything the character can use right now. Sent on entering and whenever the list or a cooldown changes. */
+/** Everything the character can use right now. Sent on entering and whenever the list changes. */
 export interface SkillsMsg {
   t: 'skills';
   list: SkillView[];

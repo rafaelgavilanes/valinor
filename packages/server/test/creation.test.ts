@@ -33,8 +33,8 @@ describe('creation flow', () => {
     expect(result.kind).toBe('done');
     if (result.kind !== 'done') return;
     expect(result.character).toMatchObject({ name: 'Thalia', race: 'dwarf', cls: 'warrior' });
-    // Base 10 + suggested (str 4, con 3, dex 2, wis 1) + dwarf (str +1, con +2, dex -1, int -1).
-    expect(result.character.data.attrs).toEqual({ str: 15, int: 9, wis: 11, dex: 11, con: 15 });
+    // Base 10 + suggested (str 6, con 3, dex 1) + dwarf (str +1, con +2, dex -1, int -1).
+    expect(result.character.data.attrs).toEqual({ str: 17, int: 9, wis: 10, dex: 10, con: 15 });
     expect(result.character.data.roomId).toBe(data.tables.creation.startRoom);
   });
 

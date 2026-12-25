@@ -1,14 +1,14 @@
 import type { FxMsg } from '@aurinor/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gainXp } from '../src/engine/advance';
-import { die } from '../src/engine/combat';
+import { die, fleeWay } from '../src/engine/combat';
 import { PULSES } from '../src/engine/loop';
-import { blowTier, hitChance, killXp, mobAttack, mobDamage, mobHp, mobXp } from '../src/engine/rules';
+import { blowWord, hitChance, hitNeeds, loadFactor, killXp, mobAttack, mobDamage, mobHp, mobXp } from '../src/engine/rules';
 import { clock, makeGame, TestClient } from './helpers';
 
 beforeEach(() => clock.install());
 
-/** A warrior at a room of the school, with dice that always roll the middle: every blow at 60% lands. */
+/** A warrior at a room of the school, with dice that always roll the middle: a die of 20 at 10. */
 async function fighter(room: string, name = 'Davi') {
   const made = makeGame({}, room);
   made.game.rng = () => 0.5;
@@ -32,18 +32,22 @@ describe('the rules', () => {
   const t = game.data.tables;
 
   it('follows the tables of the design', () => {
-    expect([1, 2, 3, 4, 5, 10, 15, 20, 50].map((l) => mobHp(t, l))).toEqual([15, 22, 31, 40, 51, 118, 211, 328, 1558]);
-    expect([1, 5, 15].map((l) => mobXp(t, l))).toEqual([50, 250, 1450]);
-    expect(mobDamage(t, 1)).toEqual([1, 4, 0]);
-    expect(mobDamage(t, 10)).toEqual([1, 13, 8]);
-    expect([1, 5, 10, 15].map((l) => mobAttack(t, l))).toEqual([3, 9, 17, 25]);
+    expect([1, 2, 3, 4, 5, 10, 15, 20, 50].map((l) => mobHp(t, l))).toEqual([15, 23, 32, 43, 55, 133, 240, 378, 1833]);
+    expect([1, 5, 15].map((l) => mobXp(t, l))).toEqual([65, 337, 1997]);
+    expect(mobDamage(t, 1)).toEqual([1, 4, 1]);
+    expect(mobDamage(t, 10)).toEqual([1, 13, 10]);
+    expect([1, 5, 10, 15].map((l) => mobAttack(t, l))).toEqual([2, 6, 11, 16]);
   });
 
   it('keeps the chance to hit between 5% and 95%', () => {
-    expect(hitChance(t, 3, 3)).toBe(60);
-    expect(hitChance(t, 5, 3)).toBe(66);
-    expect(hitChance(t, 0, 40)).toBe(5);
+    // A die of 20: with nothing on either side, half of the blows land. A point of attack is a point of the die; defense takes two.
+    expect(hitChance(t, 0, 0)).toBe(50);
+    expect(hitChance(t, 5, 0)).toBe(75);
+    expect(hitChance(t, 5, 4)).toBe(65);
+    // The worst roll always misses and the best always lands.
+    expect(hitNeeds(t, 40, 0)).toBe(1);
     expect(hitChance(t, 40, 0)).toBe(95);
+    expect(hitChance(t, 0, 80)).toBe(5);
   });
 
   it('pays more for a stronger creature and nothing for a much weaker one', () => {
@@ -54,8 +58,25 @@ describe('the rules', () => {
     expect(killXp(100, 10, 2)).toBe(0);
   });
 
-  it('names a blow by the share of health it takes', () => {
-    expect([1, 4, 8, 14, 22, 30, 40, 100].map((d) => blowTier(d, 100))).toEqual([0, 1, 2, 3, 4, 5, 6, 6]);
+  it('names a blow by the share of health it takes, a little louder on who is already hurt', () => {
+    expect([0, 1, 3, 6, 10, 14, 20, 30, 50, 80, 100].map((d) => blowWord(d, 100, 100))).toEqual([0, 2, 4, 7, 11, 13, 16, 17, 19, 22, 23]);
+    expect(blowWord(3, 10, 100)).toBeGreaterThan(blowWord(3, 100, 100));
+  });
+
+  it('runs blind: eight tries, each one way out of ten', () => {
+    let rolls = 0;
+    const always = (value: number) => () => (rolls++, value);
+    expect(fleeWay(always(0.05), 8, (d) => d === 'north')).toBe('north');
+    expect(rolls).toBe(1);
+    rolls = 0;
+    // Six of the ten are ways of this world; the rest is running against a wall.
+    expect(fleeWay(always(0.95), 8, () => true)).toBeNull();
+    expect(rolls).toBe(8);
+  });
+
+  it('makes a loaded bag heavier on the legs', () => {
+    expect([0, 0.5, 0.99, 1].map((share) => loadFactor(t, 100 * share, 100))).toEqual([1, 1, expect.any(Number), expect.any(Number)]);
+    expect(loadFactor(t, 99, 100)).toBeGreaterThan(1);
   });
 });
 
@@ -79,16 +100,17 @@ describe('a fight', () => {
     c.clear();
     rounds(2);
     expect(c.text()).toEqual([
-      'Você DILACERA um espantalho de treino!',
-      'Você DILACERA um espantalho de treino!',
-      'Você está melhorando em espadas. (31%)',
+      'Você MUTILA um espantalho de treino!',
+      'Você está melhorando em espadas. (21%)',
+      'Você MUTILA um espantalho de treino!',
       'O espantalho se desmancha num monte de palha. Alguém vai ter de remontar.',
       'Você ganha 20 pontos de experiência.',
     ]);
     expect(fx(c)).toEqual(['hit', 'hit', 'die']);
     expect(p.fighting).toBeNull();
     expect(p.data.position).toBe('standing');
-    expect(p.data.xp).toBe(20);
+    // Twenty of the scarecrow, and a little for having learned something of the sword.
+    expect(p.data.xp).toBe(23);
     expect(p.data.kills).toBe(1);
     expect(c.last('vitals')!.target).toBeUndefined();
     expect([...p.room.mobs].filter((m) => m.key === 'school:scarecrow')).toHaveLength(1);
@@ -148,13 +170,13 @@ describe('a fight', () => {
     // Sturdier than usual, so that it lives to bite.
     rat.hp = 24;
     rounds(1);
-    // The rat bites at 57%: the middle of the dice lands. 1d4 at the middle is 3.
-    expect(c.text()).toContain('Uma ratazana machuca você.');
-    expect(p.data.hp).toBe(p.maxHp - 3);
-    expect(c.last('vitals')!.hp).toBe(p.maxHp - 3);
+    // The rat bites: 1d4 at the middle is 3, plus 1 of its level.
+    expect(c.text().some((l) => /^Uma ratazana \S+ você[.!]$/.test(l))).toBe(true);
+    expect(p.data.hp).toBe(p.maxHp - 4);
+    expect(c.last('vitals')!.hp).toBe(p.maxHp - 4);
     rounds(3);
     expect(c.text()).toContain('Uma ratazana tomba sem vida.');
-    expect(c.text()).toContain('Você ganha 50 pontos de experiência.');
+    expect(c.text()).toContain('Você ganha 65 pontos de experiência.');
     const corpse = p.room.items.find((i) => i.corpse)!;
     expect(corpse.name).toBe('o corpo de uma ratazana');
     const view = c.last('entities')!.list.find((e) => e.kind === 'corpse')!;
@@ -192,10 +214,20 @@ describe('a fight', () => {
     await c.cmd('fugir');
     expect(c.text()).toEqual(['Você tenta fugir, mas não acha por onde!']);
     expect(p.fighting).toBe(rat);
-    game.rng = () => 0;
+    // With no breath left nobody runs.
+    p.data.move = 0;
+    c.clear();
+    await c.cmd('fugir');
+    expect(c.text()).toEqual(['Suas pernas não respondem: você está sem fôlego para correr!']);
+    p.data.move = 50;
+    // The way up is the fifth of the ten.
+    game.rng = () => 0.45;
+    p.data.xp = 100;
     c.clear();
     await c.cmd('fugir');
     expect(c.text()[0]).toBe('Você foge para cima!');
+    // In the school running costs nothing.
+    expect(p.data.xp).toBe(100);
     expect(p.room.id).toBe('school:storeroom');
     expect(p.fighting).toBeNull();
     expect(rat.fighting).toBeNull();
@@ -254,13 +286,13 @@ describe('a fight', () => {
   it('runs by itself when cowardice says so', async () => {
     const { c, p, game, rounds } = await fighter('school:cellar');
     await c.cmd('covardia 500');
-    expect(c.text()[0]).toMatch(/^Certo\. Abaixo de 10 de vida, você foge por conta própria\. \(O limite é metade da sua vida: 10\.\)$/);
+    expect(c.text()[0]).toMatch(/^Certo\. Abaixo de 15 de vida, você tenta fugir por conta própria\. \(O limite para você é 15\.\)$/);
     await c.cmd('vestir tudo');
     p.data.hp = 8;
     await c.cmd('matar ratazana');
     p.fighting!.hp = 100;
-    // Every die at zero: the character misses nothing, the rat bites for 1, and the flight works.
-    game.rng = () => 0;
+    // The die shows 9, which lands nothing on either side, and the fifth way out of ten is the stair.
+    game.rng = () => 0.45;
     rounds(3);
     expect(c.text()).toContain('A covardia fala mais alto!');
     expect(p.room.id).toBe('school:storeroom');
@@ -305,10 +337,11 @@ describe('levels', () => {
     expect(p.data.xp).toBe(50);
     expect(c.text()).toEqual(expect.arrayContaining(['Você ganha 350 pontos de experiência.', '*** Você alcançou o nível 2! ***']));
     // Warrior: 10 to 14 of health at the middle, plus constitution.
-    expect(p.data.maxHp).toBe(before.hp + 12 + 1);
-    expect(p.data.maxMana).toBeGreaterThan(before.mana);
+    expect(p.data.maxHp).toBe(before.hp + 13);
+    // A warrior gains no mana, and the level refills nothing: what was missing is still missing.
+    expect(p.data.maxMana).toBe(before.mana);
     expect(p.data.maxMove).toBeGreaterThan(before.move);
-    expect(p.data.hp).toBe(p.data.maxHp);
+    expect(p.data.hp).toBeLessThan(p.data.maxHp);
     expect(p.data.practices).toBe(3 + 2);
     expect(fx(c)).toContain('level');
     expect(c.last('vitals')).toMatchObject({ level: 2, xp: 50, xpNext: 1020 });
@@ -325,10 +358,12 @@ describe('death', () => {
   it('sends the character down the way of the dead, with the body waiting in the temple', async () => {
     const { c, p, game, rounds } = await fighter('valdoren:gallery-mouth');
     await c.cmd('vestir tudo');
-    p.data.hp = 2;
+    // The next bite goes past fainting.
+    p.data.hp = 1;
     p.data.xp = 100;
     await c.cmd('matar ratazana');
     p.fighting!.hp = 100;
+    Object.defineProperty(p.fighting!, 'damage', { value: [1, 1, 30] });
     c.clear();
     rounds(1);
     expect(c.text()).toEqual(expect.arrayContaining(['Uma ratazana-do-poço acaba com você. Você morreu!', 'Até o nível 3, morrer não custa experiência.', 'O seu corpo espera por você no Templo da Fonte, com tudo o que você carregava. É só seguir para o NORTE.']));
@@ -491,9 +526,9 @@ describe('death', () => {
     p.data.xp = 1000;
     die(game, p, null);
     game.loop.step();
-    // Ten per cent of the 7,500 that level 5 asks for.
-    expect(p.data.xp).toBe(250);
-    expect(c.text()).toContain('Você perdeu 750 pontos de experiência.');
+    // Half of what was gained inside the level.
+    expect(p.data.xp).toBe(500);
+    expect(c.text()).toContain('Você perdeu 500 pontos de experiência.');
     p.rec.level = 3;
     p.data.xp = 1000;
     die(game, p, null);

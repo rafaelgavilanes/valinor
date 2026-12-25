@@ -1,4 +1,3 @@
-import { shiftAlign } from './standing';
 import { barsTheWay } from './specials';
 import { DIRECTIONS, type Direction } from '@aurinor/shared';
 import { look } from '../commands/look';
@@ -11,15 +10,17 @@ import { hasFlag } from '../world/affects';
 import { isPlayer, type Being } from '../world/being';
 import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
+import type { Item } from '../world/item';
 import { addAffect, dropAffects, reveal } from './affects';
-import { CRIT, hurt, rollDamage, setFighting, whyNotAttack } from './combat';
+import { blowKind, hurt, knockDown, rollDamage, setFighting, whyNotAttack } from './combat';
 import { areaWake, homeRoom, onThePath } from './death';
-import { PULSES } from './loop';
-import { attrBonus, between, chance, lessonOfUse, proficiencyBonus, roll, subjectOf, subjectsTaught, weaponTypeOf, xpToNext } from './rules';
+import { PULSE_MS } from './loop';
+import { between, capOf, chance, damageFactor, lessonOfUse, proficiencyBonus, roll, saveChance, subjectOf, subjectsTaught, weaponTypeOf, xpToNext } from './rules';
 import { gainXp } from './advance';
 import { groupHere } from './group';
 import { useCraft } from './crafts';
-import { strike } from './strike';
+import { comeRound, isFainted } from './faint';
+import { mindEdge } from './mind';
 
 export interface SkillRef {
   id: string;
@@ -115,20 +116,33 @@ export function parseDirection(word: string | undefined): Direction | null {
   return DIRECTIONS.find((d) => w.length >= 2 && DIR_TEXT[d].name.startsWith(w)) ?? null;
 }
 
-/** The chance of a passive skill kicking in right now, against `foe` when it is a way of not being hit. Using it is how it improves. */
-export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passive']>, foe?: Being): boolean {
-  const t = game.data.tables.passives;
-  const top = kind === 'second-attack' ? t.secondAttack : kind === 'dodge' ? t.dodge : t.parry;
+/** The passive skill of a kind that the character has learned, with how well it is known. */
+export function knownPassive(game: Game, p: Player, kind: NonNullable<SkillDef['passive']>): (SkillRef & { known: number }) | null {
   for (const [id, def] of Object.entries(game.data.skills)) {
-    if (def.passive !== kind) continue;
-    const level = def.classes[p.rec.cls];
+    if (def.passive !== kind || def.classes[p.rec.cls] === undefined) continue;
     const known = learned(p, id);
-    if (level === undefined || level > p.level || known <= 0) continue;
-    const worked = chance(game.rng, (known / 100) * top + (foe ? (p.level - foe.level) * t.perLevel : 0));
-    improve(game, p, id, def, worked);
-    return worked;
+    if (known > 0) return { id, def, known };
   }
-  return false;
+  return null;
+}
+
+/** The chance in percent of a passive skill kicking in. `foe`, for the ways of not being hit; `bonus` adds to how well it is known. */
+export function passiveOdds(game: Game, p: Player, kind: NonNullable<SkillDef['passive']>, foe?: Being, bonus = 0): number {
+  const skill = knownPassive(game, p, kind);
+  if (!skill) return 0;
+  const t = game.data.tables.passives;
+  const by = kind === 'second-attack' ? t.second : kind === 'third-attack' ? t.third : kind === 'dodge' || kind === 'parry' ? t.guard : 1;
+  return Math.max(0, Math.min(100, (skill.known + bonus) / by + (foe ? p.level - foe.level : 0) + mindEdge(game.data.tables, p)));
+}
+
+/** Whether a passive skill kicks in right now. Trying is how it improves. */
+export function passive(game: Game, p: Player, kind: NonNullable<SkillDef['passive']>, foe?: Being, bonus = 0): boolean {
+  const skill = knownPassive(game, p, kind);
+  if (!skill) return false;
+  // Weight put into a blow is always there; the rest is a matter of luck.
+  const worked = kind === 'enhanced' || chance(game.rng, passiveOdds(game, p, kind, foe, bonus));
+  improve(game, p, skill.id, skill.def, worked);
+  return worked;
 }
 
 /** The proficiency of a family of weapons: the skill whose `weapon` is that family. */
@@ -152,42 +166,48 @@ export function handling(game: Game, p: Player, def: ObjectDef | undefined): Han
   const skill = type ? weaponSkill(game, type) : null;
   if (!type || !skill) return null;
   const level = skill.def.classes[p.rec.cls];
-  const known = level === undefined || level > p.level ? 0 : learned(p, skill.id);
-  return { ...skill, type, known, bonus: proficiencyBonus(game.data.tables, known), level };
+  const known = level === undefined ? 0 : learned(p, skill.id);
+  return { ...skill, type, known, bonus: proficiencyBonus(game.data.tables, known, p.level), level };
 }
 
-/** The attack the weapon in the hand gains or loses to how well its family is known. Bare hands are nobody's trade: zero. */
-export function proficiencyMod(game: Game, p: Player): number {
-  return handling(game, p, p.equipment.wield?.def)?.bonus ?? 0;
+/** The points of the die a weapon gains or loses to how well its family is known. Bare hands are nobody's trade: zero. */
+export function proficiencyMod(game: Game, p: Player, weapon: Item | undefined = p.equipment.wield): number {
+  return handling(game, p, weapon?.def)?.bonus ?? 0;
 }
 
 /** Every blow teaches the hand that gave it, and the one that lands teaches more. */
-export function practiceWeapon(game: Game, p: Player, landed: boolean): void {
-  const h = handling(game, p, p.equipment.wield?.def);
-  if (h && h.level !== undefined && h.level <= p.level) improve(game, p, h.id, h.def, landed);
+export function practiceWeapon(game: Game, p: Player, landed: boolean, weapon: Item | undefined = p.equipment.wield): void {
+  const h = handling(game, p, weapon?.def);
+  if (h && h.level !== undefined) improve(game, p, h.id, h.def, landed);
 }
 
-/**
- * A master only begins a skill: from the lesson on, it grows with use, right or wrong. One that keeps its user waiting
- * is used less in a fight, so each use is worth a lesson for every round of the wait.
- */
+/** A master only begins a skill: from there on it grows with use, right or wrong, up to the cap of the class. */
 export function improve(game: Game, p: Player, id: string, def: SkillDef, success: boolean): void {
-  const { practice } = game.data.tables;
+  const { tables } = game.data;
+  const { practice } = tables;
   const known = learned(p, id);
-  if (known <= 0 || known >= 100) return;
-  let now = known;
-  for (let i = Math.max(1, Math.min(practice.waitMax, def.cooldown)); i > 0; i--) now = Math.min(100, now + lessonOfUse(game.data.tables, game.rng, now, p.attr('int'), success));
-  if (now === known) return;
+  const cap = capOf(tables, def, p.rec.cls);
+  if (known <= 0 || known >= cap) return;
+  // Getting it wrong teaches everything but the last point.
+  const now = Math.min(success ? cap : cap - 1, known + lessonOfUse(tables, game.rng, known, success));
+  if (now <= known) return;
   p.data.skills[id] = now;
   p.dirty = true;
   p.skillsDirty = true;
+  const level = def.classes[p.rec.cls] ?? 1;
+  const [use, mastery] = game.data.classes[p.rec.cls]?.study ?? [1, 1];
+  const climbing = p.level < tables.levelCap;
+  if (now >= cap) {
+    // Mastery is a feat of its own, and pays like one.
+    p.line('good', `Você domina ${def.name}: ${cap}% é o máximo da sua classe.`);
+    if (climbing) gainXp(game, p, Math.floor(xpToNext(tables, p.level) * practice.masterXp * mastery));
+    return;
+  }
+  // Learning by doing it right is worth a little experience. It is only told outside a fight.
+  if (success && climbing) gainXp(game, p, Math.round(practice.useXp * level * use), def.kind === 'passive' || p.fighting !== null || def.effects.some((e) => e.type === 'affect' && (e.flags.includes('hidden') || e.flags.includes('sneak'))));
   // Weapons and passive skills learn at every blow: a line for each would bury the fight.
-  if (now < 100 && def.kind === 'passive' && Math.floor(now / practice.tellEvery) === Math.floor(known / practice.tellEvery)) return;
-  if (now < 100) return p.line('good', success ? `Você está melhorando em ${def.name}. (${now}%)` : `Você aprende com o erro: ${def.name}. (${now}%)`);
-  // Mastery is a feat of its own, and pays like one.
-  const prize = Math.floor(xpToNext(game.data.tables, p.level) * game.data.tables.practice.masterXp);
-  p.line('good', `Você domina ${def.name} por completo!`);
-  if (p.level < game.data.tables.levelCap) gainXp(game, p, prize);
+  if (def.kind === 'passive' && Math.floor(now / practice.tellEvery) === Math.floor(known / practice.tellEvery)) return;
+  p.line('good', success ? `Você está melhorando em ${def.name}. (${now}%)` : `Você aprende com o erro: ${def.name}. (${now}%)`);
 }
 
 function affectFrom(p: Player, id: string, e: Extract<SkillEffect, { type: 'affect' }>): Affect {
@@ -246,7 +266,7 @@ function aim(game: Game, p: Player, def: SkillDef, args: string[]): Resolved | n
     case 'self':
       return { targets: [p] };
     case 'group':
-      return { targets: groupHere(p).filter((o) => o.hp > 0) };
+      return { targets: groupHere(p) };
     case 'friend': {
       if (!args.length || ['eu', 'mim', 'me', 'comigo'].includes(args[0]!)) return { targets: [p] };
       const who = world.findPlayer(args[0]!, world.visiblePlayers(p.room, p));
@@ -300,13 +320,11 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
     const who = Object.keys(def.classes).map((c) => data.classes[c]?.name ?? c);
     return p.line('plain', `${capitalize(def.name)} é coisa de ${joinList(who)}.`);
   }
-  if (level > p.level) return p.line('plain', `${capitalize(def.name)} só se aprende no nível ${level}.`);
   const known = learned(p, id);
+  if (known <= 0 && level > p.level) return p.line('plain', `${capitalize(def.name)} só se aprende no nível ${level}.`);
   if (known <= 0) return p.line('plain', `Você ainda não aprendeu ${def.name}. Procure quem ensina ${SUBJECT_NAME[subjectOf(def)]} e use PRATICAR ${NAME}.`);
   if (def.kind === 'passive') return p.line('plain', `${capitalize(def.name)} funciona por conta própria: não precisa de comando.`);
   if (p.data.position !== 'standing' && p.data.position !== 'fighting') return p.line('plain', 'Levante-se primeiro.');
-  const left = p.cooldowns.get(id) ?? 0;
-  if (left > 0) return p.line('plain', `Ainda não: ${def.name} fica ${left === 1 ? 'pronta na próxima rodada' : `pronta em ${left} rodadas`}.`);
   if (def.craft) return useCraft(game, p, id, def, args, known);
   if (def.opener && p.fighting) return p.line('plain', `No meio da luta não dá para usar ${def.name}.`);
   const weapon = p.equipment.wield?.def.weapon;
@@ -318,6 +336,18 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   const first = aimed.targets[0];
   if (def.target === 'enemy' && first instanceof Mob && first.asleep && def.effects.some((e) => e.type === 'affect' && e.flags.includes('sleep'))) {
     return p.line('plain', `${first.Name} já está dormindo.`);
+  }
+  if (def.fresh && first instanceof Mob && !first.asleep && (first.hp < first.maxHp || first.fighting)) {
+    return p.line('plain', `${first.Name} já está de sobreaviso. Para ${def.name}, só quem está inteiro e distraído.`);
+  }
+  const helps = def.effects.some((e) => e.type === 'aid');
+  if (helps && (!first || !isPlayer(first) || first === p)) return p.line('plain', `Socorrer quem? Exemplo: ${NAME} <nome>.`);
+  if (helps && first && isPlayer(first)) {
+    if (!isFainted(first)) return p.line('plain', `${first.name} não precisa de socorro.`);
+    if (first.hp < data.tables.faint.aid) return p.line('bad', `A ferida de ${first.name} é funda demais para as suas mãos. Só uma magia de cura ainda alcança.`);
+  }
+  if (first && first !== p && isPlayer(first) && isFainted(first) && !helps && !def.effects.some((e) => e.type === 'heal')) {
+    return p.line('plain', `${first.name} está no chão, sem sentidos. SOCORRER ou uma magia de cura primeiro.`);
   }
   const door = aimed.dir ? p.room.exits[aimed.dir] : undefined;
   if (def.target === 'door') {
@@ -332,8 +362,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   if (p.data.move < move) return p.line('plain', `Você está sem fôlego para ${def.name}. DESCANSAR devolve o movimento.`);
 
   // From here on the attempt is made: time passes whether or not it works.
-  p.wait = PULSES.round;
-  if (def.cooldown > 0) p.cooldowns.set(id, def.cooldown);
+  p.wait = Math.round((def.wait * 1000) / PULSE_MS);
   p.skillsDirty = true;
   p.vitalsDirty = true;
   p.dirty = true;
@@ -341,7 +370,8 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
   if (!keepsHidden) reveal(game, p, false);
 
   const foe = def.target === 'enemy' && first instanceof Mob ? first : null;
-  let odds = known;
+  // A clouded head gets things wrong more often.
+  let odds = known + Math.min(0, mindEdge(data.tables, p));
   if (def.contest && foe) odds += (p.level - foe.level) * 4;
   if (foe?.asleep) odds = 100;
   const targetName = first === p ? 'você' : (first?.name ?? '');
@@ -351,7 +381,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
     if (!mob.fighting && !mob.has('passive')) setFighting(game, mob, p);
   };
 
-  if (!chance(game.rng, Math.max(5, Math.min(known >= 100 && !def.contest ? 100 : 97, odds)))) {
+  if (!chance(game.rng, Math.max(5, Math.min(97, odds)))) {
     // A failed spell still burns half its mana.
     p.data.mana -= Math.ceil(mana / 2);
     p.data.move -= move;
@@ -376,7 +406,7 @@ export function useSkill(game: Game, p: Player, id: string, def: SkillDef, args:
 
   for (const target of def.target === 'door' ? [p as Being] : aimed.targets) {
     for (const e of def.effects) {
-      if (target !== p && (target.hp <= 0 || target.room !== p.room)) break;
+      if (target !== p && ((target.hp <= 0 && !(isPlayer(target) && isFainted(target))) || target.room !== p.room)) break;
       applyEffect(game, p, id, e, target, aimed.dir);
     }
     if (target instanceof Mob && def.effects.some((e) => hostile(def, e))) startFight(target);
@@ -388,16 +418,22 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
   const { world } = game;
   switch (e.type) {
     case 'damage': {
-      let amount = e.weapon ? rollDamage(game, p) : roll(game.rng, e.dice![0], e.dice![1]);
-      amount += e.perLevel * p.level + (e.attr ? Math.max(0, attrBonus(p.attr(e.attr))) : 0);
-      amount *= e.times + e.timesPerLevel * p.level;
-      if (target instanceof Mob && target.has('undead')) amount *= e.undead;
-      const hit = strike(game, p, target, amount, e.weapon ? 'dex' : e.attr);
-      if (hit.crit) {
-        p.line('hit', `Acerto crítico! Você ${CRIT} ${target.name}.`);
-        world.toRoom(p.room, 'plain', `Acerto crítico! ${p.Name} ${CRIT} ${target.name}.`, [p]);
+      let amount: number;
+      if (e.power) {
+        // A spell takes anything from half to twice its strength at this level.
+        const strength = e.power[0] + e.power[1] * p.level;
+        amount = between(game.rng, Math.round(strength / 2), Math.round(strength * 2));
+      } else amount = (e.weapon ? rollDamage(game, p, p.equipment.wield) : roll(game.rng, e.dice![0], e.dice![1])) + e.perLevel * p.level;
+      amount *= (e.backstab ? e.times + Math.max(2, Math.min(30, p.level - target.level / 4)) / 8 : e.times) + e.timesPerLevel * p.level;
+      if (target instanceof Mob) {
+        amount *= damageFactor(game.data.tables, target.def, e.of ?? blowKind(p));
+        if (target.asleep && e.weapon) amount *= 2;
+        if (e.save && chance(game.rng, saveChance(game.data.tables, target.level, p.level, true))) {
+          amount /= 2;
+          p.line('plain', `${target.Name} se encolhe, e parte da força se perde.`);
+        }
       }
-      hurt(game, target, hit.amount, p);
+      hurt(game, target, Math.max(1, Math.round(amount)), p);
       return;
     }
     case 'heal': {
@@ -406,6 +442,10 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
       target.hp = Math.min(target.maxHp, target.hp + amount);
       if (target.hp === before && isPlayer(target)) target.line('plain', target === p ? 'Você já está em plena forma.' : `${p.name} tenta curar o que já está são.`);
       world.fx(target.room, 'heal', target, p);
+      if (isPlayer(target) && isFainted(target)) {
+        if (target.hp > 0) comeRound(game, target, `${p.name} traz você de volta.`);
+        else target.line('plain', 'Um calor distante alcança você, mas ainda não basta.');
+      }
       world.refreshBeing(target);
       return;
     }
@@ -415,7 +455,7 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
         const sleep = e.flags.includes('sleep');
         if (sleep && on.fighting) return void p.line('plain', `${on.Name} está agitado demais para dormir.`);
         if (sleep && on.has('boss')) return void p.line('plain', `${on.Name} nem pisca.`);
-        if (e.resist && chance(game.rng, Math.max(5, Math.min(95, 20 + (on.level - p.level) * 15)))) {
+        if (e.resist && chance(game.rng, saveChance(game.data.tables, on.level, p.level, true))) {
           p.line('miss', `${on.Name} resiste.`);
           return;
         }
@@ -424,8 +464,7 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
       return;
     }
     case 'daze': {
-      const rounds = target instanceof Mob && target.has('boss') ? 1 : e.rounds;
-      target.dazed = Math.max(target.dazed, rounds);
+      if (target.hp > 0 && !knockDown(game, target, e.rounds)) p.line('plain', `${target.Name} acabou de se levantar e está de olho: desta vez não cai.`);
       return;
     }
     case 'create': {
@@ -453,6 +492,10 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
       if (!p.fighting) setFighting(game, p, foes[0]!);
       return;
     }
+    case 'aid': {
+      if (isPlayer(target)) comeRound(game, target, `${p.name} estanca a sua ferida, e você volta a si.`);
+      return;
+    }
     case 'taunt': {
       if (!(target instanceof Mob)) return;
       if (target.fighting !== p) {
@@ -472,11 +515,6 @@ function applyEffect(game: Game, p: Player, id: string, e: SkillEffect, target: 
       const gold = Math.max(1, between(game.rng, target.def.gold[0], target.def.gold[1]) + between(game.rng, 0, target.level));
       p.data.gold += gold;
       p.line('item', `Sua mão volta com ${gold} de ouro. ${target.Name} nem notou.`);
-      // Robbing a resident weighs on the name of the thief.
-      if (target.isNpc) {
-        p.line('system', '(Furtar morador puxa o seu alinhamento para o mal.)');
-        shiftAlign(game.data.tables, p, -game.data.tables.alignment.theft);
-      }
       return;
     }
     case 'unlock': {

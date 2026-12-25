@@ -46,7 +46,7 @@ describe('what a character carries', () => {
   it('wears, wields and removes, and the numbers follow', async () => {
     const { c, p, game } = await hero();
     await run(c, 'ficha');
-    expect(c.text().find((l) => l.startsWith('Defesa'))).toMatch(/^Defesa +1 /);
+    expect(c.text().find((l) => l.startsWith('Defesa'))).toMatch(/^Defesa +0 /);
     c.clear();
     await run(c, 'vestir tunica', 'empunhar espada', 'equipamento');
     expect(c.text()).toEqual(expect.arrayContaining(['Você veste uma túnica de aprendiz.', 'Você empunha uma espada de treino.']));
@@ -58,7 +58,7 @@ describe('what a character carries', () => {
     expect(game.world.entityView(p, p).mini.held).toBe('sword');
     c.clear();
     await run(c, 'ficha');
-    expect(c.text().find((l) => l.startsWith('Defesa'))).toMatch(/^Defesa +2 /);
+    expect(c.text().find((l) => l.startsWith('Defesa'))).toMatch(/^Defesa +1 /);
     await run(c, 'remover tudo');
     expect(p.equipment).toEqual({});
     expect(game.world.entityView(p, p).mini.held).toBe('none');
@@ -157,9 +157,9 @@ describe('what a character carries', () => {
     const { game } = makeGame();
     const old = { schemaVersion: 1, gold: 15 } as unknown as CharData;
     const data = upgradeCharData(old, game.data.tables, 'thief');
-    expect(data.schemaVersion).toBe(6);
+    expect(data.schemaVersion).toBe(7);
     expect(data.inventory.map((i) => i.key)).toContain('school:training-dagger');
-    expect(data).toMatchObject({ equipment: {}, hunger: 40, thirst: 40, wimpy: 0, corpses: [], kills: 0, deaths: 0 });
+    expect(data).toMatchObject({ equipment: {}, hunger: 48, thirst: 48, wimpy: 0, corpses: [], kills: 0, deaths: 0 });
   });
 });
 
@@ -168,12 +168,14 @@ describe('hunger, thirst and light', () => {
     const { c, p, game } = await hero();
     await run(c, 'comer pao', 'beber');
     expect(c.text()).toEqual(['Você está de barriga cheia.', 'Você não está com sede.']);
-    p.data.hunger = 1;
-    p.data.thirst = 1;
+    p.data.hunger = 12;
+    p.data.thirst = 12;
     c.clear();
     for (let i = 0; i < PULSES.tick; i++) game.loop.step();
-    expect(c.text().filter((line) => /aperta de verdade/.test(line))).toHaveLength(2);
-    expect(c.last('vitals')!.notes).toEqual(['faminto', 'sedento']);
+    expect(c.text()).toEqual(expect.arrayContaining(['Sua barriga começa a roncar. COMER resolve.', 'Sua boca começa a secar. BEBER resolve.']));
+    expect(c.last('vitals')!.notes).toEqual(['com fome', 'com sede']);
+    p.data.hunger = 0;
+    p.data.thirst = 0;
     c.clear();
     await run(c, 'comer pao', 'beber');
     expect(c.text()).toEqual(['Você come um pão dormido.', 'Você bebe um gole de um odre de couro.']);
@@ -197,7 +199,7 @@ describe('hunger, thirst and light', () => {
       'Você enche um odre de couro.',
       'Um odre de couro já está cheio.',
     ]);
-    expect(p.data.thirst).toBe(40);
+    expect(p.data.thirst).toBe(48);
     expect(skin.charge).toBe(6);
     await run(c, 'sul', 'leste');
     c.clear();
@@ -226,82 +228,43 @@ describe('hunger, thirst and light', () => {
     expect(starving).toBeLessThan(sleeping);
   });
 
-  it('goes through five levels of hunger, each with its own weight', async () => {
+  it('goes hungry by degrees: a warning, and at the bottom a slow end that can kill', async () => {
     const { c, p, game } = await hero();
     const tick = (): void => {
       for (let i = 0; i < PULSES.tick; i++) game.loop.step();
     };
-    /** Life won back in one tick at a given hunger, standing. */
-    const back = (hunger: number): number => {
-      p.data.hunger = hunger + 1; // The tick recovers first and only then takes a point of hunger.
-      p.data.thirst = 20;
-      p.data.hp = 1;
-      tick();
-      return p.data.hp - 1;
-    };
-    const maxHp = p.maxHp;
-    const [full, fine, hungry, famished] = [back(36), back(20), back(6), back(-4)];
-    expect(full).toBeGreaterThanOrEqual(fine);
-    expect(fine).toBeGreaterThanOrEqual(hungry);
-    expect(hungry).toBeGreaterThanOrEqual(famished);
-    expect(full).toBeGreaterThan(famished);
-
-    // Attack falls with the two worst levels of hunger; defence with the two worst of thirst.
-    p.data.hunger = 20;
+    // Neither the attack nor the defense feels it: hunger weighs on rest, on the head and on life itself.
+    const before = [attackOf(game, p), defenseOf(game, p)];
+    p.data.hunger = 1;
     p.data.thirst = 20;
-    const attack = attackOf(game, p);
-    const defense = defenseOf(game, p);
-    p.data.hunger = -3;
-    p.data.thirst = -3;
-    expect([attackOf(game, p), defenseOf(game, p)]).toEqual([attack - 1, defense - 1]);
-    p.data.hunger = -10;
-    p.data.thirst = -10;
-    expect([attackOf(game, p), defenseOf(game, p)]).toEqual([attack - 2, defense - 2]);
-
-    // Falling into the last level is announced, and from then on life goes away each minute.
-    p.data.hunger = -9;
-    p.data.thirst = 20;
-    p.data.hp = maxHp;
+    p.data.hp = p.maxHp;
     c.clear();
     tick();
     expect(c.text().some((line) => line.startsWith('Você está morrendo de fome!'))).toBe(true);
-    expect(c.last('vitals')!.notes).toEqual(['morrendo de fome']);
-    expect(p.data.hp).toBe(maxHp - Math.max(1, Math.round(maxHp * 0.05)));
+    expect(c.last('vitals')!.notes).toEqual(['faminto']);
+    expect(p.data.hp).toBe(p.maxHp - 1);
+    expect(p.data.hunger).toBe(0);
+    expect([attackOf(game, p), defenseOf(game, p)]).toEqual(before);
     c.clear();
     tick();
     expect(c.text()).toContain('A fome consome você. COMA alguma coisa já.');
-    expect(p.data.hunger).toBe(-10);
 
-    // It never takes the last point of life, and nothing comes back while it lasts.
-    p.data.hp = 2;
-    tick();
-    tick();
-    expect(p.data.hp).toBe(1);
-
-    // One loaf is enough to leave the worst levels: eating starts from empty, not from below it.
+    // Thirst costs twice as much, and nothing stops either of them at the last point of life.
+    p.data.thirst = 0;
+    p.data.hp = 1;
+    game.rng = () => 0.99;
     c.clear();
-    await run(c, 'comer pao');
-    expect(p.data.hunger).toBe(14);
-    expect(c.last('vitals')!.notes).toBeUndefined();
+    for (let i = 0; i < 4 && p.data.deaths === 0; i++) tick();
+    expect(c.text().some((line) => line.includes('Sem comer nem beber, o corpo não reage'))).toBe(true);
+    expect(p.data.deaths).toBe(1);
   });
 
-  it('dries out the same way: thirst holds mana and movement, and the last level takes life', async () => {
-    const { c, p, game } = await hero();
-    const tick = (): void => {
-      for (let i = 0; i < PULSES.tick; i++) game.loop.step();
-    };
-    p.data.hunger = 20;
-    p.data.thirst = -10;
-    p.data.mana = 0;
-    p.data.move = 1;
-    p.data.hp = p.maxHp;
-    tick();
-    expect([p.data.mana, p.data.move]).toEqual([0, 1]);
-    expect(p.data.hp).toBeLessThan(p.maxHp);
-    expect(c.last('vitals')!.notes).toEqual(['desidratado']);
-    await run(c, 'beber');
-    expect(p.data.thirst).toBe(10);
-    expect(c.last('vitals')!.notes).toEqual(['com sede']);
+  it('leaves the bottom with one loaf and one gulp', async () => {
+    const { c, p } = await hero();
+    p.data.hunger = 0;
+    p.data.thirst = 0;
+    await run(c, 'comer pao', 'beber');
+    expect([p.data.hunger, p.data.thirst]).toEqual([14, 10]);
   });
 
   it('burns a torch down to nothing', async () => {

@@ -3,13 +3,13 @@
  * the skills and spells it has by then, and the table shows how often it wins, how long it takes,
  * what is left of its health and mana and how many kills a level costs.
  * Characters are humans with the suggested attributes, average health, every skill of their level
- * at 85% (SIM_KNOWN=n changes it; 0 leaves what the lesson alone gives) and the best gear the data files sell or drop for that level.
+ * at 85% (SIM_KNOWN=n changes it; 0 leaves what the master alone teaches) and the best gear the data files sell or drop for that level.
  * Usage: npm run sim:combat [fights per row] [class]
  */
 import type { MobDef } from '../packages/server/src/data/schema';
 import { killXp, mobXp, xpToNext } from '../packages/server/src/engine/rules';
 import { Mob } from '../packages/server/src/world/mob';
-import { act, buff, create, game, prepare, restore, type Fighter } from './sim-lib';
+import { buff, create, game, prepare, restore, turn, up, type Fighter } from './sim-lib';
 
 const FIGHTS = Number(process.argv[2] ?? 300);
 const ONLY = process.argv[3];
@@ -41,11 +41,11 @@ function fight(f: Fighter, mobLevel: number): Outcome {
   buff(f);
   let rounds = 0;
   for (; rounds < 120; rounds++) {
-    if (!room.mobs.has(mob) || mob.hp <= 0 || p.data.deaths > deaths) break;
-    act(f, mob);
+    if (!room.mobs.has(mob) || mob.hp <= 0 || p.data.deaths > deaths || !up(p)) break;
+    turn(f, mob);
     game.round();
   }
-  const won = p.data.deaths === deaths && !room.mobs.has(mob);
+  const won = p.data.deaths === deaths && up(p) && !room.mobs.has(mob);
   const out = { won, rounds, hp: won ? p.data.hp / p.maxHp : 0, mana: startMana ? p.data.mana / startMana : 1 };
   room.mobs.delete(mob);
   p.flush();

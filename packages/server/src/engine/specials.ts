@@ -6,7 +6,7 @@ import { isPlayer, type Being } from '../world/being';
 import { Mob } from '../world/mob';
 import type { Player } from '../world/player';
 import { addAffect } from './affects';
-import { hurt, setFighting } from './combat';
+import { hurt, knockDown, setFighting } from './combat';
 import { chance, roll } from './rules';
 
 /**
@@ -63,8 +63,7 @@ function apply(game: Game, mob: Mob, attack: MobAttack, target: Being): void {
         addAffect(game, e.on === 'self' || attack.target === 'self' ? mob : target, affectOf(mob, attack, e));
         break;
       case 'daze':
-        target.dazed = Math.max(target.dazed, e.rounds);
-        if (isPlayer(target)) target.line('bad', 'Você vai ao chão!');
+        knockDown(game, target, e.rounds);
         break;
       default:
         break;

@@ -1,5 +1,6 @@
 import { autoTip } from './advice';
 import { tickSpecials } from './specials';
+import type { Attr } from '../data/schema';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS } from '../world/item';
 import type { Player } from '../world/player';
@@ -8,26 +9,27 @@ import { tickAffects } from './affects';
 import { ageCorpses } from './corpses';
 import { burnFires } from './crafts';
 import { needLevel, tickNeeds } from './needs';
-import { attrBonus } from './rules';
+import { isFainted } from './faint';
+import { tickMind } from './mind';
+import { fadePrey } from './prey';
 
+/** Once a minute: life comes back by Constitution, mana by Intelligence and movement by Dexterity, and hardly at all to who stands. */
 function regen(game: Game, p: Player): void {
   const t = game.data.tables.regen;
   const d = p.data;
-  let factor = 1;
-  if (d.position === 'sitting') factor = t.sitting;
-  else if (d.position === 'resting') factor = t.resting;
-  else if (d.position === 'sleeping') factor = t.sleeping;
-  else if (d.position === 'fighting') factor = 0.25;
-  if (p.room.def.inn && d.position !== 'fighting') factor *= t.inn;
-  if (hasFlag(p, 'poison')) factor *= 0.5;
-  // Hunger weighs on life; thirst on mana and movement. At the worst level nothing comes back.
+  if (isFainted(p)) return;
+  const inn = p.room.def.inn && d.position !== 'fighting' ? t.inn : 1;
+  const ill = hasFlag(p, 'poison') ? t.poison : 1;
+  const rest = (a: Attr, by: { resting: number; sleeping: number }): number =>
+    p.attr(a) * (d.position === 'sleeping' ? by.sleeping : d.position === 'resting' ? by.resting : d.position === 'sitting' ? by.resting * t.sitting : 0);
+  // Hunger weighs on life; thirst on mana and movement.
   const fed = needLevel(game, p, 'hunger').regen;
   const watered = needLevel(game, p, 'thirst').regen;
-  const gain = (max: number, rate: number, bonus: number, need: number): number => (need <= 0 ? 0 : Math.max(1, Math.ceil((max * rate + Math.max(0, bonus)) * factor * need)));
+  const gain = (base: number, more: number, need: number): number => Math.max(1, Math.floor((base + more) * inn * ill * need));
   const before = [d.hp, d.mana, d.move];
-  d.hp = Math.min(p.maxHp, d.hp + gain(p.maxHp, t.hp, attrBonus(p.attr('con')), fed));
-  d.mana = Math.min(p.maxMana, d.mana + gain(p.maxMana, t.mana, attrBonus(Math.max(p.attr('int'), p.attr('wis'))), watered));
-  d.move = Math.min(p.maxMove, d.move + gain(p.maxMove, t.move, attrBonus(p.attr('dex')), watered));
+  d.hp = Math.min(p.maxHp, d.hp + gain(Math.min(t.base, p.level), rest('con', t.hp), fed));
+  d.mana = Math.min(p.maxMana, d.mana + gain(Math.min(t.base, p.level / 2), rest('int', t.mana), watered));
+  d.move = Math.min(p.maxMove, d.move + gain(Math.max(t.moveBase, 2 * p.level), rest('dex', t.move), watered));
   if (before[0] !== d.hp || before[1] !== d.mana || before[2] !== d.move) {
     p.dirty = true;
     p.vitalsDirty = true;
@@ -65,6 +67,8 @@ export function worldTick(game: Game): void {
   for (const p of game.world.players.values()) {
     p.data.playedSeconds += 60;
     regen(game, p);
+    tickMind(game, p);
+    if (game.ticks % game.data.tables.repeat.forget === 0) fadePrey(p);
     tickNeeds(game, p);
     burnLights(game, p);
     if (p.data.inn > 0 && --p.data.inn === 0) p.line('system', 'O aluguel do seu quarto venceu.');

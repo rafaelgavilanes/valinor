@@ -412,10 +412,10 @@ mobs:
     flags: [npc, sentinel]
     mini: { body: humanoid, color: '#4a4f6a', accent: '#c9a24a', hat: hair, held: staff }
     # Ensina o começo de tudo (perícias, magias e armas) a todas as classes. O resto fica com os três mestres de Valdoren.
-    teaches: { subjects: [skill, spell, weapon], classes: [warrior, mage, cleric, thief, ranger, druid], upTo: 2, free: true }
+    teaches: { subjects: [skill, spell, weapon], classes: [warrior, mage, cleric, thief, ranger, druid], upTo: 2 }
     talk:
-      - Você chegou com algumas práticas no bolso. PRATICAR mostra o que eu posso ensinar à sua classe, e PRATICAR com o nome da perícia paga a aula com elas.
-      - Cada nível que você ganha traz algumas práticas. Práticas se gastam diante de um mestre, para aprender uma coisa nova. Eu ensino uma vez só; afiar, você afia usando. Na cidade a aula também custa ouro. Aqui, não.
+      - Você chegou com algumas práticas no bolso. PRATICAR mostra o que eu posso ensinar à sua classe, e PRATICAR com o nome da perícia gasta uma e ensina um pouco.
+      - Cada nível que você ganha traz algumas práticas. Práticas se gastam diante de um mestre, e quem tem cabeça boa aprende mais com cada uma. Mas mestre só ensina o começo. O resto você aprende usando, e errando.
       - O mestre leva você até certo ponto. Dali em diante, só o uso melhora a mão. Perícia mal praticada falha na hora errada.
       - Arma também se aprende. Você já sabe o básico da arma com que chegou; as outras famílias que a sua classe treina, eu ensino, e na cidade a capitã Maera termina o serviço. PRATICAR ESPADAS, PRATICAR MAÇAS. Arma que a mão não conhece erra mais.
       - Eu ensino o começo de tudo. Em Valdoren, cada coisa tem o seu mestre. Arma, com a capitã Maera, no Quartel da Muralha. Perícia, com a batedora Lysa, na Casa dos Batedores. Magia, com Mestre Orvalen, na Torre do Lume.

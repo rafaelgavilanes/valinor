@@ -3,7 +3,7 @@ import type { ItemType, ObjectDef, WearSlot } from '../data/schema';
 import { capitalize } from '../text/pt';
 
 /** Places on the body. Every wear slot has one, except the finger, which has two. */
-export const EQUIP_POSITIONS = ['light', 'head', 'neck', 'body', 'back', 'arms', 'hands', 'finger1', 'finger2', 'waist', 'legs', 'feet', 'shield', 'wield', 'hold'] as const;
+export const EQUIP_POSITIONS = ['light', 'head', 'neck', 'body', 'back', 'arms', 'hands', 'finger1', 'finger2', 'waist', 'legs', 'feet', 'shield', 'wield', 'dual', 'hold'] as const;
 export type EquipPos = (typeof EQUIP_POSITIONS)[number];
 
 export const POSITION_LABEL: Record<EquipPos, string> = {
@@ -21,6 +21,7 @@ export const POSITION_LABEL: Record<EquipPos, string> = {
   feet: 'nos pés',
   shield: 'como escudo',
   wield: 'empunhando',
+  dual: 'na outra mão',
   hold: 'segurando',
 };
 
@@ -47,6 +48,8 @@ const TYPE_ICON: Record<ItemType, ItemIcon> = {
 export interface SavedItem {
   key: string;
   charge?: number;
+  /** Points of wear it has taken. */
+  wear?: number;
   contents?: SavedItem[];
 }
 
@@ -64,6 +67,9 @@ export interface CorpseInfo {
   expiresAt?: number;
 }
 
+/** How much wear any weapon takes. */
+const WEAPON_TOUGHNESS = 12;
+
 export const CORPSE_KEY = '#corpse';
 
 let nextId = 1;
@@ -74,6 +80,8 @@ export class Item {
   contents: Item[] = [];
   /** Sips left in a drink container, ticks left in a light. */
   charge: number;
+  /** Points of wear it has taken. See engine/wear.ts. */
+  wear = 0;
   /** Loose coins inside. Only corpses hold them. */
   gold = 0;
   corpse?: CorpseInfo;
@@ -88,6 +96,22 @@ export class Item {
     readonly def: ObjectDef,
   ) {
     this.charge = def.sips ?? def.ticks ?? 0;
+  }
+
+  /** How much wear it takes before it is good for nothing: a point for each of its defence, a dozen for a weapon. 0 for what does not wear. */
+  get toughness(): number {
+    return this.def.weapon ? WEAPON_TOUGHNESS : (this.def.armor ?? 0);
+  }
+
+  /** Worn to the end: it neither guards nor cuts until a smith mends it. */
+  get broken(): boolean {
+    return this.toughness > 0 && this.wear >= this.toughness;
+  }
+
+  /** The defence it still gives. */
+  get armor(): number {
+    const whole = this.def.armor ?? 0;
+    return this.def.weapon ? (this.broken ? 0 : whole) : Math.max(0, whole - this.wear);
   }
 
   get name(): string {
@@ -127,6 +151,7 @@ export class Item {
     return {
       key: this.key,
       ...(this.def.sips !== undefined || this.def.ticks !== undefined ? { charge: this.charge } : {}),
+      ...(this.wear > 0 ? { wear: this.wear } : {}),
       ...(this.contents.length ? { contents: this.contents.map((i) => i.save()) } : {}),
     };
   }

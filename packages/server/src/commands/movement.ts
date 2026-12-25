@@ -3,6 +3,7 @@ import type { Direction } from '@aurinor/shared';
 import { reveal } from '../engine/affects';
 import { homeRoom, onThePath, wakeIn } from '../engine/death';
 import { followers } from '../engine/group';
+import { carryLimit, loadFactor } from '../engine/rules';
 import type { Game } from '../game';
 import { DIR_TEXT, OPPOSITE, g } from '../text/pt';
 import type { Player } from '../world/player';
@@ -44,9 +45,11 @@ export function move(game: Game, p: Player, dir: Direction): void {
     return;
   }
   // The dead do not tire.
-  const cost = onThePath(game, p.room) ? 0 : Math.max(1, (data.tables.moveCost[dest.def.scene?.kind ?? 'street'] ?? 1) - (data.races[p.rec.race]?.traits.lightStep ?? 0));
+  const step = Math.max(1, (data.tables.moveCost[dest.def.scene?.kind ?? 'street'] ?? 1) - (data.races[p.rec.race]?.traits.lightStep ?? 0));
+  const load = loadFactor(data.tables, p.load, carryLimit(data.tables, p.attr('str')));
+  const cost = onThePath(game, p.room) ? 0 : Math.max(1, Math.floor(step * load));
   if (p.data.move < cost) {
-    p.line('plain', `Você está ${g(p.gender, 'exausto', 'exausta')} demais para dar mais um passo. DESCANSAR devolve o fôlego.`);
+    p.line('plain', `Você está ${g(p.gender, 'exausto', 'exausta')} demais para dar mais um passo. DESCANSAR devolve o fôlego.${load > 1 ? ' O peso que você carrega cansa mais: LARGAR ou VENDER alivia.' : ''}`);
     return;
   }
   p.warned = '';

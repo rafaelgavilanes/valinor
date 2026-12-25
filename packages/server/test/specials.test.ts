@@ -54,7 +54,7 @@ describe("a creature's own blows", () => {
           target: 'enemy',
           cooldown: 3,
           effects: [
-            { type: 'damage', dice: [1, 1], perLevel: 1, weapon: false, times: 1, timesPerLevel: 0, undead: 1 },
+            { type: 'damage', dice: [1, 1], perLevel: 1, weapon: false, times: 1, timesPerLevel: 0, save: false, backstab: false },
             { type: 'affect', on: 'target', name: 'veneno', ticks: 3, ticksPerLevel: 0, flags: ['poison'], dot: 4, dotPerLevel: 0, resist: false },
           ],
           msg: { room: '$n crava as presas em $N.', victim: '$n crava as presas em você.' },
@@ -72,7 +72,7 @@ describe("a creature's own blows", () => {
     davi.c.clear();
     rounds(2);
     expect(davi.c.text().some((l) => l.includes('crava as presas'))).toBe(false);
-    expect(davi.c.text().some((l) => /^Um ogro (arranha|acerta|golpeia|DILACERA) você/.test(l))).toBe(true);
+    expect(davi.c.text().some((l) => /^Um ogro .+ você[.!]$/.test(l))).toBe(true);
     rounds(2);
     expect(davi.c.text().some((l) => l.includes('crava as presas'))).toBe(true);
     // The poison bites at the turn of the minute, and never kills.
@@ -108,7 +108,7 @@ describe("a creature's own blows", () => {
           target: 'all',
           cooldown: 0,
           effects: [
-            { type: 'damage', dice: [1, 1], perLevel: 2, weapon: false, times: 1, timesPerLevel: 0, undead: 1 },
+            { type: 'damage', dice: [1, 1], perLevel: 2, weapon: false, times: 1, timesPerLevel: 0, save: false, backstab: false },
             { type: 'daze', rounds: 1 },
           ],
           msg: { room: '$n solta um berro que faz o chão tremer!' },
@@ -173,7 +173,7 @@ describe('a chief', () => {
   });
 
   it('lets nobody run in the first rounds', async () => {
-    const { davi, rounds } = await arena({ flags: ['sentinel', 'boss'], boss: { noFlee: 3 } });
+    const { game, davi, rounds } = await arena({ flags: ['sentinel', 'boss'], boss: { noFlee: 3 } });
     await davi.c.cmd('matar ogro');
     davi.c.clear();
     await davi.c.cmd('fugir');
@@ -181,6 +181,8 @@ describe('a chief', () => {
     expect(davi.p.room.id).toBe('school:yard');
     rounds(3);
     davi.c.clear();
+    // The gate of the yard is to the west, the fourth way of the ten.
+    game.rng = () => 0.35;
     await davi.c.cmd('fugir');
     expect(davi.p.room.id).not.toBe('school:yard');
   });

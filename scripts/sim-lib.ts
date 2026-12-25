@@ -8,8 +8,10 @@ import { loadConfig } from '../packages/server/src/config';
 import { loadGameData } from '../packages/server/src/data/loader';
 import type { SkillDef } from '../packages/server/src/data/schema';
 import { levelUp } from '../packages/server/src/engine/advance';
-import { learnAt, weaponTypeOf } from '../packages/server/src/engine/rules';
+import { blowOf } from '../packages/server/src/engine/combat';
+import { capOf, learnAt, masterLimit, weaponTypeOf } from '../packages/server/src/engine/rules';
 import { classSkills } from '../packages/server/src/engine/skills';
+import { PULSE_MS, PULSES } from '../packages/server/src/engine/loop';
 import { Game } from '../packages/server/src/game';
 import { DevAuth } from '../packages/server/src/net/auth';
 import { Gateway } from '../packages/server/src/net/gateway';
@@ -84,7 +86,7 @@ export interface Fighter {
   items: Item[];
 }
 
-/** How well every skill is known, in percent. SIM_KNOWN changes it; 0 is what the lesson alone leaves. */
+/** How well every skill is known, in percent. SIM_KNOWN changes it; 0 is what the master alone leaves. Never above the cap of the class. */
 const KNOWN = Number(process.env.SIM_KNOWN ?? 85);
 
 const newborn = new WeakMap<Player, { data: CharData; level: number }>();
@@ -102,7 +104,7 @@ export function prepare(p: Player, cls: string, level: number): Fighter {
   game.rng = () => 0.5;
   while (p.level < level) levelUp(game, p);
   game.rng = rng;
-  for (const s of classSkills(game, cls)) if (s.level <= level) p.data.skills[s.id] = KNOWN || learnAt(game.data.tables, p.attr('int'));
+  for (const s of classSkills(game, cls)) if (s.level <= level) p.data.skills[s.id] = KNOWN ? Math.min(KNOWN, capOf(game.data.tables, s.def, cls)) : learnAt(game.data.tables, 25, 0, masterLimit(game.data.tables, s.def, cls));
   p.data.affects = [];
   return { p, cls, level, snapshot: structuredClone(p.rec.data), items: gear(cls, level) };
 }
@@ -115,10 +117,18 @@ export function restore(f: Fighter): void {
   p.fighting = null;
   p.dazed = 0;
   p.wait = 0;
-  p.cooldowns.clear();
+  p.steady = 0;
+  busy.delete(p);
   p.inventory = [];
   p.equipment = {};
   for (const item of f.items) p.equipment[positionsFor(item.def.wear!)[0]!] = item;
+  // Whoever fights with two weapons carries the same one twice, and no shield.
+  if (p.equipment.wield && classSkills(game, f.cls).some((s) => s.def.passive === 'dual-wield' && (p.data.skills[s.id] ?? 0) > 0)) {
+    delete p.equipment.shield;
+    delete p.equipment.hold;
+    p.equipment.dual = game.world.makeItem(p.equipment.wield.key)!;
+  }
+  for (const item of Object.values(p.equipment)) item.wear = 0;
   p.data.hp = p.maxHp;
   p.data.mana = p.maxMana;
   p.data.move = p.maxMove;
@@ -128,8 +138,27 @@ export function restore(f: Fighter): void {
 function usable(f: Fighter) {
   const { p } = f;
   const skills = classSkills(game, f.cls).filter((s) => s.level <= f.level && s.def.kind !== 'passive');
-  const ready = (s: (typeof skills)[number]): boolean => !p.cooldowns.has(s.id) && p.data.mana >= (s.def.cost.mana ?? 0) && p.data.move >= (s.def.cost.move ?? 0);
+  const ready = (s: (typeof skills)[number]): boolean => p.data.mana >= (s.def.cost.mana ?? 0) && p.data.move >= (s.def.cost.move ?? 0);
   return { skills, ready };
+}
+
+/** Seconds each character still has to wait before its next command. */
+const busy = new WeakMap<Player, number>();
+
+/** Whether the character is still in the fight: on its feet, or at least not fallen. */
+export const up = (p: Player): boolean => p.hp > 0 && p.data.position !== 'fainted';
+
+/** One round of a player who never stops to think: as many commands as fit in it, by the time each takes. */
+export function turn(f: Fighter, mob: Mob, party: Fighter[] = [f]): void {
+  const round = (PULSES.round * PULSE_MS) / 1000;
+  let spent = busy.get(f.p) ?? 0;
+  while (spent < round && up(f.p) && mob.hp > 0 && f.p.dazed <= 0) {
+    f.p.wait = 0;
+    act(f, mob, party);
+    spent += f.p.wait > 0 ? (f.p.wait * PULSE_MS) / 1000 : round;
+  }
+  f.p.wait = 0;
+  busy.set(f.p, Math.max(0, spent - round));
 }
 
 /** Before the fight: every protection and blessing the class has, one a round. */
@@ -142,11 +171,23 @@ export function buff(f: Fighter): void {
   }
 }
 
+/** About how much a skill takes from one creature for each second it keeps the character busy. */
+function perSecond(p: Player, def: SkillDef): number {
+  let sum = 0;
+  for (const e of def.effects) {
+    if (e.type !== 'damage') continue;
+    const blow = blowOf(game, p);
+    const middle = (d: readonly [number, number]): number => (d[0] * (d[1] + 1)) / 2;
+    sum += e.power ? (e.power[0] + e.power[1] * p.level) * 0.9 : ((e.weapon ? (middle(blow.dice) + blow.bonus) * blow.times : middle(e.dice!)) + e.perLevel * p.level) * e.times;
+  }
+  return sum / def.wait;
+}
+
 /**
  * One round of a sensible player: heals whoever is hurt (itself or a companion), steps in front of a
  * companion in trouble, opens, weakens, hits with the best it has ready, or just attacks.
  */
-export function act(f: Fighter, mob: Mob, party: Fighter[] = [f]): void {
+function act(f: Fighter, mob: Mob, party: Fighter[] = [f]): void {
   const { p } = f;
   if (p.hp <= 0 || p.room !== mob.room) return;
   const { skills, ready } = usable(f);
@@ -160,9 +201,13 @@ export function act(f: Fighter, mob: Mob, party: Fighter[] = [f]): void {
   const rescue = skills.find((s) => s.def.effects.some((e) => e.type === 'rescue') && ready(s));
   const pressed = here.find((m) => m.p !== p && m.p.hp < m.p.maxHp * 0.6 && [...p.room.mobs].some((x) => x.fighting === m.p));
   if (rescue && pressed) return void game.execute(p, `${command(rescue.def)} ${pressed.p.name}`);
-  const opener = !p.fighting ? skills.filter((s) => s.def.opener && attacks(s.def) && ready(s)).at(-1) : undefined;
+  const opener = !p.fighting && mob.hp >= mob.maxHp && !mob.fighting ? skills.filter((s) => s.def.opener && attacks(s.def) && ready(s)).at(-1) : undefined;
   const curse = mob.hp > mob.maxHp * 0.5 ? skills.filter((s) => weakens(s.def) && ready(s) && !mob.affects.some((a) => a.id === s.id)).at(-1) : undefined;
-  const blow = skills.filter((s) => attacks(s.def) && !s.def.opener && ready(s) && (!s.def.needs || p.equipment.wield)).at(-1);
+  // What knocks down is worth its time while the creature is whole and may fall; otherwise, the most damage a second.
+  const blows = skills.filter((s) => attacks(s.def) && !s.def.opener && ready(s) && (!s.def.needs || p.equipment.wield));
+  const downs = (s: (typeof blows)[number]): boolean => s.def.effects.some((e) => e.type === 'daze');
+  const trip = mob.hp > mob.maxHp * 0.4 && mob.dazed <= 0 && mob.steady <= 0 ? blows.filter(downs).at(-1) : undefined;
+  const blow = trip ?? [...blows].sort((a, b) => perSecond(p, a.def) - perSecond(p, b.def)).at(-1);
   const pick = opener ?? curse ?? blow;
   if (pick) game.execute(p, `${command(pick.def)}${pick.def.target === 'enemy' ? ` ${word}` : ''}`);
   else if (!p.fighting) game.execute(p, `matar ${word}`);

@@ -350,12 +350,13 @@ export function validateData(data: GameData): Problem[] {
       skillWords.set(word, id);
     }
     if (skill.kind === 'passive' && !skill.passive && !skill.weapon) problems.push({ level: 'error', where, message: 'perícia passiva sem o campo `passive` nem `weapon`' });
+    for (const cls of Object.keys(skill.caps)) if (skill.classes[cls] === undefined) problems.push({ level: 'error', where, message: `tem teto (caps) para a classe "${cls}", que não aprende isto` });
     if (skill.weapon && skill.kind !== 'passive') problems.push({ level: 'error', where, message: 'proficiência em arma tem de ser `kind: passive`' });
     if (skill.kind !== 'passive' && !skill.craft && !skill.effects.length) problems.push({ level: 'error', where, message: 'perícia sem efeito nenhum' });
     if (skill.craft && (skill.kind !== 'skill' || skill.effects.length)) problems.push({ level: 'error', where, message: 'ofício (`craft`) tem de ser `kind: skill`, sem `effects`: o que ele faz está no motor' });
     if (skill.kind === 'spell' && skill.cost.move) problems.push({ level: 'warning', where, message: 'magia que gasta movimento em vez de mana' });
     for (const effect of skill.effects) {
-      if (effect.type === 'damage' && !effect.dice && !effect.weapon) problems.push({ level: 'error', where, message: 'efeito de dano sem `dice` e sem `weapon`' });
+      if (effect.type === 'damage' && [effect.dice, effect.weapon || undefined, effect.power].filter(Boolean).length !== 1) problems.push({ level: 'error', where, message: 'efeito de dano pede um destes, e só um: `dice`, `weapon` ou `power`' });
       if (effect.type === 'unlock' && skill.target !== 'door') problems.push({ level: 'error', where, message: 'o efeito unlock pede target: door' });
       if ((effect.type === 'steal' || effect.type === 'taunt' || effect.type === 'daze') && skill.target !== 'enemy') {
         problems.push({ level: 'error', where, message: `o efeito ${effect.type} pede target: enemy` });

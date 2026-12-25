@@ -251,7 +251,7 @@ async function run(): Promise<void> {
     await ana.cmd('praticar chutar');
     await ana.text('a mestra de armas não ensina perícia e diz quem ensina', 'Isso não é comigo. Em Valdoren: perícias com a batedora Lysa (Casa dos Batedores).');
     await ana.cmd('praticar espadas');
-    await ana.text('a espada com que nasceu ela já sabe', 'Espadas você já sabe. Daqui em diante é usar: só o uso melhora.');
+    await ana.text('a espada com que nasceu ela já sabe', 'O que eu tinha para ensinar de espadas, você já sabe.');
     await ana.cmd('leste');
     await ana.room('valdoren:grate-lane');
     await ana.cmd('leste');
@@ -270,8 +270,8 @@ async function run(): Promise<void> {
     await ana.cmd('praticar');
     await ana.text('vê o que a batedora ensina', 'A batedora Lysa ensina perícias');
     await ana.cmd('praticar chutar');
-    await ana.text('aprende a chutar, pagando a aula', 'Custou 1 prática e 5 de ouro.');
-    await ana.expect('ganha o botão da perícia', (m) => m.t === 'skills' && m.list.some((x) => x.cmd === 'chutar' && x.wait === 0));
+    await ana.text('aprende a chutar, gastando uma prática', 'Você pratica chutar com');
+    await ana.expect('ganha o botão da perícia', (m) => m.t === 'skills' && m.list.some((x) => x.cmd === 'chutar'));
     await ana.cmd('ajuda chutar');
     await ana.text('lê o que a perícia faz', 'Como usar: CHUTAR <alvo>');
     await ana.cmd('leste');
@@ -290,7 +290,7 @@ async function run(): Promise<void> {
     await beto.cmd('oeste');
     await beto.room('valdoren:lume-tower');
     await beto.cmd('praticar centelha');
-    await beto.text('aprende a centelha', 'ensina você: centelha');
+    await beto.text('aprende a centelha', 'Você pratica centelha com');
     await beto.expect('ganha o botão da magia', (m) => m.t === 'skills' && m.list.some((x) => x.cmd === 'conjurar centelha' && x.mana === 5));
     await beto.cmd('conjurar centelha');
     await beto.text('não acha alvo onde não há criatura', 'Não há em quem usar isso aqui.');
@@ -389,7 +389,13 @@ async function run(): Promise<void> {
     await mestre.cmd('criar criatura furnas:cave-bat');
     await ana.text('vê a criatura criada', 'surge do nada.');
     await ana.cmd('matar morcego');
-    await mestre.text('vê Ana cair diante da criatura das Furnas', 'Ana cai morta.', 60_000);
+    // Who falls faint may come round alone: she goes back to the fight, or lets go, until the creature is done with her.
+    const fall = mestre.text('vê Ana cair diante da criatura das Furnas', 'Ana cai morta.', 60_000);
+    const insist = setInterval(() => {
+      void ana.cmd('desistir');
+      void ana.cmd('matar morcego');
+    }, 2000);
+    await fall.finally(() => clearInterval(insist));
     await ana.expect('abre os olhos do outro lado', (m) => m.t === 'room' && m.id === 'passage:shore');
     await ana.text('sabe onde o corpo espera', 'O seu corpo espera por você no Templo da Fonte');
     for (const id of ['passage:lanterns', 'passage:root-bridge', 'passage:spring-foot']) {

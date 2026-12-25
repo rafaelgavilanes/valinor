@@ -131,35 +131,35 @@ describe('groups', () => {
     void game;
   });
 
-  it('shares the experience of a kill by level, with a bonus for fighting together', async () => {
+  it('pays each blow to who gave it, and splits what the death is worth among the companions', async () => {
     const { game, davi, lia, otto, rounds } = await grouped();
     spawn(game, davi.p.room, 3);
     await davi.c.cmd('matar lobo');
     rounds(1);
-    // A level 3 creature is worth 130. Two companions of the same level: 130 × 1.5 ÷ 2 each, three quarters of a kill alone.
-    expect(davi.p.data.xp).toBe(98);
-    expect(lia.p.data.xp).toBe(98);
+    // A level 3 creature is worth 173. The blows are worth 85% of it, and Davi gave the only one; the other 15% is split in
+    // two, and Lia, who did not get to fight, has half of her part.
+    expect(davi.p.data.xp).toBe(147 + 13);
+    expect(lia.p.data.xp).toBe(6);
     expect(otto.p.data.xp).toBe(0);
-    expect(lia.c.text()).toContain('Você ganha 98 pontos de experiência.');
+    expect(lia.c.text()).toContain('Você ganha 6 pontos de experiência.');
     expect(davi.p.data.kills).toBe(1);
     expect(lia.p.data.kills).toBe(0);
   });
 
-  it('gives the whole kill to whoever fights alone, and a bigger share to the higher level', async () => {
+  it('gives the whole kill to whoever fights alone, and nothing to who is too far from the leader', async () => {
     const { game, davi, lia, otto, rounds } = await grouped();
     spawn(game, otto.p.room, 3);
     await otto.c.cmd('matar lobo');
     rounds(1);
-    expect(otto.p.data.xp).toBe(130);
+    expect(otto.p.data.xp).toBe(173);
     expect(davi.p.data.xp).toBe(0);
-    // Davi at level 6, Lia at level 3, a level 6 creature (325): two thirds and one third of 325 × 1.5,
-    // and Lia's third grows by the three levels the creature has over her.
-    davi.p.rec.level = 6;
-    spawn(game, davi.p.room, 6);
-    await lia.c.cmd('matar lobo');
+    // A leader eleven levels above: Lia has what her own blow is worth, and no part of the death.
+    davi.p.rec.level = 14;
+    const wolf = spawn(game, davi.p.room, 3);
+    await davi.c.cmd('matar lobo');
     rounds(1);
-    expect(davi.p.data.xp).toBe(325);
-    expect(lia.p.data.xp).toBe(Math.round(162.5 * 1.3));
+    expect(wolf.hp).toBeLessThanOrEqual(0);
+    expect(lia.p.data.xp).toBe(0);
   });
 
   it('splits the gold a creature carried among the companions in the room', async () => {
@@ -473,6 +473,6 @@ describe('quests', () => {
   it('brings a character saved before quests existed up to date', () => {
     const { game } = makeGame();
     const old = { schemaVersion: 3, skills: {}, affects: [] } as unknown as CharData;
-    expect(upgradeCharData(old, game.data.tables, 'mage')).toMatchObject({ schemaVersion: 6, quests: {} });
+    expect(upgradeCharData(old, game.data.tables, 'mage')).toMatchObject({ schemaVersion: 7, quests: {} });
   });
 });

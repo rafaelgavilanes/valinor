@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { defenseOf, rollDamage } from '../src/engine/combat';
 import { autoTip } from '../src/engine/advice';
 import { improve } from '../src/engine/skills';
 import { xpToNext } from '../src/engine/rules';
@@ -20,36 +19,6 @@ async function start(room = 'oldwood:fork-trail', cls = 'warrior') {
   const go = (id: string): void => made.game.world.place(p, made.game.world.rooms.get(id)!);
   return { ...made, c, p, say, go };
 }
-
-describe('fighting styles', () => {
-  it('lists the three styles and marks the one in use', async () => {
-    const { say } = await start();
-    expect(await say('estilo')).toEqual([
-      'Estilo de luta',
-      '  defensivo  defesa +3, dano −20%',
-      '▸ padrão     sem vantagem para nenhum lado',
-      '  agressivo  defesa −3, dano +20%',
-      'ESTILO AGRESSIVO troca, e vale no meio da luta.',
-    ]);
-  });
-
-  it('trades defence for damage, and back', async () => {
-    const { game, p, say } = await start();
-    game.rng = () => 0.5;
-    const defence = defenseOf(game, p);
-    const damage = rollDamage(game, p);
-    expect(await say('estilo agressivo')).toEqual(['Você passa a lutar no estilo agressivo: defesa −3, dano +20%.']);
-    expect(defenseOf(game, p)).toBe(defence - 3);
-    expect(rollDamage(game, p)).toBe(Math.round(damage * 1.2));
-    await say('estilo def');
-    expect(defenseOf(game, p)).toBe(defence + 3);
-    expect(rollDamage(game, p)).toBe(Math.max(1, Math.round(damage * 0.8)));
-    expect(await say('estilo padrao')).toEqual(['Você passa a lutar no estilo padrão: sem vantagem para nenhum lado.']);
-    expect(p.data.style).toBeUndefined();
-    expect(await say('estilo padrao')).toEqual(['Você já luta no estilo padrão.']);
-    expect(await say('estilo torto')).toEqual(['Que estilo? DEFENSIVO, PADRÃO ou AGRESSIVO.']);
-  });
-});
 
 describe('regions, dice and the way of speaking', () => {
   it('lists the regions by level, with the way from where the character stands', async () => {
@@ -103,15 +72,15 @@ describe('fleeing, damage in numbers and mastery', () => {
   it('pays experience for mastering a skill', async () => {
     const { game, p, c } = await start();
     const id = Object.keys(p.data.skills)[0]!;
-    p.data.skills[id] = 99;
+    p.data.skills[id] = 94;
     game.rng = () => 0;
     c.clear();
     const before = p.data.xp;
     improve(game, p, id, game.data.skills[id]!, true);
     await c.cmd('hora');
-    const prize = Math.floor(xpToNext(game.data.tables, 1) * 0.1);
-    expect(p.data.skills[id]).toBe(100);
-    expect(c.text().slice(0, 2)).toEqual([`Você domina ${game.data.skills[id]!.name} por completo!`, `Você ganha ${prize} pontos de experiência.`]);
+    const prize = Math.floor(xpToNext(game.data.tables, 1) * game.data.tables.practice.masterXp * game.data.classes.warrior!.study[1]);
+    expect(p.data.skills[id]).toBe(95);
+    expect(c.text().slice(0, 2)).toEqual([`Você domina ${game.data.skills[id]!.name}: 95% é o máximo da sua classe.`, `Você ganha ${prize} pontos de experiência.`]);
     expect(p.data.xp).toBe(before + prize);
   });
 });
@@ -216,7 +185,6 @@ describe('the riddle of the smuggler', () => {
     expect(dug).toContain('Suas mãos batem em alguma coisa. Você desenterra uma caixa de ferro sem fechadura!');
     expect(p.inventory.some((i) => i.key === 'oldwood:smuggler-strongbox')).toBe(true);
     p.wait = 0;
-    p.cooldowns.clear();
     p.data.move = p.maxMove;
     expect(await say('cavar')).toContain('Você abre um bom buraco e não acha nada. Não há nada enterrado aqui.');
 

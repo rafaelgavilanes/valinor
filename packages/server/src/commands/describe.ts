@@ -1,13 +1,15 @@
 import type { TapAction, TextSpan } from '@aurinor/shared';
-import type { AffectFlag, Attr, ObjectDef } from '../data/schema';
+import type { AffectFlag, ObjectDef } from '../data/schema';
+import { wearText } from '../engine/wear';
 import { weaponTypeOf } from '../engine/rules';
 import { handling, weaponSkill } from '../engine/skills';
-import { ATTR_NAME, changeSpans, changeTag, numbersOf, oddsLines, signed, tryOn, verdict, whyNotWear } from '../engine/numbers';
+import { changeSpans, changeTag, numbersOf, oddsLines, signed, tryOn, verdict, whyNotWear } from '../engine/numbers';
 import type { Affect } from '../world/affects';
 import type { Game } from '../game';
 import { EQUIP_POSITIONS, POSITION_LABEL, type EquipPos, type Item } from '../world/item';
 import type { Player } from '../world/player';
 import { pickItems } from '../world/world';
+import { capitalize } from '../text/pt';
 import { span } from '../text/rich';
 
 const SLOT_TEXT: Record<string, string> = {
@@ -47,7 +49,7 @@ export const MOD_TEXT: Record<string, string> = {
 export function piles(items: readonly Item[]): Array<{ item: Item; count: number }> {
   const out: Array<{ item: Item; count: number }> = [];
   for (const item of items) {
-    const pile = item.contents.length || item.corpse ? undefined : out.find((p) => p.item.key === item.key && p.item.charge === item.charge && !p.item.contents.length);
+    const pile = item.contents.length || item.corpse ? undefined : out.find((p) => p.item.key === item.key && p.item.charge === item.charge && p.item.wear === item.wear && !p.item.contents.length);
     if (pile) pile.count++;
     else out.push({ item, count: 1 });
   }
@@ -55,7 +57,8 @@ export function piles(items: readonly Item[]): Array<{ item: Item; count: number
 }
 
 export function pileText({ item, count }: { item: Item; count: number }): string {
-  return count > 1 ? `(${count}) ${item.name}` : item.name;
+  const worn = wearText(item);
+  return `${count > 1 ? `(${count}) ` : ''}${item.name}${worn ? ` (${worn})` : ''}`;
 }
 
 /** What a tap on a carried object offers, by what the object is for. */
@@ -105,11 +108,11 @@ export function itemFacts(game: Game, item: Item): string[] {
   const lines: string[] = [];
   if (d.weapon) {
     const [n, sides] = d.weapon.dice;
-    const attr: Attr = d.weapon.kind === 'pierce' ? 'dex' : 'str';
     const family = weaponTypeOf(d) ? weaponSkill(game, weaponTypeOf(d)!)?.def.name : undefined;
-    lines.push(`Arma ${WEAPON_KIND[d.weapon.kind]}.${family ? ` Proficiência: ${family}.` : ''} Cada golpe tira de ${n} a ${n * sides} de vida (${n}d${sides}), mais o seu bônus de ${ATTR_NAME[attr]}.`);
+    lines.push(`Arma ${WEAPON_KIND[d.weapon.kind]}.${family ? ` Proficiência: ${family}.` : ''} Cada golpe tira de ${n} a ${n * sides} de vida (${n}d${sides}), mais o que a sua Força soma.`);
   }
-  if (d.armor) lines.push(`Defesa ${d.armor}. Cada ponto de defesa tira ${t.combat.hitPerPoint}% da chance de acertarem você.`);
+  if (d.armor) lines.push(`Defesa ${item.armor}${item.wear ? ` (nova, dava ${d.armor})` : ''}. Cada ${t.combat.armorStep} pontos de defesa tiram 5% da chance de acertarem você.`);
+  if (item.wear) lines.push(`${capitalize(wearText(item))}. Um ferreiro conserta: CONSERTAR.`);
   const mods = Object.entries(d.mods ?? {}).map(([k, v]) => `${MOD_TEXT[k]} ${v! > 0 ? '+' : '−'}${Math.abs(v!)}`);
   if (mods.length) lines.push(`Enquanto em uso: ${mods.join(', ')}.`);
   if (d.wear) lines.push(`${item.Name} ${SLOT_TEXT[d.wear]}.${d.level > 1 ? ` Pede nível ${d.level}.` : ''}`);
@@ -118,7 +121,7 @@ export function itemFacts(game: Game, item: Item): string[] {
   if (d.type === 'food') lines.push(`Dá para comer. Segura a fome por ${d.fill ?? 1} ${(d.fill ?? 1) === 1 ? 'minuto' : 'minutos'}.`);
   if (d.type === 'potion' || d.type === 'scroll') lines.push(...useText(game, d));
   if (d.type === 'container' && !item.corpse) lines.push(`Cabem ${d.capacity} de peso.`);
-  if (!item.corpse) lines.push(`Peso ${item.weight}.${d.value > 0 ? ` Numa loja, custa ${d.value} de ouro.` : ''}`);
+  if (!item.corpse) lines.push(`Peso ${item.weight}.${d.value > 0 ? ` Preço de tabela: ${d.value} de ouro.` : ''}`);
   return lines;
 }
 
@@ -129,7 +132,7 @@ export function pieceBrief(item: Item): string {
   // The damage a weapon adds is part of its blow: one range, not a range and a bonus.
   const dam = d.weapon ? (d.mods?.dam ?? 0) : 0;
   if (d.weapon) parts.push(`dano ${d.weapon.dice[0] + dam} a ${d.weapon.dice[0] * d.weapon.dice[1] + dam}`);
-  if (d.armor) parts.push(`defesa ${d.armor}`);
+  if (d.armor) parts.push(`defesa ${item.armor}`);
   for (const [k, v] of Object.entries(d.mods ?? {})) if (v && !(d.weapon && k === 'dam')) parts.push(`${MOD_TEXT[k]} ${signed(v)}`);
   return parts.join(', ');
 }
@@ -139,8 +142,11 @@ export function handlingLine(game: Game, p: Player, item: Item): TextSpan[] | nu
   const h = handling(game, p, item.def);
   if (!h) return null;
   const attack = span(h.bonus > 0 ? 'good' : h.bonus < 0 ? 'bad' : 'value', `ataque ${signed(h.bonus)}`);
+  const { from } = game.data.tables.weapons;
+  if (h.level === undefined && p.level < from) return [span('label', `Sua classe não treina ${h.def.name}`), span('dim', `. Do nível ${from} em diante, isso pesa no ataque.`)];
   if (h.level === undefined) return [span('label', `Sua classe não treina ${h.def.name}: `), attack, { s: ' com esta arma.' }];
-  if (h.level > p.level) return [span('label', `Você só aprende ${h.def.name} no nível ${h.level}: `), attack, { s: ' com esta arma.' }];
+  if (p.level < from) return h.known > 0 ? [span('label', `Sua proficiência em ${h.def.name}: `), span('value', `${h.known}%`), span('dim', `. Só pesa no ataque do nível ${from} em diante.`)] : null;
+  if (h.known <= 0 && h.level > p.level) return [span('label', `Você só aprende ${h.def.name} no nível ${h.level}: `), attack, { s: ' com esta arma.' }];
   if (h.known <= 0) return [span('label', `Você nunca praticou ${h.def.name}: `), attack, { s: ' com esta arma. Quem ensina armas resolve isso.' }];
   return [span('label', `Sua proficiência em ${h.def.name}: `), span('value', `${h.known}%`), { s: ', ' }, attack, { s: '.' }];
 }
@@ -257,7 +263,7 @@ export function shelfTag(game: Game, p: Player, item: Item): TextSpan[] {
 
 const FLAG_TEXT: Partial<Record<AffectFlag, string>> = {
   sleep: 'dorme até levar um golpe',
-  poison: 'vida, mana e movimento voltam pela metade',
+  poison: 'quase nada volta no descanso',
   light: 'ilumina as salas escuras',
   sneak: 'anda sem ser notado',
   hidden: 'ninguém vê você',
@@ -301,7 +307,7 @@ export function showEquipment(viewer: Player, subject: Player, withActions: bool
     const item = subject.equipment[pos];
     if (!item) continue;
     any = true;
-    viewer.rich('item', [span('dim', `  ${POSITION_LABEL[pos].padEnd(13)} `), item.name], withActions ? [{ cmd: `remover ${item.handle}`, label: 'Remover' }, { cmd: `olhar ${item.handle}`, label: 'Olhar' }] : undefined);
+    viewer.rich('item', [span('dim', `  ${POSITION_LABEL[pos].padEnd(13)} `), item.name, ...(wearText(item) ? [span('bad', ` (${wearText(item)})`)] : [])], withActions ? [{ cmd: `remover ${item.handle}`, label: 'Remover' }, { cmd: `olhar ${item.handle}`, label: 'Olhar' }] : undefined);
   }
   return any;
 }

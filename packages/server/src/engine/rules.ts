@@ -1,4 +1,4 @@
-import { SUBJECTS, WEAPON_TYPES, type Attrs, type ClassDef, type CreatureKind, type MobDef, type ObjectDef, type SkillDef, type Subject, type Tables, type WeaponType } from '../data/schema';
+import { SUBJECTS, WEAPON_TYPES, type ClassDef, type CreatureKind, type DamageKind, type MobDef, type ObjectDef, type SkillDef, type Subject, type Tables, type WeaponType } from '../data/schema';
 
 /** A source of numbers in [0, 1). The game uses Math.random; tests and the simulator pass their own. */
 export type Rng = () => number;
@@ -31,13 +31,17 @@ export function mobXp(tables: Tables, level: number): number {
 }
 
 /**
- * What a kill is worth to someone of `level`: a stronger creature pays 10% more per level, up to 50%;
+ * What a creature's level does to its worth for someone of `level`: a stronger one pays 10% more per level, up to 50%;
  * a weaker one 15% less per level, and nothing from eight levels down.
  */
-export function killXp(base: number, level: number, mobLevel: number): number {
+export function killFactor(level: number, mobLevel: number): number {
   const diff = mobLevel - level;
-  const factor = diff >= 0 ? 1 + Math.min(0.5, diff * 0.1) : Math.max(0, 1 + diff * 0.15);
-  return diff <= -8 ? 0 : Math.round(base * factor);
+  if (diff <= -8) return 0;
+  return diff >= 0 ? 1 + Math.min(0.5, diff * 0.1) : Math.max(0, 1 + diff * 0.15);
+}
+
+export function killXp(base: number, level: number, mobLevel: number): number {
+  return Math.round(base * killFactor(level, mobLevel));
 }
 
 export function mobHp(tables: Tables, level: number): number {
@@ -61,33 +65,48 @@ export function mobDefense(level: number): number {
   return level + 2;
 }
 
-/** Attribute bonus: (value - 10) / 2, rounded down. */
-export function attrBonus(value: number): number {
-  return Math.floor((value - 10) / 2);
+/** What a value of an attribute gives, in one of the columns of `attributes`. */
+export function attrGives(tables: Tables, column: keyof Tables['attributes'], value: number): number {
+  return tables.attributes[column][Math.max(0, Math.min(25, Math.floor(value)))]!;
+}
+
+/** The least the die of 20, from 0 to 19, has to show for a blow to land. A 0 always misses and a 19 always lands. */
+export function hitNeeds(tables: Tables, attack: number, defense: number): number {
+  return Math.max(1, Math.min(19, Math.round(10 + defense / tables.combat.armorStep - attack)));
 }
 
 /** Chance to land a blow, in percent. */
 export function hitChance(tables: Tables, attack: number, defense: number): number {
-  const { baseHit, hitPerPoint, minHit, maxHit } = tables.combat;
-  return Math.max(minHit, Math.min(maxHit, baseHit + hitPerPoint * (attack - defense)));
+  return (20 - hitNeeds(tables, attack, defense)) * 5;
 }
 
-/** A character's attack before equipment: level by the class factor, plus strength, or dexterity with a piercing weapon. */
-export function playerAttack(cls: ClassDef | undefined, level: number, attrs: Attrs, piercing: boolean): number {
-  return Math.floor(level * (cls?.attackFactor ?? 0.5)) + attrBonus(piercing ? attrs.dex : attrs.str);
+/** Points of the die a class has from training alone, at a level. */
+export function classAttack(cls: ClassDef | undefined, level: number): number {
+  const [from, to] = cls?.aim ?? [18, 10];
+  return 20 - (from + (level * (to - from)) / 32);
 }
 
 export function carryLimit(tables: Tables, str: number): number {
   return tables.carry.base + tables.carry.perStr * str;
 }
 
-/** From which share of the victim's health on a blow climbs to the next word. */
-const BLOW_STEPS = [0.04, 0.08, 0.14, 0.22, 0.3, 0.4] as const;
+/** What the movement of a step or of a round is multiplied by, for who carries `load` of `limit`. */
+export function loadFactor(tables: Tables, load: number, limit: number): number {
+  return tables.carry.steps.find(([share]) => load >= limit * share)?.[1] ?? 1;
+}
 
-/** How hard a blow landed, from 0 (a scratch) to 6 (close to half a life), by the share of the victim's health it took. */
-export function blowTier(damage: number, victimMaxHp: number): number {
-  const share = damage / Math.max(1, victimMaxHp);
-  return BLOW_STEPS.filter((s) => share >= s).length;
+/**
+ * Which of the 24 words says how hard a blow landed, from 0 (nothing) to 23, by the share of the victim's whole life it took.
+ * The same blow sounds a little worse on who is already hurt.
+ */
+export function blowWord(damage: number, hp: number, maxHp: number): number {
+  const top = Math.max(1, maxHp);
+  const share = (damage * 1000) / top + (50 - (Math.max(0, hp) * 50) / top);
+  if (damage <= 0) return 0;
+  if (share <= 100) return Math.max(1, Math.min(11, 1 + Math.floor(share / 10)));
+  if (share <= 200) return 11 + Math.floor((share - 100) / 20);
+  if (share <= 900) return 16 + Math.floor((share - 200) / 100);
+  return 23;
 }
 
 /** How someone looks, by the health left. */
@@ -106,10 +125,10 @@ export function weaponTypeOf(def: ObjectDef): WeaponType | null {
   return def.weapon.type ?? WEAPON_TYPES.find((t) => t === def.held) ?? null;
 }
 
-/** The attack a proficiency adds or takes away, from how well the family is known (0 to 100). Only a family never learned takes any. */
-export function proficiencyBonus(tables: Tables, known: number): number {
-  const { step, base, max } = tables.weapons;
-  return known <= 0 ? base : Math.max(0, Math.min(max, Math.floor(known / step) + base));
+/** The points of the die a proficiency adds or takes away, from how well the family is known. Nobody pays for it before level `from`. */
+export function proficiencyBonus(tables: Tables, known: number, level: number): number {
+  const { from, center, step } = tables.weapons;
+  return level < from ? 0 : Math.trunc((known - center) / step);
 }
 
 /** Which of the three things to learn a skill is: the handling of a weapon, a spell, or a skill used by name (the passive ones with them). */
@@ -122,34 +141,31 @@ export function refKey(areaId: string, ref: string): string {
   return ref.includes(':') ? ref : `${areaId}:${ref}`;
 }
 
-/** What a lesson costs: practices by how advanced the thing is, and gold by its level. A master who teaches for free charges no gold. */
-export function lessonCost(tables: Tables, level: number, free = false): { sessions: number; gold: number } {
-  const t = tables.practice;
-  return { sessions: 1 + Math.floor(level / t.sessionsEvery), gold: free ? 0 : level * t.goldPerLevel };
+/** How far a class can ever take a skill, in percent. */
+export function capOf(tables: Tables, def: SkillDef, cls: string): number {
+  return def.caps[cls] ?? tables.practice.cap;
 }
 
-/** How well a thing is known right after the lesson: the quicker the mind, the further ahead it starts. */
-export function learnAt(tables: Tables, int: number): number {
-  const { startMin, startMax, intMin, intMax } = tables.practice;
-  const share = Math.max(0, Math.min(1, (int - intMin) / (intMax - intMin)));
-  return Math.round(startMin + (startMax - startMin) * share);
+/** How far a master takes it, before use has to do the rest. */
+export function masterLimit(tables: Tables, def: SkillDef, cls: string): number {
+  return Math.floor(capOf(tables, def, cls) * tables.practice.masterShare);
 }
 
-/** How far below what is already known a try may fall and still teach something. A quick mind has more room. */
-function slackOf(tables: Tables, int: number): number {
-  return tables.practice.slack + 2 * Math.max(0, attrBonus(int));
+/** How well a thing is known after one practice with a master, from `known`. */
+export function learnAt(tables: Tables, int: number, known: number, limit: number): number {
+  return Math.max(known, Math.min(limit, known + attrGives(tables, 'intLearn', int)));
 }
 
 /** The chance in percent of one use teaching anything at all. The less there is left to learn, the rarer it gets. */
-export function learnOdds(tables: Tables, known: number, int: number): number {
-  return Math.max(0, Math.min(100, 100 - known + slackOf(tables, int)));
+export function learnOdds(tables: Tables, known: number): number {
+  return Math.max(0, Math.min(100, 100 - known + tables.practice.slack));
 }
 
 /** The points one use teaches. Getting it wrong is worth one at most; getting it right may be worth `right`. */
-export function lessonOfUse(tables: Tables, rng: Rng, known: number, int: number, success: boolean): number {
+export function lessonOfUse(tables: Tables, rng: Rng, known: number, success: boolean): number {
   // One roll decides both: the best rolls teach the most.
   const luck = rng() * 100;
-  if (luck >= learnOdds(tables, known, int)) return 0;
+  if (luck >= learnOdds(tables, known)) return 0;
   return success && luck < 100 - known ? tables.practice.right : 1;
 }
 
@@ -178,4 +194,29 @@ export function subjectsTaught(mob: MobDef, cls: string): Subject[] {
   const t = mob.teaches;
   if (!t || (t.classes && !t.classes.includes(cls))) return [];
   return SUBJECTS.filter((s) => !t.subjects || t.subjects.includes(s));
+}
+
+/** What a kind of damage is multiplied by on a creature: less when it resists, more when it is weak to it. */
+export function damageFactor(tables: Tables, def: MobDef, kind: DamageKind): number {
+  const t = tables.damageKinds;
+  const nature = kindOf(def);
+  const born = nature ? t.by[nature] : undefined;
+  let factor = 1;
+  if (def.resist.includes(kind) || born?.resist.includes(kind)) factor *= t.resist;
+  if (def.weak.includes(kind) || born?.weak.includes(kind)) factor *= t.weak;
+  return factor;
+}
+
+/** The chance in percent of `level` taking only half of an attack spell cast at `by`. */
+export function saveChance(tables: Tables, level: number, by: number, creature: boolean): number {
+  const t = tables.saves;
+  const edge = level - by - (creature && by > t.veteran ? t.veteranEdge : 0);
+  return Math.max(t.min, Math.min(t.max, t.base + edge * t.perLevel));
+}
+
+/** What killing a creature is still worth to who has killed `times` of it lately, from 1 down to 0. */
+export function repeatFactor(tables: Tables, times: number): number {
+  const { limit, half, third } = tables.repeat;
+  if (times >= limit) return 0;
+  return ((limit - times) / limit) * (times > third ? 1 / 3 : times > half ? 1 / 2 : 1);
 }

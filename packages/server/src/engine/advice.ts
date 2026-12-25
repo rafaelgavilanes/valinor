@@ -7,6 +7,7 @@ import type { Room } from '../world/world';
 import { contractDone } from './contracts';
 import { onThePath } from './death';
 import { isWarning, needLevel } from './needs';
+import { isFainted, willWake } from './faint';
 import { routeTo } from './paths';
 import { active, offers } from './quests';
 import { classSkills, learned, whereToLearn } from './skills';
@@ -34,6 +35,7 @@ export function advice(game: Game, p: Player): Advice {
   const { tables } = game.data;
   const d = p.data;
   const has = (test: (type: string) => boolean) => p.inventory.find((i) => test(i.def.type));
+  if (isFainted(p)) return willWake(game, p) ? { text: 'Você desmaiou, mas não é grave: espere um pouco, e você volta a si.' } : { text: 'Só um companheiro salva você agora: SOCORRER ou uma magia de cura. DESISTIR acaba com a espera.', actions: [{ cmd: 'desistir', label: 'Desistir' }] };
   if (p.fighting) {
     if (d.hp < p.maxHp * 0.3) return { text: 'Sua vida está acabando. FUGIR tira você da luta; uma poção, TOMAR, devolve vida.', actions: [{ cmd: 'fugir', label: 'Fugir' }] };
     return { text: 'Você está lutando. A luta segue sozinha; as suas perícias (PERICIAS) dão golpes a mais.' };
@@ -60,6 +62,8 @@ export function advice(game: Game, p: Player): Advice {
     const weapon = p.inventory.find((i) => i.def.weapon);
     if (weapon) return { text: `Você está de mãos vazias. EMPUNHAR ${weapon.def.keywords[0]!.toUpperCase()} põe a arma na mão.`, actions: [{ cmd: `empunhar ${weapon.def.keywords[0]}`, label: 'Empunhar' }] };
   }
+  const broken = Object.values(p.equipment).find((i) => i.broken);
+  if (broken) return { text: `${broken.Name} não serve mais para nada do jeito que está. CONSERTAR, com o ferreiro Odran, resolve${((way) => (way ? ` (${way})` : ''))(wayTo(game, p, (r) => [...r.mobs].some((m) => m.def.mends)))}.` };
   if (d.attrPoints) return { text: 'Você tem ponto de atributo para gastar. MELHORAR mostra onde.', actions: [{ cmd: 'melhorar', label: 'Melhorar um atributo' }] };
   const toLearn = classSkills(game, p.rec.cls).filter((s) => s.level <= p.level && learned(p, s.id) === 0);
   if (d.practices > 0 && toLearn.length) {
@@ -88,7 +92,7 @@ export function advice(game: Game, p: Player): Advice {
 
 /** Once a minute: whoever is new and stands idle hears what to do next, once per piece of advice. */
 export function autoTip(game: Game, p: Player): void {
-  if (p.level > TIPS_UNTIL_LEVEL || !setting(p, 'tips') || p.fighting || p.data.position === 'sleeping' || p.linkDeadAt !== null) return;
+  if (p.level > TIPS_UNTIL_LEVEL || !setting(p, 'tips') || p.fighting || p.data.position === 'sleeping' || p.data.position === 'fainted' || p.linkDeadAt !== null) return;
   if (Date.now() - p.lastInputAt < IDLE_MS) return;
   const tip = advice(game, p);
   if (tip.text === p.lastTip) return;

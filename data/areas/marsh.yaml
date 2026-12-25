@@ -771,6 +771,8 @@ mobs:
     room: Uma nuvem de mutucas zune em círculos, à altura do seu rosto.
     desc: Milhares de moscas gordas, que voam juntas como se fossem um bicho só. Cada uma tira um pedacinho. É difícil acertar um golpe com os olhos fechados.
     level: 5
+    moves: [dodge]
+    blows: 2
     flags: [wander, aggressive, nocorpse]
     kind: animal
     hp: 36
@@ -818,6 +820,7 @@ mobs:
     room: Um caranguejo-do-lodo anda de lado pela lama, de pinças erguidas.
     desc: Do tamanho de uma roda de carroça, com um casco cor de barro onde cresce capim. Uma pinça é de cortar e a outra é de esmagar. O casco aguenta mais do que parece justo.
     level: 6
+    blows: 1
     flags: [sentinel, aggressive]
     defense: 11
     loot:
@@ -870,6 +873,7 @@ mobs:
     room: Um fogo-fátuo paira a um palmo do chão, azul e sem calor.
     desc: Uma chama do tamanho de um punho, que não queima nada e não ilumina nada. Parece estar sempre um passo mais longe do que está. Olhar muito para ela dá sono e uma vontade estranha de sair da passarela.
     level: 8
+    moves: [dodge]
     flags: [wander, nocorpse]
     hp: 70
     defense: 13
@@ -958,8 +962,8 @@ mobs:
     room: Um bandoleiro de lenço no rosto afia um alfanje e levanta os olhos.
     desc: Um sujeito magro, de roupa boa demais para ser dele e botas de dois pares diferentes. Vive do que passa pela estrada. Sabe brigar em bando e não vê motivo para brigar de outro jeito.
     level: 7
+    moves: [parry]
     flags: [sentinel, aggressive, assist]
-    align: -300
     gold: [8, 20]
     loot:
       - { item: bandit-cutlass, chance: 10 }
@@ -974,8 +978,8 @@ mobs:
     room: Uma arqueira do bando acompanha você com a flecha já no arco.
     desc: Uma mulher de cabelo curto e antebraços marcados de corda. Não fala, não ameaça e não erra de perto. O arco é de teixo bom, e ela certamente não pagou por ele.
     level: 8
+    moves: [dodge]
     flags: [sentinel, aggressive, assist]
-    align: -300
     gold: [10, 24]
     loot:
       - { item: archer-bracers, chance: 12 }
@@ -998,8 +1002,8 @@ mobs:
     room: Um capanga do chefe, largo como a porta, cruza os braços e espera um motivo.
     desc: Dois homens de largura e um de altura, com um capacete amassado, o nariz quebrado em mais de um lugar e uma clava de carvalho que ele trata pelo nome. É pago para ficar entre o chefe e o resto do mundo.
     level: 9
+    moves: [trip]
     flags: [sentinel, aggressive, assist]
-    align: -350
     gold: [14, 30]
     loot:
       - { item: iron-greaves, chance: 15 }
@@ -1023,11 +1027,12 @@ mobs:
     room: Rasco Meia-Orelha, o chefe dos bandoleiros, anda de um lado para o outro com a mão no cabo do sabre.
     desc: Um homem comprido, de casaco de oficial com os botões trocados e meia orelha a menos do lado esquerdo. Sorri muito e com poucos dentes. Tem a calma de quem já resolveu o que vai fazer com você e só está escolhendo a ordem.
     level: 10
+    moves: [parry, trip, disarm]
+    blows: 1
     flags: [sentinel, aggressive, boss]
-    hp: 380
+    hp: 480
     damage: [2, 7, 5]
     xp: 2400
-    align: -600
     gold: [120, 220]
     death: Rasco Meia-Orelha cai de joelhos, ainda sorrindo, e tomba sobre o tapete roubado. No canto da tenda, o cobertor escorrega e o bronze aparece.
     loot:

@@ -691,6 +691,7 @@ mobs:
     room: Uma raposa magra observa você de longe, com uma pata no ar, pronta para correr.
     desc: Ruiva, de costela à mostra e rabo cheio. Vive de roubar galinha na beira da cidade e sabe muito bem o que é gente. Não procura briga.
     level: 1
+    moves: [dodge]
     flags: [wander, wimpy]
     loot: [{ item: fox-tail, chance: 45 }]
     mini: { body: quadruped, color: '#c8642a', accent: '#f1ead8', scale: 0.65 }
@@ -806,6 +807,7 @@ mobs:
     room: A fiandeira-mãe ocupa o centro do ninho, e oito olhos acompanham cada passo seu.
     desc: Uma aranha do tamanho de um boi deitado, de abdome branco e inchado, coberta de filhotes que vão e vêm. Não corre atrás de ninguém. Joga a teia, espera a presa parar de se mexer e então chega.
     level: 5
+    blows: 1
     flags: [sentinel, aggressive]
     hp: 85
     gold: [4, 12]
@@ -843,8 +845,8 @@ mobs:
     room: Um caçador furtivo levanta do fogo com a lança na mão e nenhum bom-dia.
     desc: Um sujeito magro, de capuz puxado até os olhos, roupa remendada com pele crua e cara de quem deve em todas as tavernas de Valdoren. Caça onde o Conselho proíbe e não quer testemunha.
     level: 4
+    moves: [parry]
     flags: [sentinel, aggressive]
-    align: -200
     gold: [8, 20]
     loot:
       - { item: hunting-spear, chance: 18 }
@@ -860,8 +862,10 @@ mobs:
     room: A Loba Velha se levanta do fundo da toca, grisalha, enorme e sem pressa nenhuma.
     desc: Tem o focinho branco, uma orelha rasgada e o tamanho de um pônei. Manda na alcateia há mais tempo do que Edrun corta lenha. Um olho é leitoso. O outro acompanha você com uma atenção que bicho não devia ter.
     level: 6
+    moves: [trip]
+    blows: 1
     flags: [sentinel, aggressive, boss]
-    hp: 170
+    hp: 230
     damage: [2, 4, 3]
     xp: 650
     gold: [0, 0]
@@ -899,8 +903,8 @@ mobs:
     room: Um batedor goblin se agacha, de faca na mão e olho em tudo, pronto para gritar.
     desc: Bate na cintura de um homem, tem a pele cor de limo, orelhas compridas e dentes de quem nunca viu boticário. Veste retalhos de couro roubado. O serviço dele é ver, contar e voltar para avisar. Você acaba de virar notícia.
     level: 4
+    moves: [dodge]
     flags: [aggressive, assist, wimpy]
-    align: -300
     gold: [3, 10]
     loot:
       - { item: goblin-token, chance: 45 }
@@ -917,7 +921,6 @@ mobs:
     desc: Mais alto que os batedores e bem mais velho, o que entre goblins quer dizer mais esperto e mais ruim. É ele quem distribui os turnos e os cascudos. Usa botas boas, tiradas de alguém que não precisa mais delas.
     level: 5
     flags: [sentinel, aggressive]
-    align: -350
     gold: [10, 24]
     loot:
       - { item: tracker-boots, chance: 25 }

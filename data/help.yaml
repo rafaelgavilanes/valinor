@@ -39,11 +39,12 @@
   title: Sentar, descansar e dormir
   commands: [sentar, descansar, dormir, acordar, levantar]
   text: |
-    Vida, mana e movimento voltam sozinhos, um pouco a cada minuto.
-    SENTAR, DESCANSAR e DORMIR aceleram isso, cada um mais que o anterior.
+    Em pé, quase nada volta. SENTAR, DESCANSAR e DORMIR trazem vida, mana e movimento, cada um mais que o anterior.
+    Constituição traz mais vida; Inteligência, mais mana; Destreza, mais movimento.
     Dormindo você não vê nem ouve o que acontece na sala.
     ACORDAR ou LEVANTAR põe você de pé. É preciso estar de pé para andar.
-    Fome e sede atrasam a volta: veja AJUDA COMER.
+    Descansar também limpa a cabeça. Golpe forte, ferida, fome e morte cansam a cabeça, e veneno dá febre. De cabeça ruim você erra mais.
+    Fome e sede atrapalham o descanso: veja AJUDA COMER.
 
 - id: ficha
   title: Sua ficha
@@ -59,16 +60,15 @@
   commands: [atributos, melhorar]
   text: |
     ATRIBUTOS mostra o que cada número seu está dando agora, com a conta do ataque, da defesa e do dano.
-    A cada 3 níveis você ganha 1 ponto de atributo. MELHORAR mostra onde gastar; MELHORAR FORÇA gasta.
-    Força: ataque e dano com a maioria das armas, e o peso que você carrega.
-    Destreza: defesa, fuga, movimento, acerto crítico, e ataque e dano com arma perfurante.
-    Constituição: vida a cada nível e vida que volta com o tempo.
-    Inteligência: mana (menos para clérigos e druidas), dano das magias de mago e aprendizado: o que o mestre ensina começa entre 25% e 50%, conforme ela.
-    Sabedoria: práticas a cada nível. Para clérigos e druidas, também mana e dano das magias.
-    Cada 2 pontos acima de 10 valem +1: com 12 é +1, com 14 é +2. Abaixo de 10, tira.
-    Ataque contra defesa decide se o golpe acerta. Cada ponto de diferença vale 3% de chance.
-    Arma que você praticou acerta mais: veja AJUDA PERICIAS.
-    Os pontos vêm da criação do personagem. Equipamento e magias somam por cima.
+    Força: acerto, dano e o peso que você carrega.
+    Destreza: defesa e movimento.
+    Constituição: vida a cada nível e vida que volta no descanso.
+    Inteligência: quanto cada prática ensina, e mana.
+    Sabedoria: quantas práticas você ganha a cada nível, e mana.
+    Os atributos são os que você escolheu ao nascer. Os níveis não dão mais: só equipamento e magias somam.
+    O golpe é um dado de 20: ataque de quem bate contra defesa de quem apanha. O pior número sempre erra, e o melhor sempre acerta.
+    Arma que você praticou acerta mais do nível 6 em diante: veja AJUDA PERICIAS.
+    MELHORAR só serve a quem ainda tem pontos guardados de antes.
 
 - id: falar
   title: Conversar
@@ -90,7 +90,8 @@
     No celular, toque no outro personagem.
     GRUPO mostra a vida e a mana de cada um.
     GCONVERSA <texto>, ou ; antes do texto, fala só com o grupo.
-    A experiência e o ouro das criaturas são divididos entre quem está na sala. Em dupla cada um ganha 75% do abate, e em quatro 62%: junto rende mais que sozinho.
+    Cada um ganha a experiência dos golpes que dá, e a da morte se divide entre quem está na sala. Quem está a mais de 10 níveis do líder não recebe.
+    Quem desmaia, um companheiro levanta: SOCORRER <nome>, ou uma magia de cura.
     Você entra sozinho na luta de um companheiro. AUTOAJUDA desliga e liga isso; AJUDAR <nome> entra quando você mandar.
     DIVIDIR <ouro> reparte ouro da sua bolsa com os companheiros que estão na sala.
     SEGUIR EU faz você parar de seguir. DESAGRUPAR tira você do grupo; se você é o líder, desfaz o grupo.
@@ -121,35 +122,34 @@
 
 - id: combate
   title: Combate
-  commands: [matar, fugir, covardia, considerar, estilo]
+  commands: [matar, fugir, covardia, considerar]
   text: |
-    MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 2 segundos.
-    CONSIDERAR <alvo> compara a criatura com você, antes da luta.
-    A palavra do golpe conta o estrago: arranha é quase nada, retalha já dói, DILACERA é muito, MASSACRA leva quase metade da vida.
-    Às vezes um golpe sai certeiro demais: é o acerto crítico, que tira o dobro. Magia também tem crítico, e as criaturas também.
-    Cada raça e cada classe bate 10% mais forte num tipo de criatura: animais, goblins, gente, mortos-vivos ou monstros. CONSIDERAR avisa, e ATRIBUTOS mostra os seus.
-    FUGIR tenta tirar você da luta por uma saída ao acaso. Pode falhar, mas não custa nada, e os golpes que você deu ainda valem um pouco de experiência.
-    ESTILO troca o jeito de lutar: DEFENSIVO apanha menos e bate menos, AGRESSIVO bate mais e apanha mais.
-    COVARDIA <vida> faz você fugir sozinho quando a vida cai abaixo desse valor, até metade da sua vida. COVARDIA 0 desliga.
+    MATAR <alvo> começa a luta. Daí em diante os golpes saem sozinhos, uma rodada a cada 3 segundos.
+    CONSIDERAR <alvo> compara a criatura com você, e diz a que ela é fraca e a que resiste.
+    A palavra do golpe conta o estrago: roça e arranha são quase nada, rasga já dói, DILACERA é muito, ANIQUILA é o máximo.
+    Cada golpe já paga a sua parte da experiência, mesmo que a luta não termine.
+    Repetir a mesma criatura rende cada vez menos, mas ela fica mais fácil de acertar. Varie a caça, ou espere um pouco.
+    FUGIR corre para um lado sorteado, e pode não achar saída. Fugir custa um pouco de experiência, e sem movimento não dá.
+    Quem estava lutando com você pode ir atrás. Corra para longe, ou para um lugar onde ninguém luta.
+    COVARDIA <vida> faz você fugir sozinho abaixo desse valor. COVARDIA sem número usa um quinto da sua vida, e COVARDIA 0 desliga.
+    Lutar cansa: cada rodada gasta movimento, e mais com a bolsa pesada.
     O ouro e o saque da criatura morta vêm para a sua bolsa sozinhos. CONFIG muda isso.
-    No meio da luta não dá para andar, sentar nem sair do jogo.
-    Na cena, toque na criatura e escolha Atacar.
-    Se você morrer, veja AJUDA MORTE.
+    Se a vida acabar, veja AJUDA MORTE.
 
 - id: pericias
   title: Perícias, magias e armas
   commands: [pericias, praticar, conjurar, efeitos]
   text: |
-    PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende, em listas separadas: perícias, magias, armas e ofícios.
-    Para aprender, vá ao mestre e digite PRATICAR <nome>. A aula gasta práticas e um pouco de ouro; cada nível traz mais práticas.
-    O mestre ensina cada coisa uma vez só, e ela começa entre 25% e 50%, conforme a sua Inteligência. Depois da aula, só o uso melhora.
-    Errar também ensina: 1 ponto. Acertar ensina mais: até 2. Perto dos 100% fica mais raro.
-    Perícia que faz esperar ensina mais a cada uso. Arma, esquiva e aparo aprendem a cada golpe da luta.
+    PERICIAS (ou MAGIAS, ou ARMAS) mostra o que a sua classe aprende: perícias, magias, armas e ofícios.
+    Para aprender, vá ao mestre e digite PRATICAR <nome>. Gasta 1 prática, e cada nível traz mais.
+    O mestre só leva até perto de 20%. Daí em diante é o uso que ensina, e errar também ensina.
+    Cada classe tem o seu limite em cada coisa. Chegar nele dá experiência.
     Os mestres ficam em Valdoren: armas com a capitã Maera, perícias com a batedora Lysa, magias com Mestre Orvalen, ofícios com Hroda. PERICIAS diz em que casa está cada um.
-    Mestre Aldric, na escola, ensina o começo de tudo, sem cobrar ouro.
-    Perícia se usa pelo nome: CHUTAR RATO. Gasta movimento.
-    Magia se usa com CONJURAR: CONJURAR CENTELHA RATO. Gasta mana.
-    Arma não tem comando: quanto mais você sabe da família dela (espadas, adagas, maças, cajados, lanças, martelos), mais você acerta.
+    Mestre Aldric, na escola, ensina o começo de tudo.
+    Perícia se usa pelo nome: CHUTAR RATO. Magia se usa com CONJURAR: CONJURAR CENTELHA RATO, e gasta mana.
+    Cada uma ocupa você por alguns segundos. O que você digitar nesse tempo fica na fila.
+    Magia que falha gasta metade da mana. A criatura pode resistir, e aí leva metade do dano.
+    Arma não tem comando: quanto mais você sabe da família dela, mais acerta, do nível 6 em diante.
     EFEITOS mostra o que age sobre você agora: bênçãos, proteções, venenos.
     AJUDA <nome> explica cada uma: AJUDA CENTELHA, AJUDA ESPADAS.
     Os ofícios são de fora da luta: veja AJUDA OFICIOS.
@@ -181,15 +181,18 @@
 
 - id: morte
   title: Morte e abrigo
-  commands: [abrigo]
+  commands: [abrigo, desistir]
   text: |
+    Quem chega a zero de vida desmaia, e as criaturas largam quem caiu.
+    Se a ferida é leve, você volta a si sozinho, em meio minuto. Se é funda, a vida vai se apagando.
+    Um companheiro salva quem está no chão: SOCORRER <nome>, ou uma magia de cura.
+    DESISTIR acaba com a espera, e você morre logo.
     Quem morre passa por um caminho curto, de mão única: siga para o NORTE até o fim.
     Lá você acorda com 1 de vida e com o corpo ao lado, com suas coisas e o ouro da bolsa: PEGAR TUDO CORPO.
-    Você acorda no Templo da Fonte, ou no abrigo que escolher. ABRIGO mostra qual é.
-    Para escolher outro, vá até ele e use ABRIGO AQUI. Há um perto de cada região de caça. Alguns custam ouro.
+    Você acorda no Templo da Fonte, ou no abrigo que escolher. ABRIGO mostra qual é, e ABRIGO AQUI escolhe outro. Alguns custam ouro.
     Se houver quem cuide do abrigo, FALAR com a pessoa cura de graça quem acaba de voltar.
     Só você, ou alguém do seu grupo, pode mexer no seu corpo. Ele dura 30 minutos; depois disso, suas coisas voltam à bolsa.
-    Do nível 4 em diante, morrer custa 10% da experiência do nível. Na escola não custa nada, e você acorda lá mesmo.
+    Do nível 4 em diante, morrer custa metade da experiência que você juntou dentro do nível. Na escola não custa nada.
     Ouro depositado no banco está a salvo.
 
 - id: objetos
@@ -201,28 +204,29 @@
     Para guardar e tirar de uma mochila: COLOCAR PAO MOCHILA, PEGAR PAO MOCHILA. OLHAR MOCHILA mostra o que há dentro.
     DAR <objeto> <jogador> entrega a alguém na sala. DAR 10 OURO <jogador> entrega moedas.
     Havendo dois iguais, 2.PAO escolhe o segundo e TUDO.PAO escolhe todos.
-    O peso que você aguenta depende da Força. O que fica no chão some depois de um tempo.
+    O peso que você aguenta depende da Força, e bolsa quase cheia cansa mais ao andar e lutar. O que fica no chão some depois de um tempo.
     Na tela, toque numa linha do inventário para ver o que dá para fazer com o objeto.
 
 - id: vestir
   title: Vestir e empunhar
-  commands: [vestir, empunhar, segurar, remover]
+  commands: [vestir, empunhar, duas, segurar, remover, consertar]
   text: |
     VESTIR <peça> veste uma armadura. VESTIR TUDO veste o que tiver lugar livre.
     EMPUNHAR <arma> põe a arma na mão. Sem arma você luta com os punhos.
+    DUAS <arma> põe outra arma na segunda mão, para quem aprendeu. Não dá para usar escudo junto.
     SEGURAR <objeto> segura uma tocha (que acende) ou outro objeto de mão.
     REMOVER <peça> tira e guarda na bolsa. REMOVER TUDO tira tudo.
-    Se o lugar já estiver ocupado, a peça antiga volta para a bolsa.
     Algumas peças pedem um nível mínimo, e algumas classes não usam certas armas.
     Ao vestir ou tirar, o jogo diz o que mudou em você. OLHAR <peça> mostra isso antes.
+    Pancada forte gasta o equipamento, e peça gasta protege menos. CONSERTAR, com Odran, o ferreiro de Valdoren, mostra os preços.
+    CONSERTAR <peça> arruma uma, e CONSERTAR TUDO arruma todas.
 
 - id: comer
   title: Comer, beber e poções
   commands: [comer, beber, encher, tomar, recitar]
   text: |
     Fome e sede chegam devagar. A FICHA mostra como você está.
-    Fome atrasa a volta da vida; sede, a da mana e do movimento. Bem alimentado e bem hidratado, voltam mais rápido.
-    Faminto ou sedento, você também luta pior. No último grau, perde vida a cada minuto, até sobrar 1 ponto.
+    Quando a barriga ronca, coma. No fim de tudo, a fome e a sede tiram vida a cada minuto, até matar.
     COMER <comida> mata a fome. BEBER toma um gole do odre.
     Onde há fonte ou poço: BEBER FONTE mata a sede de uma vez, e ENCHER <odre> enche o odre.
     TOMAR <poção> bebe uma poção. RECITAR <pergaminho> lê um pergaminho mágico.
@@ -236,7 +240,7 @@
     LISTA mostra o que o vendedor tem e quanto custa. Em arma e armadura, diz também o que muda em você.
     LISTA <objeto> (ou OLHAR <objeto>) mostra o objeto inteiro antes de pagar, e se a troca ajuda ou não.
     COMPRAR <objeto> leva um. COMPRAR 3 <objeto> leva três.
-    VENDER <objeto> vende o que está na sua bolsa. A loja paga 40% do preço cheio e só compra o tipo de coisa com que trabalha.
+    VENDER <objeto> vende o que está na sua bolsa. O preço muda um pouco com a sua raça. A loja paga 40% do preço cheio e só compra o tipo de coisa com que trabalha.
     AVALIAR <objeto> diz quanto o vendedor paga, sem vender.
     Na tela, toque no vendedor para ver a loja.
 

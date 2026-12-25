@@ -38,27 +38,28 @@ describe('long answers as coloured text', () => {
       'Experiência ████░░░░░░  120/300',
       '            faltam 180 para o nível 2',
       'Atributos',
-      'Força          16  +3 ataque e dano',
-      'Destreza       12  +1 defesa e fuga',
-      'Constituição   13  +1 vida por nível',
-      'Inteligência   10  +0 quanto você aprende',
-      'Sabedoria      11  +0 práticas por nível',
+      'Força         17  acerto +2, dano +3, carrega 105',
+      'Destreza      11  defesa +0, 5 de fôlego por nível',
+      'Constituição  14  vida +0 por nível, 17 por minuto no descanso',
+      'Inteligência  10  cada prática ensina 17%, mana',
+      'Sabedoria     10  2 práticas por nível, mana',
       'Combate',
-      'Ataque          4   Abates          0',
-      'Defesa          1   Mortes          0',
+      'Ataque          6   Abates          0',
+      'Defesa          0   Mortes          0',
       'Dano         4 a 6 por golpe',
-      'Carga        7.5 de 100',
+      'Carga        7.5 de 105',
       'De onde vem cada número: ATRIBUTOS',
       'Posses',
       'Ouro           15   No banco        0',
       'Práticas        3',
-      'Alinhamento  neutro (0)  bom a partir de 350',
       'Renome       0  sem renome',
-      'Corpo',
+      'Corpo e cabeça',
+      'Mente cabeça fria (0)',
+      '      ataque +2 · perícias +10%',
       'Fome  bem alimentada',
-      '      vida volta 25% mais rápido',
+      '      sem efeito',
       'Sede  bem hidratada',
-      '      mana e movimento voltam 25% mais rápido',
+      '      sem efeito',
     ]);
     const all = lines(ana);
     expect(all.some((l) => l.card)).toBe(false);
@@ -71,11 +72,9 @@ describe('long answers as coloured text', () => {
       { c: 'value', s: '  13/20' },
     ]);
     expect(all.find((l) => l.s === 'Atributos')!.r).toEqual([{ c: 'head', s: 'Atributos' }]);
-    // An attribute carries its bonus in the colour of what it is worth, and the line under the numbers opens the whole account.
-    expect(all.find((l) => l.s.startsWith('Força'))!.r!.slice(2)).toEqual([{ c: 'good', s: '  +3' }, { c: 'dim', s: ' ataque e dano' }]);
-    expect(all.find((l) => l.s.startsWith('Sabedoria'))!.r![2]).toEqual({ c: 'dim', s: '  +0' });
+    // The line under the numbers opens the whole account.
     expect(all.find((l) => l.s.startsWith('De onde vem'))!.a).toEqual([{ cmd: 'atributos', label: 'Ver de onde vem' }]);
-    expect(all.find((l) => l.s.startsWith('Fome'))!.r![1]).toEqual({ c: 'good', s: 'bem alimentada' });
+    expect(all.find((l) => l.s.startsWith('Fome'))!.r![1]).toEqual({ c: 'value', s: 'bem alimentada' });
   });
 
   it('never draws a bar as empty while something is left, nor as full while something is missing', async () => {
@@ -93,7 +92,7 @@ describe('long answers as coloured text', () => {
     p.data.thirst = 0;
     p.data.wimpy = 5;
     await ana.cmd('ficha');
-    expect(ana.text().slice(-5)).toEqual(['Fome  faminta', '      vida volta pela metade · ataque −1', 'Sede  sedenta', '      mana e movimento voltam pela metade · defesa −1', 'Covardia     foge abaixo de 5 de vida']);
+    expect(ana.text().slice(-5)).toEqual(['Fome  faminta', '      vida volta pela metade · perde 1 de vida por minuto, até matar', 'Sede  desidratada', '      mana e movimento voltam pela metade · perde 2 de vida por minuto, até matar', 'Covardia     foge abaixo de 5 de vida']);
     expect(lines(ana).find((l) => l.s.startsWith('Fome'))!.r![1]).toEqual({ c: 'bad', s: 'faminta' });
   });
 
@@ -103,8 +102,8 @@ describe('long answers as coloured text', () => {
     const all = lines(ana);
     expect(all[0]!.s).toBe('O que Guerreira aprende');
     expect(all[1]!.s).toBe('Perícias');
-    expect(all[2]).toMatchObject({ s: ' 1 Chutar             1 prática, 5 ouro', a: [{ cmd: 'praticar chutar', label: 'Aprender' }, { cmd: 'ajuda chutar', label: 'O que faz' }] });
-    expect(all[3]).toMatchObject({ c: 'system', s: ' 3 Resgatar           nível 3       5 mov', a: [{ label: 'O que faz' }] });
+    expect(all[2]).toMatchObject({ s: ' 1 Aparar             a aprender', a: [{ cmd: 'praticar aparar', label: 'Praticar' }, { cmd: 'ajuda aparar', label: 'O que faz' }] });
+    expect(all.find((l) => l.s.includes('Resgatar'))).toMatchObject({ c: 'system', s: ' 4 Resgatar           nível 4', a: [{ label: 'O que faz' }] });
   });
 
   it('prints who is online and the quest diary as text', async () => {
@@ -142,7 +141,7 @@ describe('help pages', () => {
     const [skill] = cards(ana);
     expect(skill!.title).toBe('Chutar');
     expect(parts(skill!, 'head').map((h) => h.s)).toEqual(['Quem aprende']);
-    expect(parts(skill!, 'rows')[0]!.items.some((r) => /^nível \d+$/.test(r.r ?? ''))).toBe(true);
+    expect(parts(skill!, 'rows')[0]!.items.some((r) => /^nível \d+, até \d+%$/.test(r.r ?? ''))).toBe(true);
     expect(parts(skill!, 'chips')[0]!.items).toEqual([{ cmd: 'ajuda', label: 'Todos os temas' }]);
   });
 

@@ -44,9 +44,14 @@ export class Player {
   dazed = 0;
   /** Pulses before the next command runs: the time a skill or spell takes. */
   wait = 0;
-  /** Rounds before each skill can be used again, by skill id. */
-  readonly cooldowns = new Map<string, number>();
-  /** Set when what the character can use changed: a skill learned, a cooldown started or ended. */
+  /** Rounds in which it cannot be knocked down again: it has just got up. */
+  steady = 0;
+  /** Experience of the fight under way: what the blows have paid, and the fraction of a point still to pay. */
+  fightXp = 0;
+  xpRest = 0;
+  /** Who brought it down, while it lies fainted. */
+  fellTo: string | null = null;
+  /** Set when what the character can use changed: a skill learned. */
   skillsDirty = true;
   /** Whom this character walks behind. */
   following: Player | null = null;
@@ -103,14 +108,14 @@ export class Player {
     return this.data.affects;
   }
 
-  /** Sum of a bonus over everything worn and every effect in force. `armor` also counts the defense of each piece. */
+  /** Sum of a bonus over everything worn and every effect in force. `armor` also counts the defense each piece still gives. */
   mod(name: ItemMod): number {
     let total = affectMod(this, name);
     for (const pos of EQUIP_POSITIONS) {
       const item = this.equipment[pos];
       if (!item) continue;
       total += item.def.mods?.[name] ?? 0;
-      if (name === 'armor') total += item.def.armor ?? 0;
+      if (name === 'armor') total += item.armor;
     }
     return total;
   }

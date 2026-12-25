@@ -26,91 +26,103 @@ charactersPerAccount: 3
 # Experiência para passar do nível n ao n+1: cubic*n^3 + square*n^2 + linear*n
 xpToNext: { cubic: 30, square: 120, linear: 150 }
 # Experiência de uma criatura de nível L: base + linear*L + square*L^2
-mobXp: { base: 25, linear: 20, square: 5 }
+mobXp: { base: 32, linear: 26, square: 7 }
 # Vida de uma criatura de nível L: base + linear*L + square*L^2, arredondado para baixo
-mobHp: { base: 8.5, linear: 6, square: 0.5 }
+mobHp: { base: 8, linear: 6.5, square: 0.6 }
 # Golpe de uma criatura de nível L: 1d(sides + sidesPerLevel*L) + bonusPerLevel*L
-mobDamage: { sides: 3, sidesPerLevel: 1, bonusPerLevel: 0.8 }
-# Ataque de uma criatura de nível L: base + perLevel*L, arredondado.
-# Com 1.6 e o golpe acima, uma luta contra criatura do mesmo nível custa uns 15% da vida a quem está bem equipado
-# (antes custava 7%), bem mais a quem está mal vestido, e os chefes deixam de cair para um personagem sozinho.
-mobAttack: { base: 1, perLevel: 1.6 }
+mobDamage: { sides: 3, sidesPerLevel: 1, bonusPerLevel: 1 }
+# Ataque de uma criatura de nível L, em pontos do dado de 20: base + perLevel*L, arredondado.
+mobAttack: { base: 1, perLevel: 1 }
+# Inteligência das criaturas, por tipo. Conta para quem as conhece de tanto caçar (ver `repeat`).
+mobInt: { animal: 6, monster: 8, undead: 8, goblin: 9, people: 12 }
+
+# O que cada valor de atributo rende. A posição na lista é o valor, de 0 a 25.
+attributes:
+  # Força: acerto (pontos do dado) e dano, com qualquer arma
+  strHit: [-5, -5, -3, -3, -2, -2, -1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 8, 10]
+  strDam: [-4, -4, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 7, 8, 10, 12]
+  # Destreza: defesa (2 pontos valem 1 do dado)
+  dexArmor: [-12, -10, -8, -8, -6, -4, -2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24]
+  # Constituição: vida somada a cada nível
+  conHp: [-4, -3, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8]
+  # Inteligência: quantos pontos cada prática com o mestre ensina
+  intLearn: [3, 5, 7, 8, 9, 10, 11, 12, 13, 15, 17, 19, 22, 25, 28, 31, 34, 37, 40, 44, 49, 55, 60, 70, 85, 99]
+  # Sabedoria: práticas ganhas a cada nível
+  wisPractices: [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 4, 5, 5, 5, 6, 6, 6, 6, 7]
+
 combat:
-  baseHit: 60        # chance de acerto, em %, com ataque igual à defesa
-  hitPerPoint: 3     # o que cada ponto de diferença soma
-  minHit: 5
-  maxHit: 95
+  # O golpe é um dado de 20, de 0 a 19: 0 sempre erra, 19 sempre acerta. No meio, acerta quem tira
+  # pelo menos 10 + defesa do alvo / armorStep - ataque. Cada ponto de ataque vale 5%.
+  armorStep: 2
   bareHands: [1, 3]  # 1d3
-  fleeChance: 60
-  fleeXpLoss: 0   # fração da experiência do nível que uma fuga custa. 0: fugir é de graça.
+  tired: 10          # com menos movimento que isto, a segunda arma e os ataques a mais quase não saem
+# Fugir: `tries` tentativas, cada uma num rumo sorteado entre os dez. Sair custa `cost` da experiência do nível;
+# não sair custa `failCost`, uma vez em cada `failOdds`. COVARDIA sem número é `wimpy` da vida, e vai até `wimpyMax`.
+flee: { tries: 8, cost: 0.02, failCost: 0.01, failOdds: 8, wimpy: 0.2, wimpyMax: 0.75 }
+# Criatura que persegue quem fugiu desiste depois de `steps` passos.
+hunt: { steps: 30 }
+# Quem chega a zero de vida desmaia. De 0 a `stun` volta sozinho, 1 ponto por vez; abaixo disso piora 1 ponto por vez
+# até passar de `floor` e morrer. Socorro serve até `aid`. A conta anda a cada `seconds`.
+faint: { floor: -10, stun: -2, aid: -5, seconds: 10 }
 death:
   room: valdoren:temple   # onde se acorda, enquanto não se escolhe outro lugar (ABRIGO), e aonde o pergaminho leva
   path: passage:shore     # onde começa o caminho de quem morreu
-  xpLoss: 0.10       # fração da experiência do nível
+  xpLoss: 0.5        # fração do que se ganhou dentro do nível
   freeUntilLevel: 3  # até aqui, morrer não custa experiência
   corpseMinutes: 30
   mobCorpseTicks: 5
-# Fração do máximo recuperada por tick, em pé, e por quanto cada posição multiplica.
-regen: { hp: 0.09, mana: 0.09, move: 0.2, sitting: 1.5, resting: 2, sleeping: 3, inn: 2 }
-# Fome e sede. Cada contador desce 1 por tick (1 minuto): de max até zero, e depois abaixo de zero até floor.
+# Recuperação por tick. Em pé volta quase nada: vida min(base, nível), mana min(base, nível / 2), movimento moveBase ou 2 por nível.
+# Descansar e dormir somam o atributo vezes o fator: Constituição na vida, Inteligência na mana, Destreza no movimento.
+# sitting: que parte do ganho de descansar vale sentado. poison: o que sobra da vida envenenado. inn: em quarto e taverna.
+regen:
+  base: 5
+  moveBase: 15
+  hp: { resting: 1.25, sleeping: 2 }
+  mana: { resting: 1.75, sleeping: 3.25 }
+  move: { resting: 2.5, sleeping: 4.5 }
+  sitting: 0.5
+  poison: 0.25
+  inn: 2
+# Fome e sede. Cada contador desce 1 por tick (1 minuto), de max até zero.
 # Os níveis vão do melhor para o pior; "from" é o menor valor do contador que ainda vale aquele nível.
-#   regen  multiplica a recuperação (fome: vida; sede: mana e movimento). 0 = não volta
-#   hit    soma no ataque          armor  soma na defesa
-#   drain  fração da vida máxima perdida por tick; para quando sobra 1 ponto
+#   regen  multiplica a recuperação (fome: vida; sede: mana e movimento)
+#   drain  pontos de vida perdidos por tick, até matar
 #   enter  frase ao cair no nível  each   frase a cada tick dentro dele
 needs:
-  max: 40
-  floor: -10
+  max: 48
+  floor: 0
   hunger:
-    - { from: 32, name: bem alimentado, nameF: bem alimentada, regen: 1.25 }
+    - { from: 38, name: bem alimentado, nameF: bem alimentada, regen: 1 }
     - { from: 12, name: sem fome, regen: 1 }
-    - { from: 1, name: com fome, regen: 0.75, enter: Sua barriga começa a roncar. A vida volta mais devagar. COMER resolve. }
-    - from: -9
+    - { from: 1, name: com fome, regen: 1, warn: true, enter: Sua barriga começa a roncar. COMER resolve. }
+    - from: 0
       name: faminto
       nameF: faminta
       regen: 0.5
-      hit: -1
-      enter: A fome aperta de verdade. Seus golpes perdem força e a vida volta pela metade. COMER alguma coisa resolve.
-    - from: -10
-      name: morrendo de fome
-      regen: 0
-      hit: -2
-      drain: 0.05
-      enter: Você está morrendo de fome! A vida não volta mais e vai embora a cada minuto. COMA alguma coisa já.
+      drain: 1
+      enter: Você está morrendo de fome! A vida volta pela metade e vai embora a cada minuto. COMA alguma coisa já.
       each: A fome consome você. COMA alguma coisa já.
   thirst:
-    - { from: 32, name: bem hidratado, nameF: bem hidratada, regen: 1.25 }
+    - { from: 38, name: bem hidratado, nameF: bem hidratada, regen: 1 }
     - { from: 12, name: sem sede, regen: 1 }
-    - { from: 1, name: com sede, regen: 0.75, enter: Sua boca começa a secar. Mana e movimento voltam mais devagar. BEBER resolve. }
-    - from: -9
-      name: sedento
-      nameF: sedenta
-      regen: 0.5
-      armor: -1
-      enter: A sede aperta de verdade. Você fica lento para se defender, e mana e movimento voltam pela metade. BEBER de um odre ou de uma fonte resolve.
-    - from: -10
+    - { from: 1, name: com sede, regen: 1, warn: true, enter: Sua boca começa a secar. BEBER resolve. }
+    - from: 0
       name: desidratado
       nameF: desidratada
-      regen: 0
-      armor: -2
-      drain: 0.05
-      enter: Você está secando por dentro! Mana e movimento não voltam mais e a vida vai embora a cada minuto. BEBA alguma coisa já.
+      regen: 0.5
+      drain: 2
+      enter: Você está secando por dentro! Mana e movimento voltam pela metade e a vida vai embora a cada minuto. BEBA alguma coisa já.
       each: A sede consome você. BEBA alguma coisa já.
-# Carga máxima: base + perStr * Força
-carry: { base: 20, perStr: 5 }
-# A cada `attrEvery` níveis o personagem ganha 1 ponto de atributo, que MELHORAR gasta. Nenhum atributo passa de `attrMax`.
-levelUp: { practices: 2, move: [3, 6], attrEvery: 3, attrMax: 20 }
-# Alinhamento: abater criatura má (alinhamento até `creature`) puxa para o bem; furtar morador tira `theft`.
-# Bom (de `good` para cima): ataque +`smite` contra criatura má, e o templo cobra `templeGood` do preço.
-# Mau (de `evil` para baixo): o templo cobra `templeEvil` vezes o preço.
-alignment: { good: 350, evil: -350, creature: -200, smite: 2, templeGood: 0.5, templeEvil: 2, theft: 40 }
+# Estado mental, de -100 a 100: 0 é a cabeça fria. `calm` é até onde não atrapalha. Cada `perHit` pontos fora de 0 tiram 1 do dado.
+# rest: quantos pontos voltam por tick em cada posição, para quem comeu e bebeu.
+mind: { calm: 10, perHit: 10, hitBonus: 2, death: 10, rest: { standing: 1, sitting: 2, resting: 3, sleeping: 5 } }
+# Carga máxima: base + perStr * Força. steps: [parte da carga, por quanto o movimento gasto multiplica]
+carry: { base: 20, perStr: 5, steps: [[1, 4], [0.95, 3.5], [0.9, 3], [0.85, 2.5], [0.8, 2], [0.75, 1.5]] }
+# attrMax: até onde MELHORAR leva um atributo, para quem ainda tem ponto guardado de antes. Os níveis não dão mais pontos.
+levelUp: { attrMax: 20 }
 # Contratos da guarda: `kills` abates (mínimo e máximo) de uma criatura até `levelsBelow` níveis abaixo do personagem.
 # Pagam `goldPerLevel` de ouro por abate e por nível da criatura, e `xpFactor` da experiência que os abates já deram.
 contracts: { kills: [4, 7], levelsBelow: 3, goldPerLevel: 4, xpFactor: 0.5 }
-# Estilos de luta, trocados com ESTILO. `armor` soma à defesa; `dealt` multiplica o dano dos golpes.
-styles:
-  defensive: { armor: 3, dealt: 0.8 }
-  aggressive: { armor: -3, dealt: 1.2 }
 # Mascotes, vendidos por quem tem a marca `pets`. Um por personagem; não morre, não come e não se perde.
 # hit: chance em % de o golpe acertar. damage: [dados, lados]; soma floor(nível do dono / perLevels).
 # forage: chance em % de trazer moedas do corpo de uma criatura abatida, de 1 a (2 + nível do dono).
@@ -162,10 +174,9 @@ renown:
     - { at: 25, name: braço de Valdoren }
     - { at: 50, name: herói do vale }
     - { at: 100, name: lenda de Aurinor }
-# Grupo: o abate vale mais `xpBonusPerMember` para cada companheiro na sala além do primeiro, até `maxBonus`,
-# e esse total é repartido pelo nível de cada um. Com 0.5, dois recebem 75% cada, três 67%, quatro 62%, seis 58%:
-# como o grupo mata mais depressa que um só, andar junto rende mais que andar sozinho.
-group: { xpBonusPerMember: 0.5, maxBonus: 2.5, maxSize: 6 }
+# Grupo: cada um leva a experiência dos próprios golpes, e a parte da morte é dividida igual entre os que estão na sala
+# (`idle` do seu quinhão para quem não lutou). Só recebe quem está a até `levels` níveis do líder.
+group: { maxSize: 6, levels: 10, idle: 0.5 }
 # A loja compra por esta fração do preço cheio.
 shop: { buyRate: 0.4 }
 inn: { costPerLevel: 2, minCost: 5, ticks: 30 }
@@ -176,29 +187,43 @@ litterTicks: 30
 # Pontos de movimento que um passo custa, pelo cenário da sala de destino. O que não está aqui custa 1.
 moveCost: { forest: 3, clearing: 2, marsh: 4, cave: 2, dungeon: 2, crypt: 2, field: 2, shore: 2, ruins: 2, graveyard: 2, cliff: 3, mine: 2, grotto: 2, vault: 2 }
 
-# Aprender: o mestre ensina cada coisa uma vez só. Ela começa entre `startMin` e `startMax` %, conforme a Inteligência
-# (`startMin` com `intMin` ou menos, `startMax` com `intMax` ou mais). Daí até 100 só o uso melhora, certo ou errado:
-# errar ensina 1 ponto; acertar ensina `right` pontos em (100 - o que sabe) % das vezes, e 1 ponto nas `slack` % seguintes
-# (+2 por ponto de bônus de INT). Errar vale nessas duas faixas juntas. Quanto menos falta, mais raro fica.
-# waitMax: perícia com espera vale uma lição por rodada de espera, até este tanto por uso.
+# Aprender: cada PRATICAR gasta 1 prática e ensina o que a Inteligência de quem aprende permite (attributes › intLearn), até
+# `masterShare` do teto da classe naquela perícia (`caps` em skills.yaml, ou `cap`). Daí em diante só o uso melhora, certo ou errado:
+# errar ensina 1 ponto; acertar ensina `right` pontos em (100 - o que sabe) % das vezes, e 1 ponto nas `slack` % seguintes.
 # tellEvery: arma e perícia passiva aprendem a cada golpe, e só avisam ao passar de tantos em tantos pontos.
 # good: a partir de quanto as listas mostram em verde.
-# A aula custa 1 prática + 1 a cada `sessionsEvery` níveis da perícia, e `goldPerLevel` de ouro por nível dela (0 desliga o ouro).
-# masterXp: fração da experiência do nível que dominar uma perícia por completo (100%) paga.
-practice: { startMin: 25, startMax: 50, intMin: 10, intMax: 18, right: 2, slack: 25, waitMax: 3, tellEvery: 5, good: 75, sessionsEvery: 5, goldPerLevel: 5, masterXp: 0.1 }
-# Perícias passivas: chance em % com a perícia em 100%. perLevel: o que cada nível acima de quem ataca soma em esquivar e aparar (e cada um abaixo tira).
-passives: { secondAttack: 65, dodge: 30, parry: 30, perLevel: 1 }
-# Proficiência em armas. Família nunca aprendida tira `base` do ataque. Aprendida, dá floor(sabe / step) + base, entre 0 e `max`:
-# com a aula 0, com 45% +1, com 60% +2, com 75% +3, com 90% +4.
-# O personagem novo sabe da arma com que nasce o mesmo que uma aula daria.
-weapons: { step: 15, base: -2, max: 4 }
-# Luta largada no meio (fuga ou morte): os golpes dados valem esta fração da experiência da criatura, na proporção da vida que tiraram.
-unfinishedXp: 0.5
-# Acerto crítico: chance em % de um golpe (ou magia) que acerta sair com o dano vezes `times`. `base`, mais `perBonus` por ponto de
-# bônus (Destreza nos golpes, o atributo da magia nas magias), mais o `crit` da classe. mob: a chance das criaturas.
-crit: { base: 5, perBonus: 1, mob: 3, times: 2 }
-# Quanto de dano a mais, em %, a raça dá contra o tipo de criatura dela (`foe` em races.yaml), e a classe contra o da classe. As duas somam.
-foeBonus: 10
+# useXp: experiência, por nível da perícia, de um acerto que ensinou. masterXp: fração da experiência do nível ao chegar no teto.
+# As duas são multiplicadas pelo `study` da classe.
+practice: { masterShare: 0.2, cap: 95, right: 2, slack: 25, tellEvery: 5, good: 75, useXp: 1, masterXp: 0.05 }
+# Perícias passivas. Ataques a mais: (o que se sabe) / divisor. Esquivar e aparar: (o que se sabe) / guard, mais a diferença de nível.
+# A cabeça fria soma até mind.calm a todas. enhanced: golpe pesado soma (o que se sabe) / enhanced do dano.
+passives: { second: 1.5, third: 2, guard: 2, enhanced: 380, mobGuard: 2, mobGuardMax: 60 }
+# Proficiência em armas, do nível `from` em diante: (o que se sabe - center) / step no dado, e um quarto disso no dano.
+weapons: { from: 6, center: 50, step: 10, damage: 4 }
+# Experiência de uma luta: `blows` da criatura é paga golpe a golpe, na proporção da vida tirada; o resto, na morte.
+# Repetir a criatura rende menos a cada abate, até zero em `repeat.limit`; acima de `half` e de `third` cai mais ainda.
+# Ao mesmo tempo ela fica mais fácil de acertar: (Inteligência sua - dela) x abates / `ease` pontos do dado.
+# A memória guarda (nível + 3) / 2 criaturas diferentes, e perde um abate de cada a cada `forget` minutos.
+fightXp: { blows: 0.85 }
+repeat: { limit: 20, half: 10, third: 15, ease: 10, forget: 3 }
+# Resistência a magia de ataque: chance em % de levar só metade, mais ou menos `perLevel` por nível de diferença.
+saves: { base: 50, perLevel: 5, min: 5, max: 95, veteran: 10, veteranEdge: 5 }
+# Tipo de dano: por quanto multiplica quando a criatura resiste ou é fraca, e o que cada tipo de criatura traz de berço.
+# Uma criatura pode trazer mais, com `resist` e `weak` no arquivo da área.
+# slash (corte) · pierce (ponta) · blunt (impacto) · fire · cold · lightning · energy · earth · poison · holy
+damageKinds:
+  resist: 0.8
+  weak: 1.2
+  by:
+    animal: { resist: [], weak: [fire, slash] }
+    goblin: { resist: [poison], weak: [lightning, blunt] }
+    people: { resist: [], weak: [pierce, poison] }
+    undead: { resist: [pierce, cold, poison], weak: [holy, blunt, fire] }
+    monster: { resist: [blunt, poison], weak: [cold, energy, slash] }
+# Desgaste: um golpe acima de `base` + nível da peça x `perLevel` estraga em `chance` % das vezes a peça do lugar atingido.
+# Peça de defesa perde 1 ponto por vez; arma aguenta `weapon` pontos. Peça gasta não some: para de valer até o conserto,
+# que custa `cost` do preço por ponto (CONSERTAR TUDO, mais `all`).
+wear: { base: 5, perLevel: 0.7, chance: 50, weapon: 12, broken: 0.5, cost: 0.04, all: 0.1 }
 # Ofícios. fireTicks: quantos ticks dura uma fogueira. noShovel: quanto vale cavar sem pá (parte da chance).
 crafts: { fireTicks: 12, noShovel: 0.5 }
 # Chance em % de a lâmina envenenada envenenar a cada golpe.

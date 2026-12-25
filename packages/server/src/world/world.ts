@@ -2,6 +2,7 @@ import { DIRECTIONS, type Direction, type EntityView, type FxMsg, type MapMark, 
 import { exitTarget, roomRef } from '../data/loader';
 import type { GameData, ObjectDef, RoomDef, ShopDef } from '../data/schema';
 import { isWarning, needIndex, needName, NEEDS } from '../engine/needs';
+import { mindNote } from '../engine/mind';
 import { refKey, subjectOf, subjectsTaught, xpToNext } from '../engine/rules';
 import { matchesKeywords, parseTarget } from '../commands/parser';
 import { OPPOSITE, capitalize, g, normalize, type Gender } from '../text/pt';
@@ -72,7 +73,7 @@ export interface Shop {
   stock: string[];
 }
 
-const POSE: Record<string, Pose> = { sitting: 'sit', resting: 'rest', sleeping: 'sleep' };
+const POSE: Record<string, Pose> = { sitting: 'sit', resting: 'rest', sleeping: 'sleep', fainted: 'sleep' };
 
 /** How a position reads after "está": "sentado", "sentada". */
 export function positionText(position: string, gender: Gender): string {
@@ -85,6 +86,8 @@ export function positionText(position: string, gender: Gender): string {
       return 'descansando';
     case 'sleeping':
       return 'dormindo';
+    case 'fainted':
+      return g(gender, 'desmaiado', 'desmaiada');
     case 'fighting':
       return 'lutando';
     default:
@@ -337,6 +340,7 @@ export class World {
     const item = this.makeItem(saved.key);
     if (!item) return null;
     if (saved.charge !== undefined) item.charge = saved.charge;
+    item.wear = saved.wear ?? 0;
     item.contents = (saved.contents ?? []).map((s) => this.loadItem(s)).filter((i): i is Item => i !== null);
     return item;
   }
@@ -457,7 +461,7 @@ export class World {
   promptLine(p: Player): string {
     const d = p.data;
     const values: Record<string, number> = {
-      h: d.hp,
+      h: Math.max(0, d.hp),
       H: p.maxHp,
       m: d.mana,
       M: p.maxMana,
@@ -472,7 +476,7 @@ export class World {
   /** The skills and spells of the character's class that it has learned and uses by command. */
   learnedSkills(p: Player): Array<{ id: string; def: GameData['skills'][string] }> {
     return Object.entries(this.data.skills)
-      .filter(([id, def]) => def.kind !== 'passive' && !def.craft && def.classes[p.rec.cls] !== undefined && def.classes[p.rec.cls]! <= p.level && (p.data.skills[id] ?? 0) > 0)
+      .filter(([id, def]) => def.kind !== 'passive' && !def.craft && def.classes[p.rec.cls] !== undefined && (p.data.skills[id] ?? 0) > 0)
       .map(([id, def]) => ({ id, def }))
       .sort((a, b) => a.def.classes[p.rec.cls]! - b.def.classes[p.rec.cls]!);
   }
@@ -488,7 +492,6 @@ export class World {
         ...(def.cost.mana ? { mana: def.cost.mana } : {}),
         ...(def.cost.move ? { move: def.cost.move } : {}),
         target: def.target,
-        wait: p.cooldowns.get(id) ?? 0,
       })),
     };
   }
@@ -586,6 +589,7 @@ export class World {
     if (mark) actions.push({ cmd: `falar ${mob.handle}`, label: mark === 'offer' ? 'Missão' : 'Falar da missão' });
     if (mob.def.teaches && (!viewer || this.teachesSomething(mob, viewer))) actions.push({ cmd: 'praticar', label: 'Aprender' });
     if (this.shops.has(mob.key)) actions.push({ cmd: 'lista', label: 'Ver a loja' });
+    if (mob.def.mends) actions.push({ cmd: 'consertar', label: 'Consertar' });
     if (mob.has('contracts')) actions.push({ cmd: 'contrato', label: 'Contrato' });
     if (mob.has('pets')) actions.push({ cmd: 'mascote', label: 'Ver os bichos' });
     if (mob.has('banker')) actions.push({ cmd: 'saldo', label: 'Saldo' }, { cmd: 'bau', label: 'Baú' });
@@ -617,7 +621,7 @@ export class World {
     const piles: Array<{ item: Item; count: number }> = [];
     for (const item of room.items) {
       if (this.foundBy?.(viewer, item)) continue;
-      const pile = item.corpse || item.contents.length ? undefined : piles.find((p) => p.item.key === item.key && !p.item.corpse && !p.item.contents.length);
+      const pile = item.corpse || item.contents.length ? undefined : piles.find((p) => p.item.key === item.key && p.item.wear === item.wear && !p.item.corpse && !p.item.contents.length);
       if (pile) pile.count++;
       else piles.push({ item, count: 1 });
     }
@@ -687,12 +691,15 @@ export class World {
     }
     if (!this.canSee(p)) notes.push('no escuro');
     if (hasFlag(p, 'poison')) notes.push(g(p.gender, 'envenenado', 'envenenada'));
+    const mind = mindNote(p);
+    if (mind) notes.push(mind);
+    if (d.position === 'fainted') notes.push(g(p.gender, 'desmaiado', 'desmaiada'));
     if (p.dazed > 0) notes.push('no chão');
     return {
       t: 'vitals',
       name: p.name,
       level: p.rec.level,
-      hp: d.hp,
+      hp: Math.max(0, d.hp),
       maxHp: p.maxHp,
       mana: d.mana,
       maxMana: p.maxMana,

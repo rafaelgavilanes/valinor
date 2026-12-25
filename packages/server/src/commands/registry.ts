@@ -18,6 +18,8 @@ export interface CommandDef {
   admin?: boolean;
   /** True for the few commands that work while the character sleeps. */
   whileAsleep?: boolean;
+  /** True for the very few that work while the character lies fainted. */
+  whileFainted?: boolean;
   run(ctx: Ctx): void | Promise<void>;
 }
 

@@ -9,14 +9,6 @@ import { capitalize, inPlace, normalize } from '../text/pt';
 import { span } from '../text/rich';
 import type { CommandDef } from './registry';
 
-const STYLES = [
-  { id: 'defensive', name: 'defensivo' },
-  { id: undefined, name: 'padrão' },
-  { id: 'aggressive', name: 'agressivo' },
-] as const;
-
-const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
-
 /** How an animal fights, in one line: "morde: acerta 75%, dano 1 a 3 +2". */
 function petFacts(def: PetDef, level: number): string {
   const [n, sides] = def.damage;
@@ -108,37 +100,6 @@ export const playCommands: CommandDef[] = [
         return;
       }
       p.line('plain', 'MASCOTE mostra o seu bicho. MASCOTE NOME <nome>, MASCOTE AFAGAR, MASCOTE SOLTAR.');
-    },
-  },
-  {
-    name: 'estilo',
-    aliases: ['style', 'postura'],
-    whileAsleep: true,
-    run({ game, player: p, args }) {
-      const { styles } = game.data.tables;
-      const effect = (id: 'defensive' | 'aggressive' | undefined): string => {
-        if (!id) return 'sem vantagem para nenhum lado';
-        const s = styles[id];
-        return `defesa ${signed(s.armor)}, dano ${signed(Math.round((s.dealt - 1) * 100))}%`;
-      };
-      if (!args.length) {
-        p.rich('title', ['Estilo de luta']);
-        for (const s of STYLES) {
-          const mine = p.data.style === s.id;
-          p.rich('item', [span(mine ? 'good' : 'label', `${mine ? '▸ ' : '  '}${s.name.padEnd(10)}`), span('dim', ` ${effect(s.id)}`)], mine ? [] : [{ cmd: `estilo ${normalize(s.name)}`, label: `Lutar no ${s.name}` }]);
-        }
-        p.rich('plain', [span('cmd', 'ESTILO AGRESSIVO'), ' troca, e vale no meio da luta.']);
-        return;
-      }
-      const word = normalize(args[0]!);
-      const pick = STYLES.find((s) => normalize(s.name).startsWith(word));
-      if (!pick) return p.line('plain', 'Que estilo? DEFENSIVO, PADRÃO ou AGRESSIVO.');
-      if (p.data.style === pick.id) return p.line('plain', `Você já luta no estilo ${pick.name}.`);
-      if (pick.id) p.data.style = pick.id;
-      else delete p.data.style;
-      p.dirty = true;
-      p.line('good', `Você passa a lutar no estilo ${pick.name}: ${effect(pick.id)}.`);
-      if (p.fighting) game.world.toRoom(p.room, 'plain', pick.id === 'aggressive' ? `${p.name} parte para cima.` : pick.id === 'defensive' ? `${p.name} recua um passo e fecha a guarda.` : `${p.name} muda a postura.`, [p]);
     },
   },
   {

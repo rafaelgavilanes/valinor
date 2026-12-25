@@ -69,7 +69,7 @@ export const npcCommands: CommandDef[] = [
   },
   {
     name: 'abandonar',
-    aliases: ['abandon', 'desistir'],
+    aliases: ['abandon'],
     run({ game, player: p, args }) {
       const now = active(game, p);
       if (!now.length) return p.line('plain', 'Você não tem missão em andamento.');

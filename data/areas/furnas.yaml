@@ -810,6 +810,8 @@ mobs:
     room: Um morcego-das-furnas, do tamanho de um gato, pende do teto e acompanha a sua luz.
     desc: Asas de couro de um braço de envergadura e uma cara que é quase toda orelha. Vive do que voa, e você não voa. Se ninguém mexe com ele, fica onde está.
     level: 10
+    moves: [dodge]
+    blows: 1
     flags: [wander]
     kind: animal
     loot: [{ item: bat-wing, chance: 45 }]
@@ -847,7 +849,6 @@ mobs:
     desc: Magro, corcunda, com um saco nas costas maior do que ele. É o mais baixo na ordem das furnas e desconta em quem aparecer. Leva na mão uma foice de podar, torta e muito bem afiada.
     level: 10
     flags: [aggressive, assist, wimpy]
-    align: -300
     gold: [6, 18]
     loot:
       - { item: bone-earring, chance: 35 }
@@ -861,8 +862,8 @@ mobs:
     room: Um lanceiro goblin aponta para você uma lança de gancho, sem tirar os olhos.
     desc: Um goblin de peito largo, com cicatrizes pintadas de vermelho para ninguém deixar de ver. A lança dele tem um gancho abaixo da ponta, que serve para puxar o escudo de quem se defende bem.
     level: 11
+    moves: [parry]
     flags: [aggressive, assist]
-    align: -350
     gold: [8, 22]
     loot:
       - { item: bone-earring, chance: 35 }
@@ -908,8 +909,8 @@ mobs:
     room: Um guerreiro goblin, de cota de escamas, bate o cutelo no escudo ao ver você.
     desc: A tropa de Grukk. Cota de escamas remendada, escudo roubado e cortado para o tamanho dele, e um cutelo largo que já foi de açougueiro. Luta em fila e não recua enquanto houver outro do lado.
     level: 12
+    moves: [parry]
     flags: [aggressive, assist]
-    align: -400
     gold: [10, 28]
     loot:
       - { item: goblin-cleaver, chance: 8 }
@@ -926,6 +927,8 @@ mobs:
     room: Um lobo de guerra, com placas de couro amarradas ao lombo, rosna baixo.
     desc: O melhor do canil, escolhido pelo tamanho e criado a pancada. Leva placas de couro fervido no lombo e no pescoço, e foi ensinado a derrubar antes de morder.
     level: 12
+    moves: [trip]
+    blows: 1
     flags: [sentinel, aggressive]
     defense: 16
     loot:
@@ -952,7 +955,6 @@ mobs:
     level: 13
     flags: [sentinel, aggressive]
     hp: 230
-    align: -350
     gold: [20, 45]
     loot:
       - { item: goblin-cleaver, chance: 15 }
@@ -977,7 +979,6 @@ mobs:
     desc: Velho para um goblin, pintado de espirais da cabeça aos pés com tinta que brilha de leve. Mastiga lascas de lume azedo, e os dentes dele têm a cor do veio. Enquanto ele resmunga, os outros lutam melhor do que sabem.
     level: 13
     flags: [aggressive, assist]
-    align: -500
     gold: [15, 40]
     loot:
       - { item: shaman-fetish, chance: 40 }
@@ -1022,10 +1023,11 @@ mobs:
     room: Brugo, o Capataz, está sentado no portão caído, com um chicote enrolado no braço.
     desc: Meio palmo mais alto que qualquer outro goblin das furnas, e faz questão de que todos saibam. É ele quem decide quem desce para a cripta e quem fica no portão. Usa um cinturão de ferro largo demais e um chicote com pregos na ponta.
     level: 14
+    moves: [parry, disarm]
+    blows: 1
     flags: [sentinel, aggressive, boss]
     hp: 520
     xp: 4000
-    align: -600
     gold: [60, 110]
     loot:
       - { item: overseer-belt, chance: 60 }
@@ -1071,8 +1073,8 @@ mobs:
     room: Um esqueleto de guarda, de elmo e escudo, vira a cabeça para você com um estalo.
     desc: Um soldado da fortaleza, de pé outra vez. Sobraram o elmo, o escudo com a torre e as ondas, e a obrigação. Não fala, não se cansa e não distingue goblin de gente.
     level: 13
+    moves: [parry]
     flags: [aggressive, assist, undead]
-    align: -200
     loot:
       - { item: bone-dust, chance: 45 }
       - { item: bone-bracers, chance: 6 }
@@ -1087,8 +1089,8 @@ mobs:
     room: Um carniçal, agachado sobre uma tampa de jazigo, fareja na sua direção.
     desc: Pele cinzenta esticada sobre ossos compridos, unhas pretas e uma boca larga demais. Não é da casa. Veio atrás do cheiro quando o veio azedou e os mortos deixaram de ficar quietos.
     level: 14
+    blows: 1
     flags: [sentinel, aggressive, undead]
-    align: -700
     loot:
       - { item: bone-dust, chance: 50 }
       - { item: bone-stiletto, chance: 10 }
@@ -1113,8 +1115,8 @@ mobs:
     room: Um vulto do lume flutua diante do veio, feito de claridade verde e de mais nada.
     desc: Não tem corpo, só o contorno de alguém, desenhado na luz azeda do veio. Talvez tenha sido um dos que descansavam aqui. O que sobrou dele quer que você fique.
     level: 14
+    moves: [dodge]
     flags: [sentinel, aggressive, assist, undead, nocorpse]
-    align: -400
     loot:
       - { item: sour-lume-shard, chance: 60 }
       - { item: sour-lume-amulet, chance: 12 }
@@ -1144,10 +1146,11 @@ mobs:
     room: O Castelão Sem Descanso está de pé ao lado do próprio túmulo, com a espada apoiada no chão.
     desc: O último senhor da fortaleza, de armadura completa e sem carne nenhuma por baixo. Guarda a casa como guardou em vida, e para ele tanto faz quem a invade. Há uma luz verde, bem pequena, no fundo de cada órbita.
     level: 15
+    moves: [parry, disarm]
+    blows: 1
     flags: [sentinel, aggressive, boss, undead]
-    hp: 620
+    hp: 800
     xp: 5000
-    align: -300
     gold: [80, 140]
     loot:
       - { item: castellan-blade, chance: 50 }
@@ -1192,9 +1195,9 @@ mobs:
     room: Um guarda-costas de Grukk, de escudo alto e manoplas negras, barra o caminho.
     desc: Os maiores goblins das furnas, escolhidos a dedo pelo rei e alimentados da mesa dele. Escudo de torre, manoplas de ferro negro e a certeza de que a única coisa pior do que morrer aqui é decepcionar Grukk.
     level: 13
+    moves: [parry]
     flags: [sentinel, aggressive, assist]
     defense: 17
-    align: -500
     gold: [18, 45]
     loot:
       - { item: black-iron-gauntlets, chance: 8 }
@@ -1219,10 +1222,11 @@ mobs:
     room: Grukk, o Rei Goblin, enche o trono de escudos e bebe de uma caneca de prata.
     desc: Um goblin do tamanho de um urso, largo, barrigudo, com uma coroa de ferro afundada na testa e uma loriga feita de três cotas emendadas. O malho ao lado do trono tem cabo de viga de telhado. Ele não se levanta por qualquer um. Quando se levanta, a sala fica pequena.
     level: 17
+    moves: [parry, trip]
+    blows: 1
     flags: [sentinel, aggressive, boss]
     hp: 1600
     xp: 12000
-    align: -900
     gold: [450, 700]
     loot:
       - { item: silver-mug }

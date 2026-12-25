@@ -11,7 +11,7 @@ export interface Account {
   banned: boolean;
 }
 
-export type Position = 'standing' | 'sitting' | 'resting' | 'sleeping' | 'fighting';
+export type Position = 'standing' | 'sitting' | 'resting' | 'sleeping' | 'fighting' | 'fainted';
 
 /** Everything about a character that lives in the `data` jsonb column. Bump `schemaVersion` when the shape changes. */
 /** What a character left behind when it died, until somebody fetches it or it falls apart. */
@@ -35,7 +35,7 @@ export interface Contract {
 }
 
 export interface CharData {
-  schemaVersion: 6;
+  schemaVersion: 7;
   /** Absent in characters created before the question existed: read as 'm'. */
   gender?: 'm' | 'f';
   attrs: Attrs;
@@ -48,7 +48,6 @@ export interface CharData {
   xp: number;
   gold: number;
   bank: number;
-  align: number;
   practices: number;
   skills: Record<string, number>;
   roomId: string;
@@ -80,9 +79,11 @@ export interface CharData {
   autoAssist?: boolean;
   /** What CONFIG turned on or off. What is absent reads as the standard of each setting. */
   config?: { gold?: boolean; loot?: boolean; brief?: boolean; damage?: boolean; tips?: boolean };
-  /** How the character fights. Absent reads as the standard: no edge either way. */
-  style?: 'defensive' | 'aggressive';
-  /** Attribute points still to spend with MELHORAR. */
+  /** State of the mind, from -100 (exhausted) to 100 (delirious). Best at 0. See engine/mind.ts. */
+  mind: number;
+  /** The creatures it killed lately, newest first, with how many of each. See engine/prey.ts. */
+  prey?: Array<[key: string, times: number]>;
+  /** Attribute points still to spend with MELHORAR: from the time when levels gave them. */
   attrPoints?: number;
   /** Renown: contracts fulfilled and bosses brought down. */
   renown?: number;

@@ -118,7 +118,7 @@ export const groupCommands: CommandDef[] = [
   },
   {
     name: 'ajudar',
-    aliases: ['assist', 'socorrer'],
+    aliases: ['assist'],
     run({ game, player: p, args }) {
       if (p.fighting) return p.line('plain', 'Você já tem a sua luta.');
       if (p.dazed > 0) return p.line('plain', 'Você ainda está no chão.');
